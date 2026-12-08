@@ -1,0 +1,773 @@
+{
+  "schemaVersion": 1,
+  "id": "J",
+  "order": 10,
+  "title": {
+    "de": "Provider und Laufwerke",
+    "en": "Providers and drives"
+  },
+  "topics": [
+    {
+      "id": "j-providers",
+      "title": {
+        "de": "Provider – was ist das?",
+        "en": "Providers – what are they?"
+      },
+      "keywords": [
+        "Provider",
+        "PSProvider",
+        "Get-PSProvider",
+        "Datenspeicher",
+        "data store"
+      ],
+      "definition": {
+        "de": "Ein Provider (Anbieter) macht einen Datenspeicher so zugänglich, als wäre er ein Laufwerk mit Ordnern und Dateien. Dadurch funktionieren dieselben Befehle (Get-ChildItem, Get-Item, Set-Location, Test-Path, New-Item …) für ganz verschiedene Dinge: das Dateisystem, die Registry, Umgebungsvariablen, PowerShell-Variablen, Aliase und Funktionen. Welche Provider es gibt, zeigt Get-PSProvider.",
+        "en": "A provider makes a data store accessible as if it were a drive with folders and files. That way the same commands (Get-ChildItem, Get-Item, Set-Location, Test-Path, New-Item …) work for very different things: the file system, the registry, environment variables, PowerShell variables, aliases and functions. Get-PSProvider shows which providers exist."
+      },
+      "syntax": "Get-PSProvider [[-PSProvider] <String[]>]",
+      "example": {
+        "code": "Get-PSProvider",
+        "explanation": {
+          "de": "Listet die Provider mit ihren Laufwerken auf, z. B. FileSystem (C, D …), Registry (HKLM, HKCU), Environment (Env), Variable (Variable), Alias und Function.",
+          "en": "Lists the providers with their drives, e.g. FileSystem (C, D …), Registry (HKLM, HKCU), Environment (Env), Variable (Variable), Alias and Function."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ChildItem Registry",
+          "right": "Get-ChildItem -Path HKCU:\\",
+          "explanation": {
+            "de": "Du sprichst einen Provider über sein Laufwerk an (HKCU:, Env:, Variable: …), nicht über den Providernamen.",
+            "en": "You address a provider via its drive (HKCU:, Env:, Variable: …), not via the provider name."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Nicht jeder Befehl funktioniert mit jedem Provider. Get-Content geht z. B. für Dateien, aber nicht für Registry-Schlüssel.",
+            "en": "Not every command works with every provider. Get-Content works e.g. for files but not for registry keys."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Tabelle mit Name, Capabilities und Drives. Welche Laufwerke beim FileSystem-Provider stehen, hängt vom Computer ab.",
+        "en": "Table with Name, Capabilities and Drives. Which drives are listed for the FileSystem provider depends on the computer."
+      },
+      "schoolNote": {
+        "de": "Merksatz: Provider = 'Übersetzer', der z. B. die Registry wie ein Dateisystem aussehen lässt.",
+        "en": "Remember: provider = 'translator' that makes e.g. the registry look like a file system."
+      },
+      "related": [
+        "j-get-psdrive",
+        "j-filesystem-provider",
+        "j-registry-provider",
+        "j-environment-provider",
+        "j-variable-provider"
+      ]
+    },
+    {
+      "id": "j-get-psdrive",
+      "title": {
+        "de": "Get-PSDrive",
+        "en": "Get-PSDrive"
+      },
+      "keywords": [
+        "Get-PSDrive",
+        "gdr",
+        "Laufwerk",
+        "drive",
+        "PSDrive",
+        "C:",
+        "HKCU:",
+        "Env:"
+      ],
+      "definition": {
+        "de": "Get-PSDrive zeigt alle PowerShell-Laufwerke der Sitzung. Dazu gehören nicht nur Festplatten wie C:, sondern auch Laufwerke anderer Provider: HKCU: und HKLM: (Registry), Env: (Umgebungsvariablen), Variable:, Alias:, Function: und Cert:. Bei Dateisystem-Laufwerken zeigt es auch belegten und freien Speicher (Used, Free).",
+        "en": "Get-PSDrive shows all PowerShell drives of the session. These include not only disks like C:, but also drives of other providers: HKCU: and HKLM: (registry), Env: (environment variables), Variable:, Alias:, Function: and Cert:. For file system drives it also shows used and free space (Used, Free)."
+      },
+      "syntax": "Get-PSDrive [[-Name] <String[]>] [-PSProvider <String[]>] [-Scope <String>]",
+      "example": {
+        "code": "Get-PSDrive",
+        "explanation": {
+          "de": "Tabelle mit Name, Used (GB), Free (GB), Provider und Root für alle Laufwerke. Used/Free sind nur bei Dateisystem-Laufwerken gefüllt.",
+          "en": "Table with Name, Used (GB), Free (GB), Provider and Root for all drives. Used/Free are only filled for file system drives."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-PSDrive -PSProvider FileSystem",
+          "explanation": {
+            "de": "Nur Laufwerke des Dateisystems (Festplatten, USB-Sticks, Netzlaufwerke).",
+            "en": "Only file system drives (disks, USB sticks, network drives)."
+          }
+        },
+        {
+          "code": "Get-PSDrive -PSProvider Registry",
+          "explanation": {
+            "de": "Zeigt die Registry-Laufwerke HKCU und HKLM.",
+            "en": "Shows the registry drives HKCU and HKLM."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Name des Laufwerks ohne Doppelpunkt (z. B. C, HKCU).",
+            "en": "Drive name without colon (e.g. C, HKCU)."
+          }
+        },
+        {
+          "name": "-PSProvider",
+          "description": {
+            "de": "Nur Laufwerke eines Providers, z. B. FileSystem oder Registry.",
+            "en": "Only drives of one provider, e.g. FileSystem or Registry."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-PSDrive -Name C:",
+          "right": "Get-PSDrive -Name C",
+          "explanation": {
+            "de": "Der Laufwerksname ist ohne Doppelpunkt: C, HKCU, Env.",
+            "en": "The drive name is without the colon: C, HKCU, Env."
+          }
+        },
+        {
+          "wrong": "(Get-PSDrive -Name C).Free / 1024",
+          "right": "(Get-PSDrive -Name C).Free / 1GB",
+          "explanation": {
+            "de": "Free ist in Bytes. Für Gigabyte teilst du durch 1GB (PowerShell kennt KB, MB, GB, TB).",
+            "en": "Free is in bytes. For gigabytes divide by 1GB (PowerShell knows KB, MB, GB, TB)."
+          }
+        },
+        {
+          "wrong": "Get-PSDrive | Where-Object Free -gt 0 | Format-Table | Sort-Object Free",
+          "right": "Get-PSDrive -PSProvider FileSystem | Sort-Object -Property Free | Format-Table",
+          "explanation": {
+            "de": "Format-Table immer ans Ende der Pipeline.",
+            "en": "Format-Table always at the end of the pipeline."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Liefert PSDriveInfo-Objekte. In der Tabelle sind Used und Free in GB umgerechnet, die Eigenschaften selbst enthalten Bytes. Welche Laufwerke und welche Speicherwerte erscheinen, hängt vom Computer ab.",
+        "en": "Returns PSDriveInfo objects. In the table Used and Free are converted to GB, the properties themselves contain bytes. Which drives and storage values appear depends on the computer."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Zeige nur die Dateisystem-Laufwerke mit Name, Used und Free.",
+            "en": "Show only the file system drives with Name, Used and Free."
+          },
+          "solutions": [
+            {
+              "code": "Get-PSDrive -PSProvider FileSystem | Select-Object -Property Name, Used, Free",
+              "explanation": {
+                "de": "Die Werte in Used/Free sind hier Bytes.",
+                "en": "The values in Used/Free are bytes here."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "j-providers",
+        "j-free-disk-space",
+        "j-drives",
+        "d-select-object"
+      ]
+    },
+    {
+      "id": "j-drives",
+      "title": {
+        "de": "Laufwerke: C:, HKCU:, HKLM:, Variable:, Env:",
+        "en": "Drives: C:, HKCU:, HKLM:, Variable:, Env:"
+      },
+      "keywords": [
+        "C:",
+        "HKCU:",
+        "HKLM:",
+        "Variable:",
+        "Env:",
+        "Set-Location",
+        "cd",
+        "Laufwerk wechseln"
+      ],
+      "definition": {
+        "de": "Alle Provider-Laufwerke benutzt du gleich: Mit Set-Location wechselst du hinein, mit Get-ChildItem listest du den Inhalt. C: ist das Dateisystem, HKCU: und HKLM: sind Teile der Registry, Env: enthält Umgebungsvariablen und Variable: alle PowerShell-Variablen der Sitzung. Der Doppelpunkt gehört zum Laufwerksnamen im Pfad.",
+        "en": "You use all provider drives the same way: Set-Location moves into them, Get-ChildItem lists their contents. C: is the file system, HKCU: and HKLM: are parts of the registry, Env: contains environment variables and Variable: all PowerShell variables of the session. The colon belongs to the drive name in a path."
+      },
+      "syntax": "Set-Location -Path <Laufwerk>:\\\nGet-ChildItem -Path <Laufwerk>:\\<Pfad>",
+      "example": {
+        "code": "Get-ChildItem -Path Env:\nGet-ChildItem -Path Variable:\nGet-ChildItem -Path HKCU:\\Software",
+        "explanation": {
+          "de": "Drei Laufwerke, ein Befehl: Umgebungsvariablen, PowerShell-Variablen und Registry-Schlüssel unter HKCU:\\Software.",
+          "en": "Three drives, one command: environment variables, PowerShell variables and registry keys under HKCU:\\Software."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Set-Location -Path HKCU:\\Software\nGet-ChildItem\nSet-Location -Path C:\\",
+          "explanation": {
+            "de": "In die Registry wechseln, Schlüssel anzeigen, zurück zu C:.",
+            "en": "Move into the registry, show keys, go back to C:."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Set-Location HKCU",
+          "right": "Set-Location -Path HKCU:\\",
+          "explanation": {
+            "de": "Ohne Doppelpunkt sucht PowerShell einen Ordner namens HKCU im aktuellen Verzeichnis.",
+            "en": "Without the colon PowerShell looks for a folder named HKCU in the current directory."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem -Path HKCR:\\",
+          "right": "Get-ChildItem -Path Registry::HKEY_CLASSES_ROOT",
+          "explanation": {
+            "de": "Standardmäßig gibt es nur HKCU: und HKLM:. Andere Zweige erreichst du über den Provider-Pfad Registry::.",
+            "en": "By default only HKCU: and HKLM: exist. Reach other hives via the provider path Registry::."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Nach Set-Location zeigt die Eingabeaufforderung das neue Laufwerk, z. B. 'PS HKCU:\\>'. Mit Set-Location -Path C:\\ kommst du zurück ins Dateisystem. Die Inhalte hängen vom Computer und Benutzer ab.",
+        "en": "After Set-Location the prompt shows the new drive, e.g. 'PS HKCU:\\>'. Set-Location -Path C:\\ takes you back to the file system. Contents depend on computer and user."
+      },
+      "related": [
+        "j-get-psdrive",
+        "j-registry-provider",
+        "j-environment-provider",
+        "j-variable-provider",
+        "f-get-childitem"
+      ]
+    },
+    {
+      "id": "j-filesystem-provider",
+      "title": {
+        "de": "FileSystem-Provider",
+        "en": "FileSystem provider"
+      },
+      "keywords": [
+        "FileSystem",
+        "Dateisystem",
+        "Dateien",
+        "Ordner",
+        "PSIsContainer",
+        "Get-ChildItem"
+      ],
+      "definition": {
+        "de": "Der FileSystem-Provider stellt Laufwerke wie C:, D: oder Netzlaufwerke bereit. Get-ChildItem liefert dort FileInfo-Objekte (Dateien) und DirectoryInfo-Objekte (Ordner). Zusätzlich hängt der Provider Eigenschaften wie PSPath, PSParentPath und PSIsContainer an jedes Objekt.",
+        "en": "The FileSystem provider supplies drives like C:, D: or network drives. Get-ChildItem returns FileInfo objects (files) and DirectoryInfo objects (folders) there. The provider also adds properties like PSPath, PSParentPath and PSIsContainer to every object."
+      },
+      "syntax": "Get-ChildItem -Path <Laufwerk>:\\<Pfad> [-File] [-Directory] [-Recurse]",
+      "example": {
+        "code": "Get-ChildItem -Path C:\\Windows -File | Select-Object -First 5 -Property Name, Length, PSIsContainer",
+        "explanation": {
+          "de": "Die ersten fünf Dateien in C:\\Windows mit Größe. PSIsContainer ist bei Dateien False, bei Ordnern True.",
+          "en": "The first five files in C:\\Windows with size. PSIsContainer is False for files, True for folders."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ChildItem -Path C:\\Windows | Where-Object Length -gt 0",
+          "right": "Get-ChildItem -Path C:\\Windows -File | Where-Object -Property Length -GT -Value 0",
+          "explanation": {
+            "de": "Ordner haben keine Length. Mit -File bekommst du nur Dateien.",
+            "en": "Folders have no Length. With -File you get only files."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem -Path C:\\Windows -Recurse",
+          "right": "Get-ChildItem -Path C:\\Windows\\Logs -File",
+          "explanation": {
+            "de": "C:\\Windows komplett rekursiv zu durchsuchen dauert lange und erzeugt viele 'Access denied'-Fehler.",
+            "en": "Searching all of C:\\Windows recursively takes long and produces many 'Access denied' errors."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Dateien und Ordner erscheinen gemeinsam, mit Spalten Mode, LastWriteTime, Length und Name. Der Inhalt hängt vom Computer ab.",
+        "en": "Files and folders appear together with columns Mode, LastWriteTime, Length and Name. Contents depend on the computer."
+      },
+      "related": [
+        "f-get-childitem",
+        "j-provider-paths",
+        "j-providers"
+      ]
+    },
+    {
+      "id": "j-registry-provider",
+      "title": {
+        "de": "Registry-Provider",
+        "en": "Registry provider"
+      },
+      "keywords": [
+        "Registry",
+        "HKCU",
+        "HKLM",
+        "Schlüssel",
+        "key",
+        "Wert",
+        "value",
+        "Get-ItemProperty"
+      ],
+      "definition": {
+        "de": "Der Registry-Provider macht die Windows-Registry als Laufwerke HKCU: (HKEY_CURRENT_USER) und HKLM: (HKEY_LOCAL_MACHINE) zugänglich. Schlüssel (Keys) verhalten sich wie Ordner; die Werte (Values) in einem Schlüssel sind aber keine Unterelemente, sondern Eigenschaften – du liest sie mit Get-ItemProperty, nicht mit Get-ChildItem.",
+        "en": "The Registry provider makes the Windows registry accessible as the drives HKCU: (HKEY_CURRENT_USER) and HKLM: (HKEY_LOCAL_MACHINE). Keys behave like folders; the values inside a key are not child items but properties – you read them with Get-ItemProperty, not with Get-ChildItem."
+      },
+      "syntax": "Get-ChildItem -Path HKCU:\\<Schlüssel>       # Unterschlüssel\nGet-ItemProperty -Path HKCU:\\<Schlüssel>    # Werte",
+      "example": {
+        "code": "Get-ChildItem -Path HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer | Select-Object -First 5\nGet-ItemProperty -Path HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "explanation": {
+          "de": "Die erste Zeile listet Unterschlüssel (wie Ordner), die zweite zeigt die Werte des Schlüssels Advanced (z. B. HideFileExt). Beides liest nur.",
+          "en": "The first line lists subkeys (like folders), the second shows the values of the Advanced key (e.g. HideFileExt). Both only read."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ChildItem -Path HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "right": "Get-ItemProperty -Path HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "explanation": {
+            "de": "Get-ChildItem zeigt nur Unterschlüssel – nicht die Werte. Werte liest du mit Get-ItemProperty.",
+            "en": "Get-ChildItem shows only subkeys – not the values. Read values with Get-ItemProperty."
+          }
+        },
+        {
+          "wrong": "Get-Content -Path HKCU:\\Software",
+          "right": "Get-ItemProperty -Path HKCU:\\Software",
+          "explanation": {
+            "de": "Get-Content funktioniert in der Registry nicht.",
+            "en": "Get-Content doesn't work in the registry."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Get-ItemProperty gibt ein Objekt mit allen Werten als Eigenschaften zurück, plus PSPath, PSParentPath, PSChildName, PSDrive, PSProvider. Welche Werte vorhanden sind, hängt vom Computer ab.",
+        "en": "Get-ItemProperty returns an object with all values as properties, plus PSPath, PSParentPath, PSChildName, PSDrive, PSProvider. Which values exist depends on the computer."
+      },
+      "schoolNote": {
+        "de": "Ausführlich zur Registry: Abschnitt M. Lesen ist ungefährlich, Schreiben nur mit Absicht und -WhatIf zuerst.",
+        "en": "More on the registry: section M. Reading is harmless, writing only deliberately and with -WhatIf first."
+      },
+      "related": [
+        "m-get-itemproperty",
+        "m-registry-paths",
+        "j-drives"
+      ]
+    },
+    {
+      "id": "j-variable-provider",
+      "title": {
+        "de": "Variable-Provider (Variable:)",
+        "en": "Variable provider (Variable:)"
+      },
+      "keywords": [
+        "Variable:",
+        "Get-ChildItem Variable:",
+        "Get-Variable",
+        "Variablen anzeigen",
+        "Test-Path Variable:"
+      ],
+      "definition": {
+        "de": "Der Variable-Provider zeigt alle PowerShell-Variablen der aktuellen Sitzung als Laufwerk Variable:. Damit kannst du Variablen auflisten oder prüfen, ob eine Variable existiert (Test-Path -Path Variable:\\Name). Get-Variable macht etwas Ähnliches.",
+        "en": "The Variable provider shows all PowerShell variables of the current session as the drive Variable:. That way you can list variables or check whether a variable exists (Test-Path -Path Variable:\\Name). Get-Variable does something similar."
+      },
+      "syntax": "Get-ChildItem -Path Variable:\nTest-Path -Path Variable:\\<Name>",
+      "example": {
+        "code": "$meinWert = 42\nTest-Path -Path Variable:\\meinWert\nGet-Item -Path Variable:\\meinWert",
+        "explanation": {
+          "de": "Test-Path gibt True aus, weil die Variable existiert. Get-Item zeigt Name und Wert.",
+          "en": "Test-Path outputs True because the variable exists. Get-Item shows name and value."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Test-Path -Path Variable:\\$meinWert",
+          "right": "Test-Path -Path Variable:\\meinWert",
+          "explanation": {
+            "de": "Im Pfad steht der Name ohne $. Mit $ würde der Wert eingesetzt.",
+            "en": "In the path the name is written without $. With $ the value would be inserted."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem -Path Variable",
+          "right": "Get-ChildItem -Path Variable:",
+          "explanation": {
+            "de": "Ohne Doppelpunkt sucht PowerShell einen Ordner 'Variable'.",
+            "en": "Without the colon PowerShell looks for a folder 'Variable'."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Get-ChildItem Variable: listet viele Variablen, auch automatische wie $PSVersionTable, $HOME oder $Error. Die Anzahl hängt von der Sitzung ab.",
+        "en": "Get-ChildItem Variable: lists many variables, including automatic ones like $PSVersionTable, $HOME or $Error. The number depends on the session."
+      },
+      "related": [
+        "b-variables",
+        "j-drives",
+        "f-test-path"
+      ]
+    },
+    {
+      "id": "j-environment-provider",
+      "title": {
+        "de": "Environment-Provider (Env:)",
+        "en": "Environment provider (Env:)"
+      },
+      "keywords": [
+        "Env:",
+        "Umgebungsvariable",
+        "environment variable",
+        "Get-ChildItem Env:",
+        "Path",
+        "TEMP"
+      ],
+      "definition": {
+        "de": "Der Environment-Provider stellt die Umgebungsvariablen von Windows als Laufwerk Env: bereit. Umgebungsvariablen sind Einstellungen wie USERNAME, COMPUTERNAME, TEMP oder Path, die Programme gemeinsam nutzen. Mit Get-ChildItem -Path Env: listest du alle auf, mit $env:NAME liest du einen Wert direkt.",
+        "en": "The Environment provider supplies Windows environment variables as the drive Env:. Environment variables are settings like USERNAME, COMPUTERNAME, TEMP or Path that programs share. Get-ChildItem -Path Env: lists them all, $env:NAME reads a value directly."
+      },
+      "syntax": "Get-ChildItem -Path Env:\nGet-Item -Path Env:\\<Name>\n$env:<Name>",
+      "example": {
+        "code": "Get-ChildItem -Path Env: | Sort-Object -Property Name",
+        "explanation": {
+          "de": "Alle Umgebungsvariablen alphabetisch mit Name und Value. Die Werte hängen von Computer und Benutzer ab.",
+          "en": "All environment variables alphabetically with Name and Value. The values depend on computer and user."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ChildItem -Path Env:\\USERNAME | Select-Object -Property Value",
+          "right": "$env:USERNAME",
+          "explanation": {
+            "de": "Das geht, ist aber umständlich. $env:USERNAME liefert direkt den Text.",
+            "en": "That works but is cumbersome. $env:USERNAME returns the text directly."
+          }
+        },
+        {
+          "wrong": "$env:Path = 'C:\\Tools'",
+          "right": "$env:Path = $env:Path + ';C:\\Tools'",
+          "explanation": {
+            "de": "Die Zuweisung ersetzt den ganzen Suchpfad – viele Befehle werden dann nicht mehr gefunden. Hänge lieber an (gilt nur für diese Sitzung).",
+            "en": "The assignment replaces the whole search path – many commands won't be found anymore. Append instead (only for this session)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Tabelle mit Name und Value. Änderungen über Env: oder $env: gelten nur für die aktuelle PowerShell-Sitzung und verschwinden beim Schließen.",
+        "en": "Table with Name and Value. Changes via Env: or $env: only apply to the current PowerShell session and vanish when it's closed."
+      },
+      "related": [
+        "j-env-variables",
+        "j-drives",
+        "j-providers"
+      ]
+    },
+    {
+      "id": "j-env-variables",
+      "title": {
+        "de": "Umgebungsvariablen mit $env: lesen",
+        "en": "Reading environment variables with $env:"
+      },
+      "keywords": [
+        "$env:USERNAME",
+        "$env:COMPUTERNAME",
+        "$env:TEMP",
+        "$env:USERPROFILE",
+        "$env:Path",
+        "Umgebungsvariable"
+      ],
+      "definition": {
+        "de": "Mit $env:NAME liest du eine Umgebungsvariable wie eine normale Variable. Häufig gebraucht: $env:USERNAME (Benutzername), $env:COMPUTERNAME (Computername), $env:TEMP (Temp-Ordner), $env:USERPROFILE (Benutzerordner), $env:windir (Windows-Ordner) und $env:Path (Suchpfade). Groß-/Kleinschreibung ist unter Windows egal.",
+        "en": "With $env:NAME you read an environment variable like a normal variable. Commonly used: $env:USERNAME (user name), $env:COMPUTERNAME (computer name), $env:TEMP (temp folder), $env:USERPROFILE (user folder), $env:windir (Windows folder) and $env:Path (search paths). Case doesn't matter on Windows."
+      },
+      "syntax": "$env:<Name>",
+      "example": {
+        "code": "Write-Output \"Benutzer: $env:USERNAME\"\nWrite-Output \"Computer: $env:COMPUTERNAME\"\nWrite-Output \"Temp-Ordner: $env:TEMP\"",
+        "explanation": {
+          "de": "Gibt Benutzername, Computername und Temp-Ordner aus – die Werte hängen von deinem Computer ab.",
+          "en": "Outputs user name, computer name and temp folder – the values depend on your computer."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$paths = $env:Path -split ';'\n$paths",
+          "explanation": {
+            "de": "Zerlegt den Suchpfad in einzelne Ordner, einer pro Zeile.",
+            "en": "Splits the search path into single folders, one per line."
+          }
+        },
+        {
+          "code": "$folder = Join-Path -Path $env:TEMP -ChildPath 'Uebung'\n$folder",
+          "explanation": {
+            "de": "Baut einen Pfad im Temp-Ordner – unabhängig vom Benutzernamen.",
+            "en": "Builds a path in the temp folder – independent of the user name."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "$USERNAME",
+          "right": "$env:USERNAME",
+          "explanation": {
+            "de": "$USERNAME ist eine (meist leere) PowerShell-Variable. Umgebungsvariablen brauchen das Präfix env:.",
+            "en": "$USERNAME is a (usually empty) PowerShell variable. Environment variables need the env: prefix."
+          }
+        },
+        {
+          "wrong": "%USERNAME%",
+          "right": "$env:USERNAME",
+          "explanation": {
+            "de": "%NAME% ist die Schreibweise der alten Eingabeaufforderung (cmd), nicht von PowerShell.",
+            "en": "%NAME% is the notation of the old command prompt (cmd), not of PowerShell."
+          }
+        },
+        {
+          "wrong": "$env:Path.Split(';')",
+          "right": "$env:Path -split ';'",
+          "explanation": {
+            "de": "Beides funktioniert – -split ist aber typischer PowerShell-Stil.",
+            "en": "Both work – but -split is more typical PowerShell style."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "$env:-Variablen sind immer Text (String). Eine nicht vorhandene Umgebungsvariable liefert $null, ohne Fehlermeldung.",
+        "en": "$env: variables are always text (string). A missing environment variable returns $null without an error."
+      },
+      "schoolNote": {
+        "de": "Nutze $env:TEMP oder $env:USERPROFILE statt fester Pfade wie C:\\Users\\Max – dann läuft dein Skript auf jedem Rechner.",
+        "en": "Use $env:TEMP or $env:USERPROFILE instead of fixed paths like C:\\Users\\Max – then your script runs on every computer."
+      },
+      "related": [
+        "j-environment-provider",
+        "b-variables",
+        "f-join-path"
+      ]
+    },
+    {
+      "id": "j-free-disk-space",
+      "title": {
+        "de": "Freien Speicherplatz auslesen",
+        "en": "Reading free disk space"
+      },
+      "keywords": [
+        "freier Speicher",
+        "free space",
+        "Used",
+        "Free",
+        "1GB",
+        "Festplatte",
+        "Speicherplatz",
+        "Get-PSDrive C"
+      ],
+      "definition": {
+        "de": "Mit Get-PSDrive C bekommst du das Laufwerk C: als Objekt. Seine Eigenschaften Used und Free enthalten belegte und freie Bytes. Teilst du durch 1GB, erhältst du Gigabyte; mit [Math]::Round(..., 2) rundest du auf zwei Nachkommastellen. Für eine ganze Übersicht eignet sich auch Get-CimInstance Win32_LogicalDisk.",
+        "en": "With Get-PSDrive C you get drive C: as an object. Its Used and Free properties contain used and free bytes. Divide by 1GB to get gigabytes; round to two decimals with [Math]::Round(..., 2). For a full overview Get-CimInstance Win32_LogicalDisk is also suitable."
+      },
+      "syntax": "Get-PSDrive -Name C | Select-Object -Property Used, Free\n(Get-PSDrive -Name C).Free / 1GB",
+      "example": {
+        "code": "$drive = Get-PSDrive -Name C\n$freeGB = [Math]::Round($drive.Free / 1GB, 2)\n$usedGB = [Math]::Round($drive.Used / 1GB, 2)\nWrite-Output \"C: belegt $usedGB GB, frei $freeGB GB\"",
+        "explanation": {
+          "de": "Liest das Laufwerk C:, rechnet Bytes in GB um und gibt beide Werte aus. Die Zahlen hängen von deinem Computer ab.",
+          "en": "Reads drive C:, converts bytes to GB and outputs both values. The numbers depend on your computer."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "(Get-PSDrive -Name C).Free / 1000000000",
+          "right": "(Get-PSDrive -Name C).Free / 1GB",
+          "explanation": {
+            "de": "1GB in PowerShell sind 1073741824 Bytes (1024³). Nutze die eingebauten Einheiten KB, MB, GB.",
+            "en": "1GB in PowerShell is 1073741824 bytes (1024³). Use the built-in units KB, MB, GB."
+          }
+        },
+        {
+          "wrong": "Get-PSDrive -Name C | Select-Object -Property Free / 1GB",
+          "right": "Get-PSDrive -Name C | Select-Object -Property Name, @{Name = 'FreeGB'; Expression = { [Math]::Round($_.Free / 1GB, 2) }}",
+          "explanation": {
+            "de": "Rechnungen in Select-Object brauchen eine berechnete Eigenschaft (Hashtable mit Name und Expression).",
+            "en": "Calculations in Select-Object need a calculated property (hashtable with Name and Expression)."
+          }
+        },
+        {
+          "wrong": "(Get-PSDrive -Name HKCU).Free",
+          "right": "(Get-PSDrive -Name C).Free",
+          "explanation": {
+            "de": "Used und Free gibt es nur bei Dateisystem-Laufwerken; bei Registry-Laufwerken sind sie leer.",
+            "en": "Used and Free only exist for file system drives; for registry drives they are empty."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Textzeile mit belegtem und freiem Speicher in GB, z. B. 'C: belegt 123.45 GB, frei 67.89 GB' – die echten Werte sind auf jedem Computer anders. In Text mit \"...\" setzt PowerShell Kommazahlen immer mit Punkt ein, auch auf deutschem Windows.",
+        "en": "A text line with used and free space in GB, e.g. 'C: belegt 123.45 GB, frei 67.89 GB' – real values differ on every computer. Inside \"...\" strings PowerShell always inserts decimals with a dot, even on German Windows."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Gib eine Warnung aus, wenn auf C: weniger als 10 GB frei sind.",
+            "en": "Output a warning if less than 10 GB are free on C:."
+          },
+          "solutions": [
+            {
+              "code": "$drive = Get-PSDrive -Name C\n$freeGB = $drive.Free / 1GB\nif ($freeGB -lt 10) {\n    Write-Warning 'Weniger als 10 GB frei!'\n}\nelse {\n    Write-Output 'Genug Speicher frei.'\n}",
+              "explanation": {
+                "de": "Vergleich mit Einheit: Free in GB umrechnen, dann mit 10 vergleichen.",
+                "en": "Compare with unit: convert Free to GB, then compare with 10."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "j-get-psdrive",
+        "j-win32-logicaldisk",
+        "i-methods",
+        "d-select-object"
+      ]
+    },
+    {
+      "id": "j-win32-logicaldisk",
+      "title": {
+        "de": "Laufwerke mit Win32_LogicalDisk",
+        "en": "Drives with Win32_LogicalDisk"
+      },
+      "keywords": [
+        "Win32_LogicalDisk",
+        "Get-CimInstance",
+        "FreeSpace",
+        "Size",
+        "DeviceID",
+        "DriveType"
+      ],
+      "definition": {
+        "de": "Die CIM-Klasse Win32_LogicalDisk beschreibt alle logischen Laufwerke. Wichtige Eigenschaften: DeviceID ('C:'), Size (Gesamtgröße in Bytes), FreeSpace (freie Bytes), VolumeName, FileSystem und DriveType (3 = lokale Festplatte, 2 = Wechseldatenträger, 4 = Netzlaufwerk, 5 = CD/DVD).",
+        "en": "The CIM class Win32_LogicalDisk describes all logical drives. Important properties: DeviceID ('C:'), Size (total size in bytes), FreeSpace (free bytes), VolumeName, FileSystem and DriveType (3 = local disk, 2 = removable, 4 = network drive, 5 = CD/DVD)."
+      },
+      "syntax": "Get-CimInstance -ClassName Win32_LogicalDisk [-Filter \"DriveType=3\"]",
+      "example": {
+        "code": "Get-CimInstance -ClassName Win32_LogicalDisk -Filter 'DriveType=3' | Select-Object -Property DeviceID, VolumeName, @{Name = 'SizeGB'; Expression = { [Math]::Round($_.Size / 1GB, 1) }}, @{Name = 'FreeGB'; Expression = { [Math]::Round($_.FreeSpace / 1GB, 1) }}",
+        "explanation": {
+          "de": "Zeigt alle lokalen Festplatten mit Größe und freiem Platz in GB. Die Werte hängen vom Computer ab.",
+          "en": "Shows all local disks with size and free space in GB. The values depend on the computer."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$disk = Get-CimInstance -ClassName Win32_LogicalDisk -Filter \"DeviceID='C:'\"\n$percentFree = [Math]::Round($disk.FreeSpace / $disk.Size * 100, 1)\nWrite-Output \"Auf C: sind $percentFree % frei.\"",
+          "explanation": {
+            "de": "Berechnet den freien Anteil in Prozent.",
+            "en": "Calculates the free share in percent."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-CimInstance -ClassName Win32_LogicalDisk | Select-Object -Property Free",
+          "right": "Get-CimInstance -ClassName Win32_LogicalDisk | Select-Object -Property DeviceID, FreeSpace",
+          "explanation": {
+            "de": "Bei Win32_LogicalDisk heißt die Eigenschaft FreeSpace (nicht Free wie bei Get-PSDrive).",
+            "en": "With Win32_LogicalDisk the property is called FreeSpace (not Free as with Get-PSDrive)."
+          }
+        },
+        {
+          "wrong": "Get-CimInstance -ClassName Win32_LogicalDisk -Filter 'DeviceID=C:'",
+          "right": "Get-CimInstance -ClassName Win32_LogicalDisk -Filter \"DeviceID='C:'\"",
+          "explanation": {
+            "de": "Im Filter müssen Textwerte in einfachen Anführungszeichen stehen.",
+            "en": "In the filter text values must be in single quotes."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ein Objekt pro Laufwerk. FreeSpace und Size sind Bytes (UInt64). Bei leeren CD-Laufwerken sind sie leer.",
+        "en": "One object per drive. FreeSpace and Size are bytes (UInt64). For empty CD drives they are empty."
+      },
+      "related": [
+        "j-free-disk-space",
+        "n-get-ciminstance",
+        "d-select-object"
+      ]
+    },
+    {
+      "id": "j-provider-paths",
+      "title": {
+        "de": "Provider-Pfade verstehen",
+        "en": "Understanding provider paths"
+      },
+      "keywords": [
+        "PSPath",
+        "Provider-Pfad",
+        "provider path",
+        "Microsoft.PowerShell.Core\\FileSystem::",
+        "Registry::",
+        "Convert-Path",
+        "Resolve-Path"
+      ],
+      "definition": {
+        "de": "Jedes Element hat neben dem normalen Pfad auch einen vollständigen Provider-Pfad (Eigenschaft PSPath), z. B. Microsoft.PowerShell.Core\\FileSystem::C:\\Windows. Er sagt eindeutig, welcher Provider zuständig ist. Du kannst auch selbst Provider-Pfade wie Registry::HKEY_CURRENT_USER\\Software verwenden – dann brauchst du kein Laufwerk. Convert-Path wandelt einen PowerShell-Pfad in einen normalen Windows-Pfad um.",
+        "en": "Besides the normal path, every item also has a full provider path (PSPath property), e.g. Microsoft.PowerShell.Core\\FileSystem::C:\\Windows. It clearly states which provider is responsible. You can also use provider paths like Registry::HKEY_CURRENT_USER\\Software yourself – then you don't need a drive. Convert-Path turns a PowerShell path into a normal Windows path."
+      },
+      "syntax": "<Modul>\\<Provider>::<Pfad>\n<Provider>::<Pfad>",
+      "example": {
+        "code": "$item = Get-Item -Path C:\\Windows\n$item.PSPath\nGet-ChildItem -Path 'Registry::HKEY_CURRENT_USER\\Software' | Select-Object -First 3",
+        "explanation": {
+          "de": "Die erste Ausgabe ist 'Microsoft.PowerShell.Core\\FileSystem::C:\\Windows'. Danach werden drei Registry-Schlüssel über den Provider-Pfad gelesen.",
+          "en": "The first output is 'Microsoft.PowerShell.Core\\FileSystem::C:\\Windows'. Then three registry keys are read via the provider path."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Set-Location -Path $env:TEMP\nConvert-Path -Path .",
+          "explanation": {
+            "de": "Gibt den aktuellen Ordner als normalen Windows-Pfad aus.",
+            "en": "Outputs the current folder as a normal Windows path."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "[System.IO.File]::Exists($item.PSPath)",
+          "right": "Test-Path -Path $item.PSPath",
+          "explanation": {
+            "de": ".NET-Methoden verstehen keine Provider-Pfade. Nutze PowerShell-Cmdlets oder FullName.",
+            "en": ".NET methods don't understand provider paths. Use PowerShell cmdlets or FullName."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem -Path HKEY_CURRENT_USER\\Software",
+          "right": "Get-ChildItem -Path 'Registry::HKEY_CURRENT_USER\\Software'",
+          "explanation": {
+            "de": "Ohne 'Registry::' wird der Pfad im Dateisystem gesucht.",
+            "en": "Without 'Registry::' the path is searched in the file system."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "PSPath ist ein Text. Provider-Pfade funktionieren mit allen *-Item-Cmdlets. Convert-Path liefert für Dateisystem-Pfade den reinen Windows-Pfad.",
+        "en": "PSPath is a text. Provider paths work with all *-Item cmdlets. Convert-Path returns the plain Windows path for file system paths."
+      },
+      "related": [
+        "j-providers",
+        "j-registry-provider",
+        "f-test-path"
+      ]
+    }
+  ]
+}

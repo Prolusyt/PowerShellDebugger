@@ -1,0 +1,1543 @@
+{
+  "schemaVersion": 1,
+  "id": "H",
+  "order": 8,
+  "title": {
+    "de": "Windows-Dienste",
+    "en": "Windows services"
+  },
+  "topics": [
+    {
+      "id": "h-what-is-service",
+      "title": {
+        "de": "Was ist ein Dienst?",
+        "en": "What is a service?"
+      },
+      "keywords": [
+        "Dienst",
+        "Service",
+        "Windows-Dienst",
+        "Hintergrundprogramm",
+        "services.msc",
+        "Service Control Manager"
+      ],
+      "definition": {
+        "de": "Ein Dienst (englisch: Service) ist ein Programm, das unter Windows im Hintergrund läuft – meistens ohne Fenster und oft schon, bevor sich überhaupt jemand anmeldet. Dienste erledigen Aufgaben für das ganze System, zum Beispiel die Druckwarteschlange (Spooler), Windows Update oder die Zeitsynchronisation. Gesteuert werden sie vom Dienststeuerungs-Manager (Service Control Manager). In PowerShell bekommst du jeden Dienst als Objekt vom Typ ServiceController.",
+        "en": "A service is a program that runs in the background on Windows – usually without a window and often before anyone has signed in. Services do work for the whole system, e.g. the Print Spooler, Windows Update or time synchronization. They are controlled by the Service Control Manager. In PowerShell every service is an object of type ServiceController."
+      },
+      "syntax": "Get-Service\nservices.msc        # grafische Dienstverwaltung / graphical services console",
+      "example": {
+        "code": "Get-Service -Name Spooler",
+        "explanation": {
+          "de": "Zeigt den Dienst 'Spooler' (Druckwarteschlange) mit Status, Name und Anzeigename. Der Befehl liest nur – er verändert nichts.",
+          "en": "Shows the 'Spooler' service (Print Spooler) with status, name and display name. The command only reads – it changes nothing."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-Service | Select-Object -First 5",
+          "explanation": {
+            "de": "Zeigt nur die ersten fünf Dienste der Liste.",
+            "en": "Shows only the first five services of the list."
+          }
+        },
+        {
+          "code": "$services = Get-Service\n$services.Count",
+          "explanation": {
+            "de": "Speichert alle Dienste in einer Variablen und zählt sie.",
+            "en": "Stores all services in a variable and counts them."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Process -Name Spooler",
+          "right": "Get-Service -Name Spooler",
+          "explanation": {
+            "de": "Dienste und Prozesse sind verschiedene Dinge. Der Prozess hinter dem Spooler-Dienst heißt spoolsv – nach Diensten suchst du mit Get-Service.",
+            "en": "Services and processes are different things. The process behind the Spooler service is called spoolsv – you look for services with Get-Service."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Ein Dienst ist kein Fenster-Programm: Wenn ein Dienst läuft, siehst du meistens nichts auf dem Bildschirm. Ob er läuft, erkennst du an der Eigenschaft Status.",
+            "en": "A service is not a window program: when a service runs, you usually see nothing on screen. You can tell whether it runs by its Status property."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Get-Service ohne Parameter liefert eine Tabelle mit den Spalten Status, Name und DisplayName für alle Dienste – je nach Computer sind das meist mehrere Hundert. Welche Dienste es gibt und welche laufen, hängt vom Computer ab.",
+        "en": "Get-Service without parameters returns a table with the columns Status, Name and DisplayName for all services – usually several hundred, depending on the computer. Which services exist and which are running depends on the computer."
+      },
+      "schoolNote": {
+        "de": "Merke: Ein Dienst ist ein Objekt mit Eigenschaften (Name, Status, StartType …). Du arbeitest mit diesen Eigenschaften in der Pipeline – nicht mit Text. Die App startet oder stoppt den Druckwarteschlangen-Dienst (Spooler) niemals automatisch – alle ändernden Beispiele hier verwenden -WhatIf und zeigen nur, was passieren würde.",
+        "en": "Remember: a service is an object with properties (Name, Status, StartType …). You work with these properties in the pipeline – not with text. The app never starts or stops the Print Spooler service (Spooler) automatically – all modifying examples here use -WhatIf and only show what would happen."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Zähle, wie viele Dienste es auf deinem Computer gibt.",
+            "en": "Count how many services exist on your computer."
+          },
+          "solutions": [
+            {
+              "code": "$allServices = Get-Service\n$count = $allServices.Count\nWrite-Output \"Anzahl Dienste: $count\"",
+              "explanation": {
+                "de": "Die Anzahl hängt von deinem Computer ab.",
+                "en": "The number depends on your computer."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "h-process-vs-service",
+        "h-get-service",
+        "h-services-vs-daemons",
+        "g-get-process"
+      ]
+    },
+    {
+      "id": "h-process-vs-service",
+      "title": {
+        "de": "Prozess oder Dienst?",
+        "en": "Process vs. service"
+      },
+      "keywords": [
+        "Prozess",
+        "Dienst",
+        "Process",
+        "Service",
+        "spoolsv",
+        "Unterschied",
+        "difference"
+      ],
+      "definition": {
+        "de": "Ein Prozess ist ein laufendes Programm im Arbeitsspeicher (z. B. notepad oder spoolsv) mit einer Prozess-ID. Ein Dienst ist eine von Windows verwaltete Konfiguration: Name, Starttyp, Abhängigkeiten und ein Programm, das gestartet wird. Läuft ein Dienst, gibt es dazu mindestens einen Prozess. Mehrere Dienste können sich auch einen Prozess teilen (z. B. svchost). Prozesse siehst du mit Get-Process, Dienste mit Get-Service.",
+        "en": "A process is a running program in memory (e.g. notepad or spoolsv) with a process ID. A service is a configuration managed by Windows: name, startup type, dependencies and a program to start. When a service runs, there is at least one process for it. Several services can also share one process (e.g. svchost). Processes are shown by Get-Process, services by Get-Service."
+      },
+      "syntax": "Get-Process [-Name <String[]>]\nGet-Service [-Name <String[]>]",
+      "example": {
+        "code": "Get-Service -Name Spooler\nGet-Process -Name spoolsv",
+        "explanation": {
+          "de": "Die erste Zeile zeigt den Dienst Spooler (Status, Name, Anzeigename). Die zweite zeigt den Prozess spoolsv mit Speicher- und CPU-Werten – aber nur, wenn der Dienst gerade läuft.",
+          "en": "The first line shows the Spooler service (status, name, display name). The second shows the spoolsv process with memory and CPU values – but only if the service is currently running."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-CimInstance -ClassName Win32_Service -Filter \"Name='Spooler'\" | Select-Object -Property Name, State, ProcessId",
+          "explanation": {
+            "de": "Zeigt, welche Prozess-ID zum Dienst gehört (0, wenn er gestoppt ist).",
+            "en": "Shows which process ID belongs to the service (0 if it is stopped)."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Stop-Process -Name spoolsv",
+          "right": "Stop-Service -Name Spooler -WhatIf",
+          "explanation": {
+            "de": "Einen Dienst beendest du nicht, indem du seinen Prozess abschießt. Nutze die Dienst-Cmdlets – und zum Üben immer mit -WhatIf.",
+            "en": "You don't stop a service by killing its process. Use the service cmdlets – and always with -WhatIf when practicing."
+          }
+        },
+        {
+          "wrong": "Get-Service | Sort-Object CPU",
+          "right": "Get-Process | Sort-Object -Property CPU -Descending",
+          "explanation": {
+            "de": "Dienst-Objekte haben keine Eigenschaft CPU. CPU-Zeit und Speicher gehören zu Prozessen.",
+            "en": "Service objects have no CPU property. CPU time and memory belong to processes."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Get-Service liefert ServiceController-Objekte (Status, Name, DisplayName). Get-Process liefert Process-Objekte (Handles, CPU, Id, ProcessName …). Ist der Dienst gestoppt, meldet Get-Process -Name spoolsv einen Fehler, weil es keinen passenden Prozess gibt.",
+        "en": "Get-Service returns ServiceController objects (Status, Name, DisplayName). Get-Process returns Process objects (Handles, CPU, Id, ProcessName …). If the service is stopped, Get-Process -Name spoolsv reports an error because there is no matching process."
+      },
+      "schoolNote": {
+        "de": "Im Unterricht: Prozess = laufendes Programm, Dienst = verwaltete Hintergrundaufgabe. Nutze für jedes die passenden Cmdlets.",
+        "en": "In class: process = running program, service = managed background task. Use the matching cmdlets for each."
+      },
+      "related": [
+        "h-what-is-service",
+        "g-get-process",
+        "h-get-service",
+        "n-get-ciminstance"
+      ]
+    },
+    {
+      "id": "h-services-vs-daemons",
+      "title": {
+        "de": "Windows-Dienste und Linux-Daemons",
+        "en": "Windows services vs. Linux daemons"
+      },
+      "keywords": [
+        "Daemon",
+        "systemd",
+        "systemctl",
+        "Linux",
+        "Dienst",
+        "Vergleich"
+      ],
+      "definition": {
+        "de": "Unter Linux heißen Hintergrundprogramme Daemons. Sie werden meist von systemd verwaltet und mit systemctl gesteuert (systemctl status, start, stop, enable). Unter Windows übernimmt der Dienststeuerungs-Manager diese Aufgabe, und du nutzt in PowerShell Get-Service, Start-Service, Stop-Service und Set-Service. Das Prinzip ist gleich: Hintergrundprogramme mit Starttyp und Abhängigkeiten. Die Dienst-Cmdlets gibt es nur unter Windows.",
+        "en": "On Linux, background programs are called daemons. They are usually managed by systemd and controlled with systemctl (systemctl status, start, stop, enable). On Windows the Service Control Manager does this job, and in PowerShell you use Get-Service, Start-Service, Stop-Service and Set-Service. The idea is the same: background programs with a startup type and dependencies. The service cmdlets exist only on Windows."
+      },
+      "syntax": "# Linux (bash):   systemctl status cups\n# Windows:        Get-Service -Name Spooler",
+      "example": {
+        "code": "Get-Service -Name Spooler | Select-Object -Property Name, Status, StartType",
+        "explanation": {
+          "de": "Entspricht ungefähr 'systemctl status cups' unter Linux: Du siehst, ob der Druckdienst läuft und ob er automatisch startet.",
+          "en": "Roughly equivalent to 'systemctl status cups' on Linux: you see whether the print service is running and whether it starts automatically."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "systemctl status Spooler",
+          "right": "Get-Service -Name Spooler",
+          "explanation": {
+            "de": "systemctl gibt es unter Windows nicht. In PowerShell nutzt du die *-Service-Cmdlets.",
+            "en": "systemctl does not exist on Windows. In PowerShell you use the *-Service cmdlets."
+          }
+        },
+        {
+          "wrong": "systemctl enable Spooler",
+          "right": "Set-Service -Name Spooler -StartupType Automatic -WhatIf",
+          "explanation": {
+            "de": "'enable' entspricht unter Windows dem Starttyp Automatic. Ändern geht nur mit Admin-Rechten – zum Üben mit -WhatIf.",
+            "en": "'enable' corresponds to the startup type Automatic on Windows. Changing it needs admin rights – practice with -WhatIf."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Vergleichstabelle im Kopf: status ≈ Get-Service, start ≈ Start-Service, stop ≈ Stop-Service, restart ≈ Restart-Service, enable/disable ≈ Set-Service -StartupType Automatic/Disabled. Die Ausgabe in PowerShell sind Objekte statt Text.",
+        "en": "Mental mapping: status ≈ Get-Service, start ≈ Start-Service, stop ≈ Stop-Service, restart ≈ Restart-Service, enable/disable ≈ Set-Service -StartupType Automatic/Disabled. PowerShell outputs objects instead of text."
+      },
+      "schoolNote": {
+        "de": "Unter PowerShell 7 auf Linux gibt es Get-Service nicht – dort bleibt systemctl das Werkzeug.",
+        "en": "In PowerShell 7 on Linux, Get-Service does not exist – systemctl stays the tool there."
+      },
+      "related": [
+        "h-what-is-service",
+        "h-get-service",
+        "h-starttype"
+      ]
+    },
+    {
+      "id": "h-get-service",
+      "title": {
+        "de": "Get-Service",
+        "en": "Get-Service"
+      },
+      "keywords": [
+        "Get-Service",
+        "gsv",
+        "Dienst anzeigen",
+        "list services",
+        "Status",
+        "Spooler"
+      ],
+      "definition": {
+        "de": "Get-Service liefert Dienst-Objekte (ServiceController). Ohne Parameter bekommst du alle Dienste, mit -Name oder -DisplayName nur bestimmte. Wildcards wie * sind erlaubt. Get-Service liest nur und braucht keine Administratorrechte.",
+        "en": "Get-Service returns service objects (ServiceController). Without parameters you get all services, with -Name or -DisplayName only specific ones. Wildcards like * are allowed. Get-Service only reads and needs no administrator rights."
+      },
+      "syntax": "Get-Service [[-Name] <String[]>] [-DisplayName <String[]>] [-Include <String[]>] [-Exclude <String[]>]\n            [-DependentServices] [-RequiredServices] [-ComputerName <String[]>]",
+      "example": {
+        "code": "Get-Service -Name Spooler",
+        "explanation": {
+          "de": "Zeigt den Druckwarteschlangen-Dienst. Spalten: Status (z. B. Running), Name (Spooler) und DisplayName (auf deutschem Windows 'Druckwarteschlange', auf englischem 'Print Spooler').",
+          "en": "Shows the Print Spooler service. Columns: Status (e.g. Running), Name (Spooler) and DisplayName ('Druckwarteschlange' on German Windows, 'Print Spooler' on English Windows)."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-Service -Name Spooler | Select-Object -Property *",
+          "explanation": {
+            "de": "Zeigt alle Eigenschaften des Dienst-Objekts, z. B. StartType, CanStop, DependentServices.",
+            "en": "Shows all properties of the service object, e.g. StartType, CanStop, DependentServices."
+          }
+        },
+        {
+          "code": "Get-Service | Where-Object -Property Status -EQ -Value Running | Sort-Object -Property DisplayName",
+          "explanation": {
+            "de": "Alle laufenden Dienste, sortiert nach Anzeigename.",
+            "en": "All running services sorted by display name."
+          }
+        },
+        {
+          "code": "$spooler = Get-Service -Name Spooler\n$spooler.Status\n$spooler.DisplayName",
+          "explanation": {
+            "de": "Speichert den Dienst in einer Variablen und liest einzelne Eigenschaften.",
+            "en": "Stores the service in a variable and reads single properties."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Kurzer Dienstname (z. B. Spooler). Wildcards erlaubt. Ist der erste Positionsparameter.",
+            "en": "Short service name (e.g. Spooler). Wildcards allowed. It is the first positional parameter."
+          }
+        },
+        {
+          "name": "-DisplayName",
+          "description": {
+            "de": "Anzeigename, wie in services.msc (z. B. Druckwarteschlange / Print Spooler). Wildcards erlaubt.",
+            "en": "Display name as in services.msc (e.g. Print Spooler). Wildcards allowed."
+          }
+        },
+        {
+          "name": "-Exclude",
+          "description": {
+            "de": "Schließt Dienste mit passenden Namen aus.",
+            "en": "Excludes services with matching names."
+          }
+        },
+        {
+          "name": "-DependentServices",
+          "description": {
+            "de": "Zeigt die Dienste, die vom angegebenen Dienst abhängen.",
+            "en": "Shows the services that depend on the given service."
+          }
+        },
+        {
+          "name": "-RequiredServices",
+          "description": {
+            "de": "Zeigt die Dienste, die der angegebene Dienst zum Laufen braucht.",
+            "en": "Shows the services the given service needs in order to run."
+          }
+        },
+        {
+          "name": "-ComputerName",
+          "description": {
+            "de": "Fragt einen anderen Computer ab (nur Windows PowerShell 5.1; in PowerShell 7 entfernt).",
+            "en": "Queries another computer (Windows PowerShell 5.1 only; removed in PowerShell 7)."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Service -Name Druckwarteschlange*",
+          "right": "Get-Service -DisplayName Druckwarteschlange*",
+          "explanation": {
+            "de": "-Name mit Wildcards durchsucht nur den kurzen Dienstnamen. Für den Anzeigenamen nimmst du -DisplayName.",
+            "en": "-Name with wildcards searches only the short service name. For the display name use -DisplayName."
+          }
+        },
+        {
+          "wrong": "Get-Service | Where-Object Status = Running",
+          "right": "Get-Service | Where-Object -Property Status -EQ -Value Running",
+          "explanation": {
+            "de": "Zum Vergleichen brauchst du -eq, nicht =.",
+            "en": "To compare you need -eq, not =."
+          }
+        },
+        {
+          "wrong": "Get-Service -Name Spooler | Format-Table | Stop-Service",
+          "right": "Get-Service -Name Spooler | Stop-Service -WhatIf",
+          "explanation": {
+            "de": "Nach Format-Table sind die Objekte nur noch Formatierungsdaten. Format-* gehört immer ans Ende der Pipeline.",
+            "en": "After Format-Table the objects are only formatting data. Format-* always belongs at the end of the pipeline."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ausgabe: Tabelle mit Status, Name, DisplayName. Gibt es den Dienst nicht, kommt der Fehler 'Cannot find any service with service name ...' (deutsch: 'Es wurde kein Dienst mit dem Dienstnamen ... gefunden'). Welche Dienste existieren und laufen, hängt vom Computer ab.",
+        "en": "Output: table with Status, Name, DisplayName. If the service does not exist you get the error 'Cannot find any service with service name ...'. Which services exist and run depends on the computer."
+      },
+      "schoolNote": {
+        "de": "Im School Mode: immer -Name ausschreiben statt 'Get-Service Spooler' und den Alias gsv vermeiden. Das Ergebnis zuerst in einer Variablen speichern macht dein Skript leichter lesbar.",
+        "en": "In School Mode: always write -Name instead of 'Get-Service Spooler' and avoid the alias gsv. Storing the result in a variable first makes your script easier to read."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Zeige alle gestoppten Dienste, sortiert nach Name.",
+            "en": "Show all stopped services sorted by name."
+          },
+          "solutions": [
+            {
+              "code": "$stopped = Get-Service | Where-Object -FilterScript { $_.Status -eq 'Stopped' }\n$stopped | Sort-Object -Property Name",
+              "explanation": {
+                "de": "Filtert nach Status und sortiert danach.",
+                "en": "Filters by status and sorts afterwards."
+              }
+            }
+          ]
+        },
+        {
+          "task": {
+            "de": "Zeige Name, Status und StartType des Spooler-Dienstes.",
+            "en": "Show name, status and startup type of the Spooler service."
+          },
+          "solutions": [
+            {
+              "code": "Get-Service -Name Spooler | Select-Object -Property Name, Status, StartType",
+              "explanation": {
+                "de": "Select-Object wählt nur die drei gewünschten Eigenschaften aus.",
+                "en": "Select-Object picks only the three wanted properties."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "h-name-displayname",
+        "h-status",
+        "h-wildcard-filter",
+        "h-start-service",
+        "h-stop-service",
+        "d-where-object",
+        "d-select-object",
+        "a-get-help"
+      ]
+    },
+    {
+      "id": "h-start-service",
+      "title": {
+        "de": "Start-Service",
+        "en": "Start-Service"
+      },
+      "keywords": [
+        "Start-Service",
+        "sasv",
+        "Dienst starten",
+        "start service",
+        "WhatIf"
+      ],
+      "definition": {
+        "de": "Start-Service startet einen oder mehrere gestoppte Dienste. Dafür brauchst du in der Regel eine PowerShell mit Administratorrechten. Läuft der Dienst schon, passiert nichts. Mit -WhatIf siehst du nur, was passieren würde. Die App startet oder stoppt den Druckwarteschlangen-Dienst (Spooler) niemals automatisch – alle ändernden Beispiele hier verwenden -WhatIf und zeigen nur, was passieren würde.",
+        "en": "Start-Service starts one or more stopped services. You usually need a PowerShell with administrator rights. If the service is already running, nothing happens. With -WhatIf you only see what would happen. The app never starts or stops the Print Spooler service (Spooler) automatically – all modifying examples here use -WhatIf and only show what would happen."
+      },
+      "syntax": "Start-Service [-Name] <String[]> [-PassThru] [-Include <String[]>] [-Exclude <String[]>] [-WhatIf] [-Confirm]\nStart-Service -DisplayName <String[]> ...\nStart-Service [-InputObject] <ServiceController[]> ...",
+      "example": {
+        "code": "Start-Service -Name Spooler -WhatIf",
+        "explanation": {
+          "de": "Zeigt nur die Meldung 'What if: Performing the operation \"Start-Service\" on target ...' – der Dienst wird nicht wirklich gestartet.",
+          "en": "Only shows the message 'What if: Performing the operation \"Start-Service\" on target ...' – the service is not really started."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-Service -Name Spooler | Start-Service -WhatIf",
+          "explanation": {
+            "de": "Dasselbe über die Pipeline: Das Dienst-Objekt wird an Start-Service übergeben.",
+            "en": "The same via the pipeline: the service object is passed to Start-Service."
+          }
+        },
+        {
+          "code": "$service = Get-Service -Name Spooler\nif ($service.Status -eq 'Stopped') {\n    Start-Service -InputObject $service -WhatIf\n}\nelse {\n    Write-Output 'Der Dienst läuft bereits.'\n}",
+          "explanation": {
+            "de": "Prüft erst den Status und würde nur dann starten, wenn der Dienst gestoppt ist.",
+            "en": "Checks the status first and would only start the service if it is stopped."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Kurzer Dienstname, z. B. Spooler.",
+            "en": "Short service name, e.g. Spooler."
+          }
+        },
+        {
+          "name": "-DisplayName",
+          "description": {
+            "de": "Anzeigename des Dienstes.",
+            "en": "Display name of the service."
+          }
+        },
+        {
+          "name": "-InputObject",
+          "description": {
+            "de": "Dienst-Objekte, z. B. aus einer Variablen oder der Pipeline.",
+            "en": "Service objects, e.g. from a variable or the pipeline."
+          }
+        },
+        {
+          "name": "-PassThru",
+          "description": {
+            "de": "Gibt danach das Dienst-Objekt aus, damit du den neuen Status siehst.",
+            "en": "Outputs the service object afterwards so you can see the new status."
+          }
+        },
+        {
+          "name": "-WhatIf",
+          "description": {
+            "de": "Zeigt nur, was passieren würde. Nichts wird geändert.",
+            "en": "Only shows what would happen. Nothing is changed."
+          }
+        },
+        {
+          "name": "-Confirm",
+          "description": {
+            "de": "Fragt vor dem Ausführen nach.",
+            "en": "Asks before running."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Start-Service Spooler",
+          "right": "Start-Service -Name Spooler -WhatIf",
+          "explanation": {
+            "de": "Ohne -WhatIf wird der Dienst wirklich gestartet. Schreibe außerdem -Name aus.",
+            "en": "Without -WhatIf the service is really started. Also write out -Name."
+          }
+        },
+        {
+          "wrong": "Start-Service -Name 'Druckwarteschlange'",
+          "right": "Start-Service -DisplayName 'Druckwarteschlange' -WhatIf",
+          "explanation": {
+            "de": "Für den Anzeigenamen gibt es -DisplayName. Sicherer ist der kurze Name 'Spooler', denn er ist in jeder Windows-Sprache gleich.",
+            "en": "Use -DisplayName for the display name. The short name 'Spooler' is safer because it is the same in every Windows language."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Fehler 'Cannot open Spooler service on computer '.'' bedeutet: Dir fehlen Administratorrechte. Öffne PowerShell bzw. ISE mit 'Als Administrator ausführen'.",
+            "en": "Error 'Cannot open Spooler service on computer '.'' means: you lack administrator rights. Open PowerShell or ISE with 'Run as administrator'."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ohne -PassThru gibt Start-Service nichts aus. Mit -WhatIf erscheint nur eine Hinweiszeile. Fehlen Rechte, kommt ein Fehler (deutsch sinngemäß: 'Der Dienst ... kann nicht auf dem Computer . geöffnet werden').",
+        "en": "Without -PassThru Start-Service outputs nothing. With -WhatIf only a notice line appears. Missing rights cause an error ('Cannot open ... service on computer '.'')."
+      },
+      "schoolNote": {
+        "de": "Im Unterricht immer zuerst mit -WhatIf testen. Erst wenn du es wirklich willst und Admin-Rechte hast, lässt du -WhatIf weg.",
+        "en": "In class always test with -WhatIf first. Only remove -WhatIf when you really want it and have admin rights."
+      },
+      "related": [
+        "h-stop-service",
+        "h-restart-service",
+        "h-admin-rights",
+        "h-get-service",
+        "h-out-gridview-service"
+      ]
+    },
+    {
+      "id": "h-stop-service",
+      "title": {
+        "de": "Stop-Service",
+        "en": "Stop-Service"
+      },
+      "keywords": [
+        "Stop-Service",
+        "spsv",
+        "Dienst stoppen",
+        "stop service",
+        "-Force",
+        "WhatIf"
+      ],
+      "definition": {
+        "de": "Stop-Service hält einen oder mehrere laufende Dienste an. Du brauchst Administratorrechte. Hängen andere laufende Dienste davon ab, verweigert Stop-Service das Stoppen, bis du -Force angibst (dann werden die abhängigen Dienste mitgestoppt). Ist der Dienst schon gestoppt, ist das kein Fehler – es passiert einfach nichts. Die App startet oder stoppt den Druckwarteschlangen-Dienst (Spooler) niemals automatisch – alle ändernden Beispiele hier verwenden -WhatIf und zeigen nur, was passieren würde.",
+        "en": "Stop-Service stops one or more running services. You need administrator rights. If other running services depend on it, Stop-Service refuses until you add -Force (then the dependent services are stopped too). If the service is already stopped, that is not an error – simply nothing happens. The app never starts or stops the Print Spooler service (Spooler) automatically – all modifying examples here use -WhatIf and only show what would happen."
+      },
+      "syntax": "Stop-Service [-Name] <String[]> [-Force] [-NoWait] [-PassThru] [-WhatIf] [-Confirm]\nStop-Service -DisplayName <String[]> ...\nStop-Service [-InputObject] <ServiceController[]> ...",
+      "example": {
+        "code": "Stop-Service -Name Spooler -WhatIf",
+        "explanation": {
+          "de": "Zeigt nur an, dass der Dienst gestoppt würde. Ohne -WhatIf (und mit Admin-Rechten) würde das Drucken nicht mehr funktionieren, bis der Dienst wieder läuft.",
+          "en": "Only shows that the service would be stopped. Without -WhatIf (and with admin rights) printing would stop working until the service runs again."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Stop-Service -Name Spooler -Confirm",
+          "explanation": {
+            "de": "Fragt vor dem Stoppen nach. Antworte mit N (Nein), wenn du nur übst.",
+            "en": "Asks before stopping. Answer N (No) if you are only practicing."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Kurzer Dienstname.",
+            "en": "Short service name."
+          }
+        },
+        {
+          "name": "-Force",
+          "description": {
+            "de": "Stoppt auch abhängige Dienste. Vorsicht!",
+            "en": "Also stops dependent services. Careful!"
+          }
+        },
+        {
+          "name": "-NoWait",
+          "description": {
+            "de": "Wartet nicht, bis der Dienst wirklich gestoppt ist.",
+            "en": "Does not wait until the service is really stopped."
+          }
+        },
+        {
+          "name": "-PassThru",
+          "description": {
+            "de": "Gibt das Dienst-Objekt danach aus.",
+            "en": "Outputs the service object afterwards."
+          }
+        },
+        {
+          "name": "-WhatIf",
+          "description": {
+            "de": "Simulation – nichts wird geändert.",
+            "en": "Simulation – nothing is changed."
+          }
+        },
+        {
+          "name": "-Confirm",
+          "description": {
+            "de": "Fragt vor jedem Dienst nach.",
+            "en": "Asks before each service."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Stop-Service -Name Spooler",
+          "right": "Stop-Service -Name Spooler -WhatIf",
+          "explanation": {
+            "de": "Ohne -WhatIf wird der Dienst wirklich angehalten. Nur machen, wenn du es bewusst willst.",
+            "en": "Without -WhatIf the service is really stopped. Only do this deliberately."
+          }
+        },
+        {
+          "wrong": "Stop-Service -Name Spooler -Force",
+          "right": "Get-Service -Name Spooler -DependentServices",
+          "explanation": {
+            "de": "-Force stoppt auch alle abhängigen Dienste. Schau dir vorher an, welche das sind.",
+            "en": "-Force also stops all dependent services. Look at which ones these are first."
+          }
+        },
+        {
+          "wrong": "Stop-Process -Name spoolsv -Force",
+          "right": "Stop-Service -Name Spooler -WhatIf",
+          "explanation": {
+            "de": "Einen Dienst beendest du sauber mit Stop-Service, nicht durch Abschießen des Prozesses.",
+            "en": "Stop a service cleanly with Stop-Service, not by killing its process."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ohne -PassThru keine Ausgabe. Bei fehlenden Rechten: Fehler 'Service ... cannot be stopped due to the following error: Cannot open ... service on computer '.''. Haben andere Dienste Abhängigkeiten, kommt ein Fehler mit dem Hinweis auf -Force. Ein bereits gestoppter Dienst bleibt einfach gestoppt.",
+        "en": "Without -PassThru no output. Missing rights: error 'Service ... cannot be stopped due to the following error: Cannot open ... service on computer '.''. If other services depend on it, you get an error mentioning -Force. An already stopped service simply stays stopped."
+      },
+      "schoolNote": {
+        "de": "Nutze im Unterricht -WhatIf. Wenn du es wirklich ausführen sollst, prüfe danach mit Get-Service den neuen Status.",
+        "en": "Use -WhatIf in class. If you really have to run it, check the new status with Get-Service afterwards."
+      },
+      "related": [
+        "h-start-service",
+        "h-restart-service",
+        "h-dependencies",
+        "h-admin-rights"
+      ]
+    },
+    {
+      "id": "h-restart-service",
+      "title": {
+        "de": "Restart-Service",
+        "en": "Restart-Service"
+      },
+      "keywords": [
+        "Restart-Service",
+        "Dienst neu starten",
+        "restart service",
+        "WhatIf"
+      ],
+      "definition": {
+        "de": "Restart-Service stoppt einen Dienst und startet ihn danach wieder. Das ist praktisch, wenn ein Dienst hängt oder eine neue Einstellung übernehmen soll. Du brauchst Administratorrechte. Ist der Dienst gestoppt, wird er einfach gestartet. Die App startet oder stoppt den Druckwarteschlangen-Dienst (Spooler) niemals automatisch – alle ändernden Beispiele hier verwenden -WhatIf und zeigen nur, was passieren würde.",
+        "en": "Restart-Service stops a service and starts it again. This is useful when a service hangs or should pick up a new setting. You need administrator rights. If the service is stopped, it is simply started. The app never starts or stops the Print Spooler service (Spooler) automatically – all modifying examples here use -WhatIf and only show what would happen."
+      },
+      "syntax": "Restart-Service [-Name] <String[]> [-Force] [-PassThru] [-WhatIf] [-Confirm]\nRestart-Service [-InputObject] <ServiceController[]> ...",
+      "example": {
+        "code": "Restart-Service -Name Spooler -WhatIf",
+        "explanation": {
+          "de": "Zeigt nur an, dass der Spooler neu gestartet würde. Nichts wird verändert.",
+          "en": "Only shows that the Spooler would be restarted. Nothing is changed."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Kurzer Dienstname.",
+            "en": "Short service name."
+          }
+        },
+        {
+          "name": "-Force",
+          "description": {
+            "de": "Startet auch Dienste neu, von denen andere abhängen.",
+            "en": "Also restarts services that others depend on."
+          }
+        },
+        {
+          "name": "-PassThru",
+          "description": {
+            "de": "Gibt das Dienst-Objekt aus.",
+            "en": "Outputs the service object."
+          }
+        },
+        {
+          "name": "-WhatIf",
+          "description": {
+            "de": "Simulation ohne Änderung.",
+            "en": "Simulation without change."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Stop-Service -Name Spooler\nStart-Service -Name Spooler",
+          "right": "Restart-Service -Name Spooler -WhatIf",
+          "explanation": {
+            "de": "Restart-Service erledigt beides in einem Schritt.",
+            "en": "Restart-Service does both in one step."
+          }
+        },
+        {
+          "wrong": "Get-Service *pool* | Restart-Service",
+          "right": "Get-Service -Name *pool* | Restart-Service -WhatIf",
+          "explanation": {
+            "de": "Mit Wildcards können mehrere Dienste betroffen sein. Prüfe vorher mit -WhatIf, welche.",
+            "en": "With wildcards several services may be affected. Check with -WhatIf which ones first."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Keine Ausgabe ohne -PassThru. Bei -WhatIf eine Hinweiszeile pro Dienst. Ohne Admin-Rechte ein Fehler 'Cannot open ... service'. Während des Neustarts können Meldungen 'Waiting for service ... to stop/start' erscheinen.",
+        "en": "No output without -PassThru. With -WhatIf one notice line per service. Without admin rights an error 'Cannot open ... service'. During the restart, messages 'Waiting for service ... to stop/start' may appear."
+      },
+      "related": [
+        "h-start-service",
+        "h-stop-service",
+        "h-pipeline-management"
+      ]
+    },
+    {
+      "id": "h-set-service",
+      "title": {
+        "de": "Set-Service",
+        "en": "Set-Service"
+      },
+      "keywords": [
+        "Set-Service",
+        "StartupType",
+        "Starttyp ändern",
+        "Automatic",
+        "Manual",
+        "Disabled",
+        "WhatIf"
+      ],
+      "definition": {
+        "de": "Set-Service ändert Einstellungen eines Dienstes, vor allem den Starttyp (-StartupType Automatic, Manual oder Disabled), aber auch Anzeigename, Beschreibung oder Status. Du brauchst Administratorrechte. Den Starttyp eines Systemdienstes änderst du nur mit Absicht und Erlaubnis. Die App startet oder stoppt den Druckwarteschlangen-Dienst (Spooler) niemals automatisch – alle ändernden Beispiele hier verwenden -WhatIf und zeigen nur, was passieren würde.",
+        "en": "Set-Service changes settings of a service, mainly the startup type (-StartupType Automatic, Manual or Disabled), but also display name, description or status. You need administrator rights. Only change the startup type of a system service deliberately and with permission. The app never starts or stops the Print Spooler service (Spooler) automatically – all modifying examples here use -WhatIf and only show what would happen."
+      },
+      "syntax": "Set-Service [-Name] <String> [-StartupType <ServiceStartMode>] [-Status <String>] [-DisplayName <String>]\n            [-Description <String>] [-PassThru] [-WhatIf] [-Confirm]",
+      "example": {
+        "code": "Set-Service -Name Spooler -StartupType Manual -WhatIf",
+        "explanation": {
+          "de": "Zeigt, dass der Starttyp auf 'Manuell' gesetzt würde. Mit -WhatIf passiert nichts.",
+          "en": "Shows that the startup type would be set to 'Manual'. With -WhatIf nothing happens."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$service = Get-Service -Name Spooler\nWrite-Output \"Aktueller Starttyp: $($service.StartType)\"\nSet-Service -Name Spooler -StartupType Automatic -WhatIf",
+          "explanation": {
+            "de": "Erst den aktuellen Wert lesen, dann die Änderung simulieren.",
+            "en": "First read the current value, then simulate the change."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Kurzer Dienstname.",
+            "en": "Short service name."
+          }
+        },
+        {
+          "name": "-StartupType",
+          "description": {
+            "de": "Neuer Starttyp: Automatic, Manual oder Disabled.",
+            "en": "New startup type: Automatic, Manual or Disabled."
+          }
+        },
+        {
+          "name": "-Status",
+          "description": {
+            "de": "Running, Stopped oder Paused – startet/stoppt den Dienst.",
+            "en": "Running, Stopped or Paused – starts/stops the service."
+          }
+        },
+        {
+          "name": "-Description",
+          "description": {
+            "de": "Neue Beschreibung des Dienstes.",
+            "en": "New description of the service."
+          }
+        },
+        {
+          "name": "-WhatIf",
+          "description": {
+            "de": "Simulation ohne Änderung.",
+            "en": "Simulation without change."
+          }
+        },
+        {
+          "name": "-PassThru",
+          "description": {
+            "de": "Gibt das geänderte Dienst-Objekt aus.",
+            "en": "Outputs the changed service object."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Set-Service -Name Spooler -StartupType Manuell",
+          "right": "Set-Service -Name Spooler -StartupType Manual -WhatIf",
+          "explanation": {
+            "de": "Die Werte sind englisch: Automatic, Manual, Disabled – auch auf deutschem Windows.",
+            "en": "The values are English: Automatic, Manual, Disabled – even on German Windows."
+          }
+        },
+        {
+          "wrong": "Set-Service -Name Spooler -StartupType AutomaticDelayedStart",
+          "right": "Set-Service -Name Spooler -StartupType Automatic -WhatIf",
+          "explanation": {
+            "de": "AutomaticDelayedStart gibt es erst in PowerShell 6/7. In Windows PowerShell 5.1 sind nur Automatic, Manual, Disabled (und Boot/System für Treiber) möglich.",
+            "en": "AutomaticDelayedStart exists only in PowerShell 6/7. In Windows PowerShell 5.1 only Automatic, Manual, Disabled (and Boot/System for drivers) are possible."
+          }
+        },
+        {
+          "wrong": "Set-Service -Name Spooler -StartupType Disabled",
+          "right": "Set-Service -Name Spooler -StartupType Disabled -WhatIf",
+          "explanation": {
+            "de": "Disabled verhindert jeden Start des Dienstes – auch durch Windows selbst. Nur mit Absicht verwenden.",
+            "en": "Disabled prevents any start of the service – even by Windows itself. Only use deliberately."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ohne -PassThru keine Ausgabe. Danach zeigt (Get-Service -Name Spooler).StartType den neuen Wert. Ohne Admin-Rechte kommt ein Zugriffsfehler.",
+        "en": "Without -PassThru no output. Afterwards (Get-Service -Name Spooler).StartType shows the new value. Without admin rights you get an access error."
+      },
+      "schoolNote": {
+        "de": "Achtung Namensunterschied: Der Parameter heißt -StartupType, die Eigenschaft beim Lesen aber StartType.",
+        "en": "Watch the name difference: the parameter is called -StartupType, but the property you read is StartType."
+      },
+      "related": [
+        "h-starttype",
+        "h-admin-rights",
+        "h-get-service"
+      ]
+    },
+    {
+      "id": "h-name-displayname",
+      "title": {
+        "de": "Name und DisplayName",
+        "en": "Name vs. DisplayName"
+      },
+      "keywords": [
+        "Name",
+        "DisplayName",
+        "ServiceName",
+        "Anzeigename",
+        "Dienstname",
+        "Druckwarteschlange",
+        "Print Spooler"
+      ],
+      "definition": {
+        "de": "Jeder Dienst hat zwei Namen: den kurzen technischen Namen (Name bzw. ServiceName, z. B. Spooler) und den Anzeigenamen (DisplayName). Der Anzeigename hängt von der Windows-Sprache ab: 'Druckwarteschlange' auf Deutsch, 'Print Spooler' auf Englisch. Der kurze Name ist überall gleich – nutze ihn deshalb in Skripten.",
+        "en": "Every service has two names: the short technical name (Name or ServiceName, e.g. Spooler) and the display name (DisplayName). The display name depends on the Windows language: 'Druckwarteschlange' in German, 'Print Spooler' in English. The short name is the same everywhere – so use it in scripts."
+      },
+      "syntax": "Get-Service -Name <ServiceName>\nGet-Service -DisplayName <DisplayName>",
+      "example": {
+        "code": "Get-Service -DisplayName 'Druck*' | Select-Object -Property Name, DisplayName",
+        "explanation": {
+          "de": "Sucht auf deutschem Windows nach Anzeigenamen, die mit 'Druck' beginnen, und zeigt beide Namen nebeneinander.",
+          "en": "Searches (on German Windows) for display names starting with 'Druck' and shows both names side by side."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$service = Get-Service -Name Spooler\n$service.Name\n$service.ServiceName\n$service.DisplayName",
+          "explanation": {
+            "de": "Name und ServiceName liefern 'Spooler', DisplayName den sprachabhängigen Anzeigenamen.",
+            "en": "Name and ServiceName return 'Spooler', DisplayName the language-dependent display name."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Service -Name 'Print*'",
+          "right": "Get-Service -DisplayName 'Print*'",
+          "explanation": {
+            "de": "Mit -Name und Wildcard wird nur der kurze Name verglichen. Für den Anzeigenamen -DisplayName nutzen.",
+            "en": "With -Name and a wildcard only the short name is compared. Use -DisplayName for the display name."
+          }
+        },
+        {
+          "wrong": "Get-Service -DisplayName 'Print Spooler'",
+          "right": "Get-Service -Name Spooler",
+          "explanation": {
+            "de": "Ein englischer Anzeigename funktioniert auf deutschem Windows nicht. Der kurze Name Spooler klappt überall.",
+            "en": "An English display name doesn't work on German Windows. The short name Spooler works everywhere."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Name und ServiceName enthalten denselben Wert (Name ist ein von PowerShell ergänzter Alias). DisplayName ist sprachabhängig – Ausgabe also je nach Computer unterschiedlich.",
+        "en": "Name and ServiceName contain the same value (Name is an alias added by PowerShell). DisplayName depends on the language – so output differs per computer."
+      },
+      "schoolNote": {
+        "de": "Merke: Skripte mit -Name schreiben – dann laufen sie auf deutschem und englischem Windows.",
+        "en": "Remember: write scripts with -Name – then they run on German and English Windows."
+      },
+      "related": [
+        "h-get-service",
+        "h-wildcard-filter"
+      ]
+    },
+    {
+      "id": "h-status",
+      "title": {
+        "de": "Dienststatus (Status)",
+        "en": "Service status (Status)"
+      },
+      "keywords": [
+        "Status",
+        "Running",
+        "Stopped",
+        "Paused",
+        "StartPending",
+        "StopPending",
+        "ServiceControllerStatus",
+        "WaitForStatus"
+      ],
+      "definition": {
+        "de": "Die Eigenschaft Status zeigt, in welchem Zustand ein Dienst gerade ist. Die wichtigsten Werte sind Running (läuft) und Stopped (gestoppt). Daneben gibt es Zwischenzustände: StartPending, StopPending, Paused, PausePending und ContinuePending. Status ist kein Text, sondern ein Aufzählungswert (Enum) vom Typ ServiceControllerStatus – du kannst ihn trotzdem mit einem Text wie 'Running' vergleichen.",
+        "en": "The Status property shows the current state of a service. The most important values are Running and Stopped. There are also transitional states: StartPending, StopPending, Paused, PausePending and ContinuePending. Status is not text but an enum value of type ServiceControllerStatus – you can still compare it with a text like 'Running'."
+      },
+      "syntax": "$service.Status -eq 'Running'\nGet-Service | Where-Object -Property Status -EQ -Value Running",
+      "example": {
+        "code": "Get-Service | Where-Object -Property Status -EQ -Value Running",
+        "explanation": {
+          "de": "Zeigt alle Dienste, die gerade laufen.",
+          "en": "Shows all services that are currently running."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-Service | Group-Object -Property Status",
+          "explanation": {
+            "de": "Zählt die Dienste pro Status.",
+            "en": "Counts services per status."
+          }
+        },
+        {
+          "code": "$service = Get-Service -Name Spooler\nif ($service.Status -eq 'Running') {\n    Write-Output 'Der Druckdienst läuft.'\n}\nelseif ($service.Status -eq 'Stopped') {\n    Write-Output 'Der Druckdienst ist gestoppt.'\n}\nelse {\n    Write-Output \"Zwischenzustand: $($service.Status)\"\n}",
+          "explanation": {
+            "de": "Vollständiger if/elseif/else-Block für alle Fälle.",
+            "en": "Full if/elseif/else block for all cases."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "if ($service.Status -eq 'Läuft') { }",
+          "right": "if ($service.Status -eq 'Running') { }",
+          "explanation": {
+            "de": "Die Statuswerte sind immer englisch, auch auf deutschem Windows.",
+            "en": "The status values are always English, even on German Windows."
+          }
+        },
+        {
+          "wrong": "$service = Get-Service -Name Spooler\nStart-Service -Name Spooler\n$service.Status",
+          "right": "$service = Get-Service -Name Spooler\n$service.Refresh()\n$service.Status",
+          "explanation": {
+            "de": "Ein gespeichertes Dienst-Objekt aktualisiert sich nicht von selbst. Rufe .Refresh() auf oder hole es mit Get-Service neu.",
+            "en": "A stored service object doesn't update itself. Call .Refresh() or get it again with Get-Service."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "$service.Status liefert einen Wert wie Running oder Stopped. Gruppieren mit Group-Object -Property Status zeigt, wie viele Dienste in welchem Zustand sind – die Zahlen hängen vom Computer ab.",
+        "en": "$service.Status returns a value like Running or Stopped. Grouping with Group-Object -Property Status shows how many services are in which state – the numbers depend on the computer."
+      },
+      "schoolNote": {
+        "de": "Im School Mode bitte vollständige if/elseif/else-Blöcke schreiben, statt alles in eine Zeile zu quetschen.",
+        "en": "In School Mode please write full if/elseif/else blocks instead of squeezing everything into one line."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Gib aus, ob der Dienst 'Spooler' läuft oder nicht.",
+            "en": "Output whether the 'Spooler' service is running or not."
+          },
+          "solutions": [
+            {
+              "code": "$service = Get-Service -Name Spooler\nif ($service.Status -eq 'Running') {\n    Write-Output 'läuft'\n}\nelse {\n    Write-Output 'läuft nicht'\n}",
+              "explanation": {
+                "de": "Vergleich der Status-Eigenschaft mit 'Running'.",
+                "en": "Compares the Status property with 'Running'."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "h-get-service",
+        "h-starttype",
+        "d-where-object",
+        "e-like"
+      ]
+    },
+    {
+      "id": "h-starttype",
+      "title": {
+        "de": "Starttyp (StartType)",
+        "en": "Startup type (StartType)"
+      },
+      "keywords": [
+        "StartType",
+        "StartMode",
+        "Automatic",
+        "Manual",
+        "Disabled",
+        "Starttyp",
+        "Win32_Service"
+      ],
+      "definition": {
+        "de": "Der Starttyp legt fest, wann ein Dienst startet: Automatic (beim Hochfahren), Manual (nur bei Bedarf) oder Disabled (gar nicht). In Windows PowerShell 5.1 hat jedes Dienst-Objekt die Eigenschaft StartType. Eine Alternative ist Get-CimInstance -ClassName Win32_Service: Dort heißt die Eigenschaft StartMode und hat Werte wie Auto, Manual oder Disabled.",
+        "en": "The startup type defines when a service starts: Automatic (at boot), Manual (only on demand) or Disabled (never). In Windows PowerShell 5.1 every service object has the StartType property. An alternative is Get-CimInstance -ClassName Win32_Service: there the property is called StartMode with values like Auto, Manual or Disabled."
+      },
+      "syntax": "(Get-Service -Name <Name>).StartType\nGet-CimInstance -ClassName Win32_Service -Filter \"Name='<Name>'\" | Select-Object -Property Name, StartMode, State",
+      "example": {
+        "code": "Get-Service -Name Spooler | Select-Object -Property Name, Status, StartType",
+        "explanation": {
+          "de": "Zeigt Name, Status und Starttyp der Druckwarteschlange – meist Automatic.",
+          "en": "Shows name, status and startup type of the Print Spooler – usually Automatic."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-Service | Where-Object -FilterScript { $_.StartType -eq 'Automatic' -and $_.Status -eq 'Stopped' }",
+          "explanation": {
+            "de": "Findet automatische Dienste, die trotzdem gestoppt sind – ein typischer Fehlersuche-Befehl.",
+            "en": "Finds automatic services that are stopped anyway – a typical troubleshooting command."
+          }
+        },
+        {
+          "code": "Get-CimInstance -ClassName Win32_Service -Filter \"Name='Spooler'\" | Select-Object -Property Name, StartMode, State",
+          "explanation": {
+            "de": "Alternative über CIM: StartMode und State statt StartType und Status.",
+            "en": "Alternative via CIM: StartMode and State instead of StartType and Status."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Service | Where-Object StartMode -eq Auto",
+          "right": "Get-Service | Where-Object -Property StartType -EQ -Value Automatic",
+          "explanation": {
+            "de": "StartMode gibt es nur bei Win32_Service. Bei Get-Service heißt die Eigenschaft StartType und der Wert Automatic.",
+            "en": "StartMode exists only on Win32_Service. With Get-Service the property is called StartType and the value Automatic."
+          }
+        },
+        {
+          "wrong": "Get-Service | Where-Object StartupType -eq Automatic",
+          "right": "Get-Service | Where-Object -Property StartType -EQ -Value Automatic",
+          "explanation": {
+            "de": "StartupType ist der Name des Parameters von Set-Service, nicht der Eigenschaft.",
+            "en": "StartupType is the name of the Set-Service parameter, not of the property."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Automatic heißt nicht 'läuft immer'. Ein automatischer Dienst kann trotzdem gestoppt sein (z. B. abgestürzt). Prüfe Status und StartType zusammen.",
+            "en": "Automatic doesn't mean 'always running'. An automatic service can still be stopped (e.g. crashed). Check Status and StartType together."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "StartType liefert Automatic, Manual, Disabled (bei Treibern auch Boot/System). Win32_Service.StartMode liefert Texte wie 'Auto', 'Manual', 'Disabled'. Welche Dienste welchen Starttyp haben, hängt vom Computer ab.",
+        "en": "StartType returns Automatic, Manual, Disabled (Boot/System for drivers). Win32_Service.StartMode returns texts like 'Auto', 'Manual', 'Disabled'. Which services have which startup type depends on the computer."
+      },
+      "related": [
+        "h-set-service",
+        "h-status",
+        "n-get-ciminstance"
+      ]
+    },
+    {
+      "id": "h-dependencies",
+      "title": {
+        "de": "Dienst-Abhängigkeiten",
+        "en": "Service dependencies"
+      },
+      "keywords": [
+        "DependentServices",
+        "RequiredServices",
+        "ServicesDependedOn",
+        "Abhängigkeiten",
+        "dependencies",
+        "-Force"
+      ],
+      "definition": {
+        "de": "Manche Dienste brauchen andere Dienste, um zu laufen. RequiredServices zeigt, welche Dienste ein Dienst benötigt (er startet sie bei Bedarf mit). DependentServices zeigt, welche Dienste von ihm abhängen. Willst du einen Dienst stoppen, von dem laufende Dienste abhängen, verlangt Stop-Service den Schalter -Force – dann werden diese Dienste mitgestoppt.",
+        "en": "Some services need other services to run. RequiredServices shows which services a service needs (they are started along if needed). DependentServices shows which services depend on it. If you want to stop a service that running services depend on, Stop-Service requires the -Force switch – then those services are stopped too."
+      },
+      "syntax": "Get-Service -Name <Name> -RequiredServices\nGet-Service -Name <Name> -DependentServices\n(Get-Service -Name <Name>).DependentServices",
+      "example": {
+        "code": "Get-Service -Name Spooler -RequiredServices",
+        "explanation": {
+          "de": "Zeigt die Dienste, die der Spooler braucht (z. B. RPCSS – Remoteprozeduraufruf). Die genaue Liste hängt von der Windows-Version ab.",
+          "en": "Shows the services the Spooler needs (e.g. RPCSS – Remote Procedure Call). The exact list depends on the Windows version."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$service = Get-Service -Name Spooler\n$service.DependentServices\n$service.RequiredServices | Select-Object -Property Name, Status",
+          "explanation": {
+            "de": "Liest die Abhängigkeiten als Eigenschaften des Objekts.",
+            "en": "Reads the dependencies as properties of the object."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-RequiredServices",
+          "description": {
+            "de": "Dienste, die der Dienst benötigt.",
+            "en": "Services the service needs."
+          }
+        },
+        {
+          "name": "-DependentServices",
+          "description": {
+            "de": "Dienste, die von dem Dienst abhängen.",
+            "en": "Services that depend on the service."
+          }
+        },
+        {
+          "name": "-Force (Stop-Service)",
+          "description": {
+            "de": "Stoppt abhängige Dienste mit. Vorsicht!",
+            "en": "Also stops dependent services. Careful!"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Stop-Service -Name LanmanWorkstation",
+          "right": "Get-Service -Name LanmanWorkstation -DependentServices",
+          "explanation": {
+            "de": "Bei Diensten mit Abhängigen kommt ein Fehler, der auf -Force hinweist. Schau dir zuerst an, was mitgestoppt würde.",
+            "en": "For services with dependents you get an error mentioning -Force. First look at what would be stopped along."
+          }
+        },
+        {
+          "wrong": "(Get-Service -Name Spooler).RequiredService",
+          "right": "(Get-Service -Name Spooler).RequiredServices",
+          "explanation": {
+            "de": "Die Eigenschaft heißt RequiredServices (Mehrzahl). Sie ist ein PowerShell-Alias für ServicesDependedOn.",
+            "en": "The property is called RequiredServices (plural). It is a PowerShell alias for ServicesDependedOn."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Beide Parameter liefern wieder Dienst-Objekte in der normalen Tabelle (Status, Name, DisplayName). Ist die Liste leer, gibt es keine Ausgabe. Die Abhängigkeiten unterscheiden sich je nach Windows-Version.",
+        "en": "Both parameters return service objects in the normal table (Status, Name, DisplayName). If the list is empty there is no output. Dependencies differ between Windows versions."
+      },
+      "related": [
+        "h-stop-service",
+        "h-get-service"
+      ]
+    },
+    {
+      "id": "h-admin-rights",
+      "title": {
+        "de": "Administratorrechte für Dienste",
+        "en": "Administrator rights for services"
+      },
+      "keywords": [
+        "Administrator",
+        "Als Administrator ausführen",
+        "Run as administrator",
+        "Cannot open service",
+        "Zugriff verweigert",
+        "elevated",
+        "erhöht"
+      ],
+      "definition": {
+        "de": "Dienste anzeigen darf jeder. Dienste starten, stoppen, neu starten oder umkonfigurieren darf in der Regel nur eine PowerShell mit erhöhten Rechten ('Als Administrator ausführen'). Ohne diese Rechte meldet Windows: \"Cannot open <Name> service on computer '.'\" (der Punkt steht für den lokalen Computer). Ein Sonderfall: Einen bereits gestoppten Dienst zu stoppen ist kein Fehler – es passiert einfach nichts.",
+        "en": "Anyone may view services. Starting, stopping, restarting or reconfiguring services usually requires an elevated PowerShell ('Run as administrator'). Without these rights Windows reports: \"Cannot open <Name> service on computer '.'\" (the dot means the local computer). Special case: stopping an already stopped service is not an error – simply nothing happens."
+      },
+      "syntax": "# PowerShell / ISE: Rechtsklick → 'Als Administrator ausführen'",
+      "example": {
+        "code": "$identity = [Security.Principal.WindowsIdentity]::GetCurrent()\n$principal = New-Object -TypeName Security.Principal.WindowsPrincipal -ArgumentList $identity\n$isAdmin = $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)\nWrite-Output \"Admin-Rechte: $isAdmin\"",
+        "explanation": {
+          "de": "Prüft, ob die aktuelle PowerShell mit Administratorrechten läuft. Ausgabe: True oder False.",
+          "en": "Checks whether the current PowerShell runs with administrator rights. Output: True or False."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Stop-Service -Name Spooler   # in normaler PowerShell",
+          "right": "Stop-Service -Name Spooler -WhatIf   # zum Üben",
+          "explanation": {
+            "de": "In einer normalen (nicht erhöhten) Sitzung schlägt das mit 'Cannot open Spooler service on computer '.'' fehl. Zum Üben reicht -WhatIf.",
+            "en": "In a normal (non-elevated) session this fails with 'Cannot open Spooler service on computer '.''. For practice -WhatIf is enough."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Der Fehler bedeutet nicht, dass der Dienst fehlt oder kaputt ist – nur, dass dir die Rechte fehlen.",
+            "en": "The error doesn't mean the service is missing or broken – only that you lack the rights."
+          }
+        },
+        {
+          "wrong": "Set-ExecutionPolicy Bypass",
+          "right": "",
+          "explanation": {
+            "de": "Ausführungsrichtlinie und Admin-Rechte sind verschiedene Dinge. Die Richtlinie zu lockern hilft hier nicht und schwächt die Sicherheit.",
+            "en": "Execution policy and admin rights are different things. Loosening the policy doesn't help here and weakens security."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Die Prüfung gibt True (Admin) oder False aus. Mit Admin-Rechten zeigt der Fenstertitel der Konsole 'Administrator:'.",
+        "en": "The check outputs True (admin) or False. With admin rights the console window title shows 'Administrator:'."
+      },
+      "schoolNote": {
+        "de": "Am Schulrechner hast du oft keine Admin-Rechte. Dann sind -WhatIf und Get-Service die richtigen Werkzeuge zum Üben.",
+        "en": "On school computers you often have no admin rights. Then -WhatIf and Get-Service are the right tools to practice."
+      },
+      "related": [
+        "h-start-service",
+        "h-stop-service",
+        "h-set-service",
+        "m-permissions"
+      ]
+    },
+    {
+      "id": "h-wildcard-filter",
+      "title": {
+        "de": "Dienste mit Wildcards filtern",
+        "en": "Filtering services with wildcards"
+      },
+      "keywords": [
+        "Wildcard",
+        "Platzhalter",
+        "*pool*",
+        "-DisplayName",
+        "-Exclude",
+        "-like"
+      ],
+      "definition": {
+        "de": "Get-Service versteht Wildcards: * steht für beliebig viele Zeichen, ? für genau ein Zeichen. Mit -Name *pool* findest du alle Dienste, deren kurzer Name 'pool' enthält (z. B. Spooler). Mit -DisplayName durchsuchst du die Anzeigenamen. Für kompliziertere Filter nimmst du Where-Object mit -like.",
+        "en": "Get-Service understands wildcards: * means any number of characters, ? exactly one character. With -Name *pool* you find all services whose short name contains 'pool' (e.g. Spooler). With -DisplayName you search the display names. For more complex filters use Where-Object with -like."
+      },
+      "syntax": "Get-Service -Name <Muster>\nGet-Service -DisplayName <Muster>\nGet-Service | Where-Object -FilterScript { $_.DisplayName -like '<Muster>' }",
+      "example": {
+        "code": "Get-Service -Name *pool*",
+        "explanation": {
+          "de": "Findet alle Dienste mit 'pool' im Namen – auf den meisten Rechnern mindestens den Spooler. Groß-/Kleinschreibung ist egal.",
+          "en": "Finds all services with 'pool' in the name – on most computers at least the Spooler. Case doesn't matter."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-Service -DisplayName *Druck*",
+          "explanation": {
+            "de": "Sucht im (deutschen) Anzeigenamen nach 'Druck'.",
+            "en": "Searches the (German) display name for 'Druck'."
+          }
+        },
+        {
+          "code": "Get-Service -Name win* -Exclude WinRM",
+          "explanation": {
+            "de": "Alle Dienste, die mit 'win' beginnen, außer WinRM.",
+            "en": "All services starting with 'win' except WinRM."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Muster für den kurzen Namen.",
+            "en": "Pattern for the short name."
+          }
+        },
+        {
+          "name": "-DisplayName",
+          "description": {
+            "de": "Muster für den Anzeigenamen.",
+            "en": "Pattern for the display name."
+          }
+        },
+        {
+          "name": "-Exclude",
+          "description": {
+            "de": "Muster, die ausgeschlossen werden.",
+            "en": "Patterns to exclude."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Service -Name pool",
+          "right": "Get-Service -Name *pool*",
+          "explanation": {
+            "de": "Ohne * sucht PowerShell nach einem Dienst, der exakt 'pool' heißt – und findet keinen.",
+            "en": "Without * PowerShell looks for a service named exactly 'pool' – and finds none."
+          }
+        },
+        {
+          "wrong": "Get-Service | Where-Object { $_.Name -like 'pool' }",
+          "right": "Get-Service | Where-Object -FilterScript { $_.Name -like '*pool*' }",
+          "explanation": {
+            "de": "-like ohne Wildcard ist ein exakter Vergleich.",
+            "en": "-like without a wildcard is an exact comparison."
+          }
+        },
+        {
+          "wrong": "Get-Service | Where-Object { $_.Name -contains 'pool' }",
+          "right": "Get-Service | Where-Object -FilterScript { $_.Name -like '*pool*' }",
+          "explanation": {
+            "de": "-contains prüft, ob eine Liste ein Element enthält – nicht, ob ein Text einen Teiltext enthält.",
+            "en": "-contains checks whether a list contains an element – not whether a text contains a substring."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Gibt es keinen Treffer mit Wildcard, kommt keine Fehlermeldung, sondern einfach keine Ausgabe. Die Treffer hängen davon ab, welche Dienste installiert sind.",
+        "en": "If a wildcard search has no match, there is no error message, just no output. The matches depend on which services are installed."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Finde alle Dienste, deren Anzeigename 'Windows' enthält, und zähle sie.",
+            "en": "Find all services whose display name contains 'Windows' and count them."
+          },
+          "solutions": [
+            {
+              "code": "$found = Get-Service -DisplayName *Windows*\n$found.Count",
+              "explanation": {
+                "de": "Die Anzahl hängt vom Computer ab.",
+                "en": "The count depends on the computer."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "h-get-service",
+        "h-name-displayname",
+        "e-like",
+        "d-where-object",
+        "h-pipeline-management"
+      ]
+    },
+    {
+      "id": "h-pipeline-management",
+      "title": {
+        "de": "Dienste über die Pipeline verwalten",
+        "en": "Managing services via the pipeline"
+      },
+      "keywords": [
+        "Pipeline",
+        "Restart-Service",
+        "Where-Object",
+        "WhatIf",
+        "Status -eq Running"
+      ],
+      "definition": {
+        "de": "Weil Get-Service Objekte liefert, kannst du sie in der Pipeline filtern und direkt an Start-Service, Stop-Service oder Restart-Service weitergeben. Die Cmdlets erkennen die Dienst-Objekte automatisch. So verwaltest du mehrere Dienste in einem Schritt. Wichtig: Erst mit -WhatIf testen!",
+        "en": "Because Get-Service returns objects, you can filter them in the pipeline and pass them directly to Start-Service, Stop-Service or Restart-Service. The cmdlets recognize the service objects automatically. That way you manage several services in one step. Important: test with -WhatIf first!"
+      },
+      "syntax": "Get-Service <Muster> | Where-Object <Bedingung> | Restart-Service -WhatIf",
+      "example": {
+        "code": "Get-Service -Name *pool* | Where-Object -Property Status -EQ -Value Running | Restart-Service -WhatIf",
+        "explanation": {
+          "de": "1) Alle Dienste mit 'pool' im Namen holen, 2) nur die laufenden behalten, 3) Neustart simulieren. Für jeden Dienst erscheint eine 'What if'-Zeile.",
+          "en": "1) Get all services with 'pool' in the name, 2) keep only the running ones, 3) simulate a restart. A 'What if' line appears for each service."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$services = Get-Service -Name *pool*\n$running = $services | Where-Object -FilterScript { $_.Status -eq 'Running' }\n$running | Restart-Service -WhatIf",
+          "explanation": {
+            "de": "Dieselbe Pipeline in Einzelschritten mit Variablen – leichter zu verstehen und zu debuggen.",
+            "en": "The same pipeline in single steps with variables – easier to understand and debug."
+          }
+        },
+        {
+          "code": "$services = Get-Service -Name *pool*\nfor ($i = 0; $i -lt $services.Count; $i++) {\n    $current = $services[$i]\n    Write-Output \"$($current.Name): $($current.Status)\"\n}",
+          "explanation": {
+            "de": "Indizierte for-Schleife über die gefundenen Dienste (School-Mode-Stil).",
+            "en": "Indexed for loop over the found services (School Mode style)."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Service *pool* | Where-Object Status -eq Running | Restart-Service",
+          "right": "Get-Service -Name *pool* | Where-Object -Property Status -EQ -Value Running | Restart-Service -WhatIf",
+          "explanation": {
+            "de": "Ohne -WhatIf werden alle gefundenen Dienste wirklich neu gestartet – vielleicht mehr, als du denkst.",
+            "en": "Without -WhatIf all found services are really restarted – maybe more than you think."
+          }
+        },
+        {
+          "wrong": "Get-Service -Name Spooler | Select-Object -Property Name | Format-Table | Restart-Service",
+          "right": "Get-Service -Name Spooler | Restart-Service -WhatIf",
+          "explanation": {
+            "de": "Format-Table zerstört die Objekte. Gib die Dienst-Objekte direkt weiter.",
+            "en": "Format-Table destroys the objects. Pass the service objects directly."
+          }
+        },
+        {
+          "wrong": "Get-Service -Name *pool* | ForEach-Object { Restart-Service $_.Name }",
+          "right": "Get-Service -Name *pool* | Restart-Service -WhatIf",
+          "explanation": {
+            "de": "Das geht, ist aber umständlich: Restart-Service nimmt die Objekte direkt aus der Pipeline.",
+            "en": "That works but is cumbersome: Restart-Service takes the objects directly from the pipeline."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Mit -WhatIf: eine Hinweiszeile pro passendem Dienst, keine Änderung. Gibt es keinen passenden laufenden Dienst, erscheint gar nichts.",
+        "en": "With -WhatIf: one notice line per matching service, no change. If there is no matching running service, nothing appears."
+      },
+      "schoolNote": {
+        "de": "School Mode bevorzugt die Variante mit Zwischenvariablen statt einer langen Einzeile und Where-Object mit -FilterScript und $_.",
+        "en": "School Mode prefers the version with intermediate variables instead of a long one-liner, and Where-Object with -FilterScript and $_."
+      },
+      "related": [
+        "h-wildcard-filter",
+        "h-restart-service",
+        "d-where-object",
+        "h-out-gridview-service",
+        "c-for"
+      ]
+    },
+    {
+      "id": "h-out-gridview-service",
+      "title": {
+        "de": "Dienste interaktiv auswählen (Out-GridView)",
+        "en": "Selecting services interactively (Out-GridView)"
+      },
+      "keywords": [
+        "Out-GridView",
+        "-PassThru",
+        "Service-Starter",
+        "ogv",
+        "Auswahlfenster",
+        "interaktiv"
+      ],
+      "definition": {
+        "de": "Out-GridView zeigt Objekte in einem Fenster mit Such- und Filterfeld. Mit -PassThru bekommt das Fenster OK/Abbrechen-Knöpfe: Die markierten Zeilen werden als Objekte in die Pipeline weitergegeben. So baust du dir einen kleinen 'Service-Starter': Du wählst gestoppte Dienste aus und gibst sie an Start-Service weiter. Out-GridView braucht eine grafische Oberfläche (Windows).",
+        "en": "Out-GridView shows objects in a window with a search and filter box. With -PassThru the window gets OK/Cancel buttons: the selected rows are passed on as objects in the pipeline. That way you build a small 'Service Starter': you select stopped services and pass them to Start-Service. Out-GridView needs a graphical interface (Windows)."
+      },
+      "syntax": "Get-Service | Out-GridView -PassThru -Title <Titel> | Start-Service -WhatIf",
+      "example": {
+        "code": "Get-Service | Where-Object -Property Status -EQ -Value Stopped | Out-GridView -PassThru -Title 'Service-Starter' | Start-Service -WhatIf",
+        "explanation": {
+          "de": "Öffnet ein Fenster mit allen gestoppten Diensten. Markiere einen oder mehrere (Strg+Klick) und klicke OK. Start-Service zeigt dank -WhatIf nur, was gestartet würde.",
+          "en": "Opens a window with all stopped services. Select one or more (Ctrl+click) and click OK. Thanks to -WhatIf, Start-Service only shows what would be started."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$stopped = Get-Service | Where-Object -FilterScript { $_.Status -eq 'Stopped' }\n$selected = $stopped | Out-GridView -PassThru -Title 'Service-Starter'\n$selected | Start-Service -WhatIf",
+          "explanation": {
+            "de": "Dieselbe Idee in einzelnen Schritten – im School Mode bevorzugt.",
+            "en": "The same idea in single steps – preferred in School Mode."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-PassThru",
+          "description": {
+            "de": "Gibt die ausgewählten Zeilen als Objekte weiter.",
+            "en": "Passes the selected rows on as objects."
+          }
+        },
+        {
+          "name": "-Title",
+          "description": {
+            "de": "Fenstertitel, z. B. 'Service-Starter'.",
+            "en": "Window title, e.g. 'Service-Starter'."
+          }
+        },
+        {
+          "name": "-OutputMode",
+          "description": {
+            "de": "Single oder Multiple – wie viele Zeilen ausgewählt werden dürfen.",
+            "en": "Single or Multiple – how many rows may be selected."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Service | Out-GridView | Start-Service",
+          "right": "Get-Service | Out-GridView -PassThru -Title 'Service-Starter' | Start-Service -WhatIf",
+          "explanation": {
+            "de": "Ohne -PassThru gibt Out-GridView nichts weiter – Start-Service bekommt dann keine Dienste.",
+            "en": "Without -PassThru Out-GridView passes nothing on – Start-Service then receives no services."
+          }
+        },
+        {
+          "wrong": "Get-Service | Select-Object -Property DisplayName | Out-GridView -PassThru | Start-Service",
+          "right": "Get-Service | Out-GridView -PassThru -Title 'Service-Starter' | Start-Service -WhatIf",
+          "explanation": {
+            "de": "Nach Select-Object -Property DisplayName fehlt die Eigenschaft Name – Start-Service kann den Dienst dann nicht zuordnen.",
+            "en": "After Select-Object -Property DisplayName the Name property is missing – Start-Service then can't identify the service."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Es öffnet sich ein Fenster. Klickst du Abbrechen oder wählst nichts aus, passiert nichts. Mit -WhatIf erscheint für jeden ausgewählten Dienst eine 'What if'-Zeile. Funktioniert nicht in PowerShell auf Linux oder ohne grafische Oberfläche.",
+        "en": "A window opens. If you click Cancel or select nothing, nothing happens. With -WhatIf one 'What if' line appears for each selected service. Doesn't work in PowerShell on Linux or without a graphical interface."
+      },
+      "schoolNote": {
+        "de": "Die App startet oder stoppt den Druckwarteschlangen-Dienst (Spooler) niemals automatisch – alle ändernden Beispiele hier verwenden -WhatIf und zeigen nur, was passieren würde. Lass -WhatIf erst weg, wenn deine Lehrkraft es erlaubt und du Admin-Rechte hast.",
+        "en": "The app never starts or stops the Print Spooler service (Spooler) automatically – all modifying examples here use -WhatIf and only show what would happen. Only remove -WhatIf if your teacher allows it and you have admin rights."
+      },
+      "related": [
+        "d-out-gridview-passthru",
+        "h-start-service",
+        "h-pipeline-management"
+      ]
+    }
+  ]
+}

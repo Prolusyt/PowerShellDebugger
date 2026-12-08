@@ -1,0 +1,2328 @@
+{
+  "schemaVersion": 1,
+  "id": "B",
+  "order": 2,
+  "title": {
+    "de": "Variablen und Ausdrücke",
+    "en": "Variables and expressions"
+  },
+  "topics": [
+    {
+      "id": "b-variables",
+      "title": {
+        "de": "Variablen anlegen und zuweisen",
+        "en": "Declaring and assigning variables"
+      },
+      "keywords": [
+        "Variable",
+        "variable",
+        "Zuweisung",
+        "assignment",
+        "$",
+        "=",
+        "Get-Variable",
+        "Deklaration"
+      ],
+      "definition": {
+        "de": "Eine Variable ist ein benannter Speicherplatz für einen Wert. In PowerShell beginnt jeder Variablenname mit $. Du musst Variablen nicht vorher anmelden: Die erste Zuweisung mit = legt sie an. Eine Variable kann alles speichern – Zahlen, Text, Listen und ganze Objekte (z. B. die Ergebnisse von Get-Process). Groß-/Kleinschreibung spielt bei Namen keine Rolle ($Name und $name sind dieselbe Variable).",
+        "en": "A variable is a named storage place for a value. In PowerShell every variable name starts with $. You don't need to declare variables in advance: the first assignment with = creates them. A variable can hold anything – numbers, text, lists and whole objects (e.g. the results of Get-Process). Names are case-insensitive ($Name and $name are the same variable)."
+      },
+      "syntax": "$name = Wert\n[Typ]$name = Wert\n$ergebnis = Befehl",
+      "example": {
+        "code": "$anzahl = 5\n$text = 'Hallo'\n$prozesse = Get-Process\n$anzahl\n$text\n$prozesse.Count",
+        "explanation": {
+          "de": "Legt drei Variablen an: eine Zahl, einen Text und eine Liste von Prozessobjekten. Danach werden die Werte ausgegeben, bei $prozesse nur die Anzahl.",
+          "en": "Creates three variables: a number, a text and a list of process objects. Then the values are printed; for $prozesse only the count."
+        }
+      },
+      "parameters": [
+        {
+          "name": "$",
+          "description": {
+            "de": "Kennzeichnet eine Variable – beim Zuweisen UND beim Lesen.",
+            "en": "Marks a variable – when assigning AND when reading."
+          }
+        },
+        {
+          "name": "=",
+          "description": {
+            "de": "Zuweisungsoperator: der Wert rechts wird in die Variable links gespeichert. Kein Vergleich!",
+            "en": "Assignment operator: the value on the right is stored in the variable on the left. Not a comparison!"
+          }
+        },
+        {
+          "name": "[Typ]",
+          "description": {
+            "de": "Optional: legt den Datentyp fest, z. B. [int]$zahl = 5.",
+            "en": "Optional: fixes the data type, e.g. [int]$zahl = 5."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "anzahl = 5",
+          "right": "$anzahl = 5",
+          "explanation": {
+            "de": "Ohne $ hält PowerShell „anzahl“ für einen Befehl: „Die Benennung 'anzahl' wurde nicht als Name eines Cmdlet ... erkannt“.",
+            "en": "Without $ PowerShell treats 'anzahl' as a command: \"The term 'anzahl' is not recognized ...\"."
+          }
+        },
+        {
+          "wrong": "$dateien = Get-ChildItem\nWrite-Output $Datein.Count",
+          "right": "$dateien = Get-ChildItem\nWrite-Output $dateien.Count",
+          "explanation": {
+            "de": "Tippfehler im Variablennamen erzeugen keinen Fehler – die falsch geschriebene Variable ist einfach leer ($null). Die App warnt bei ähnlichen Namen (PSD3002).",
+            "en": "A typo in a variable name causes no error – the misspelled variable is simply empty ($null). The app warns about similar names (PSD3002)."
+          }
+        },
+        {
+          "wrong": "$PID = 5",
+          "right": "$meineId = 5",
+          "explanation": {
+            "de": "Automatische Variablen wie $PID, $_, $HOME oder $PSScriptRoot darfst du nicht selbst überschreiben (PSD3006).",
+            "en": "Don't overwrite automatic variables like $PID, $_, $HOME or $PSScriptRoot (PSD3006)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Zuweisung selbst gibt nichts aus. Erst wenn du die Variable allein in eine Zeile schreibst, wird ihr Inhalt angezeigt. Die Anzahl der Prozesse hängt von deinem Computer ab.",
+        "en": "An assignment prints nothing. Only writing the variable alone on a line shows its content. The number of processes depends on your computer."
+      },
+      "schoolNote": {
+        "de": "Verwende sprechende Namen ($anzahlDateien statt $x) und weise jede Variable einen Startwert zu, bevor du sie benutzt.",
+        "en": "Use meaningful names ($fileCount instead of $x) and give every variable a start value before using it."
+      },
+      "related": [
+        "b-data-types",
+        "b-assignment-operators",
+        "b-null"
+      ]
+    },
+    {
+      "id": "b-data-types",
+      "title": {
+        "de": "Datentypen",
+        "en": "Data types"
+      },
+      "keywords": [
+        "Datentyp",
+        "data type",
+        "GetType",
+        "[int]",
+        "[string]",
+        "[double]",
+        "[bool]",
+        "Typumwandlung",
+        "cast",
+        "conversion"
+      ],
+      "definition": {
+        "de": "Jeder Wert hat einen Datentyp: [string] (Text), [int] (ganze Zahl, 32 Bit), [long] (große ganze Zahl), [double] (Kommazahl), [bool] (Wahrheitswert), [datetime] (Datum), [array] (Liste) und viele Objekttypen wie System.Diagnostics.Process. PowerShell erkennt den Typ meist automatisch. Mit .GetType() siehst du ihn, mit [Typ] vor einem Wert wandelst du ihn um. Steht [Typ] vor der Variable bei der Zuweisung, bleibt die Variable an diesen Typ gebunden.",
+        "en": "Every value has a data type: [string] (text), [int] (whole number, 32 bit), [long] (large whole number), [double] (decimal number), [bool] (true/false), [datetime] (date), [array] (list) and many object types like System.Diagnostics.Process. PowerShell usually detects the type automatically. .GetType() shows it, [Type] before a value converts it. [Type] before the variable on assignment binds the variable to that type."
+      },
+      "syntax": "$wert.GetType().Name\n[Typ]$wert\n[Typ]$variable = Wert",
+      "example": {
+        "code": "$zahl = 42\n$text = '42'\n$zahl.GetType().Name\n$text.GetType().Name\n[int]$text + 1",
+        "explanation": {
+          "de": "42 ohne Anführungszeichen ist eine Zahl (Int32), '42' in Anführungszeichen ist ein Text (String). [int]$text wandelt den Text in eine Zahl um, deshalb ergibt die Rechnung 43.",
+          "en": "42 without quotes is a number (Int32), '42' in quotes is text (String). [int]$text converts the text into a number, so the result is 43."
+        }
+      },
+      "parameters": [
+        {
+          "name": "[string]",
+          "description": {
+            "de": "Text.",
+            "en": "Text."
+          }
+        },
+        {
+          "name": "[int] / [long]",
+          "description": {
+            "de": "Ganze Zahlen (int bis ca. 2,1 Milliarden).",
+            "en": "Whole numbers (int up to about 2.1 billion)."
+          }
+        },
+        {
+          "name": "[double] / [decimal]",
+          "description": {
+            "de": "Kommazahlen; im Code mit Punkt: 3.5.",
+            "en": "Decimal numbers; written with a dot in code: 3.5."
+          }
+        },
+        {
+          "name": "[bool]",
+          "description": {
+            "de": "$true oder $false.",
+            "en": "$true or $false."
+          }
+        },
+        {
+          "name": "[datetime]",
+          "description": {
+            "de": "Datum und Uhrzeit, z. B. von Get-Date.",
+            "en": "Date and time, e.g. from Get-Date."
+          }
+        },
+        {
+          "name": ".GetType()",
+          "description": {
+            "de": "Methode, die den Typ eines Werts zurückgibt. .Name oder .FullName zeigt den Namen.",
+            "en": "Method returning the type of a value; .Name or .FullName shows the name."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$eingabe = Read-Host -Prompt 'Zahl'\nif ($eingabe -gt 10) { 'groß' }",
+          "right": "$eingabe = [int](Read-Host -Prompt 'Zahl')\nif ($eingabe -gt 10) { 'groß' }",
+          "explanation": {
+            "de": "Read-Host liefert immer einen String. Der Vergleich „9“ -gt 10 ist dann ein Textvergleich und ergibt True. Wandle die Eingabe vorher in [int] um (PSD6001).",
+            "en": "Read-Host always returns a string. '9' -gt 10 is then a text comparison and returns True. Convert the input to [int] first (PSD6001)."
+          }
+        },
+        {
+          "wrong": "[int]$alter = 17\n$alter = 'siebzehn'",
+          "right": "[int]$alter = 17\n$alter = 18",
+          "explanation": {
+            "de": "Eine Variable mit [int] davor akzeptiert nur Werte, die sich in eine Zahl umwandeln lassen. 'siebzehn' führt zu einem Umwandlungsfehler.",
+            "en": "A variable declared with [int] only accepts values convertible to a number. 'siebzehn' causes a conversion error."
+          }
+        },
+        {
+          "wrong": "$x = '5' + 3",
+          "right": "$x = 5 + 3",
+          "explanation": {
+            "de": "Der Typ links bestimmt die Rechnung: '5' + 3 ergibt den Text „53“, 3 + '5' dagegen die Zahl 8.",
+            "en": "The left type decides: '5' + 3 gives the text '53', whereas 3 + '5' gives the number 8."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "GetType().Name gibt Int32 bzw. String aus, die Rechnung ergibt 43. Eine nicht mögliche Umwandlung wie [int]'abc' erzeugt den Fehler „Der Wert 'abc' kann nicht in den Typ 'System.Int32' konvertiert werden“.",
+        "en": "GetType().Name prints Int32 and String, the calculation gives 43. An impossible conversion like [int]'abc' produces 'Cannot convert value \"abc\" to type \"System.Int32\"'."
+      },
+      "schoolNote": {
+        "de": "Bei Benutzereingaben (Read-Host) immer bewusst in [int] oder [double] umwandeln, bevor du rechnest oder vergleichst.",
+        "en": "Always convert user input (Read-Host) to [int] or [double] before calculating or comparing."
+      },
+      "related": [
+        "b-variables",
+        "b-strings",
+        "b-numbers",
+        "b-boolean",
+        "d-get-member"
+      ]
+    },
+    {
+      "id": "b-strings",
+      "title": {
+        "de": "Zeichenketten (Strings)",
+        "en": "Strings"
+      },
+      "keywords": [
+        "String",
+        "Zeichenkette",
+        "Text",
+        "Anführungszeichen",
+        "quotes",
+        "Here-String",
+        "Backtick",
+        "Escape",
+        "`n"
+      ],
+      "definition": {
+        "de": "Ein String ist ein Text. Du schreibst ihn in Anführungszeichen: 'einfach' oder \"doppelt\". In doppelten Anführungszeichen werden Variablen ersetzt, in einfachen nicht (siehe Thema Interpolation). Sonderzeichen schreibst du mit dem Backtick `: `n = neue Zeile, `t = Tabulator, `\" = Anführungszeichen. Mehrzeilige Texte schreibst du als Here-String zwischen @\" und \"@ (bzw. @' und '@). Strings sind Objekte und haben Eigenschaften (Length) und Methoden (ToUpper(), Replace() …).",
+        "en": "A string is text. You write it in quotes: 'single' or \"double\". Variables are expanded in double quotes, not in single quotes (see interpolation). Special characters use the backtick `: `n = newline, `t = tab, `\" = quote. Multi-line text is a here-string between @\" and \"@ (or @' and '@). Strings are objects with properties (Length) and methods (ToUpper(), Replace() …)."
+      },
+      "syntax": "'Text ohne Ersetzung'\n\"Text mit $variable\"\n\"Zeile1`nZeile2\"\n@\"\nmehrzeiliger Text\n\"@",
+      "example": {
+        "code": "$vorname = 'Lea'\n$gruss = \"Hallo $vorname!`nWillkommen.\"\n$gruss\n$gruss.Length",
+        "explanation": {
+          "de": "$gruss enthält „Hallo Lea!“, einen Zeilenumbruch und „Willkommen.“. Length zählt alle Zeichen inklusive des Zeilenumbruchs.",
+          "en": "$gruss contains 'Hallo Lea!', a newline and 'Willkommen.'. Length counts all characters including the newline."
+        }
+      },
+      "parameters": [
+        {
+          "name": "' '",
+          "description": {
+            "de": "Einfache Anführungszeichen: Text wird genau so übernommen.",
+            "en": "Single quotes: text is taken literally."
+          }
+        },
+        {
+          "name": "\" \"",
+          "description": {
+            "de": "Doppelte Anführungszeichen: $variablen und `-Sonderzeichen werden ersetzt.",
+            "en": "Double quotes: $variables and `-escapes are expanded."
+          }
+        },
+        {
+          "name": "`",
+          "description": {
+            "de": "Backtick: Escape-Zeichen in PowerShell (nicht \\ wie in anderen Sprachen).",
+            "en": "Backtick: PowerShell's escape character (not \\ like in other languages)."
+          }
+        },
+        {
+          "name": "@\" \"@",
+          "description": {
+            "de": "Here-String: mehrzeiliger Text. Das schließende \"@ muss ganz am Zeilenanfang stehen.",
+            "en": "Here-string: multi-line text. The closing \"@ must be at the very start of a line."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$text = \"Zeile1\\nZeile2\"",
+          "right": "$text = \"Zeile1`nZeile2\"",
+          "explanation": {
+            "de": "In PowerShell ist \\n KEIN Zeilenumbruch, sondern einfach Backslash und n. Der Zeilenumbruch ist `n (Backtick).",
+            "en": "In PowerShell \\n is NOT a newline, just a backslash and n. The newline is `n (backtick)."
+          }
+        },
+        {
+          "wrong": "$satz = 'Er sagte: 'Hallo''",
+          "right": "$satz = \"Er sagte: 'Hallo'\"",
+          "explanation": {
+            "de": "Gleiche Anführungszeichen im Text beenden den String zu früh. Nutze die andere Sorte außen oder verdopple sie innen ('Er sagte: ''Hallo''').",
+            "en": "The same quote character inside ends the string early. Use the other kind outside or double it inside ('Er sagte: ''Hallo''')."
+          }
+        },
+        {
+          "wrong": "$pfad = 'C:\\Temp\\$name.txt'",
+          "right": "$pfad = \"C:\\Temp\\$name.txt\"",
+          "explanation": {
+            "de": "In einfachen Anführungszeichen wird $name nicht ersetzt – der Pfad enthält dann wörtlich „$name“.",
+            "en": "In single quotes $name is not expanded – the path literally contains '$name'."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ausgegeben werden zwei Zeilen Text und danach die Zeichenanzahl (hier 22). Ein nicht geschlossener String führt zu einem Syntaxfehler „Am Ende der Zeichenfolge fehlt das Abschlusszeichen“.",
+        "en": "Two lines of text are printed, then the character count (here 22). An unclosed string causes the syntax error 'The string is missing the terminator'."
+      },
+      "schoolNote": {
+        "de": "Nutze einfache Anführungszeichen für festen Text und doppelte nur, wenn du wirklich eine Variable einsetzen willst.",
+        "en": "Use single quotes for fixed text and double quotes only when you really want to insert a variable."
+      },
+      "related": [
+        "b-string-interpolation",
+        "b-string-methods",
+        "b-string-multiplication",
+        "b-length-vs-bytes"
+      ]
+    },
+    {
+      "id": "b-numbers",
+      "title": {
+        "de": "Ganzzahlen und Kommazahlen",
+        "en": "Integers and floating-point numbers"
+      },
+      "keywords": [
+        "int",
+        "Int32",
+        "Int64",
+        "long",
+        "double",
+        "decimal",
+        "Ganzzahl",
+        "Kommazahl",
+        "integer",
+        "float",
+        "Rundung",
+        "rounding"
+      ],
+      "definition": {
+        "de": "Ganze Zahlen ohne Komma sind [int] (Int32) oder bei sehr großen Werten automatisch [long] (Int64). Kommazahlen sind [double]. Im Code schreibst du das Komma als Punkt: 3.5. Teilst du zwei ganze Zahlen, entsteht automatisch eine Kommazahl, wenn es nicht aufgeht (7 / 2 = 3.5). Wandelst du eine Kommazahl mit [int] um, wird gerundet – und zwar auf die nächste GERADE Zahl, wenn genau .5 dahintersteht (Bankers Rounding: [int]2.5 = 2, [int]3.5 = 4). Zum Abschneiden gibt es [Math]::Floor() oder [Math]::Truncate().",
+        "en": "Whole numbers are [int] (Int32), or automatically [long] (Int64) for very large values. Decimal numbers are [double]. In code you write the decimal point as a dot: 3.5. Dividing two integers automatically produces a decimal if it doesn't divide evenly (7 / 2 = 3.5). Converting a decimal with [int] rounds – to the nearest EVEN number for exact .5 (banker's rounding: [int]2.5 = 2, [int]3.5 = 4). To cut off use [Math]::Floor() or [Math]::Truncate()."
+      },
+      "syntax": "$ganz = 42\n$komma = 3.75\n[int]$komma\n[Math]::Round($komma, 1)",
+      "example": {
+        "code": "$a = 7\n$b = 2\n$a / $b\n[int]($a / $b)\n[Math]::Floor($a / $b)\n$a % $b",
+        "explanation": {
+          "de": "7 / 2 ergibt 3.5. [int] rundet 3.5 auf die gerade Zahl 4. [Math]::Floor schneidet ab und ergibt 3. % liefert den Rest der Division: 1.",
+          "en": "7 / 2 gives 3.5. [int] rounds 3.5 to the even number 4. [Math]::Floor cuts off to 3. % returns the remainder: 1."
+        }
+      },
+      "parameters": [
+        {
+          "name": "[int]",
+          "description": {
+            "de": "Ganzzahl, gerundet beim Umwandeln.",
+            "en": "Integer, rounded when converting."
+          }
+        },
+        {
+          "name": "[double]",
+          "description": {
+            "de": "Kommazahl mit ca. 15 Stellen Genauigkeit.",
+            "en": "Decimal number with about 15 digits precision."
+          }
+        },
+        {
+          "name": "[decimal]",
+          "description": {
+            "de": "Genaue Kommazahl, gut für Geldbeträge.",
+            "en": "Exact decimal number, good for money."
+          }
+        },
+        {
+          "name": ".",
+          "description": {
+            "de": "Dezimaltrennzeichen im Code ist immer der Punkt.",
+            "en": "The decimal separator in code is always a dot."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$preis = 3,5",
+          "right": "$preis = 3.5",
+          "explanation": {
+            "de": "Ein Komma erzeugt in PowerShell ein Array mit zwei Elementen (3 und 5), keine Kommazahl.",
+            "en": "A comma creates an array with two elements (3 and 5), not a decimal number."
+          }
+        },
+        {
+          "wrong": "[int]2.5",
+          "right": "[Math]::Round(2.5, [MidpointRounding]::AwayFromZero)",
+          "explanation": {
+            "de": "[int]2.5 ergibt 2, nicht 3 (Rundung auf gerade Zahl). Auch [Math]::Round(2.5) ergibt 2. Für kaufmännisches Runden gibst du AwayFromZero an.",
+            "en": "[int]2.5 gives 2, not 3 (round half to even). [Math]::Round(2.5) also gives 2. For commercial rounding use AwayFromZero."
+          }
+        },
+        {
+          "wrong": "0.1 + 0.2 -eq 0.3",
+          "right": "[Math]::Round(0.1 + 0.2, 2) -eq 0.3",
+          "explanation": {
+            "de": "Kommazahlen (double) sind intern nicht exakt. 0.1 + 0.2 ist minimal mehr als 0.3, der Vergleich ergibt False. Vor Vergleichen runden.",
+            "en": "Doubles are not exact internally. 0.1 + 0.2 is slightly more than 0.3, so the comparison is False. Round before comparing."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Die Ausgaben sind 3,5 bzw. 3.5 (Anzeige je nach Spracheinstellung), 4, 3 und 1.",
+        "en": "The outputs are 3.5 (display depends on language settings), 4, 3 and 1."
+      },
+      "related": [
+        "b-data-types",
+        "b-arithmetic-operators",
+        "b-math-class",
+        "b-size-units"
+      ]
+    },
+    {
+      "id": "b-boolean",
+      "title": {
+        "de": "Boolesche Werte, $true und $false",
+        "en": "Boolean values, $true and $false"
+      },
+      "keywords": [
+        "Boolean",
+        "bool",
+        "$true",
+        "$false",
+        "Wahrheitswert",
+        "true",
+        "false",
+        "wahr",
+        "falsch"
+      ],
+      "definition": {
+        "de": "Ein boolescher Wert ist entweder $true (wahr) oder $false (falsch). Vergleiche wie 5 -gt 3 liefern solche Werte; if und while prüfen sie. In PowerShell schreibst du immer $true und $false mit $-Zeichen. Achtung: Auch andere Werte werden in Bedingungen als wahr oder falsch gedeutet: 0, leere Strings, $null und leere Arrays gelten als falsch, fast alles andere als wahr – sogar der Text 'False'!",
+        "en": "A Boolean value is either $true or $false. Comparisons like 5 -gt 3 return such values; if and while test them. In PowerShell always write $true and $false with the $ sign. Careful: other values are also interpreted in conditions: 0, empty strings, $null and empty arrays count as false, almost everything else as true – even the text 'False'!"
+      },
+      "syntax": "$true\n$false\n[bool]$wert",
+      "example": {
+        "code": "$istVolljaehrig = 18 -ge 18\n$istVolljaehrig\nif ($istVolljaehrig) { 'Darf wählen' }",
+        "explanation": {
+          "de": "Der Vergleich 18 -ge 18 ergibt True und wird in der Variable gespeichert. Die if-Bedingung ist erfüllt, deshalb erscheint „Darf wählen“.",
+          "en": "The comparison 18 -ge 18 returns True and is stored. The if condition is met, so 'Darf wählen' is printed."
+        }
+      },
+      "parameters": [
+        {
+          "name": "$true",
+          "description": {
+            "de": "Der Wert wahr.",
+            "en": "The value true."
+          }
+        },
+        {
+          "name": "$false",
+          "description": {
+            "de": "Der Wert falsch.",
+            "en": "The value false."
+          }
+        },
+        {
+          "name": "[bool]",
+          "description": {
+            "de": "Wandelt einen Wert um: [bool]0 = False, [bool]1 = True, [bool]'' = False, [bool]'abc' = True.",
+            "en": "Converts a value: [bool]0 = False, [bool]1 = True, [bool]'' = False, [bool]'abc' = True."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$fertig = true",
+          "right": "$fertig = $true",
+          "explanation": {
+            "de": "Ohne $ sucht PowerShell einen Befehl namens „true“ und meldet einen Fehler.",
+            "en": "Without $ PowerShell looks for a command named 'true' and fails."
+          }
+        },
+        {
+          "wrong": "$antwort = 'False'\nif ($antwort) { 'wahr' }",
+          "right": "$antwort = 'False'\nif ($antwort -eq 'True') { 'wahr' }",
+          "explanation": {
+            "de": "Der Text 'False' ist ein nicht leerer String und gilt deshalb als wahr. Vergleiche Texte ausdrücklich.",
+            "en": "The text 'False' is a non-empty string and therefore counts as true. Compare texts explicitly."
+          }
+        },
+        {
+          "wrong": "if ($ergebnis -eq $true) { 'ok' }",
+          "right": "if ($ergebnis) { 'ok' }",
+          "explanation": {
+            "de": "Nicht falsch, aber unnötig lang – solange $ergebnis wirklich ein bool ist. Bei anderen Typen kann -eq $true überraschen, weil der rechte Wert in den Typ des linken umgewandelt wird.",
+            "en": "Not wrong but unnecessary – as long as $ergebnis really is a bool. With other types -eq $true can surprise, because the right value is converted to the left type."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Die Ausgabe ist „True“ und danach „Darf wählen“. In der Konsole werden boolesche Werte als True bzw. False angezeigt.",
+        "en": "Output is 'True' followed by 'Darf wählen'. Booleans are displayed as True or False."
+      },
+      "related": [
+        "b-comparison-operators",
+        "b-logical-operators",
+        "c-if",
+        "b-null"
+      ]
+    },
+    {
+      "id": "b-arrays",
+      "title": {
+        "de": "Arrays (Listen)",
+        "en": "Arrays"
+      },
+      "keywords": [
+        "Array",
+        "Liste",
+        "list",
+        "@()",
+        "Komma",
+        "comma",
+        "Count",
+        "+=",
+        "Sammlung",
+        "collection"
+      ],
+      "definition": {
+        "de": "Ein Array speichert mehrere Werte in einer Variable. Du erzeugst es mit Kommas (1, 2, 3) oder mit @( ). @() ist ein leeres Array. Viele Befehle liefern automatisch Arrays, z. B. Get-ChildItem bei mehreren Dateien. Achtung: Liefert ein Befehl nur EIN Objekt, ist das Ergebnis kein Array – mit @(Befehl) erzwingst du immer ein Array. Mit += hängst du ein Element an (dabei wird intern ein neues Array erzeugt).",
+        "en": "An array stores several values in one variable. Create it with commas (1, 2, 3) or with @( ). @() is an empty array. Many commands return arrays automatically, e.g. Get-ChildItem with several files. Careful: if a command returns only ONE object, the result is not an array – @(command) always forces an array. += appends an element (internally a new array is created)."
+      },
+      "syntax": "$liste = Wert1, Wert2, Wert3\n$liste = @(Wert1, Wert2)\n$leer = @()\n$liste += NeuerWert",
+      "example": {
+        "code": "$farben = 'Rot', 'Grün', 'Blau'\n$farben += 'Gelb'\n$farben.Count\n$farben",
+        "explanation": {
+          "de": "Das Array hat zuerst drei Einträge, nach += vier. Count gibt 4 aus, danach folgen die vier Farben – jede in einer eigenen Zeile.",
+          "en": "The array first has three entries, four after +=. Count prints 4, followed by the four colours, each on its own line."
+        }
+      },
+      "parameters": [
+        {
+          "name": ",",
+          "description": {
+            "de": "Trennt Array-Elemente.",
+            "en": "Separates array elements."
+          }
+        },
+        {
+          "name": "@( )",
+          "description": {
+            "de": "Array-Ausdruck: Ergebnis ist immer ein Array, auch bei 0 oder 1 Element.",
+            "en": "Array expression: result is always an array, even with 0 or 1 element."
+          }
+        },
+        {
+          "name": "+=",
+          "description": {
+            "de": "Fügt ein Element hinzu.",
+            "en": "Adds an element."
+          }
+        },
+        {
+          "name": ".Count",
+          "description": {
+            "de": "Anzahl der Elemente.",
+            "en": "Number of elements."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$liste = 'a' 'b' 'c'",
+          "right": "$liste = 'a', 'b', 'c'",
+          "explanation": {
+            "de": "Ohne Kommas ist das kein Array, sondern ein Syntaxfehler („Unerwartetes Token“).",
+            "en": "Without commas this isn't an array but a syntax error ('Unexpected token')."
+          }
+        },
+        {
+          "wrong": "$dateien = Get-ChildItem -Path C:\\Temp -Filter *.log\n$dateien[0].Name",
+          "right": "$dateien = @(Get-ChildItem -Path C:\\Temp -Filter *.log)\n$dateien[0].Name",
+          "explanation": {
+            "de": "Gibt es nur eine einzige .log-Datei, ist $dateien kein Array und $dateien[0] verhält sich anders als erwartet. @( ) sorgt dafür, dass immer ein Array entsteht.",
+            "en": "If there's only one .log file, $dateien is not an array and $dateien[0] may behave unexpectedly. @( ) guarantees an array."
+          }
+        },
+        {
+          "wrong": "$summe = @()\n$summe + 5",
+          "right": "$summe = 0\n$summe = $summe + 5",
+          "explanation": {
+            "de": "Wenn du rechnen willst, brauchst du eine Zahl, kein Array. @() + 5 ergibt ein Array mit dem Element 5.",
+            "en": "To calculate you need a number, not an array. @() + 5 gives an array containing 5."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Erst die Zahl 4, dann Rot, Grün, Blau und Gelb untereinander.",
+        "en": "First the number 4, then Rot, Grün, Blau and Gelb one per line."
+      },
+      "schoolNote": {
+        "de": "Für die Schule reicht += völlig. Bei sehr vielen Elementen (Tausende) ist es langsam – dann wäre eine ArrayList oder das Sammeln der Pipeline-Ausgabe besser.",
+        "en": "For school += is perfectly fine. With thousands of elements it gets slow – then an ArrayList or collecting pipeline output is better."
+      },
+      "related": [
+        "b-array-index",
+        "c-for",
+        "c-foreach-statement",
+        "e-contains-notcontains"
+      ]
+    },
+    {
+      "id": "b-array-index",
+      "title": {
+        "de": "Array-Index und .Count",
+        "en": "Array indexing and .Count"
+      },
+      "keywords": [
+        "Index",
+        "Indizierung",
+        "indexing",
+        "[0]",
+        "[-1]",
+        "Count",
+        "Length",
+        "Bereich",
+        "range",
+        "..",
+        "out of range"
+      ],
+      "definition": {
+        "de": "Auf einzelne Elemente eines Arrays greifst du mit eckigen Klammern und einem Index zu. Der Index beginnt bei 0: $liste[0] ist das erste Element, $liste[$liste.Count - 1] das letzte. Negative Indizes zählen von hinten: $liste[-1] ist das letzte Element. Mit .. bekommst du Bereiche ($liste[0..2] = die ersten drei). .Count (oder .Length) gibt die Anzahl der Elemente an. Ein Index außerhalb des Arrays erzeugt KEINEN Fehler, sondern liefert einfach $null.",
+        "en": "Access single array elements with square brackets and an index. Indexes start at 0: $list[0] is the first element, $list[$list.Count - 1] the last. Negative indexes count from the end: $list[-1] is the last element. .. gives ranges ($list[0..2] = first three). .Count (or .Length) is the number of elements. An index outside the array causes NO error but simply returns $null."
+      },
+      "syntax": "$array[Index]\n$array[-1]\n$array[Start..Ende]\n$array.Count",
+      "example": {
+        "code": "$tage = 'Mo', 'Di', 'Mi', 'Do', 'Fr'\n$tage[0]\n$tage[-1]\n$tage[1..3]\n$tage.Count\n$tage[$tage.Count - 1]",
+        "explanation": {
+          "de": "Gibt Mo (erstes), Fr (letztes), Di Mi Do (Index 1 bis 3), die Anzahl 5 und nochmals Fr aus. Der letzte gültige Index ist Count - 1 = 4.",
+          "en": "Prints Mo (first), Fr (last), Di Mi Do (index 1 to 3), the count 5 and again Fr. The last valid index is Count - 1 = 4."
+        }
+      },
+      "parameters": [
+        {
+          "name": "[0]",
+          "description": {
+            "de": "Erstes Element.",
+            "en": "First element."
+          }
+        },
+        {
+          "name": "[-1]",
+          "description": {
+            "de": "Letztes Element.",
+            "en": "Last element."
+          }
+        },
+        {
+          "name": "[a..b]",
+          "description": {
+            "de": "Bereich von Index a bis b (beide inklusive).",
+            "en": "Range from index a to b (both inclusive)."
+          }
+        },
+        {
+          "name": ".Count",
+          "description": {
+            "de": "Anzahl Elemente; letzter Index ist .Count - 1.",
+            "en": "Number of elements; the last index is .Count - 1."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$tage[$tage.Count]",
+          "right": "$tage[$tage.Count - 1]",
+          "explanation": {
+            "de": "Index = Count liegt eins hinter dem Ende. PowerShell liefert stillschweigend $null – der Fehler fällt oft erst später auf.",
+            "en": "Index = Count is one past the end. PowerShell silently returns $null – the bug often shows up later."
+          }
+        },
+        {
+          "wrong": "$tage[1]  # erstes Element?",
+          "right": "$tage[0]",
+          "explanation": {
+            "de": "Das erste Element hat den Index 0, nicht 1.",
+            "en": "The first element has index 0, not 1."
+          }
+        },
+        {
+          "wrong": "$tage(0)",
+          "right": "$tage[0]",
+          "explanation": {
+            "de": "Für den Index brauchst du eckige Klammern. Runde Klammern führen zu einem Syntaxfehler.",
+            "en": "Indexing uses square brackets. Round brackets cause a syntax error."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Fünf Ausgaben: Mo, Fr, die drei Tage Di/Mi/Do, die Zahl 5 und Fr.",
+        "en": "Outputs: Mo, Fr, the three days Di/Mi/Do, the number 5 and Fr."
+      },
+      "schoolNote": {
+        "de": "Merksatz: Gültige Indizes gehen von 0 bis Count - 1. In for-Schleifen deshalb -lt $array.Count verwenden.",
+        "en": "Rule: valid indexes run from 0 to Count - 1. In for loops use -lt $array.Count."
+      },
+      "related": [
+        "b-arrays",
+        "c-loop-counter-bounds",
+        "c-for"
+      ]
+    },
+    {
+      "id": "b-string-interpolation",
+      "title": {
+        "de": "String-Verkettung und Variablen in Strings",
+        "en": "String concatenation and interpolation"
+      },
+      "keywords": [
+        "Interpolation",
+        "Verkettung",
+        "concatenation",
+        "+",
+        "$()",
+        "Subexpression",
+        "Teilausdruck",
+        "-f",
+        "Formatoperator",
+        "doppelte Anführungszeichen"
+      ],
+      "definition": {
+        "de": "Du kannst Texte mit + zusammenfügen (Verkettung) oder Variablen direkt in doppelte Anführungszeichen schreiben (Interpolation): \"Hallo $name\". In einfachen Anführungszeichen passiert keine Ersetzung. Willst du eine Eigenschaft oder eine Rechnung einsetzen, brauchst du den Teilausdruck $( ): \"Datei: $($datei.Name)\". Ohne $( ) wird nur $datei ersetzt und .Name bleibt als Text stehen. Eine Alternative ist der Formatoperator -f mit Platzhaltern {0}, {1}.",
+        "en": "You can join texts with + (concatenation) or write variables directly inside double quotes (interpolation): \"Hello $name\". Single quotes do no expansion. For a property or calculation you need the subexpression $( ): \"File: $($file.Name)\". Without $( ) only $file is replaced and .Name stays as text. An alternative is the format operator -f with placeholders {0}, {1}."
+      },
+      "syntax": "'Text ' + $variable\n\"Text $variable\"\n\"Text $($objekt.Eigenschaft) und $(2 + 3)\"\n'{0} und {1}' -f $a, $b",
+      "example": {
+        "code": "$datei = Get-Item -Path $env:windir\\notepad.exe\n\"Name: $($datei.Name), Größe: $($datei.Length / 1KB) KB\"\n'Name: ' + $datei.Name\n'{0} ist {1:N1} KB groß' -f $datei.Name, ($datei.Length / 1KB)",
+        "explanation": {
+          "de": "Drei Wege zum gleichen Ziel: Interpolation mit $( ), Verkettung mit + und der Formatoperator -f ({1:N1} = Zahl mit einer Nachkommastelle).",
+          "en": "Three ways to the same goal: interpolation with $( ), concatenation with + and the format operator -f ({1:N1} = number with one decimal)."
+        }
+      },
+      "parameters": [
+        {
+          "name": "\"...$var...\"",
+          "description": {
+            "de": "Variable wird im Text ersetzt.",
+            "en": "Variable is replaced inside the text."
+          }
+        },
+        {
+          "name": "$( )",
+          "description": {
+            "de": "Teilausdruck: alles darin wird ausgeführt und das Ergebnis eingesetzt – nötig für Eigenschaften, Methoden, Rechnungen.",
+            "en": "Subexpression: everything inside is evaluated and inserted – needed for properties, methods, calculations."
+          }
+        },
+        {
+          "name": "+",
+          "description": {
+            "de": "Verbindet Strings. Links muss ein String stehen.",
+            "en": "Joins strings. The left side must be a string."
+          }
+        },
+        {
+          "name": "-f",
+          "description": {
+            "de": "Formatoperator: {0}, {1} … werden durch die Werte rechts ersetzt.",
+            "en": "Format operator: {0}, {1} … are replaced by the values on the right."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "\"Name: $datei.Name\"",
+          "right": "\"Name: $($datei.Name)\"",
+          "explanation": {
+            "de": "Ohne $( ) wird nur $datei eingesetzt (als Text, z. B. der Pfad) und danach steht wörtlich „.Name“.",
+            "en": "Without $( ) only $datei is inserted (as text, e.g. the path) followed by the literal '.Name'."
+          }
+        },
+        {
+          "wrong": "'Hallo $name'",
+          "right": "\"Hallo $name\"",
+          "explanation": {
+            "de": "In einfachen Anführungszeichen wird nichts ersetzt; ausgegeben wird wörtlich „Hallo $name“.",
+            "en": "Single quotes do no expansion; the literal 'Hallo $name' is printed."
+          }
+        },
+        {
+          "wrong": "$summe = 5\n'Summe: ' + $summe + 1",
+          "right": "$summe = 5\n'Summe: ' + ($summe + 1)",
+          "explanation": {
+            "de": "Weil links ein String steht, wird alles als Text verkettet: „Summe: 51“. Klammern sorgen dafür, dass zuerst gerechnet wird.",
+            "en": "Since the left side is a string everything is concatenated as text: 'Summe: 51'. Parentheses make the calculation happen first."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Drei Textzeilen mit Name und Größe von notepad.exe. Die genaue Größe hängt von deiner Windows-Version ab.",
+        "en": "Three text lines with name and size of notepad.exe. The exact size depends on your Windows version."
+      },
+      "schoolNote": {
+        "de": "Interpolation mit $( ) ist am besten lesbar. Achte darauf, für Texte mit Variablen doppelte Anführungszeichen zu verwenden.",
+        "en": "Interpolation with $( ) is most readable. Use double quotes for texts containing variables."
+      },
+      "related": [
+        "b-strings",
+        "b-string-methods",
+        "d-properties-methods"
+      ]
+    },
+    {
+      "id": "b-arithmetic-operators",
+      "title": {
+        "de": "Rechenoperatoren",
+        "en": "Arithmetic operators"
+      },
+      "keywords": [
+        "+",
+        "-",
+        "*",
+        "/",
+        "%",
+        "Modulo",
+        "Rechnen",
+        "arithmetic",
+        "Operator",
+        "Punkt vor Strich"
+      ],
+      "definition": {
+        "de": "PowerShell rechnet mit + (plus), - (minus), * (mal), / (geteilt) und % (Rest der Division, Modulo). Es gilt Punkt- vor Strichrechnung, Klammern werden zuerst berechnet. Der Typ des LINKEN Werts bestimmt, was passiert: Bei Zahlen wird gerechnet, bei Strings verkettet (+) oder wiederholt (*), bei Arrays angehängt (+).",
+        "en": "PowerShell calculates with + (plus), - (minus), * (times), / (divided by) and % (remainder, modulo). Multiplication/division before addition/subtraction; parentheses first. The type of the LEFT value decides: numbers are calculated, strings are concatenated (+) or repeated (*), arrays get appended (+)."
+      },
+      "syntax": "$a + $b\n$a - $b\n$a * $b\n$a / $b\n$a % $b\n($a + $b) * $c",
+      "example": {
+        "code": "$stunden = 130\n$tage = [Math]::Floor($stunden / 24)\n$rest = $stunden % 24\n\"$stunden Stunden = $tage Tage und $rest Stunden\"",
+        "explanation": {
+          "de": "130 / 24 = 5,41…; Floor schneidet auf 5 ab. 130 % 24 ist der Rest: 10. Ausgabe: „130 Stunden = 5 Tage und 10 Stunden“.",
+          "en": "130 / 24 = 5.41…; Floor cuts to 5. 130 % 24 is the remainder: 10. Output: '130 Stunden = 5 Tage und 10 Stunden'."
+        }
+      },
+      "parameters": [
+        {
+          "name": "+ - * /",
+          "description": {
+            "de": "Grundrechenarten.",
+            "en": "Basic arithmetic."
+          }
+        },
+        {
+          "name": "%",
+          "description": {
+            "de": "Rest der ganzzahligen Division, z. B. 10 % 3 = 1. Praktisch für „ist gerade?“: $zahl % 2 -eq 0.",
+            "en": "Remainder, e.g. 10 % 3 = 1. Handy for 'is even?': $n % 2 -eq 0."
+          }
+        },
+        {
+          "name": "( )",
+          "description": {
+            "de": "Klammern legen die Reihenfolge fest.",
+            "en": "Parentheses set the order."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$ergebnis = 10 / 0",
+          "right": "if ($teiler -ne 0) { $ergebnis = 10 / $teiler }",
+          "explanation": {
+            "de": "Division durch 0 mit ganzen Zahlen erzeugt den Fehler „Es wurde versucht, durch 0 (null) zu teilen“. Vorher prüfen.",
+            "en": "Dividing by 0 produces 'Attempted to divide by zero'. Check first."
+          }
+        },
+        {
+          "wrong": "$mitte = 2 + 4 / 2",
+          "right": "$mitte = (2 + 4) / 2",
+          "explanation": {
+            "de": "Punkt vor Strich: 2 + 4 / 2 = 4, nicht 3. Klammern setzen.",
+            "en": "Division before addition: 2 + 4 / 2 = 4, not 3. Use parentheses."
+          }
+        },
+        {
+          "wrong": "$zahl = Read-Host -Prompt 'Zahl'\n$zahl * 2",
+          "right": "$zahl = [int](Read-Host -Prompt 'Zahl')\n$zahl * 2",
+          "explanation": {
+            "de": "Read-Host liefert Text. '5' * 2 ergibt „55“ (Text wird wiederholt), nicht 10.",
+            "en": "Read-Host returns text. '5' * 2 gives '55' (text repeated), not 10."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Textzeile: „130 Stunden = 5 Tage und 10 Stunden“.",
+        "en": "One line of text: '130 Stunden = 5 Tage und 10 Stunden'."
+      },
+      "related": [
+        "b-numbers",
+        "b-assignment-operators",
+        "b-math-class",
+        "b-string-multiplication"
+      ]
+    },
+    {
+      "id": "b-assignment-operators",
+      "title": {
+        "de": "Zuweisungsoperatoren (+=, -=, ++ …)",
+        "en": "Assignment operators (+=, -=, ++ …)"
+      },
+      "keywords": [
+        "=",
+        "+=",
+        "-=",
+        "*=",
+        "/=",
+        "%=",
+        "++",
+        "--",
+        "Inkrement",
+        "increment",
+        "Zähler",
+        "counter"
+      ],
+      "definition": {
+        "de": "Zuweisungsoperatoren ändern den Wert einer Variable. = weist einen neuen Wert zu. += addiert etwas hinzu (bei Text: anhängen, bei Arrays: Element hinzufügen), -= zieht ab, *= multipliziert, /= teilt, %= speichert den Rest. ++ erhöht um 1, -- verringert um 1 – typisch für Zähler in Schleifen.",
+        "en": "Assignment operators change a variable's value. = assigns a new value. += adds (text: appends, arrays: adds an element), -= subtracts, *= multiplies, /= divides, %= stores the remainder. ++ increases by 1, -- decreases by 1 – typical for loop counters."
+      },
+      "syntax": "$x = 5\n$x += 2    # $x = $x + 2\n$x -= 1    # $x = $x - 1\n$x *= 3\n$x /= 2\n$x++\n$x--",
+      "example": {
+        "code": "$zaehler = 0\n$zaehler++\n$zaehler += 10\n$zaehler -= 3\n$zaehler\n$text = 'Power'\n$text += 'Shell'\n$text",
+        "explanation": {
+          "de": "Der Zähler wird schrittweise 1, 11, 8. Der Text wird durch += zu „PowerShell“.",
+          "en": "The counter becomes 1, 11, 8 step by step. The text becomes 'PowerShell' through +=."
+        }
+      },
+      "parameters": [
+        {
+          "name": "=",
+          "description": {
+            "de": "Zuweisen.",
+            "en": "Assign."
+          }
+        },
+        {
+          "name": "+= / -=",
+          "description": {
+            "de": "Addieren/abziehen und speichern.",
+            "en": "Add/subtract and store."
+          }
+        },
+        {
+          "name": "*= / /= / %=",
+          "description": {
+            "de": "Multiplizieren/teilen/Rest und speichern.",
+            "en": "Multiply/divide/remainder and store."
+          }
+        },
+        {
+          "name": "++ / --",
+          "description": {
+            "de": "Um 1 erhöhen/verringern.",
+            "en": "Increase/decrease by 1."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$summe + 5",
+          "right": "$summe += 5",
+          "explanation": {
+            "de": "$summe + 5 rechnet nur und gibt das Ergebnis aus – $summe selbst bleibt unverändert.",
+            "en": "$summe + 5 only calculates and prints the result – $summe itself is unchanged."
+          }
+        },
+        {
+          "wrong": "$summe =+ 5",
+          "right": "$summe += 5",
+          "explanation": {
+            "de": "=+ ist kein Operator. Hier wird $summe einfach auf +5 gesetzt (Vorzeichen), statt 5 zu addieren.",
+            "en": "=+ is not an operator. It simply sets $summe to +5 (sign) instead of adding 5."
+          }
+        },
+        {
+          "wrong": "for ($i = 0; $i -lt 5; $i + 1) { $i }",
+          "right": "for ($i = 0; $i -lt 5; $i++) { $i }",
+          "explanation": {
+            "de": "$i + 1 verändert $i nicht – die Schleife läuft endlos. Verwende $i++ oder $i += 1.",
+            "en": "$i + 1 doesn't change $i – the loop never ends. Use $i++ or $i += 1."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ausgabe: 8 und danach PowerShell.",
+        "en": "Output: 8 followed by PowerShell."
+      },
+      "related": [
+        "b-variables",
+        "b-arithmetic-operators",
+        "c-for",
+        "c-while"
+      ]
+    },
+    {
+      "id": "b-comparison-operators",
+      "title": {
+        "de": "Vergleichsoperatoren (Überblick)",
+        "en": "Comparison operators (overview)"
+      },
+      "keywords": [
+        "-eq",
+        "-ne",
+        "-gt",
+        "-ge",
+        "-lt",
+        "-le",
+        "-like",
+        "-match",
+        "-contains",
+        "-in",
+        "Vergleich",
+        "comparison",
+        "==",
+        ">"
+      ],
+      "definition": {
+        "de": "Vergleiche schreibt PowerShell mit Buchstaben-Operatoren, nicht mit Zeichen wie == oder >: -eq (gleich), -ne (ungleich), -gt (größer), -ge (größer oder gleich), -lt (kleiner), -le (kleiner oder gleich). Dazu kommen -like/-notlike (Platzhalter), -match/-notmatch (reguläre Ausdrücke), -contains/-notcontains und -in/-notin (Mitgliedschaft in einer Liste). Alle sind standardmäßig NICHT case-sensitiv. Das Ergebnis ist $true oder $false. Steht links ein Array, filtern die Operatoren stattdessen: (1,2,3) -gt 1 ergibt 2 und 3.",
+        "en": "PowerShell writes comparisons with letter operators, not symbols like == or >: -eq, -ne, -gt, -ge, -lt, -le. Plus -like/-notlike (wildcards), -match/-notmatch (regular expressions), -contains/-notcontains and -in/-notin (membership). All are case-insensitive by default. The result is $true or $false. If the left side is an array, they filter instead: (1,2,3) -gt 1 returns 2 and 3."
+      },
+      "syntax": "$a -eq $b    $a -ne $b\n$a -gt $b    $a -ge $b\n$a -lt $b    $a -le $b\n$text -like 'Muster*'\n$text -match 'regex'\n$liste -contains $wert",
+      "example": {
+        "code": "$alter = 16\n$alter -ge 18\n'Hallo' -eq 'hallo'\n1, 5, 10 -gt 3",
+        "explanation": {
+          "de": "16 -ge 18 ist False. 'Hallo' -eq 'hallo' ist True, weil Groß-/Kleinschreibung ignoriert wird. Beim Array werden die Elemente 5 und 10 zurückgegeben.",
+          "en": "16 -ge 18 is False. 'Hallo' -eq 'hallo' is True because case is ignored. With the array, the elements 5 and 10 are returned."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-eq / -ne",
+          "description": {
+            "de": "gleich / ungleich",
+            "en": "equal / not equal"
+          }
+        },
+        {
+          "name": "-gt / -ge",
+          "description": {
+            "de": "größer / größer oder gleich",
+            "en": "greater / greater or equal"
+          }
+        },
+        {
+          "name": "-lt / -le",
+          "description": {
+            "de": "kleiner / kleiner oder gleich",
+            "en": "less / less or equal"
+          }
+        },
+        {
+          "name": "-like / -match",
+          "description": {
+            "de": "Mustervergleich mit Platzhaltern / Regex (siehe Abschnitt E)",
+            "en": "pattern match with wildcards / regex (see section E)"
+          }
+        },
+        {
+          "name": "-contains / -in",
+          "description": {
+            "de": "Ist ein Wert in einer Liste enthalten?",
+            "en": "Is a value in a list?"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "if ($a == 5) { 'fünf' }",
+          "right": "if ($a -eq 5) { 'fünf' }",
+          "explanation": {
+            "de": "== gibt es in PowerShell nicht. PowerShell versteht das zweite = als Befehlsnamen und meldet „Die Benennung '=' wurde nicht ... erkannt“ (PSD1008).",
+            "en": "== doesn't exist in PowerShell. The second = is treated as a command name: \"The term '=' is not recognized\" (PSD1008)."
+          }
+        },
+        {
+          "wrong": "if ($a > 5) { 'groß' }",
+          "right": "if ($a -gt 5) { 'groß' }",
+          "explanation": {
+            "de": "> ist in PowerShell die Umleitung in eine Datei! Es entsteht eine Datei namens „5“ und die Bedingung prüft etwas anderes (PSD6003).",
+            "en": "> is redirection into a file in PowerShell! A file named '5' is created and the condition tests something else (PSD6003)."
+          }
+        },
+        {
+          "wrong": "if ($a = 5) { 'fünf' }",
+          "right": "if ($a -eq 5) { 'fünf' }",
+          "explanation": {
+            "de": "= ist eine Zuweisung, kein Vergleich. $a wird auf 5 gesetzt und die Bedingung ist immer wahr (PSD3005).",
+            "en": "= is an assignment, not a comparison. $a is set to 5 and the condition is always true (PSD3005)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "False, True und dann 5 und 10 untereinander.",
+        "en": "False, True and then 5 and 10 on separate lines."
+      },
+      "schoolNote": {
+        "de": "Lerne die sechs Grundoperatoren auswendig: eq, ne, gt, ge, lt, le (equal, not equal, greater than, greater or equal, less than, less or equal).",
+        "en": "Memorise the six basic operators: eq, ne, gt, ge, lt, le."
+      },
+      "related": [
+        "e-eq-ne",
+        "e-gt-ge-lt-le",
+        "e-like",
+        "e-match",
+        "e-contains-notcontains",
+        "e-case-sensitivity",
+        "b-logical-operators"
+      ]
+    },
+    {
+      "id": "b-logical-operators",
+      "title": {
+        "de": "Logische Operatoren (-and, -or, -not, !)",
+        "en": "Logical operators (-and, -or, -not, !)"
+      },
+      "keywords": [
+        "-and",
+        "-or",
+        "-not",
+        "!",
+        "-xor",
+        "und",
+        "oder",
+        "nicht",
+        "logical",
+        "Bedingung verknüpfen"
+      ],
+      "definition": {
+        "de": "Mit logischen Operatoren verknüpfst du Bedingungen: -and (beide müssen wahr sein), -or (mindestens eine muss wahr sein), -xor (genau eine wahr) und -not bzw. ! (kehrt um). PowerShell wertet nur so weit aus wie nötig. Wichtig: -and und -or haben in PowerShell den GLEICHEN Rang und werden von links nach rechts ausgewertet – setze daher bei gemischten Bedingungen immer Klammern.",
+        "en": "Logical operators combine conditions: -and (both true), -or (at least one true), -xor (exactly one true) and -not or ! (negates). PowerShell evaluates only as far as needed. Important: -and and -or have the SAME precedence in PowerShell and are evaluated left to right – always use parentheses for mixed conditions."
+      },
+      "syntax": "(Bedingung1) -and (Bedingung2)\n(Bedingung1) -or (Bedingung2)\n-not (Bedingung)\n!(Bedingung)",
+      "example": {
+        "code": "$alter = 17\n$mitEltern = $true\nif (($alter -ge 18) -or ($alter -ge 16 -and $mitEltern)) { 'Einlass erlaubt' } else { 'Kein Einlass' }",
+        "explanation": {
+          "de": "Die erste Bedingung (18 oder älter) ist falsch, die zweite (mindestens 16 UND mit Eltern) ist wahr – zusammen mit -or also wahr: „Einlass erlaubt“.",
+          "en": "The first condition (18 or older) is false, the second (at least 16 AND with parents) is true – combined with -or: 'Einlass erlaubt'."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-and",
+          "description": {
+            "de": "Wahr, wenn beide Seiten wahr sind.",
+            "en": "True if both sides are true."
+          }
+        },
+        {
+          "name": "-or",
+          "description": {
+            "de": "Wahr, wenn mindestens eine Seite wahr ist.",
+            "en": "True if at least one side is true."
+          }
+        },
+        {
+          "name": "-xor",
+          "description": {
+            "de": "Wahr, wenn genau eine Seite wahr ist.",
+            "en": "True if exactly one side is true."
+          }
+        },
+        {
+          "name": "-not / !",
+          "description": {
+            "de": "Kehrt einen Wahrheitswert um.",
+            "en": "Negates a Boolean value."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "if ($x -gt 0 && $x -lt 10) { 'ok' }",
+          "right": "if ($x -gt 0 -and $x -lt 10) { 'ok' }",
+          "explanation": {
+            "de": "&& und || gibt es in Windows PowerShell 5.1 nicht (erst in PowerShell 7, und dort mit anderer Bedeutung: Befehlsverkettung). Für Bedingungen immer -and / -or (PSD9004).",
+            "en": "&& and || don't exist in Windows PowerShell 5.1 (only in PowerShell 7, and there with a different meaning: command chaining). Use -and / -or (PSD9004)."
+          }
+        },
+        {
+          "wrong": "if (-not Test-Path -Path $pfad) { 'fehlt' }",
+          "right": "if (-not (Test-Path -Path $pfad)) { 'fehlt' }",
+          "explanation": {
+            "de": "Ein Befehl nach -not muss in Klammern stehen, sonst gibt es einen Fehler (PSD1009).",
+            "en": "A command after -not must be in parentheses, otherwise you get an error (PSD1009)."
+          }
+        },
+        {
+          "wrong": "$true -or $true -and $false",
+          "right": "$true -or ($true -and $false)",
+          "explanation": {
+            "de": "Ohne Klammern wird von links gerechnet: ($true -or $true) -and $false = False. Mit Klammern ergibt sich True. Klammern machen die Absicht eindeutig.",
+            "en": "Without parentheses it evaluates left to right: ($true -or $true) -and $false = False. With parentheses the result is True. Parentheses make the intent clear."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ausgabe: „Einlass erlaubt“.",
+        "en": "Output: 'Einlass erlaubt'."
+      },
+      "schoolNote": {
+        "de": "School Mode: Jede Teilbedingung in eigene Klammern setzen, dann ist die Reihenfolge immer klar.",
+        "en": "School Mode: put each part of a condition in its own parentheses so the order is always clear."
+      },
+      "related": [
+        "e-and-or",
+        "e-not",
+        "c-if",
+        "b-boolean"
+      ]
+    },
+    {
+      "id": "b-null",
+      "title": {
+        "de": "$null",
+        "en": "$null"
+      },
+      "keywords": [
+        "$null",
+        "null",
+        "leer",
+        "empty",
+        "nichts",
+        "null-valued expression",
+        "Nullwert"
+      ],
+      "definition": {
+        "de": "$null bedeutet „kein Wert / nichts“. Variablen, denen nie etwas zugewiesen wurde, sind $null. Befehle ohne Ergebnis liefern $null. In Bedingungen zählt $null als falsch. Rufst du eine Methode auf $null auf, kommt der Fehler „Sie können keine Methode für einen Ausdruck mit dem Wert NULL aufrufen“. Beim Vergleich schreibst du $null auf die LINKE Seite: $null -eq $wert – denn steht links ein Array, würde -eq filtern statt vergleichen. Mit $null = Befehl verwirfst du die Ausgabe eines Befehls.",
+        "en": "$null means 'no value / nothing'. Variables never assigned are $null. Commands without results return $null. In conditions $null counts as false. Calling a method on $null gives 'You cannot call a method on a null-valued expression'. When comparing, put $null on the LEFT: $null -eq $value – if an array were on the left, -eq would filter instead of compare. $null = command discards a command's output."
+      },
+      "syntax": "$null -eq $variable\n$variable = $null\n$null = Befehl",
+      "example": {
+        "code": "$dienst = Get-Service -Name 'GibtEsNicht' -ErrorAction SilentlyContinue\nif ($null -eq $dienst) { 'Dienst nicht gefunden' } else { $dienst.Status }",
+        "explanation": {
+          "de": "Weil der Dienst nicht existiert, ist $dienst $null. Die Prüfung erkennt das und gibt einen Hinweis aus, statt mit $dienst.Status weiterzuarbeiten.",
+          "en": "Since the service doesn't exist, $dienst is $null. The check detects this and prints a message instead of using $dienst.Status."
+        }
+      },
+      "parameters": [
+        {
+          "name": "$null -eq $x",
+          "description": {
+            "de": "Prüft, ob $x leer ist. $null steht links.",
+            "en": "Checks whether $x is empty. $null on the left."
+          }
+        },
+        {
+          "name": "$x = $null",
+          "description": {
+            "de": "Leert eine Variable.",
+            "en": "Empties a variable."
+          }
+        },
+        {
+          "name": "$null = Befehl",
+          "description": {
+            "de": "Verwirft die Ausgabe (wie | Out-Null, aber schneller).",
+            "en": "Discards output (like | Out-Null, but faster)."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "if ($liste -eq $null) { 'leer' }",
+          "right": "if ($null -eq $liste) { 'leer' }",
+          "explanation": {
+            "de": "Ist $liste ein Array, filtert -eq die $null-Elemente heraus, statt zu prüfen, ob die Variable leer ist. $null gehört nach links (PSD6007).",
+            "en": "If $liste is an array, -eq filters out $null elements instead of checking whether the variable is empty. Put $null on the left (PSD6007)."
+          }
+        },
+        {
+          "wrong": "$name = $nmae.ToUpper()",
+          "right": "$name = 'lea'\n$name = $name.ToUpper()",
+          "explanation": {
+            "de": "Tippfehler im Variablennamen: $nmae ist $null, der Methodenaufruf scheitert mit „... Ausdruck mit dem Wert NULL ...“.",
+            "en": "Typo in the variable name: $nmae is $null and the method call fails with '... null-valued expression'."
+          }
+        },
+        {
+          "wrong": "if ($anzahl -eq '') { 'leer' }",
+          "right": "if ($null -eq $anzahl) { 'leer' }",
+          "explanation": {
+            "de": "Leerer String und $null sind nicht dasselbe. Für Strings gibt es zusätzlich [string]::IsNullOrEmpty($text).",
+            "en": "An empty string and $null are not the same. For strings there is also [string]::IsNullOrEmpty($text)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ausgabe: „Dienst nicht gefunden“. $null selbst erzeugt keine sichtbare Ausgabe – eine Zeile mit nur $null zeigt nichts an.",
+        "en": "Output: 'Dienst nicht gefunden'. $null itself prints nothing – a line with only $null shows nothing."
+      },
+      "related": [
+        "b-boolean",
+        "b-variables",
+        "e-eq-ne",
+        "h-get-service"
+      ]
+    },
+    {
+      "id": "b-home-pid",
+      "title": {
+        "de": "$HOME und $PID",
+        "en": "$HOME and $PID"
+      },
+      "keywords": [
+        "$HOME",
+        "$PID",
+        "Benutzerordner",
+        "home folder",
+        "Prozess-ID",
+        "process id",
+        "automatische Variable",
+        "automatic variable",
+        "$env:USERPROFILE"
+      ],
+      "definition": {
+        "de": "$HOME und $PID sind automatische Variablen, die PowerShell selbst setzt. $HOME enthält den Pfad zu deinem Benutzerordner (z. B. C:\\Users\\Max). Er entspricht $env:USERPROFILE und ~. $PID enthält die Prozess-ID des PowerShell-Fensters, in dem du gerade arbeitest. Beide darfst du lesen, aber nicht überschreiben.",
+        "en": "$HOME and $PID are automatic variables set by PowerShell. $HOME holds the path to your home folder (e.g. C:\\Users\\Max), like $env:USERPROFILE and ~. $PID holds the process ID of the PowerShell window you are working in. Read them, don't overwrite them."
+      },
+      "syntax": "$HOME\n$PID",
+      "example": {
+        "code": "$HOME\n$PID\nJoin-Path -Path $HOME -ChildPath 'Documents'\nGet-Process -Id $PID",
+        "explanation": {
+          "de": "Zeigt deinen Benutzerordner, die eigene Prozess-ID, baut den Pfad zu deinem Dokumente-Ordner und zeigt das Prozessobjekt der aktuellen PowerShell.",
+          "en": "Shows your home folder, your own process ID, builds the path to your Documents folder and shows the process object of the current PowerShell."
+        }
+      },
+      "parameters": [
+        {
+          "name": "$HOME",
+          "description": {
+            "de": "Pfad des Benutzerprofils, z. B. C:\\Users\\Name.",
+            "en": "Path of the user profile, e.g. C:\\Users\\Name."
+          }
+        },
+        {
+          "name": "$PID",
+          "description": {
+            "de": "Prozess-ID (Zahl) der aktuellen PowerShell-Sitzung.",
+            "en": "Process ID (number) of the current PowerShell session."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$HOME = 'C:\\Temp'",
+          "right": "$arbeitsordner = 'C:\\Temp'",
+          "explanation": {
+            "de": "$HOME ist eine schreibgeschützte automatische Variable – du bekommst den Fehler „Die Variable HOME kann nicht überschrieben werden, da sie schreibgeschützt oder konstant ist“. Nimm eine eigene Variable.",
+            "en": "$HOME is an automatic variable; changing it causes confusion and is blocked (read-only error). Use your own variable."
+          }
+        },
+        {
+          "wrong": "$HOME + 'Documents'",
+          "right": "Join-Path -Path $HOME -ChildPath 'Documents'",
+          "explanation": {
+            "de": "Beim Verketten fehlt der Backslash: Ergebnis wäre „C:\\Users\\MaxDocuments“ (PSD4003).",
+            "en": "Concatenation misses the backslash: the result would be 'C:\\Users\\MaxDocuments' (PSD4003)."
+          }
+        },
+        {
+          "wrong": "Stop-Process -Id $PID",
+          "right": "Get-Process -Id $PID",
+          "explanation": {
+            "de": "Stop-Process -Id $PID beendet deine eigene PowerShell sofort – ungespeicherte Arbeit in der ISE geht verloren.",
+            "en": "Stop-Process -Id $PID kills your own PowerShell immediately – unsaved ISE work is lost."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Der Pfad und die Prozess-ID hängen von deinem Benutzernamen und Computer ab; die ID ändert sich bei jedem Start von PowerShell.",
+        "en": "The path and process ID depend on your user name and computer; the ID changes each time PowerShell starts."
+      },
+      "related": [
+        "g-current-process",
+        "a-paths",
+        "f-join-path",
+        "b-pwd"
+      ]
+    },
+    {
+      "id": "b-pwd",
+      "title": {
+        "de": "$PWD und $PWD.Path",
+        "en": "$PWD and $PWD.Path"
+      },
+      "keywords": [
+        "$PWD",
+        "PWD",
+        "Path",
+        "aktueller Ordner",
+        "current directory",
+        "working directory",
+        "Arbeitsverzeichnis",
+        "Get-Location",
+        "PathInfo"
+      ],
+      "definition": {
+        "de": "$PWD (print working directory) enthält den aktuellen Arbeitsordner – also den Ordner, in dem du gerade „stehst“ und von dem aus relative Pfade aufgelöst werden. Er ändert sich mit Set-Location (cd). $PWD ist kein einfacher Text, sondern ein PathInfo-Objekt; den reinen Pfad als String bekommst du mit $PWD.Path. In doppelten Anführungszeichen (\"$PWD\") wird automatisch der Pfad eingesetzt. $PWD ist dasselbe wie das Ergebnis von Get-Location.",
+        "en": "$PWD (print working directory) contains the current working folder – the folder you are 'standing in', from which relative paths are resolved. It changes with Set-Location (cd). $PWD is not plain text but a PathInfo object; get the path as a string with $PWD.Path. Inside double quotes (\"$PWD\") the path is inserted automatically. $PWD equals the result of Get-Location."
+      },
+      "syntax": "$PWD\n$PWD.Path\nGet-Location",
+      "example": {
+        "code": "Set-Location -Path $HOME\n$PWD.Path\nSet-Location -Path ..\n$PWD.Path",
+        "explanation": {
+          "de": "Zuerst ist der Arbeitsordner dein Benutzerordner, nach Set-Location .. der übergeordnete Ordner (z. B. C:\\Users). $PWD.Path zeigt jeweils den aktuellen Stand.",
+          "en": "First the working folder is your home folder, after Set-Location .. it's the parent folder (e.g. C:\\Users). $PWD.Path shows the current state each time."
+        }
+      },
+      "parameters": [
+        {
+          "name": "$PWD",
+          "description": {
+            "de": "PathInfo-Objekt des aktuellen Ordners.",
+            "en": "PathInfo object of the current folder."
+          }
+        },
+        {
+          "name": "$PWD.Path",
+          "description": {
+            "de": "Der Pfad als String.",
+            "en": "The path as a string."
+          }
+        },
+        {
+          "name": "$PWD.Drive",
+          "description": {
+            "de": "Das PowerShell-Laufwerk (z. B. C).",
+            "en": "The PowerShell drive (e.g. C)."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$datei = $PWD + '\\daten.txt'",
+          "right": "$datei = Join-Path -Path $PWD.Path -ChildPath 'daten.txt'",
+          "explanation": {
+            "de": "$PWD ist ein Objekt, kein String – + funktioniert damit nicht wie erwartet. Nutze $PWD.Path und Join-Path.",
+            "en": "$PWD is an object, not a string – + doesn't work as expected. Use $PWD.Path and Join-Path."
+          }
+        },
+        {
+          "wrong": "$daten = Join-Path -Path $PWD -ChildPath 'daten.csv'   # im Skript",
+          "right": "$daten = Join-Path -Path $PSScriptRoot -ChildPath 'daten.csv'",
+          "explanation": {
+            "de": "In einem Skript ist $PWD der Ordner, aus dem das Skript GESTARTET wurde, nicht der Ordner, in dem das Skript LIEGT. Für Dateien neben dem Skript ist $PSScriptRoot richtig (PSD4002).",
+            "en": "In a script $PWD is the folder the script was STARTED from, not where the script IS. For files next to the script use $PSScriptRoot (PSD4002)."
+          }
+        },
+        {
+          "wrong": "$PWD = 'C:\\Temp'",
+          "right": "Set-Location -Path 'C:\\Temp'",
+          "explanation": {
+            "de": "Den Arbeitsordner wechselst du mit Set-Location, nicht durch Zuweisen an $PWD.",
+            "en": "Change the working folder with Set-Location, not by assigning to $PWD."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Zwei Pfade untereinander. Wenn du nur $PWD eingibst, siehst du eine kleine Tabelle mit der Überschrift „Path“. Die Pfade hängen von deinem Benutzernamen ab.",
+        "en": "Two paths below each other. Typing just $PWD shows a small table with the heading 'Path'. The paths depend on your user name."
+      },
+      "schoolNote": {
+        "de": "Merke: $PWD = wo ICH gerade bin. $PSScriptRoot = wo das SKRIPT liegt.",
+        "en": "Remember: $PWD = where I am. $PSScriptRoot = where the SCRIPT is."
+      },
+      "related": [
+        "b-psscriptroot",
+        "f-get-location",
+        "f-set-location",
+        "a-paths"
+      ]
+    },
+    {
+      "id": "b-psscriptroot",
+      "title": {
+        "de": "$PSScriptRoot (und der Unterschied zu $PWD)",
+        "en": "$PSScriptRoot (and how it differs from $PWD)"
+      },
+      "keywords": [
+        "$PSScriptRoot",
+        "PSScriptRoot",
+        "Skriptordner",
+        "script folder",
+        "$PSCommandPath",
+        "$PWD",
+        "relative Pfade",
+        "Datei nicht gefunden",
+        "file not found"
+      ],
+      "definition": {
+        "de": "$PSScriptRoot enthält den Ordner, in dem die gerade laufende Skriptdatei gespeichert ist. $PSCommandPath enthält den vollständigen Pfad der Skriptdatei. Der Unterschied zu $PWD ist sehr wichtig: $PWD ist der Ordner, in dem der BENUTZER gerade steht, und kann bei jedem Start anders sein. $PSScriptRoot ist immer der Ordner des SKRIPTS. Wenn dein Skript Dateien benutzt, die neben dem Skript liegen (z. B. eine CSV), baue den Pfad mit $PSScriptRoot – dann funktioniert das Skript egal von wo aus es gestartet wird. Achtung: In der Konsole und beim Ausführen einer Auswahl mit F8 in der ISE ist $PSScriptRoot leer.",
+        "en": "$PSScriptRoot holds the folder where the running script file is saved. $PSCommandPath holds the script's full path. The difference to $PWD is very important: $PWD is the folder the USER is currently in and can differ on every run. $PSScriptRoot is always the SCRIPT's folder. If your script uses files located next to it (e.g. a CSV), build the path with $PSScriptRoot – the script then works no matter where it is started from. Careful: in the console and when running a selection with F8 in the ISE, $PSScriptRoot is empty."
+      },
+      "syntax": "$PSScriptRoot\nJoin-Path -Path $PSScriptRoot -ChildPath 'Datei.txt'",
+      "example": {
+        "code": "$csvPfad = Join-Path -Path $PSScriptRoot -ChildPath 'schueler.csv'\n\"Skriptordner:   $PSScriptRoot\"\n\"Arbeitsordner:  $($PWD.Path)\"\n\"CSV-Datei:      $csvPfad\"",
+        "explanation": {
+          "de": "Speicherst du das als C:\\Schule\\Test.ps1 und startest es aus C:\\Users\\Max mit C:\\Schule\\Test.ps1, ist $PSScriptRoot = C:\\Schule, $PWD aber C:\\Users\\Max. Die CSV wird trotzdem richtig in C:\\Schule gesucht.",
+          "en": "If saved as C:\\Schule\\Test.ps1 and started from C:\\Users\\Max, $PSScriptRoot is C:\\Schule but $PWD is C:\\Users\\Max. The CSV is still looked for correctly in C:\\Schule."
+        }
+      },
+      "parameters": [
+        {
+          "name": "$PSScriptRoot",
+          "description": {
+            "de": "Ordner der laufenden Skriptdatei (ohne abschließenden \\).",
+            "en": "Folder of the running script file (no trailing \\)."
+          }
+        },
+        {
+          "name": "$PSCommandPath",
+          "description": {
+            "de": "Vollständiger Pfad der laufenden Skriptdatei.",
+            "en": "Full path of the running script file."
+          }
+        },
+        {
+          "name": "$PWD",
+          "description": {
+            "de": "Aktueller Arbeitsordner des Benutzers – zum Vergleich.",
+            "en": "The user's current working folder – for comparison."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$daten = Import-Csv -Path '.\\schueler.csv'",
+          "right": "$daten = Import-Csv -Path (Join-Path -Path $PSScriptRoot -ChildPath 'schueler.csv')",
+          "explanation": {
+            "de": ".\\ bezieht sich auf $PWD. Startet jemand das Skript aus einem anderen Ordner (oder die ISE steht woanders), wird die Datei nicht gefunden.",
+            "en": ".\\ refers to $PWD. If someone starts the script from another folder (or the ISE is elsewhere), the file isn't found."
+          }
+        },
+        {
+          "wrong": "$pfad = \"$PWD\\schueler.csv\"",
+          "right": "$pfad = Join-Path -Path $PSScriptRoot -ChildPath 'schueler.csv'",
+          "explanation": {
+            "de": "$PWD statt $PSScriptRoot ist der häufigste Grund für „funktioniert nur bei mir“ (PSD4002).",
+            "en": "$PWD instead of $PSScriptRoot is the most common reason for 'works only on my machine' (PSD4002)."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "$PSScriptRoot ist leer, wenn du Code mit F8 (Auswahl ausführen) oder direkt in der Konsole startest. Dann scheitert Join-Path mit „... Argument ist NULL oder leer“. Speichere das Skript und starte es mit F5 oder .\\skript.ps1.",
+            "en": "$PSScriptRoot is empty when you run code with F8 (run selection) or directly in the console. Join-Path then fails with '... argument is null or empty'. Save the script and run it with F5 or .\\script.ps1."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Drei Zeilen mit Skriptordner, Arbeitsordner und vollständigem CSV-Pfad. Die Pfade hängen davon ab, wo du das Skript gespeichert hast und von wo aus du es startest.",
+        "en": "Three lines with script folder, working folder and full CSV path. The paths depend on where you saved the script and where you start it from."
+      },
+      "schoolNote": {
+        "de": "Für Abgaben, die Dateien neben dem Skript lesen oder schreiben: immer Join-Path -Path $PSScriptRoot -ChildPath 'datei' verwenden.",
+        "en": "For assignments that read or write files next to the script: always use Join-Path -Path $PSScriptRoot -ChildPath 'file'."
+      },
+      "related": [
+        "b-pwd",
+        "a-paths",
+        "f-join-path",
+        "a-run-scripts",
+        "a-ise-vs-console"
+      ]
+    },
+    {
+      "id": "b-psversiontable",
+      "title": {
+        "de": "$PSVersionTable",
+        "en": "$PSVersionTable"
+      },
+      "keywords": [
+        "$PSVersionTable",
+        "Version",
+        "PSVersion",
+        "PSEdition",
+        "Desktop",
+        "Core",
+        "5.1",
+        "PowerShell 7"
+      ],
+      "definition": {
+        "de": "$PSVersionTable ist eine Tabelle mit Informationen über die laufende PowerShell. Am wichtigsten: PSVersion (z. B. 5.1.x für Windows PowerShell oder 7.x für PowerShell 7) und PSEdition (Desktop = Windows PowerShell 5.1, Core = PowerShell 6/7). So erkennst du, ob ein Befehl oder eine Syntax (z. B. && oder der ternäre Operator) bei dir überhaupt verfügbar ist.",
+        "en": "$PSVersionTable is a table with information about the running PowerShell. Most important: PSVersion (e.g. 5.1.x for Windows PowerShell or 7.x for PowerShell 7) and PSEdition (Desktop = Windows PowerShell 5.1, Core = PowerShell 6/7). It tells you whether a command or syntax (e.g. && or the ternary operator) is available to you."
+      },
+      "syntax": "$PSVersionTable\n$PSVersionTable.PSVersion\n$PSVersionTable.PSEdition",
+      "example": {
+        "code": "$PSVersionTable.PSVersion.Major\nif ($PSVersionTable.PSEdition -eq 'Desktop') { 'Windows PowerShell 5.1' } else { 'PowerShell 7 (Core)' }",
+        "explanation": {
+          "de": "Gibt die Hauptversion (5 oder 7) aus und danach, welche PowerShell-Variante läuft.",
+          "en": "Prints the major version (5 or 7) and then which PowerShell edition is running."
+        }
+      },
+      "parameters": [
+        {
+          "name": "PSVersion",
+          "description": {
+            "de": "Versionsnummer; .Major ist die Hauptversion.",
+            "en": "Version number; .Major is the major version."
+          }
+        },
+        {
+          "name": "PSEdition",
+          "description": {
+            "de": "Desktop (5.1) oder Core (6/7).",
+            "en": "Desktop (5.1) or Core (6/7)."
+          }
+        },
+        {
+          "name": "CLRVersion / BuildVersion",
+          "description": {
+            "de": "Zusatzinformationen zur .NET- bzw. Build-Version (nur in 5.1 vorhanden).",
+            "en": "Extra info about .NET/build version (only in 5.1)."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$PSVersionTable.Version",
+          "right": "$PSVersionTable.PSVersion",
+          "explanation": {
+            "de": "Die Eigenschaft heißt PSVersion. Eine Eigenschaft „Version“ gibt es nicht; das Ergebnis wäre leer.",
+            "en": "The property is called PSVersion. There is no 'Version' property; the result would be empty."
+          }
+        },
+        {
+          "wrong": "Get-Host",
+          "right": "$PSVersionTable.PSVersion",
+          "explanation": {
+            "de": "Get-Host (bzw. $Host.Version) zeigt die Version des Host-Programms (z. B. der ISE), nicht zuverlässig die der PowerShell-Sprache.",
+            "en": "Get-Host (or $Host.Version) shows the version of the host program (e.g. the ISE), not reliably the PowerShell language version."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Code aus dem Internet ist oft für PowerShell 7 geschrieben (&&, ||, ?:, ??, ForEach-Object -Parallel). In Windows PowerShell 5.1 führt das zu Syntaxfehlern. Prüfe deine Version.",
+            "en": "Code from the internet is often written for PowerShell 7 (&&, ||, ?:, ??, ForEach-Object -Parallel). In Windows PowerShell 5.1 this causes syntax errors. Check your version."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "In Windows PowerShell 5.1 siehst du 5 und „Windows PowerShell 5.1“. Die vollständige Tabelle enthält Name/Value-Paare; die genauen Buildnummern hängen von deinem Windows ab.",
+        "en": "In Windows PowerShell 5.1 you see 5 and 'Windows PowerShell 5.1'. The full table has Name/Value pairs; exact build numbers depend on your Windows."
+      },
+      "related": [
+        "a-ise-vs-console",
+        "b-home-pid"
+      ]
+    },
+    {
+      "id": "b-last-status",
+      "title": {
+        "de": "$? und $LASTEXITCODE",
+        "en": "$? and $LASTEXITCODE"
+      },
+      "keywords": [
+        "$?",
+        "$LASTEXITCODE",
+        "Exitcode",
+        "exit code",
+        "Erfolg",
+        "success",
+        "Fehlerstatus",
+        "error status",
+        "ping"
+      ],
+      "definition": {
+        "de": "$? ist $true, wenn der LETZTE Befehl erfolgreich war, sonst $false. Es wird nach jedem Befehl neu gesetzt – auch nach einem harmlosen Write-Host. $LASTEXITCODE enthält den Rückgabecode (Exit-Code) des zuletzt ausgeführten externen Programms (z. B. ping.exe, robocopy.exe) oder eines Skripts, das mit exit Zahl beendet wurde. 0 bedeutet bei den meisten Programmen „Erfolg“. Cmdlets wie Get-Item setzen $LASTEXITCODE NICHT.",
+        "en": "$? is $true if the LAST command succeeded, otherwise $false. It is reset after every command – even after a harmless Write-Host. $LASTEXITCODE contains the exit code of the last external program (e.g. ping.exe, robocopy.exe) or of a script ended with exit number. 0 means 'success' for most programs. Cmdlets like Get-Item do NOT set $LASTEXITCODE."
+      },
+      "syntax": "$?\n$LASTEXITCODE",
+      "example": {
+        "code": "ping.exe -n 1 127.0.0.1 | Out-Null\n$code = $LASTEXITCODE\nif ($code -eq 0) { 'Ping erfolgreich' } else { \"Ping fehlgeschlagen, Code $code\" }",
+        "explanation": {
+          "de": "ping.exe ist ein externes Programm. Seinen Rückgabewert speichern wir sofort in $code und prüfen ihn danach.",
+          "en": "ping.exe is an external program. Its return code is saved immediately in $code and checked afterwards."
+        }
+      },
+      "parameters": [
+        {
+          "name": "$?",
+          "description": {
+            "de": "True/False: War der letzte Befehl erfolgreich?",
+            "en": "True/False: did the last command succeed?"
+          }
+        },
+        {
+          "name": "$LASTEXITCODE",
+          "description": {
+            "de": "Zahl: Exit-Code des letzten externen Programms bzw. Skripts.",
+            "en": "Number: exit code of the last external program or script."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Item -Path C:\\GibtEsNicht -ErrorAction SilentlyContinue\nWrite-Host 'Prüfe ...'\nif ($?) { 'ok' }",
+          "right": "Get-Item -Path C:\\GibtEsNicht -ErrorAction SilentlyContinue\n$erfolg = $?\nWrite-Host 'Prüfe ...'\nif ($erfolg) { 'ok' }",
+          "explanation": {
+            "de": "$? bezieht sich immer auf den direkt vorherigen Befehl – hier Write-Host, das erfolgreich war. Speichere $? sofort in einer Variable.",
+            "en": "$? always refers to the immediately preceding command – here Write-Host, which succeeded. Store $? in a variable right away."
+          }
+        },
+        {
+          "wrong": "Get-Item -Path C:\\GibtEsNicht\nif ($LASTEXITCODE -ne 0) { 'Fehler' }",
+          "right": "Get-Item -Path C:\\GibtEsNicht -ErrorAction SilentlyContinue\nif (-not $?) { 'Fehler' }",
+          "explanation": {
+            "de": "Cmdlets setzen $LASTEXITCODE nicht – der Wert stammt von einem früheren Programm oder ist $null. Für Cmdlets $? (oder try/catch) verwenden.",
+            "en": "Cmdlets don't set $LASTEXITCODE – the value is from an earlier program or $null. Use $? (or try/catch) for cmdlets."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "„Ping erfolgreich“, wenn der eigene Rechner antwortet (127.0.0.1 antwortet praktisch immer). $? allein ausgegeben zeigt True oder False.",
+        "en": "'Ping erfolgreich' if the local machine answers (127.0.0.1 practically always does). $? printed alone shows True or False."
+      },
+      "related": [
+        "c-exit",
+        "b-boolean",
+        "g-start-process"
+      ]
+    },
+    {
+      "id": "b-dollar-underscore",
+      "title": {
+        "de": "$_ und $PSItem",
+        "en": "$_ and $PSItem"
+      },
+      "keywords": [
+        "$_",
+        "$PSItem",
+        "aktuelles Objekt",
+        "current object",
+        "Pipeline-Variable",
+        "pipeline variable",
+        "Where-Object",
+        "ForEach-Object"
+      ],
+      "definition": {
+        "de": "$_ (oder gleichbedeutend $PSItem) steht für das Objekt, das gerade durch die Pipeline kommt. Du benutzt es in Skriptblöcken von Where-Object, ForEach-Object, in berechneten Eigenschaften von Select-Object, in switch-Anweisungen und in catch-Blöcken (dort ist es der Fehler). Außerhalb dieser Stellen ist $_ leer oder enthält etwas Unerwartetes.",
+        "en": "$_ (or equivalently $PSItem) stands for the object currently passing through the pipeline. Use it in script blocks of Where-Object, ForEach-Object, in calculated properties of Select-Object, in switch statements and in catch blocks (there it's the error). Outside these places $_ is empty or contains something unexpected."
+      },
+      "syntax": "Befehl | Where-Object { $_.Eigenschaft -eq Wert }\nBefehl | ForEach-Object { $_.Eigenschaft }\nBefehl | ForEach-Object { $PSItem.Eigenschaft }",
+      "example": {
+        "code": "Get-ChildItem -Path $HOME -File | Where-Object { $_.Length -gt 1MB } | ForEach-Object { \"$($_.Name): $([Math]::Round($_.Length / 1MB, 1)) MB\" }",
+        "explanation": {
+          "de": "Where-Object prüft für jede Datei ($_) die Größe. ForEach-Object baut für jede verbleibende Datei ($_) einen Text mit Name und Größe in MB.",
+          "en": "Where-Object checks the size of each file ($_). ForEach-Object builds a text with name and size in MB for each remaining file ($_)."
+        }
+      },
+      "parameters": [
+        {
+          "name": "$_",
+          "description": {
+            "de": "Das aktuelle Pipeline-Objekt.",
+            "en": "The current pipeline object."
+          }
+        },
+        {
+          "name": "$PSItem",
+          "description": {
+            "de": "Langer, gleichwertiger Name für $_ (seit PowerShell 3.0).",
+            "en": "Long, equivalent name for $_ (since PowerShell 3.0)."
+          }
+        },
+        {
+          "name": "$_.Eigenschaft",
+          "description": {
+            "de": "Zugriff auf eine Eigenschaft des aktuellen Objekts.",
+            "en": "Access to a property of the current object."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Process | Where-Object { Name -like 'a*' }",
+          "right": "Get-Process | Where-Object { $_.Name -like 'a*' }",
+          "explanation": {
+            "de": "Im Skriptblock musst du $_ angeben. „Name“ allein wird als Befehl interpretiert (PSD5003).",
+            "en": "Inside the script block you need $_. 'Name' alone is treated as a command (PSD5003)."
+          }
+        },
+        {
+          "wrong": "foreach ($datei in Get-ChildItem) { $_.Name }",
+          "right": "foreach ($datei in Get-ChildItem) { $datei.Name }",
+          "explanation": {
+            "de": "In einer foreach-Anweisung gibt es kein $_. Dort benutzt du die Schleifenvariable ($datei) (PSD5006).",
+            "en": "A foreach statement has no $_. Use the loop variable ($datei) there (PSD5006)."
+          }
+        },
+        {
+          "wrong": "Get-Service | Where-Object { $_.Status = 'Running' }",
+          "right": "Get-Service | Where-Object { $_.Status -eq 'Running' }",
+          "explanation": {
+            "de": "= ist eine Zuweisung, kein Vergleich (PSD5002). Im Where-Object immer -eq verwenden.",
+            "en": "= is an assignment, not a comparison (PSD5002). Always use -eq in Where-Object."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Textzeile pro Datei über 1 MB in deinem Benutzerordner, z. B. „bild.png: 2,3 MB“. Welche Dateien erscheinen, hängt von deinem Computer ab – eventuell auch keine.",
+        "en": "One line per file over 1 MB in your home folder, e.g. 'bild.png: 2.3 MB'. Which files appear depends on your computer – possibly none."
+      },
+      "schoolNote": {
+        "de": "Im Unterricht ist $_ üblich. $PSItem ist gleichwertig und manchmal leichter zu lesen.",
+        "en": "$_ is common in class. $PSItem is equivalent and sometimes easier to read."
+      },
+      "related": [
+        "d-where-object",
+        "d-foreach-object",
+        "c-switch",
+        "c-foreach-vs-foreach-object"
+      ]
+    },
+    {
+      "id": "b-size-units",
+      "title": {
+        "de": "Größeneinheiten KB, MB, GB",
+        "en": "Size units KB, MB, GB"
+      },
+      "keywords": [
+        "KB",
+        "MB",
+        "GB",
+        "TB",
+        "1MB",
+        "1048576",
+        "Bytes",
+        "Dateigröße",
+        "file size",
+        "Umrechnen",
+        "convert"
+      ],
+      "definition": {
+        "de": "PowerShell kennt Zahlen mit Einheiten-Suffix: 1KB = 1024, 1MB = 1048576 (1024 × 1024), 1GB = 1073741824, außerdem TB und PB. Es wird also mit 1024 gerechnet, nicht mit 1000. Das ist praktisch zum Vergleichen und Umrechnen von Dateigrößen und Arbeitsspeicher, die immer in Bytes angegeben sind: Length -gt 10MB oder WorkingSet64 / 1MB. Zahl und Einheit schreibst du ohne Leerzeichen.",
+        "en": "PowerShell understands numbers with unit suffixes: 1KB = 1024, 1MB = 1048576 (1024 × 1024), 1GB = 1073741824, plus TB and PB. So it uses 1024, not 1000. That's handy for comparing and converting file sizes and memory, which are always given in bytes: Length -gt 10MB or WorkingSet64 / 1MB. Write number and unit without a space."
+      },
+      "syntax": "1KB   # 1024\n1MB   # 1048576\n1GB   # 1073741824\n$bytes / 1MB\n$wert -gt 10MB",
+      "example": {
+        "code": "$datei = Get-Item -Path $env:windir\\explorer.exe\n$datei.Length\n$datei.Length / 1MB\n[Math]::Round($datei.Length / 1MB, 2)",
+        "explanation": {
+          "de": "Length ist die Größe in Bytes. Geteilt durch 1MB ergibt sich die Größe in MB mit vielen Nachkommastellen, mit [Math]::Round auf 2 Stellen gerundet.",
+          "en": "Length is the size in bytes. Divided by 1MB gives the size in MB with many decimals; [Math]::Round rounds to 2 places."
+        }
+      },
+      "parameters": [
+        {
+          "name": "KB",
+          "description": {
+            "de": "× 1024",
+            "en": "× 1024"
+          }
+        },
+        {
+          "name": "MB",
+          "description": {
+            "de": "× 1024 × 1024 = 1048576",
+            "en": "× 1024 × 1024 = 1048576"
+          }
+        },
+        {
+          "name": "GB",
+          "description": {
+            "de": "× 1024³ = 1073741824",
+            "en": "× 1024³ = 1073741824"
+          }
+        },
+        {
+          "name": "TB / PB",
+          "description": {
+            "de": "noch größere Einheiten",
+            "en": "even larger units"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ChildItem -File | Where-Object { $_.Length -gt 10 }",
+          "right": "Get-ChildItem -File | Where-Object { $_.Length -gt 10MB }",
+          "explanation": {
+            "de": "Length ist in Bytes. -gt 10 bedeutet „größer als 10 Bytes“ – fast alle Dateien. Einheit angeben (PSD6008).",
+            "en": "Length is in bytes. -gt 10 means 'larger than 10 bytes' – almost every file. Add the unit (PSD6008)."
+          }
+        },
+        {
+          "wrong": "$groesse = 10 MB",
+          "right": "$groesse = 10MB",
+          "explanation": {
+            "de": "Mit Leerzeichen erkennt PowerShell die Einheit nicht (Fehler „Unerwartetes Token“). Schreib 10MB zusammen.",
+            "en": "With a space PowerShell doesn't recognise the unit ('Unexpected token' error). Write 10MB together."
+          }
+        },
+        {
+          "wrong": "$mb = $bytes / 1000000",
+          "right": "$mb = $bytes / 1MB",
+          "explanation": {
+            "de": "1 MB in PowerShell sind 1048576 Bytes, nicht eine Million. Mit 1MB rechnest du genauso wie Windows.",
+            "en": "1 MB in PowerShell is 1048576 bytes, not one million. With 1MB you calculate like Windows does."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Drei Zahlen: Bytes, MB mit vielen Nachkommastellen, gerundete MB. Die Dateigröße hängt von deiner Windows-Version ab.",
+        "en": "Three numbers: bytes, MB with many decimals, rounded MB. The file size depends on your Windows version."
+      },
+      "related": [
+        "f-large-files",
+        "g-workingset64",
+        "b-math-class",
+        "f-sort-by-size"
+      ]
+    },
+    {
+      "id": "b-math-class",
+      "title": {
+        "de": "[Math]::PI und die Math-Klasse",
+        "en": "[Math]::PI and the Math class"
+      },
+      "keywords": [
+        "[Math]",
+        "[math]::PI",
+        "Round",
+        "Sqrt",
+        "Pow",
+        "Floor",
+        "Ceiling",
+        "Abs",
+        "statische Methode",
+        "static method",
+        "::"
+      ],
+      "definition": {
+        "de": "[Math] ist eine .NET-Klasse mit mathematischen Konstanten und Funktionen. Mit :: greifst du auf statische Mitglieder zu, also Dinge, die zur Klasse selbst gehören: [Math]::PI (Kreiszahl π), [Math]::Round(Zahl, Stellen), [Math]::Sqrt (Wurzel), [Math]::Pow (Potenz), [Math]::Floor/Ceiling (ab-/aufrunden), [Math]::Abs (Betrag), [Math]::Max/Min. Groß-/Kleinschreibung ist egal: [math]::pi funktioniert auch.",
+        "en": "[Math] is a .NET class with mathematical constants and functions. :: accesses static members, i.e. things belonging to the class itself: [Math]::PI (π), [Math]::Round(number, digits), [Math]::Sqrt (square root), [Math]::Pow (power), [Math]::Floor/Ceiling (round down/up), [Math]::Abs (absolute value), [Math]::Max/Min. Case doesn't matter: [math]::pi works too."
+      },
+      "syntax": "[Math]::PI\n[Math]::Round($zahl, Nachkommastellen)\n[Math]::Sqrt($zahl)\n[Math]::Pow($basis, $exponent)",
+      "example": {
+        "code": "$radius = 3\n$flaeche = [Math]::PI * [Math]::Pow($radius, 2)\n[Math]::Round($flaeche, 2)",
+        "explanation": {
+          "de": "Berechnet die Kreisfläche π · r² für r = 3 und rundet auf 2 Nachkommastellen: 28,27.",
+          "en": "Calculates the circle area π · r² for r = 3 and rounds to 2 decimals: 28.27."
+        }
+      },
+      "parameters": [
+        {
+          "name": "::",
+          "description": {
+            "de": "Zugriff auf statische Eigenschaften/Methoden einer Klasse.",
+            "en": "Access to static properties/methods of a class."
+          }
+        },
+        {
+          "name": "PI",
+          "description": {
+            "de": "Konstante π ≈ 3,14159265358979.",
+            "en": "Constant π ≈ 3.14159265358979."
+          }
+        },
+        {
+          "name": "Round(x, n)",
+          "description": {
+            "de": "Rundet x auf n Nachkommastellen (bei genau .5 auf die gerade Zahl).",
+            "en": "Rounds x to n decimals (exact .5 to the even number)."
+          }
+        },
+        {
+          "name": "Pow(b, e)",
+          "description": {
+            "de": "b hoch e. PowerShell hat keinen ^-Operator für Potenzen!",
+            "en": "b to the power of e. PowerShell has no ^ power operator!"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$flaeche = 3.14 * $radius ^ 2",
+          "right": "$flaeche = [Math]::PI * [Math]::Pow($radius, 2)",
+          "explanation": {
+            "de": "^ ist in PowerShell kein Potenz-Operator – das ergibt einen Syntaxfehler. Nutze [Math]::Pow.",
+            "en": "^ is not a power operator in PowerShell – it causes a syntax error. Use [Math]::Pow."
+          }
+        },
+        {
+          "wrong": "[Math].PI",
+          "right": "[Math]::PI",
+          "explanation": {
+            "de": "Statische Mitglieder brauchen zwei Doppelpunkte. Mit einem Punkt sucht PowerShell eine Eigenschaft des Typ-Objekts und liefert nichts.",
+            "en": "Static members need two colons. With a dot PowerShell looks for a property of the type object and returns nothing."
+          }
+        },
+        {
+          "wrong": "[Math]::Round 3.456, 1",
+          "right": "[Math]::Round(3.456, 1)",
+          "explanation": {
+            "de": "Methoden brauchen runde Klammern direkt nach dem Namen, Argumente durch Komma getrennt.",
+            "en": "Methods need parentheses right after the name, arguments separated by commas."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ausgabe: 28,27 bzw. 28.27 (je nach Spracheinstellung).",
+        "en": "Output: 28.27 (display may depend on language settings)."
+      },
+      "related": [
+        "b-numbers",
+        "b-arithmetic-operators",
+        "b-size-units",
+        "g-workingset64"
+      ]
+    },
+    {
+      "id": "b-string-multiplication",
+      "title": {
+        "de": "Strings multiplizieren (\"-\" * 20)",
+        "en": "String multiplication (\"-\" * 20)"
+      },
+      "keywords": [
+        "String multiplizieren",
+        "string multiplication",
+        "\"-\" * 20",
+        "Trennlinie",
+        "separator line",
+        "wiederholen",
+        "repeat"
+      ],
+      "definition": {
+        "de": "Multiplizierst du einen String mit einer Zahl, wird der Text so oft wiederholt: \"-\" * 20 ergibt 20 Bindestriche. Das ist praktisch für Trennlinien in Ausgaben. Der String muss LINKS stehen – 20 * \"-\" versucht, \"-\" in eine Zahl umzuwandeln, und scheitert. Das gleiche gilt für Arrays: @(0) * 5 erzeugt ein Array mit fünf Nullen.",
+        "en": "Multiplying a string by a number repeats the text: \"-\" * 20 gives 20 hyphens. Handy for separator lines in output. The string must be on the LEFT – 20 * \"-\" tries to convert \"-\" into a number and fails. The same works for arrays: @(0) * 5 creates an array of five zeros."
+      },
+      "syntax": "\"Text\" * Anzahl",
+      "example": {
+        "code": "$linie = '=' * 30\n$linie\n'Bericht'\n$linie",
+        "explanation": {
+          "de": "Gibt eine Linie aus 30 Gleichheitszeichen, das Wort „Bericht“ und nochmals die Linie aus – eine einfache Überschrift.",
+          "en": "Prints a line of 30 equals signs, the word 'Bericht' and the line again – a simple heading."
+        }
+      },
+      "parameters": [
+        {
+          "name": "\"Text\"",
+          "description": {
+            "de": "Der zu wiederholende String (links).",
+            "en": "The string to repeat (left side)."
+          }
+        },
+        {
+          "name": "Anzahl",
+          "description": {
+            "de": "Ganzzahl: wie oft (rechts).",
+            "en": "Integer: how often (right side)."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$linie = 20 * '-'",
+          "right": "$linie = '-' * 20",
+          "explanation": {
+            "de": "Steht die Zahl links, will PowerShell rechnen und meldet „Der Wert '-' kann nicht in den Typ 'System.Int32' konvertiert werden“.",
+            "en": "With the number on the left PowerShell wants to calculate and reports 'Cannot convert value \"-\" to type \"System.Int32\"'."
+          }
+        },
+        {
+          "wrong": "$zahl = Read-Host -Prompt 'Wert'\n$zahl * 2",
+          "right": "$zahl = [int](Read-Host -Prompt 'Wert')\n$zahl * 2",
+          "explanation": {
+            "de": "Ungewollte String-Multiplikation: Read-Host liefert Text, '7' * 2 ergibt „77“.",
+            "en": "Unintended string multiplication: Read-Host returns text, '7' * 2 gives '77'."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Drei Zeilen: =====… (30 Zeichen), Bericht, =====….",
+        "en": "Three lines: =====… (30 chars), Bericht, =====…."
+      },
+      "related": [
+        "b-strings",
+        "b-arithmetic-operators"
+      ]
+    },
+    {
+      "id": "b-string-methods",
+      "title": {
+        "de": "String-Methoden: Substring, Split, Replace, Contains, ToUpper/ToLower, Length",
+        "en": "String methods: Substring, Split, Replace, Contains, ToUpper/ToLower, Length"
+      },
+      "keywords": [
+        "Substring",
+        "Split",
+        "Replace",
+        "Contains",
+        "ToUpper",
+        "ToLower",
+        "Length",
+        "Trim",
+        "StartsWith",
+        "EndsWith",
+        "IndexOf",
+        "String-Methode",
+        "string method",
+        "case-sensitive"
+      ],
+      "definition": {
+        "de": "Strings haben viele eingebaute Methoden. Length (Eigenschaft, ohne Klammern!) = Anzahl Zeichen. Substring(start, länge) schneidet einen Teil heraus, der Start-Index beginnt bei 0. Split(',') zerlegt an einem Trennzeichen in ein Array. Replace('alt', 'neu') ersetzt Text. Contains('x') prüft, ob ein Text enthalten ist – ACHTUNG: Contains(), Replace(), StartsWith() und EndsWith() sind case-sensitiv (Groß-/Kleinschreibung zählt), anders als die PowerShell-Operatoren -like, -eq oder -replace. ToUpper()/ToLower() wandeln in Groß-/Kleinbuchstaben um, Trim() entfernt Leerzeichen am Rand.",
+        "en": "Strings have many built-in methods. Length (a property, no parentheses!) = number of characters. Substring(start, length) cuts out a part; the start index begins at 0. Split(',') splits at a separator into an array. Replace('old', 'new') replaces text. Contains('x') checks whether text is contained – CAREFUL: Contains(), Replace(), StartsWith() and EndsWith() are case-sensitive, unlike the PowerShell operators -like, -eq or -replace. ToUpper()/ToLower() change case, Trim() removes surrounding spaces."
+      },
+      "syntax": "$text.Length\n$text.Substring(Start, Länge)\n$text.Split('Trennzeichen')\n$text.Replace('alt', 'neu')\n$text.Contains('teil')\n$text.ToUpper()\n$text.ToLower()\n$text.Trim()",
+      "example": {
+        "code": "$text = 'PowerShell ist praktisch'\n$text.Length\n$text.Substring(0, 5)\n$text.Split(' ')\n$text.Replace('praktisch', 'super')\n$text.Contains('shell')\n$text.ToLower().Contains('shell')\n$text.ToUpper()",
+        "explanation": {
+          "de": "Length = 24. Substring(0, 5) = „Power“. Split(' ') ergibt drei Wörter. Replace ersetzt „praktisch“. Contains('shell') ist False (großes S im Original!), nach ToLower() aber True. ToUpper() schreibt alles groß.",
+          "en": "Length = 24. Substring(0, 5) = 'Power'. Split(' ') returns three words. Replace swaps 'praktisch'. Contains('shell') is False (capital S in the original!), but True after ToLower(). ToUpper() makes everything upper case."
+        }
+      },
+      "parameters": [
+        {
+          "name": "Length",
+          "description": {
+            "de": "Anzahl Zeichen (Eigenschaft).",
+            "en": "Number of characters (property)."
+          }
+        },
+        {
+          "name": "Substring(s, l)",
+          "description": {
+            "de": "Teilstring ab Index s mit l Zeichen. Ohne l: bis zum Ende.",
+            "en": "Substring from index s with l characters. Without l: to the end."
+          }
+        },
+        {
+          "name": "Split(c)",
+          "description": {
+            "de": "Zerlegt in ein Array. In 5.1 wird jeder Buchstabe eines mehrstelligen Trenners einzeln als Trenner benutzt – nimm dafür -split.",
+            "en": "Splits into an array. In 5.1 every character of a multi-character separator is used separately – use -split for that."
+          }
+        },
+        {
+          "name": "Replace(a, b)",
+          "description": {
+            "de": "Ersetzt alle Vorkommen von a durch b (case-sensitiv, keine Regex).",
+            "en": "Replaces all occurrences of a with b (case-sensitive, no regex)."
+          }
+        },
+        {
+          "name": "Contains(t)",
+          "description": {
+            "de": "True, wenn t enthalten ist (case-sensitiv).",
+            "en": "True if t is contained (case-sensitive)."
+          }
+        },
+        {
+          "name": "ToUpper() / ToLower()",
+          "description": {
+            "de": "Groß-/Kleinschreibung umwandeln.",
+            "en": "Change to upper/lower case."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$text.Contains('shell')",
+          "right": "$text -like '*shell*'",
+          "explanation": {
+            "de": "Contains() unterscheidet Groß-/Kleinschreibung: 'PowerShell'.Contains('shell') ist False. -like ist nicht case-sensitiv (oder: $text.ToLower().Contains('shell')).",
+            "en": "Contains() is case-sensitive: 'PowerShell'.Contains('shell') is False. -like is case-insensitive (or: $text.ToLower().Contains('shell'))."
+          }
+        },
+        {
+          "wrong": "$text.Length()",
+          "right": "$text.Length",
+          "explanation": {
+            "de": "Length ist eine Eigenschaft, keine Methode. Mit () kommt der Fehler „Fehler beim Aufrufen der Methode, da [System.String] keine Methode mit dem Namen 'Length' enthält“.",
+            "en": "Length is a property, not a method. With () you get 'Method invocation failed because [System.String] does not contain a method named Length'."
+          }
+        },
+        {
+          "wrong": "'Hallo'.Substring(3, 5)",
+          "right": "'Hallo'.Substring(3, 2)",
+          "explanation": {
+            "de": "Start + Länge darf nicht über das Textende hinausgehen. 3 + 5 > 5 Zeichen → Fehler „Index und Länge müssen sich auf eine Position in der Zeichenfolge beziehen“.",
+            "en": "Start + length must not go past the end. 3 + 5 > 5 characters → error 'Index and length must refer to a location within the string'."
+          }
+        },
+        {
+          "wrong": "'a--b--c'.Split('--')",
+          "right": "'a--b--c' -split '--'",
+          "explanation": {
+            "de": "In Windows PowerShell 5.1 wird '--' als einzelne Zeichen behandelt; es entstehen leere Einträge. Der -split-Operator trennt am ganzen Text (Achtung: -split benutzt Regex, Punkte o. Ä. musst du mit \\ maskieren).",
+            "en": "In Windows PowerShell 5.1 '--' is treated as single characters, producing empty entries. The -split operator splits at the whole text (note: -split uses regex, escape dots etc. with \\)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Mehrere Zeilen: 24, Power, die drei Wörter untereinander, „PowerShell ist super“, False, True, „POWERSHELL IST PRAKTISCH“. Der Original-String bleibt unverändert – Methoden liefern immer einen NEUEN String.",
+        "en": "Several lines: 24, Power, the three words on separate lines, 'PowerShell ist super', False, True, 'POWERSHELL IST PRAKTISCH'. The original string stays unchanged – methods always return a NEW string."
+      },
+      "schoolNote": {
+        "de": "Willst du das Ergebnis behalten, weise es zu: $text = $text.Replace('a', 'b'). Für Prüfungen „enthält“ ohne Groß-/Kleinschreibung lieber -like '*teil*' verwenden.",
+        "en": "To keep the result, assign it: $text = $text.Replace('a', 'b'). For case-insensitive 'contains' prefer -like '*part*'."
+      },
+      "related": [
+        "b-strings",
+        "b-length-vs-bytes",
+        "e-like",
+        "e-contains-notcontains",
+        "e-case-sensitivity"
+      ]
+    },
+    {
+      "id": "b-length-vs-bytes",
+      "title": {
+        "de": "String-Länge, Dateigröße, Zeichen und Bytes",
+        "en": "String length, file size, characters and bytes"
+      },
+      "keywords": [
+        "Length",
+        "Zeichenanzahl",
+        "character count",
+        "Bytes",
+        "Byteanzahl",
+        "byte count",
+        "UTF-8",
+        "UTF-16",
+        "Encoding",
+        "Umlaute",
+        "BOM",
+        "Dateigröße",
+        "file size"
+      ],
+      "definition": {
+        "de": "„Length“ bedeutet je nach Objekt etwas anderes: Bei einem String ist .Length die Anzahl der ZEICHEN. Bei einer Datei (FileInfo von Get-Item/Get-ChildItem) ist .Length die Größe in BYTES. Bei einem Array ist .Length die Anzahl der Elemente – Get-Content liefert z. B. ein Array von Zeilen, (Get-Content datei.txt).Length ist also die Zeilenzahl! Zeichen und Bytes sind nicht dasselbe: Wie viele Bytes ein Zeichen braucht, hängt von der Kodierung (Encoding) ab. In UTF-8 brauchen A–Z, Ziffern und Satzzeichen 1 Byte, Umlaute und ß aber 2 Bytes (Emojis 4). In UTF-16 („Unicode“ in PowerShell 5.1) brauchen normale Zeichen 2 Bytes. Dazu kommen in Dateien eventuell ein BOM (UTF-8: 3 Bytes, UTF-16: 2 Bytes) und Zeilenumbrüche (CR LF = 2 Zeichen).",
+        "en": "'Length' means different things depending on the object: for a string .Length is the number of CHARACTERS. For a file (FileInfo from Get-Item/Get-ChildItem) .Length is the size in BYTES. For an array .Length is the number of elements – Get-Content returns an array of lines, so (Get-Content file.txt).Length is the line count! Characters and bytes differ: how many bytes a character needs depends on the encoding. In UTF-8, A–Z, digits and punctuation need 1 byte, umlauts and ß need 2 bytes (emojis 4). In UTF-16 ('Unicode' in PowerShell 5.1) normal characters need 2 bytes. Files may add a BOM (UTF-8: 3 bytes, UTF-16: 2 bytes) and line breaks (CR LF = 2 characters)."
+      },
+      "syntax": "$text.Length                                   # Zeichen / characters\n(Get-Item -Path datei.txt).Length              # Bytes der Datei / file bytes\n(Get-Content -Path datei.txt).Length           # Anzahl Zeilen / number of lines\n(Get-Content -Path datei.txt -Raw).Length      # Zeichen der Datei / characters\n[System.Text.Encoding]::UTF8.GetByteCount($text)",
+      "example": {
+        "code": "$wort = 'Größe'\n$wort.Length\n[System.Text.Encoding]::UTF8.GetByteCount($wort)\n[System.Text.Encoding]::Unicode.GetByteCount($wort)",
+        "explanation": {
+          "de": "„Größe“ hat 5 Zeichen. In UTF-8 sind es 7 Bytes, weil ö und ß je 2 Bytes brauchen. In UTF-16 (Unicode) sind es 10 Bytes (2 pro Zeichen).",
+          "en": "'Größe' has 5 characters. In UTF-8 it's 7 bytes because ö and ß need 2 bytes each. In UTF-16 (Unicode) it's 10 bytes (2 per character)."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$pfad = Join-Path -Path $env:TEMP -ChildPath 'test.txt'\nSet-Content -Path $pfad -Value 'Größe' -Encoding UTF8\n(Get-Item -Path $pfad).Length\n(Get-Content -Path $pfad -Raw -Encoding UTF8).Length",
+          "explanation": {
+            "de": "Schreibt „Größe“ als UTF-8-Datei. Die Datei ist in Windows PowerShell 5.1 12 Bytes groß (BOM + Text + Zeilenumbruch), enthält aber nur 7 Zeichen (5 Buchstaben + CR + LF).",
+            "en": "Writes 'Größe' as a UTF-8 file. In Windows PowerShell 5.1 the file is 12 bytes (BOM + text + line break) but contains only 7 characters (5 letters + CR + LF)."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "String.Length",
+          "description": {
+            "de": "Anzahl Zeichen (genauer: UTF-16-Einheiten; ein Emoji zählt als 2).",
+            "en": "Number of characters (precisely: UTF-16 units; an emoji counts as 2)."
+          }
+        },
+        {
+          "name": "FileInfo.Length",
+          "description": {
+            "de": "Dateigröße in Bytes.",
+            "en": "File size in bytes."
+          }
+        },
+        {
+          "name": "Array.Length / .Count",
+          "description": {
+            "de": "Anzahl Elemente (bei Get-Content: Zeilen).",
+            "en": "Number of elements (with Get-Content: lines)."
+          }
+        },
+        {
+          "name": "GetByteCount()",
+          "description": {
+            "de": "Wie viele Bytes ein Text in einer bestimmten Kodierung braucht.",
+            "en": "How many bytes a text needs in a given encoding."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "(Get-Content -Path .\\brief.txt).Length",
+          "right": "(Get-Item -Path .\\brief.txt).Length",
+          "explanation": {
+            "de": "Get-Content liefert ein Array aus Zeilen. .Length ist dann die ZEILENANZAHL, nicht die Größe. Für die Dateigröße in Bytes Get-Item verwenden.",
+            "en": "Get-Content returns an array of lines. .Length is then the LINE COUNT, not the size. Use Get-Item for the file size in bytes."
+          }
+        },
+        {
+          "wrong": "$text = 'Grüße'\n$bytes = $text.Length",
+          "right": "$text = 'Grüße'\n$bytes = [System.Text.Encoding]::UTF8.GetByteCount($text)",
+          "explanation": {
+            "de": "Zeichen sind nicht Bytes: 'Grüße' hat 5 Zeichen, braucht in UTF-8 aber 7 Bytes.",
+            "en": "Characters are not bytes: 'Grüße' has 5 characters but needs 7 bytes in UTF-8."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Eine Datei mit dem Text „Größe“ ist nicht 5 Bytes groß: In Windows PowerShell 5.1 schreibt Set-Content -Encoding UTF8 einen BOM (3 Bytes) + 7 Bytes Text + Zeilenumbruch (2 Bytes) = 12 Bytes. Out-File (UTF-16) ergibt 2 + 10 + 4 = 16 Bytes.",
+            "en": "A file containing 'Größe' is not 5 bytes: in Windows PowerShell 5.1, Set-Content -Encoding UTF8 writes a BOM (3 bytes) + 7 bytes text + line break (2 bytes) = 12 bytes. Out-File (UTF-16) gives 2 + 10 + 4 = 16 bytes."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ausgabe: 5, 7 und 10. Diese Werte sind auf jedem Computer gleich, weil sie nur vom Text und der Kodierung abhängen.",
+        "en": "Output: 5, 7 and 10. These values are the same on every computer because they only depend on the text and encoding."
+      },
+      "schoolNote": {
+        "de": "Merke: Datei → Length = Bytes. String → Length = Zeichen. Array → Length = Anzahl Elemente.",
+        "en": "Remember: file → Length = bytes. String → Length = characters. Array → Length = number of elements."
+      },
+      "related": [
+        "b-string-methods",
+        "f-file-properties",
+        "f-encoding",
+        "b-size-units",
+        "f-get-content"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Management.Automation;
+using System.Management.Automation.Host;
+using System.Security;
+
+namespace PSDebugger.Worker
+{
+    /// <summary>Provides interactive input (Read-Host etc.) by asking the controlling application.</summary>
+    public interface IInputProvider
+    {
+        /// <summary>Returns the entered text, or null if the user cancelled / the run was stopped.</summary>
+        string RequestInput(string prompt, string kind, Dictionary<string, object> extra);
+    }
+
+    /// <summary>Custom PowerShell host used by the worker runspace.</summary>
+    public sealed class DebugHost : PSHost
+    {
+        private readonly Guid _id = Guid.NewGuid();
+        private readonly DebugHostUI _ui;
+        private readonly CultureInfo _culture = CultureInfo.CurrentCulture;
+        private readonly CultureInfo _uiCulture = CultureInfo.CurrentUICulture;
+
+        public DebugHost(OutputBatcher output, IInputProvider input)
+        {
+            _ui = new DebugHostUI(output, input);
+        }
+
+        public override CultureInfo CurrentCulture => _culture;
+        public override CultureInfo CurrentUICulture => _uiCulture;
+        public override Guid InstanceId => _id;
+        public override string Name => "PSDebuggerHost";
+        public override PSHostUserInterface UI => _ui;
+        public override Version Version => new Version(1, 0, 0);
+
+        public override void EnterNestedPrompt() { throw new NotSupportedException("Nested prompts are not supported by the debugger host."); }
+        public override void ExitNestedPrompt() { throw new NotSupportedException(); }
+        public override void NotifyBeginApplication() { }
+        public override void NotifyEndApplication() { }
+
+        public override void SetShouldExit(int exitCode)
+        {
+            // Called when 'exit' is used at the top level of the runspace. We never terminate the
+            // worker process because of it; the runner reports the exit code instead.
+            LastExitRequest = exitCode;
+        }
+
+        public int? LastExitRequest { get; set; }
+    }
+
+    public sealed class DebugHostUI : PSHostUserInterface
+    {
+        internal static readonly bool German = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de";
+        internal static string WarningPrefix => German ? "WARNUNG: " : "WARNING: ";
+        internal static string VerbosePrefix => German ? "AUSFÜHRLICH: " : "VERBOSE: ";
+        internal static string DebugPrefix => German ? "DEBUGGEN: " : "DEBUG: ";
+        private readonly OutputBatcher _out;
+        private readonly IInputProvider _input;
+        private readonly DebugRawUI _raw = new DebugRawUI();
+
+        public DebugHostUI(OutputBatcher output, IInputProvider input)
+        {
+            _out = output;
+            _input = input;
+        }
+
+        public override PSHostRawUserInterface RawUI => _raw;
+
+        public override Dictionary<string, PSObject> Prompt(string caption, string message, Collection<FieldDescription> descriptions)
+        {
+            var result = new Dictionary<string, PSObject>();
+            if (!string.IsNullOrEmpty(caption)) _out.Write("host", caption + "\n");
+            if (!string.IsNullOrEmpty(message)) _out.Write("host", message + "\n");
+            foreach (var fd in descriptions)
+            {
+                string label = string.IsNullOrEmpty(fd.Label) ? fd.Name : fd.Label;
+                var extra = new Dictionary<string, object> { { "field", fd.Name }, { "type", fd.ParameterTypeFullName ?? "" }, { "help", fd.HelpMessage ?? "" } };
+                string text = _input.RequestInput(label, "prompt", extra);
+                if (text == null) throw new PipelineStoppedException();
+                _out.Write("input", label + ": " + text + "\n");
+                result[fd.Name] = PSObject.AsPSObject(text);
+            }
+            return result;
+        }
+
+        public override int PromptForChoice(string caption, string message, Collection<ChoiceDescription> choices, int defaultChoice)
+        {
+            var list = new List<object>();
+            foreach (var c in choices) list.Add(new Dictionary<string, object> { { "label", c.Label }, { "help", c.HelpMessage ?? "" } });
+            var extra = new Dictionary<string, object> { { "caption", caption ?? "" }, { "choices", list }, { "default", defaultChoice } };
+            string text = _input.RequestInput(message ?? caption ?? "", "choice", extra);
+            if (text == null) throw new PipelineStoppedException();
+            if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int idx) && idx >= 0 && idx < choices.Count) return idx;
+            // allow typing the hot key / label
+            for (int i = 0; i < choices.Count; i++)
+            {
+                string label = choices[i].Label.Replace("&", "");
+                int amp = choices[i].Label.IndexOf('&');
+                string hot = amp >= 0 && amp + 1 < choices[i].Label.Length ? choices[i].Label.Substring(amp + 1, 1) : null;
+                if (string.Equals(text.Trim(), label, StringComparison.OrdinalIgnoreCase) || (hot != null && string.Equals(text.Trim(), hot, StringComparison.OrdinalIgnoreCase)))
+                    return i;
+            }
+            return defaultChoice;
+        }
+
+        public override PSCredential PromptForCredential(string caption, string message, string userName, string targetName)
+        {
+            return PromptForCredential(caption, message, userName, targetName, PSCredentialTypes.Default, PSCredentialUIOptions.Default);
+        }
+
+        public override PSCredential PromptForCredential(string caption, string message, string userName, string targetName, PSCredentialTypes allowedCredentialTypes, PSCredentialUIOptions options)
+        {
+            string user = userName;
+            if (string.IsNullOrEmpty(user))
+            {
+                user = _input.RequestInput((message ?? "Benutzername") , "readline", new Dictionary<string, object> { { "caption", caption ?? "" } });
+                if (user == null) throw new PipelineStoppedException();
+            }
+            string pw = _input.RequestInput("Passwort für " + user, "secure", null);
+            if (pw == null) throw new PipelineStoppedException();
+            var ss = new SecureString();
+            foreach (char ch in pw) ss.AppendChar(ch);
+            ss.MakeReadOnly();
+            return new PSCredential(user, ss);
+        }
+
+        public override string ReadLine()
+        {
+            string text = _input.RequestInput("", "readline", null);
+            if (text == null) throw new PipelineStoppedException();
+            _out.Write("input", text + "\n");
+            return text;
+        }
+
+        public override SecureString ReadLineAsSecureString()
+        {
+            string text = _input.RequestInput("", "secure", null);
+            if (text == null) throw new PipelineStoppedException();
+            var ss = new SecureString();
+            foreach (char ch in text) ss.AppendChar(ch);
+            ss.MakeReadOnly();
+            _out.Write("input", "********\n");
+            return ss;
+        }
+
+        public override void Write(string value) => _out.Write("host", value);
+        public override void Write(ConsoleColor foregroundColor, ConsoleColor backgroundColor, string value) => _out.Write("host", value);
+        public override void WriteLine(string value) => _out.Write("host", value + "\n");
+        public override void WriteErrorLine(string value) => _out.Write("hosterror", value + "\n");
+        public override void WriteDebugLine(string message) => _out.Write("debug", DebugPrefix + message + "\n");
+        public override void WriteVerboseLine(string message) => _out.Write("verbose", VerbosePrefix + message + "\n");
+        public override void WriteWarningLine(string message) => _out.Write("warning", WarningPrefix + message + "\n");
+        public override void WriteProgress(long sourceId, ProgressRecord record) { /* progress is reported via the Progress stream */ }
+    }
+
+    public sealed class DebugRawUI : PSHostRawUserInterface
+    {
+        private Size _buffer = new Size(160, 9999);
+        private Coordinates _cursor = new Coordinates(0, 0);
+        public override ConsoleColor BackgroundColor { get; set; } = ConsoleColor.Black;
+        public override ConsoleColor ForegroundColor { get; set; } = ConsoleColor.Gray;
+        public override Size BufferSize { get => _buffer; set => _buffer = value; }
+        public override Coordinates CursorPosition { get => _cursor; set => _cursor = value; }
+        public override int CursorSize { get; set; } = 25;
+        public override bool KeyAvailable => false;
+        public override Size MaxPhysicalWindowSize => new Size(160, 9999);
+        public override Size MaxWindowSize => new Size(160, 9999);
+        public override Coordinates WindowPosition { get; set; }
+        public override Size WindowSize { get => new Size(160, 50); set { } }
+        public override string WindowTitle { get; set; } = "PowerShell Debugger";
+
+        public override void FlushInputBuffer() { }
+        public override BufferCell[,] GetBufferContents(Rectangle rectangle) { throw new NotSupportedException("GetBufferContents wird vom Debugger-Host nicht unterstützt."); }
+        public override KeyInfo ReadKey(ReadKeyOptions options) { throw new NotSupportedException("ReadKey wird vom Debugger-Host nicht unterstützt. Verwende Read-Host."); }
+        public override void ScrollBufferContents(Rectangle source, Coordinates destination, Rectangle clip, BufferCell fill) { }
+        public override void SetBufferContents(Coordinates origin, BufferCell[,] contents) { }
+        public override void SetBufferContents(Rectangle rectangle, BufferCell fill) { }
+    }
+}

@@ -1,0 +1,1114 @@
+{
+  "schemaVersion": 1,
+  "examples": [
+    {
+      "id": "01-get-myservice",
+      "folder": "01-Get-MyService",
+      "title": {
+        "de": "Get-MyService – Dienste suchen",
+        "en": "Get-MyService – find services"
+      },
+      "description": {
+        "de": "Ein Skript mit optionalem Parameter, das Dienste nach einem Teil des Namens sucht und die Dienst-Objekte zurückgibt, damit man sie weiter-pipen kann (Alias, Out-GridView, Restart-Service -WhatIf).",
+        "en": "A script with an optional parameter that finds services by part of their name and returns the service objects so they can be piped on (alias, Out-GridView, Restart-Service -WhatIf)."
+      },
+      "topics": [
+        "h-get-service",
+        "i-param"
+      ],
+      "files": [
+        {
+          "file": "Get-MyService.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Musterlösung (Get-Service mit Platzhaltern)",
+            "en": "Model solution (Get-Service with wildcards)"
+          },
+          "description": {
+            "de": "Sucht mit Get-Service -Name \"*$substring*\". Ohne Parameter werden alle Dienste geliefert.",
+            "en": "Uses Get-Service -Name \"*$substring*\". Without a parameter all services are returned."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "substring": "pool"
+          },
+          "expectedDiagnostics": [],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Get-MyService_WhereObject.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Zweite Lösung mit Where-Object",
+            "en": "Second solution using Where-Object"
+          },
+          "description": {
+            "de": "Holt alle Dienste und filtert mit Where-Object und -like.",
+            "en": "Gets all services and filters them with Where-Object and -like."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "substring": "pool"
+          },
+          "expectedDiagnostics": [],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Verwendung.ps1",
+          "kind": "usage",
+          "title": {
+            "de": "Verwendung: Alias gms, Out-GridView, Restart-Service -WhatIf",
+            "en": "Usage: alias gms, Out-GridView, Restart-Service -WhatIf"
+          },
+          "description": {
+            "de": "Legt den Alias gms für Get-MyService.ps1 an und zeigt gms pool, gms po und die Auswahl im Out-GridView-Fenster. Restart-Service läuft nur mit -WhatIf (es wird nichts neu gestartet).",
+            "en": "Creates the alias gms for Get-MyService.ps1 and demonstrates gms pool, gms po and selecting in an Out-GridView window. Restart-Service only runs with -WhatIf (nothing is restarted)."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [],
+          "expectedOutputContains": [
+            "=== gms pool ==="
+          ]
+        },
+        {
+          "file": "Get-MyService_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 1: Fehlersuche",
+            "en": "Exercise 1: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "substring": "pool"
+          },
+          "expectedDiagnostics": [
+            "PSD2002"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Get-MyService_Fehler2.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 2: Fehlersuche",
+            "en": "Exercise 2: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "substring": "pool"
+          },
+          "expectedDiagnostics": [
+            "PSD5007"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Get-MyService_Fehler3.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 3: Fehlersuche",
+            "en": "Exercise 3: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "static",
+          "parameters": {
+            "substring": "pool"
+          },
+          "expectedDiagnostics": [
+            "PSD1006"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Get-MyService_Fehler4.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 4: Fehlersuche",
+            "en": "Exercise 4: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "substring": "pool"
+          },
+          "expectedDiagnostics": [
+            "PSD3002"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Verwendung_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 5: Fehlersuche",
+            "en": "Exercise 5: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD5001"
+          ],
+          "expectedOutputContains": []
+        }
+      ]
+    },
+    {
+      "id": "02-find-largefiles",
+      "folder": "02-Find-LargeFiles",
+      "title": {
+        "de": "Find-LargeFiles – große Dateien finden",
+        "en": "Find-LargeFiles – find large files"
+      },
+      "description": {
+        "de": "Durchsucht einen Ordner rekursiv mit einer normalen for-Schleife und gibt Dateien aus, die größer als -MinSize MB sind (optional nur mit einer bestimmten Endung).",
+        "en": "Searches a folder recursively with a normal indexed for loop and prints files larger than -MinSize MB (optionally only with a given extension)."
+      },
+      "topics": [
+        "f-get-childitem",
+        "i-param",
+        "c-for"
+      ],
+      "files": [
+        {
+          "file": "Find-LargeFiles.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Musterlösung",
+            "en": "Model solution"
+          },
+          "description": {
+            "de": "Test-Path-Prüfung, Get-ChildItem -Recurse -File, for-Schleife mit Index, Vergleich in MB, Zähler.",
+            "en": "Test-Path check, Get-ChildItem -Recurse -File, indexed for loop, comparison in MB, counter."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "Path": "C:\\Windows\\Web",
+            "MinSize": "1",
+            "Extension": "jpg"
+          },
+          "expectedDiagnostics": [],
+          "expectedOutputContains": [
+            "Gefundene Dateien:"
+          ]
+        },
+        {
+          "file": "Find-LargeFiles_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 1: Fehlersuche",
+            "en": "Exercise 1: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "Path": "C:\\Windows\\Web",
+            "MinSize": "1",
+            "Extension": "jpg"
+          },
+          "expectedDiagnostics": [
+            "PSD7005"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Find-LargeFiles_Fehler2.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 2: Fehlersuche",
+            "en": "Exercise 2: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "Path": "C:\\Windows\\Web",
+            "MinSize": "1",
+            "Extension": "jpg"
+          },
+          "expectedDiagnostics": [
+            "PSD3004"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Find-LargeFiles_Fehler3.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 3: Fehlersuche",
+            "en": "Exercise 3: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "Path": "C:\\Windows\\Web",
+            "MinSize": "1",
+            "Extension": "jpg"
+          },
+          "expectedDiagnostics": [
+            "PSD6008"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Find-LargeFiles_Fehler4.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 4: Fehlersuche",
+            "en": "Exercise 4: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "static",
+          "parameters": {
+            "Path": "C:\\Windows\\Web",
+            "MinSize": "1",
+            "Extension": "jpg"
+          },
+          "expectedDiagnostics": [
+            "PSD7003",
+            "PSD3002"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Find-LargeFiles_Fehler5.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 5: Fehlersuche",
+            "en": "Exercise 5: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "static",
+          "parameters": {
+            "Path": "C:\\Windows\\Web",
+            "MinSize": "1",
+            "Extension": "jpg"
+          },
+          "expectedDiagnostics": [
+            "PSD1006",
+            "PSD1002"
+          ],
+          "expectedOutputContains": []
+        }
+      ]
+    },
+    {
+      "id": "03-move-dcim",
+      "folder": "03-Move-Dcim",
+      "title": {
+        "de": "Move-Dcim – Fotos nach Datum sortieren",
+        "en": "Move-Dcim – sort photos by date"
+      },
+      "description": {
+        "de": "Verschiebt Dateien nach Jahr\\Monat\\Tag ihres Änderungsdatums. Ordner werden mit Test-Path und New-Item angelegt, Pfade mit verschachtelten Join-Path-Aufrufen gebaut (5.1-kompatibel). Zuerst mit -WhatIf und im Testordner ausprobieren!",
+        "en": "Moves files into Year\\Month\\Day folders based on their last write time. Folders are created with Test-Path and New-Item, paths are built with nested Join-Path calls (5.1 compatible). Try it with -WhatIf and in the test folder first!"
+      },
+      "topics": [
+        "f-get-childitem",
+        "f-join-path",
+        "f-new-item",
+        "c-for",
+        "i-param"
+      ],
+      "files": [
+        {
+          "file": "Vorbereitung-Testordner.ps1",
+          "kind": "usage",
+          "title": {
+            "de": "Testordner vorbereiten",
+            "en": "Prepare the test folder"
+          },
+          "description": {
+            "de": "Legt in $env:TEMP\\MoveDcimTest einen Wegwerf-Ordner mit Dummy-.jpg-Dateien mit unterschiedlichen Änderungsdaten an. Verändert sonst nichts.",
+            "en": "Creates a disposable folder $env:TEMP\\MoveDcimTest with dummy .jpg files having different last write times. Changes nothing else."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [],
+          "expectedOutputContains": [
+            "Testordner ist bereit."
+          ]
+        },
+        {
+          "file": "Move-Dcim.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Musterlösung",
+            "en": "Model solution"
+          },
+          "description": {
+            "de": "for-Schleife mit Index, LastWriteTime, Join-Path, Test-Path, New-Item -ItemType Directory, Move-Item. Unterstützt -WhatIf.",
+            "en": "Indexed for loop, LastWriteTime, Join-Path, Test-Path, New-Item -ItemType Directory, Move-Item. Supports -WhatIf."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "SourcePath": "$env:TEMP\\MoveDcimTest\\Quelle",
+            "DestinationPath": "$env:TEMP\\MoveDcimTest\\Ziel",
+            "Extension": ".jpg"
+          },
+          "expectedDiagnostics": [],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Move-Dcim_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 1: Fehlersuche",
+            "en": "Exercise 1: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "SourcePath": "$env:TEMP\\MoveDcimTest\\Quelle",
+            "DestinationPath": "$env:TEMP\\MoveDcimTest\\Ziel",
+            "Extension": ".jpg"
+          },
+          "expectedDiagnostics": [
+            "PSD3002"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Move-Dcim_Fehler2.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 2: Fehlersuche",
+            "en": "Exercise 2: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "SourcePath": "$env:TEMP\\MoveDcimTest\\Quelle",
+            "DestinationPath": "$env:TEMP\\MoveDcimTest\\Ziel",
+            "Extension": ".jpg"
+          },
+          "expectedDiagnostics": [
+            "PSD2004"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Move-Dcim_Fehler3.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 3: Fehlersuche",
+            "en": "Exercise 3: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "SourcePath": "$env:TEMP\\MoveDcimTest\\Quelle",
+            "DestinationPath": "$env:TEMP\\MoveDcimTest\\Ziel",
+            "Extension": ".jpg"
+          },
+          "expectedDiagnostics": [
+            "PSD2002"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Move-Dcim_Fehler4.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 4: Fehlersuche",
+            "en": "Exercise 4: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "SourcePath": "$env:TEMP\\MoveDcimTest\\Quelle",
+            "DestinationPath": "$env:TEMP\\MoveDcimTest\\Ziel",
+            "Extension": ".jpg"
+          },
+          "expectedDiagnostics": [
+            "PSD4003"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Move-Dcim_Fehler5.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 5: Fehlersuche",
+            "en": "Exercise 5: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "SourcePath": "$env:TEMP\\MoveDcimTest\\Quelle",
+            "DestinationPath": "$env:TEMP\\MoveDcimTest\\Ziel",
+            "Extension": ".jpg"
+          },
+          "expectedDiagnostics": [
+            "PSD4006"
+          ],
+          "expectedOutputContains": []
+        }
+      ]
+    },
+    {
+      "id": "04-prozesse",
+      "folder": "04-Prozesse",
+      "title": {
+        "de": "Prozesse und Arbeitsspeicher",
+        "en": "Processes and memory"
+      },
+      "description": {
+        "de": "Prozesse nach WorkingSet64 sortieren, die Top 10 anzeigen, in MB umrechnen, mit Measure-Object zählen und mit Get-Member Eigenschaften und Methoden finden.",
+        "en": "Sort processes by WorkingSet64, show the top 10, convert to MB, count with Measure-Object and discover properties and methods with Get-Member."
+      },
+      "topics": [
+        "g-get-process",
+        "d-get-member",
+        "d-measure-object",
+        "c-for"
+      ],
+      "files": [
+        {
+          "file": "Prozesse-Speicher.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Musterlösung: Speicherverbrauch",
+            "en": "Model solution: memory usage"
+          },
+          "description": {
+            "de": "Sort-Object, Select-Object -First 10, Umrechnung in MB (for-Schleife und berechnete Eigenschaft), Measure-Object, Get-Process -Id $PID.",
+            "en": "Sort-Object, Select-Object -First 10, conversion to MB (for loop and calculated property), Measure-Object, Get-Process -Id $PID."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [],
+          "expectedOutputContains": [
+            "Es laufen gerade"
+          ]
+        },
+        {
+          "file": "Prozesse-GetMember.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Get-Member: Eigenschaften und Methoden",
+            "en": "Get-Member: properties and methods"
+          },
+          "description": {
+            "de": "Zeigt mit Get-Member, welche Eigenschaften und Methoden ein Prozess-Objekt hat.",
+            "en": "Uses Get-Member to show the properties and methods of a process object."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [],
+          "expectedOutputContains": [
+            "System.Diagnostics.Process"
+          ]
+        },
+        {
+          "file": "Prozesse-Speicher_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 1: Fehlersuche",
+            "en": "Exercise 1: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD5005"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Prozesse-Speicher_Fehler2.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 2: Fehlersuche",
+            "en": "Exercise 2: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD5001"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Prozesse-Speicher_Fehler3.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 3: Fehlersuche",
+            "en": "Exercise 3: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD5004"
+          ],
+          "expectedOutputContains": []
+        }
+      ]
+    },
+    {
+      "id": "05-dateisuche",
+      "folder": "05-Dateisuche",
+      "title": {
+        "de": "Dateisuche mit Filtern",
+        "en": "File search with filters"
+      },
+      "description": {
+        "de": "JPG-Dateien über 1,2 MB, die zehn größten Dateien und die in der letzten Stunde geänderten Dateien finden. Erklärt .Length, .LastWriteTime und .FullName. Nur lesend.",
+        "en": "Find JPG files larger than 1.2 MB, the ten largest files and files changed within the last hour. Explains .Length, .LastWriteTime and .FullName. Read-only."
+      },
+      "topics": [
+        "f-get-childitem",
+        "l-get-date",
+        "i-param"
+      ],
+      "files": [
+        {
+          "file": "Dateisuche.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Musterlösung",
+            "en": "Model solution"
+          },
+          "description": {
+            "de": "Where-Object, Sort-Object -Descending, Select-Object -First 10, (Get-Date).AddHours(-1).",
+            "en": "Where-Object, Sort-Object -Descending, Select-Object -First 10, (Get-Date).AddHours(-1)."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "Path": "C:\\Windows\\Web"
+          },
+          "expectedDiagnostics": [],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Dateisuche_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 1: Fehlersuche",
+            "en": "Exercise 1: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "Path": "C:\\Windows\\Web"
+          },
+          "expectedDiagnostics": [
+            "PSD6005"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Dateisuche_Fehler2.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 2: Fehlersuche",
+            "en": "Exercise 2: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "Path": "C:\\Windows\\Web"
+          },
+          "expectedDiagnostics": [
+            "PSD5002"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Dateisuche_Fehler3.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 3: Fehlersuche",
+            "en": "Exercise 3: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "Path": "C:\\Windows\\Web"
+          },
+          "expectedDiagnostics": [
+            "PSD5005"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Dateisuche_Fehler4.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 4: Fehlersuche",
+            "en": "Exercise 4: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "Path": "C:\\Windows\\Web"
+          },
+          "expectedDiagnostics": [
+            "PSD6004"
+          ],
+          "expectedOutputContains": []
+        }
+      ]
+    },
+    {
+      "id": "06-funktionen-schleifen",
+      "folder": "06-Funktionen-Schleifen",
+      "title": {
+        "de": "Funktionen und Schleifen",
+        "en": "Functions and loops"
+      },
+      "description": {
+        "de": "Eine eigene Funktion yes mit Parametern, eine absichtliche Endlosschleife und eine Übersicht über for, while, do-while, do-until und if/elseif/else.",
+        "en": "A custom function yes with parameters, an intentional endless loop and an overview of for, while, do-while, do-until and if/elseif/else."
+      },
+      "topics": [
+        "i-function",
+        "c-for",
+        "c-while"
+      ],
+      "files": [
+        {
+          "file": "yes.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Funktion yes",
+            "en": "Function yes"
+          },
+          "description": {
+            "de": "Funktion mit param(), die einen Text mit einer for-Schleife mehrmals ausgibt.",
+            "en": "Function with param() that prints a text several times using a for loop."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [],
+          "expectedOutputContains": [
+            "Hallo"
+          ]
+        },
+        {
+          "file": "Endlosschleife.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Absichtliche Endlosschleife",
+            "en": "Intentional endless loop"
+          },
+          "description": {
+            "de": "while ($true) mit Start-Sleep. Muss mit Strg+C oder dem Stopp-Knopf beendet werden.",
+            "en": "while ($true) with Start-Sleep. Must be stopped with Ctrl+C or the Stop button."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD7001"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Schleifen.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Schleifen-Übersicht",
+            "en": "Loop overview"
+          },
+          "description": {
+            "de": "for, while, do-while, do-until, if/elseif/else und Read-Host mit [int]-Umwandlung. Fragt am Ende nach einer Zahl.",
+            "en": "for, while, do-while, do-until, if/elseif/else and Read-Host with [int] conversion. Asks for a number at the end."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [],
+          "expectedOutputContains": [
+            "do-until: Durchlauf 3"
+          ]
+        },
+        {
+          "file": "yes_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 1: Fehlersuche",
+            "en": "Exercise 1: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD7004"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Schleifen_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 2: Fehlersuche",
+            "en": "Exercise 2: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "static",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD7002",
+            "PSD7003"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Schleifen_Fehler2.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 3: Fehlersuche",
+            "en": "Exercise 3: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "static",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD3005",
+            "PSD6003"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Schleifen_Fehler3.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 4: Fehlersuche",
+            "en": "Exercise 4: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "static",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD1006"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "Schleifen_Fehler4.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 5: Fehlersuche",
+            "en": "Exercise 5: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD6001"
+          ],
+          "expectedOutputContains": []
+        }
+      ]
+    },
+    {
+      "id": "07-registry",
+      "folder": "07-Registry",
+      "title": {
+        "de": "Registry: Dateiendungen anzeigen (HideFileExt)",
+        "en": "Registry: show file extensions (HideFileExt)"
+      },
+      "description": {
+        "de": "Liest den Registry-Wert HideFileExt mit Get-ItemProperty und ändert ihn nur nach ausdrücklicher Bestätigung mit Set-ItemProperty (nur eigenes Benutzerkonto, HKCU).",
+        "en": "Reads the registry value HideFileExt with Get-ItemProperty and changes it with Set-ItemProperty only after explicit confirmation (current user only, HKCU)."
+      },
+      "topics": [
+        "m-get-itemproperty"
+      ],
+      "files": [
+        {
+          "file": "HideFileExt-Lesen.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "HideFileExt lesen (nur lesen)",
+            "en": "Read HideFileExt (read-only)"
+          },
+          "description": {
+            "de": "Liest HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\HideFileExt und erklärt den Wert (1 = ausgeblendet, 0 = sichtbar).",
+            "en": "Reads HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\HideFileExt and explains the value (1 = hidden, 0 = visible)."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [],
+          "expectedOutputContains": [
+            "HideFileExt"
+          ]
+        },
+        {
+          "file": "HideFileExt-Aendern.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "HideFileExt ändern (mit Sicherheitsabfrage)",
+            "en": "Change HideFileExt (with confirmation)"
+          },
+          "description": {
+            "de": "Setzt HideFileExt erst nach der Antwort \"j\" auf 0 (Dateiendungen sichtbar) und erklärt den Explorer-Neustart. Ändert die Registry deines Benutzerkontos!",
+            "en": "Sets HideFileExt to 0 (extensions visible) only after answering \"j\" and explains the Explorer restart. Changes your user's registry!"
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD8004"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "HideFileExt-Lesen_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 1: Fehlersuche",
+            "en": "Exercise 1: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD4004"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "HideFileExt-Aendern_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 2: Fehlersuche",
+            "en": "Exercise 2: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD2002",
+            "PSD8004"
+          ],
+          "expectedOutputContains": []
+        }
+      ]
+    },
+    {
+      "id": "08-cpu-monitoring",
+      "folder": "08-CPU-Monitoring",
+      "title": {
+        "de": "CPU-Überwachung",
+        "en": "CPU monitoring"
+      },
+      "description": {
+        "de": "Misst die CPU-Auslastung mit Get-CimInstance Win32_Processor und Measure-Object -Average, warnt über einem Schwellwert und schreibt optional ins Ereignisprotokoll (nur Windows PowerShell 5.1).",
+        "en": "Measures CPU load with Get-CimInstance Win32_Processor and Measure-Object -Average, warns above a threshold and optionally writes to the event log (Windows PowerShell 5.1 only)."
+      },
+      "topics": [
+        "n-get-ciminstance",
+        "d-measure-object",
+        "c-for",
+        "c-while",
+        "i-param"
+      ],
+      "files": [
+        {
+          "file": "CPU-Monitor.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Musterlösung mit for-Schleife",
+            "en": "Model solution with for loop"
+          },
+          "description": {
+            "de": "Feste Anzahl Messungen, Write-Warning über dem Schwellwert, Write-EventLog nur mit dem Schalter -EventLogSchreiben.",
+            "en": "Fixed number of measurements, Write-Warning above the threshold, Write-EventLog only with the -EventLogSchreiben switch."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "Schwellwert": "80",
+            "Durchlaeufe": "5",
+            "IntervallSekunden": "2"
+          },
+          "expectedDiagnostics": [
+            "PSD8010"
+          ],
+          "expectedOutputContains": [
+            "CPU-Auslastung"
+          ]
+        },
+        {
+          "file": "CPU-Monitor-Endlos.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Endlos-Überwachung mit while ($true)",
+            "en": "Endless monitoring with while ($true)"
+          },
+          "description": {
+            "de": "Misst ohne Ende, bis das Skript mit Strg+C oder dem Stopp-Knopf beendet wird.",
+            "en": "Measures forever until the script is stopped with Ctrl+C or the Stop button."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "Schwellwert": "80",
+            "IntervallSekunden": "2"
+          },
+          "expectedDiagnostics": [
+            "PSD7001"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "CPU-Monitor_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 1: Fehlersuche",
+            "en": "Exercise 1: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "Schwellwert": "80",
+            "Durchlaeufe": "5",
+            "IntervallSekunden": "2"
+          },
+          "expectedDiagnostics": [
+            "PSD5008",
+            "PSD8010"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "CPU-Monitor_Fehler2.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 2: Fehlersuche",
+            "en": "Exercise 2: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "Schwellwert": "80",
+            "Durchlaeufe": "5",
+            "IntervallSekunden": "2"
+          },
+          "expectedDiagnostics": [
+            "PSD3002",
+            "PSD8010"
+          ],
+          "expectedOutputContains": []
+        },
+        {
+          "file": "CPU-Monitor_Fehler3.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Übung 3: Fehlersuche",
+            "en": "Exercise 3: find the bug"
+          },
+          "description": {
+            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
+            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "Schwellwert": "80",
+            "Durchlaeufe": "5",
+            "IntervallSekunden": "2"
+          },
+          "expectedDiagnostics": [
+            "PSD2002",
+            "PSD8010"
+          ],
+          "expectedOutputContains": []
+        }
+      ]
+    }
+  ]
+}

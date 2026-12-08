@@ -1,0 +1,1383 @@
+{
+  "schemaVersion": 1,
+  "id": "A",
+  "order": 1,
+  "title": {
+    "de": "PowerShell-Grundlagen",
+    "en": "PowerShell basics"
+  },
+  "topics": [
+    {
+      "id": "a-cmdlets-verb-noun",
+      "title": {
+        "de": "Cmdlets und die Verb-Nomen-Regel",
+        "en": "Cmdlets and the Verb-Noun convention"
+      },
+      "keywords": [
+        "Cmdlet",
+        "Verb-Noun",
+        "Verb-Nomen",
+        "Get-Verb",
+        "Befehlsname",
+        "naming convention"
+      ],
+      "definition": {
+        "de": "Ein Cmdlet (sprich: „Commandlet“) ist ein fertiger PowerShell-Befehl. Jeder Cmdlet-Name besteht aus einem Verb und einem Nomen, verbunden mit einem Bindestrich: Verb-Nomen, z. B. Get-Process („hole Prozesse“). Das Verb sagt, WAS passiert (Get = holen, Set = ändern, New = neu anlegen, Remove = löschen, Start/Stop = starten/beenden). Das Nomen sagt, WOMIT es passiert (Process, Service, Item …). Nomen stehen immer in der Einzahl. Mit Get-Verb siehst du alle offiziell erlaubten Verben. Cmdlets liefern Objekte und keinen reinen Text.",
+        "en": "A cmdlet (pronounced \"command-let\") is a built-in PowerShell command. Every cmdlet name is made of a verb and a noun joined by a hyphen: Verb-Noun, e.g. Get-Process. The verb says WHAT happens (Get, Set, New, Remove, Start, Stop), the noun says WHAT it acts on (Process, Service, Item …). Nouns are always singular. Get-Verb lists all approved verbs. Cmdlets return objects, not plain text."
+      },
+      "syntax": "Verb-Nomen [-Parameter Wert] ...\nGet-Verb",
+      "example": {
+        "code": "Get-Verb | Sort-Object -Property Verb",
+        "explanation": {
+          "de": "Zeigt alle erlaubten Verben alphabetisch sortiert. So erkennst du, welche Wörter vorne in Cmdlet-Namen vorkommen können.",
+          "en": "Shows all approved verbs sorted alphabetically, so you know which words can start a cmdlet name."
+        }
+      },
+      "parameters": [
+        {
+          "name": "Verb",
+          "description": {
+            "de": "Die Aktion: Get, Set, New, Remove, Start, Stop, Test, Out, Format …",
+            "en": "The action: Get, Set, New, Remove, Start, Stop, Test, Out, Format …"
+          }
+        },
+        {
+          "name": "Nomen / Noun",
+          "description": {
+            "de": "Das Ziel der Aktion, immer Einzahl: Process, Service, ChildItem, Content …",
+            "en": "The target of the action, always singular: Process, Service, ChildItem, Content …"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Processes",
+          "right": "Get-Process",
+          "explanation": {
+            "de": "Nomen sind in PowerShell immer Einzahl. Get-Processes gibt es nicht – du bekommst die Fehlermeldung, dass der Befehl nicht erkannt wurde.",
+            "en": "Nouns are always singular. Get-Processes does not exist – you get a 'not recognized' error."
+          }
+        },
+        {
+          "wrong": "GetProcess",
+          "right": "Get-Process",
+          "explanation": {
+            "de": "Der Bindestrich zwischen Verb und Nomen ist Pflicht.",
+            "en": "The hyphen between verb and noun is required."
+          }
+        },
+        {
+          "wrong": "Show-Service",
+          "right": "Get-Service",
+          "explanation": {
+            "de": "Für „anzeigen/abrufen“ heißt das Verb fast immer Get, nicht Show oder List. Wenn du unsicher bist, nutze Get-Command -Noun Service.",
+            "en": "To retrieve/show something the verb is almost always Get, not Show or List. If unsure, use Get-Command -Noun Service."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Get-Verb gibt eine Tabelle mit den Spalten Verb und Group (z. B. Common, Data, Lifecycle) aus. Die Anzahl der Verben hängt von der PowerShell-Version ab.",
+        "en": "Get-Verb prints a table with the columns Verb and Group (e.g. Common, Data, Lifecycle). The number of verbs depends on the PowerShell version."
+      },
+      "schoolNote": {
+        "de": "Im Unterricht schreibst du immer den vollständigen Cmdlet-Namen (Get-ChildItem statt ls). Eigene Funktionen solltest du ebenfalls nach dem Muster Verb-Nomen benennen, z. B. Get-MyService.",
+        "en": "In class always write the full cmdlet name (Get-ChildItem instead of ls). Name your own functions Verb-Noun as well, e.g. Get-MyService."
+      },
+      "related": [
+        "a-get-command",
+        "a-get-help",
+        "a-aliases",
+        "i-function"
+      ]
+    },
+    {
+      "id": "a-get-command",
+      "title": {
+        "de": "Get-Command",
+        "en": "Get-Command"
+      },
+      "keywords": [
+        "Get-Command",
+        "gcm",
+        "Befehl finden",
+        "find command",
+        "-Verb",
+        "-Noun"
+      ],
+      "definition": {
+        "de": "Get-Command sucht nach Befehlen, die auf deinem Computer verfügbar sind: Cmdlets, Funktionen, Aliase und Programme (.exe). Du kannst nach Verb, Nomen oder mit Platzhaltern (*) nach Teilen des Namens suchen. Das ist der beste Weg, um einen passenden Befehl zu finden, wenn du nur ungefähr weißt, was er tun soll.",
+        "en": "Get-Command finds commands available on your computer: cmdlets, functions, aliases and programs (.exe). You can search by verb, noun or with wildcards (*). It is the best way to find a command when you only roughly know what it should do."
+      },
+      "syntax": "Get-Command [[-Name] <String[]>] [-Verb <String[]>] [-Noun <String[]>] [-Module <String[]>] [-CommandType <CommandTypes>]",
+      "example": {
+        "code": "Get-Command -Noun Service",
+        "explanation": {
+          "de": "Listet alle Befehle, deren Nomen „Service“ ist, z. B. Get-Service, Start-Service, Stop-Service, Restart-Service.",
+          "en": "Lists all commands whose noun is 'Service', e.g. Get-Service, Start-Service, Stop-Service, Restart-Service."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-Command -Verb Get -Noun *Item*",
+          "explanation": {
+            "de": "Alle Get-Befehle, deren Nomen „Item“ enthält (Get-Item, Get-ChildItem, Get-ItemProperty …).",
+            "en": "All Get commands whose noun contains 'Item' (Get-Item, Get-ChildItem, Get-ItemProperty …)."
+          }
+        },
+        {
+          "code": "Get-Command -Name ipconfig",
+          "explanation": {
+            "de": "Zeigt, dass ipconfig ein externes Programm (Application) ist und wo die .exe liegt.",
+            "en": "Shows that ipconfig is an external program (Application) and where the .exe is located."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Name oder Namensmuster des Befehls, Platzhalter wie *process* sind erlaubt.",
+            "en": "Name or name pattern of the command; wildcards like *process* are allowed."
+          }
+        },
+        {
+          "name": "-Verb",
+          "description": {
+            "de": "Nur Befehle mit diesem Verb, z. B. -Verb Get.",
+            "en": "Only commands with this verb, e.g. -Verb Get."
+          }
+        },
+        {
+          "name": "-Noun",
+          "description": {
+            "de": "Nur Befehle mit diesem Nomen, z. B. -Noun Item.",
+            "en": "Only commands with this noun, e.g. -Noun Item."
+          }
+        },
+        {
+          "name": "-Module",
+          "description": {
+            "de": "Nur Befehle aus einem bestimmten Modul, z. B. Microsoft.PowerShell.Management.",
+            "en": "Only commands from a specific module, e.g. Microsoft.PowerShell.Management."
+          }
+        },
+        {
+          "name": "-CommandType",
+          "description": {
+            "de": "Art des Befehls: Cmdlet, Function, Alias, Application …",
+            "en": "Kind of command: Cmdlet, Function, Alias, Application …"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Command Service",
+          "right": "Get-Command -Noun Service",
+          "explanation": {
+            "de": "Ohne Parameternamen wird „Service“ als exakter Befehlsname gesucht – den gibt es nicht. Nutze -Noun oder ein Muster mit *.",
+            "en": "Without a parameter name 'Service' is searched as an exact command name, which doesn't exist. Use -Noun or a pattern with *."
+          }
+        },
+        {
+          "wrong": "Get-Command -Name process",
+          "right": "Get-Command -Name *process*",
+          "explanation": {
+            "de": "Ohne Platzhalter musst du den genauen Namen kennen. Mit *process* findest du alle Befehle, die „process“ enthalten.",
+            "en": "Without wildcards you need the exact name. *process* finds all commands containing 'process'."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Du siehst eine Tabelle mit CommandType, Name, Version und Source (Modul). Welche Befehle erscheinen, hängt von den installierten Modulen deines Computers ab.",
+        "en": "You see a table with CommandType, Name, Version and Source (module). Which commands appear depends on the modules installed on your computer."
+      },
+      "schoolNote": {
+        "de": "Wenn du einen Befehl nicht kennst: erst Get-Command zum Finden, dann Get-Help zum Verstehen.",
+        "en": "If you don't know a command: first Get-Command to find it, then Get-Help to understand it."
+      },
+      "related": [
+        "a-cmdlets-verb-noun",
+        "a-get-help",
+        "a-get-alias"
+      ]
+    },
+    {
+      "id": "a-get-help",
+      "title": {
+        "de": "Get-Help",
+        "en": "Get-Help"
+      },
+      "keywords": [
+        "Get-Help",
+        "help",
+        "Hilfe",
+        "man",
+        "Dokumentation",
+        "documentation"
+      ],
+      "definition": {
+        "de": "Get-Help zeigt die Hilfe zu einem Befehl oder Thema an: was der Befehl macht, welche Parameter er hat und wie man ihn benutzt. Statt Get-Help kannst du auch help schreiben – dann wird die Ausgabe seitenweise angezeigt (in der Konsole). Für allgemeine Themen gibt es „about_“-Hilfeseiten, z. B. Get-Help about_If.",
+        "en": "Get-Help shows help for a command or topic: what the command does, its parameters and how to use it. 'help' does the same but pages the output (in the console). General topics have 'about_' pages, e.g. Get-Help about_If."
+      },
+      "syntax": "Get-Help [[-Name] <String>] [-Full] [-Detailed] [-Examples] [-Parameter <String>] [-Online] [-ShowWindow]",
+      "example": {
+        "code": "Get-Help -Name Get-Process",
+        "explanation": {
+          "de": "Zeigt die Kurzhilfe zu Get-Process: Name, Übersicht (SYNOPSIS), Syntax und Beschreibung.",
+          "en": "Shows the short help for Get-Process: name, synopsis, syntax and description."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-Help -Name about_Comparison_Operators",
+          "explanation": {
+            "de": "Zeigt die Hilfeseite zu den Vergleichsoperatoren (-eq, -like …).",
+            "en": "Shows the help page about comparison operators (-eq, -like …)."
+          }
+        },
+        {
+          "code": "Get-Help -Name *Service*",
+          "explanation": {
+            "de": "Findet alle Hilfethemen und Befehle mit „Service“ im Namen.",
+            "en": "Finds all help topics and commands with 'Service' in the name."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Befehl oder Thema, zu dem du Hilfe willst (z. B. Get-Process, about_Operators).",
+            "en": "Command or topic you want help for (e.g. Get-Process, about_Operators)."
+          }
+        },
+        {
+          "name": "-Detailed",
+          "description": {
+            "de": "Zusätzlich Parameterbeschreibungen und Beispiele.",
+            "en": "Adds parameter descriptions and examples."
+          }
+        },
+        {
+          "name": "-Full",
+          "description": {
+            "de": "Die komplette Hilfe (siehe eigenes Thema).",
+            "en": "The complete help (see separate topic)."
+          }
+        },
+        {
+          "name": "-Examples",
+          "description": {
+            "de": "Nur die Beispiele (siehe eigenes Thema).",
+            "en": "Only the examples (see separate topic)."
+          }
+        },
+        {
+          "name": "-Online",
+          "description": {
+            "de": "Öffnet die aktuelle Hilfe im Browser (braucht Internet).",
+            "en": "Opens the current help in the browser (needs internet)."
+          }
+        },
+        {
+          "name": "-ShowWindow",
+          "description": {
+            "de": "Zeigt die Hilfe in einem eigenen, durchsuchbaren Fenster (Windows PowerShell 5.1).",
+            "en": "Shows help in a separate searchable window (Windows PowerShell 5.1)."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Process -Help",
+          "right": "Get-Help -Name Get-Process",
+          "explanation": {
+            "de": "Einen Parameter -Help gibt es nicht. Hilfe holst du mit Get-Help oder mit Get-Process -? .",
+            "en": "There is no -Help parameter. Use Get-Help or Get-Process -? ."
+          }
+        },
+        {
+          "wrong": "Get-Help Get-Proces",
+          "right": "Get-Help -Name Get-Process",
+          "explanation": {
+            "de": "Bei einem Tippfehler findet Get-Help nichts Passendes oder zeigt eine Liste ähnlicher Treffer. Prüfe die Schreibweise.",
+            "en": "With a typo Get-Help finds nothing or shows a list of similar matches. Check the spelling."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "Update-Help -UICulture en-US",
+          "explanation": {
+            "de": "Wenn nur eine sehr kurze Hilfe mit dem Hinweis „Get-Help kann die Hilfedateien nicht finden“ erscheint, sind die Hilfedateien noch nicht installiert. Dann hilft Update-Help (siehe eigenes Thema) oder Get-Help -Online.",
+            "en": "If only a very short help with a note that help files cannot be found appears, the help files are not installed yet. Use Update-Help (see separate topic) or Get-Help -Online."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Text mit den Abschnitten NAME, ÜBERSICHT/SYNOPSIS, SYNTAX, BESCHREIBUNG, VERWANDTE LINKS und HINWEISE. Ob die Hilfe deutsch, englisch oder nur gekürzt ist, hängt davon ab, welche Hilfedateien auf deinem Computer installiert sind.",
+        "en": "Text with the sections NAME, SYNOPSIS, SYNTAX, DESCRIPTION, RELATED LINKS and REMARKS. Whether the help is German, English or only abbreviated depends on the help files installed on your computer."
+      },
+      "schoolNote": {
+        "de": "Lies bei Prüfungsaufgaben zuerst den Abschnitt SYNTAX: Parameter in [eckigen Klammern] sind optional, <Typ> sagt dir, welche Art Wert erwartet wird.",
+        "en": "In exam tasks read the SYNTAX section first: parameters in [square brackets] are optional, <Type> tells you what kind of value is expected."
+      },
+      "related": [
+        "a-get-help-full-examples",
+        "a-update-help",
+        "a-get-command",
+        "a-parameters"
+      ]
+    },
+    {
+      "id": "a-get-help-full-examples",
+      "title": {
+        "de": "Get-Help -Full, -Examples und -Parameter",
+        "en": "Get-Help -Full, -Examples and -Parameter"
+      },
+      "keywords": [
+        "Get-Help -Full",
+        "Get-Help -Examples",
+        "Get-Help -Parameter",
+        "Beispiele",
+        "examples",
+        "vollständige Hilfe"
+      ],
+      "definition": {
+        "de": "Mit -Full bekommst du die vollständige Hilfe: jede Parameterbeschreibung mit Details (Pflicht? Position? Pipeline-Eingabe? Platzhalter erlaubt?), Eingabe- und Ausgabetypen, Hinweise und alle Beispiele. Mit -Examples siehst du nur die Beispiele – oft der schnellste Weg, um zu lernen, wie ein Befehl benutzt wird. Mit -Parameter Name bekommst du die Beschreibung eines einzelnen Parameters.",
+        "en": "-Full shows the complete help: every parameter with details (required? position? pipeline input? wildcards?), input and output types, notes and all examples. -Examples shows only the examples – often the fastest way to learn a command. -Parameter Name shows the description of one parameter."
+      },
+      "syntax": "Get-Help -Name <Befehl> -Full\nGet-Help -Name <Befehl> -Examples\nGet-Help -Name <Befehl> -Parameter <Parametername>",
+      "example": {
+        "code": "Get-Help -Name Get-ChildItem -Examples",
+        "explanation": {
+          "de": "Zeigt nur die Beispiele zu Get-ChildItem, jeweils mit Code und Erklärung.",
+          "en": "Shows only the examples for Get-ChildItem, each with code and explanation."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-Help -Name Get-ChildItem -Parameter Recurse",
+          "explanation": {
+            "de": "Erklärt nur den Parameter -Recurse inklusive der Info, ob er Pflicht ist.",
+            "en": "Explains only the -Recurse parameter including whether it is required."
+          }
+        },
+        {
+          "code": "Get-Help -Name Get-Process -Full | Out-Host -Paging",
+          "explanation": {
+            "de": "Zeigt die lange Hilfe seitenweise (in der Konsole, nicht in der ISE).",
+            "en": "Pages the long help (in the console, not in the ISE)."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Full",
+          "description": {
+            "de": "Komplette Hilfe inklusive Parameterdetails (Required, Position, Accept pipeline input, Accept wildcard characters).",
+            "en": "Complete help including parameter details (Required, Position, Accept pipeline input, Accept wildcard characters)."
+          }
+        },
+        {
+          "name": "-Examples",
+          "description": {
+            "de": "Nur die Beispiele.",
+            "en": "Only the examples."
+          }
+        },
+        {
+          "name": "-Parameter",
+          "description": {
+            "de": "Details zu genau einem Parameter, z. B. -Parameter Recurse. Mit * alle Parameter.",
+            "en": "Details of one parameter, e.g. -Parameter Recurse. Use * for all parameters."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Help Get-ChildItem -Parameter -Recurse",
+          "right": "Get-Help -Name Get-ChildItem -Parameter Recurse",
+          "explanation": {
+            "de": "Den Parameternamen gibst du hinter -Parameter OHNE Bindestrich an.",
+            "en": "Give the parameter name after -Parameter WITHOUT a hyphen."
+          }
+        },
+        {
+          "wrong": "Get-Help -Name Get-Service -Example",
+          "right": "Get-Help -Name Get-Service -Examples",
+          "explanation": {
+            "de": "Der Parameter heißt -Examples (Mehrzahl). „-Example“ funktioniert zwar oft als Abkürzung, aber schreib den vollständigen Namen.",
+            "en": "The parameter is called -Examples (plural). '-Example' often works as an abbreviation, but write the full name."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "-Full erzeugt eine sehr lange Textausgabe, -Examples eine kürzere Liste mit Abschnitten wie „Beispiel 1“. Ohne installierte Hilfedateien sind kaum Beispiele vorhanden.",
+        "en": "-Full produces a long text, -Examples a shorter list with sections like 'Example 1'. Without installed help files there are hardly any examples."
+      },
+      "schoolNote": {
+        "de": "Tipp für Hausaufgaben: Zuerst -Examples lesen, dann einzelne Parameter mit -Parameter nachschlagen.",
+        "en": "Homework tip: read -Examples first, then look up single parameters with -Parameter."
+      },
+      "related": [
+        "a-get-help",
+        "a-update-help",
+        "a-parameters"
+      ]
+    },
+    {
+      "id": "a-parameters",
+      "title": {
+        "de": "Parameter von Befehlen",
+        "en": "Command parameters"
+      },
+      "keywords": [
+        "Parameter",
+        "parameter",
+        "Switch",
+        "Schalter",
+        "positional",
+        "benannter Parameter",
+        "named parameter",
+        "Pflichtparameter",
+        "mandatory"
+      ],
+      "definition": {
+        "de": "Parameter steuern, was ein Befehl genau tun soll. Sie beginnen mit einem Bindestrich, danach folgt meist ein Wert: -Name notepad. Es gibt verschiedene Arten: benannte Parameter (mit Namen), positionale Parameter (Wert ohne Namen an einer festen Position), Schalter-Parameter (Switch, z. B. -Recurse – nur der Name, kein Wert) und Pflichtparameter (fehlen sie, fragt PowerShell nach). Parameternamen darfst du abkürzen, solange die Abkürzung eindeutig ist – für Lesbarkeit schreibst du sie besser aus.",
+        "en": "Parameters control exactly what a command does. They start with a hyphen, usually followed by a value: -Name notepad. Kinds: named parameters, positional parameters (value without name at a fixed position), switch parameters (e.g. -Recurse – name only, no value) and mandatory parameters (PowerShell prompts if missing). Parameter names may be abbreviated if unambiguous – better write them out for readability."
+      },
+      "syntax": "Befehl -Parametername Wert -Schalter\nBefehl -Parametername Wert1, Wert2",
+      "example": {
+        "code": "Get-ChildItem -Path C:\\Windows -Filter *.exe -File",
+        "explanation": {
+          "de": "-Path und -Filter sind benannte Parameter mit Wert, -File ist ein Schalter ohne Wert. Ergebnis: nur .exe-Dateien direkt im Ordner C:\\Windows.",
+          "en": "-Path and -Filter are named parameters with a value, -File is a switch without a value. Result: only .exe files directly in C:\\Windows."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Name Wert",
+          "description": {
+            "de": "Benannter Parameter: Name und Wert, Reihenfolge der Parameter egal.",
+            "en": "Named parameter: name and value, order of parameters does not matter."
+          }
+        },
+        {
+          "name": "Wert1, Wert2",
+          "description": {
+            "de": "Mehrere Werte für einen Parameter trennst du mit Komma.",
+            "en": "Separate multiple values for one parameter with commas."
+          }
+        },
+        {
+          "name": "-Schalter / -Switch",
+          "description": {
+            "de": "Ein Switch ist eingeschaltet, sobald er da steht. Ausschalten (selten nötig): -Recurse:$false.",
+            "en": "A switch is on when present. To turn off (rarely needed): -Recurse:$false."
+          }
+        },
+        {
+          "name": "Positional",
+          "description": {
+            "de": "Manche Parameter dürfen ohne Namen stehen, z. B. Get-ChildItem C:\\Temp (Wert gehört zu -Path).",
+            "en": "Some parameters can be given without a name, e.g. Get-ChildItem C:\\Temp (value belongs to -Path)."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ChildItem -Path C:\\Temp -Recurse $true",
+          "right": "Get-ChildItem -Path C:\\Temp -Recurse",
+          "explanation": {
+            "de": "Ein Switch bekommt keinen eigenen Wert. Das $true wird sonst als zusätzliches (positionales) Argument verstanden und kann zu Fehlern führen.",
+            "en": "A switch does not take a separate value. The $true is treated as an extra positional argument and can cause errors."
+          }
+        },
+        {
+          "wrong": "Get-Service -Name p* s*",
+          "right": "Get-Service -Name p*, s*",
+          "explanation": {
+            "de": "Mehrere Werte brauchen ein Komma. Ohne Komma ist s* ein zweites, positionales Argument, das nicht passt.",
+            "en": "Multiple values need a comma. Without it s* is a second positional argument that doesn't fit."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem -F *.txt",
+          "right": "Get-ChildItem -Filter *.txt",
+          "explanation": {
+            "de": "Abkürzungen funktionieren nur, wenn sie eindeutig sind. „-F“ passt zu -Filter und -Force – PowerShell meldet „parameter name 'F' is ambiguous“. Schreib Parameternamen aus.",
+            "en": "Abbreviations only work if unambiguous. '-F' matches -Filter and -Force – PowerShell reports \"parameter name 'F' is ambiguous\". Write parameter names out."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Mit richtigen Parametern liefert der Befehl gefilterte oder angepasste Ergebnisse. Fehlt ein Pflichtparameter, fragt PowerShell danach (z. B. „Path[0]:“). Bei falschem Parameternamen kommt die Meldung, dass kein Parameter mit diesem Namen gefunden wurde.",
+        "en": "With correct parameters the command returns filtered or adjusted results. If a mandatory parameter is missing, PowerShell prompts for it (e.g. 'Path[0]:'). A wrong parameter name produces 'A parameter cannot be found that matches parameter name …'."
+      },
+      "schoolNote": {
+        "de": "School Mode: Parameter immer mit Namen schreiben (Get-ChildItem -Path C:\\Temp statt Get-ChildItem C:\\Temp) und nicht abkürzen.",
+        "en": "School Mode: always use named parameters (Get-ChildItem -Path C:\\Temp instead of Get-ChildItem C:\\Temp) and don't abbreviate."
+      },
+      "related": [
+        "a-get-help-full-examples",
+        "i-param",
+        "f-get-childitem"
+      ]
+    },
+    {
+      "id": "a-aliases",
+      "title": {
+        "de": "Aliase",
+        "en": "Aliases"
+      },
+      "keywords": [
+        "Alias",
+        "alias",
+        "Kurzname",
+        "ls",
+        "dir",
+        "cd",
+        "gci",
+        "Abkürzung"
+      ],
+      "definition": {
+        "de": "Ein Alias ist ein Kurzname für einen Befehl. dir, ls und gci sind zum Beispiel Aliase für Get-ChildItem, cd für Set-Location. Aliase sparen Tipparbeit in der Konsole, machen Skripte aber schwerer lesbar. Wichtig: Ein Alias ruft trotzdem das PowerShell-Cmdlet auf – ls in PowerShell ist NICHT das Linux-Programm ls und kennt dessen Optionen (z. B. -la) nicht.",
+        "en": "An alias is a short name for a command. dir, ls and gci are aliases for Get-ChildItem, cd for Set-Location. Aliases save typing in the console but make scripts harder to read. Important: an alias still calls the PowerShell cmdlet – ls in PowerShell is NOT the Linux ls program and doesn't know its options (e.g. -la)."
+      },
+      "syntax": "Alias [Parameter]   # entspricht: Vollständiger-Name [Parameter]",
+      "example": {
+        "code": "dir C:\\Windows",
+        "explanation": {
+          "de": "Funktioniert genau wie Get-ChildItem -Path C:\\Windows, weil dir ein Alias für Get-ChildItem ist.",
+          "en": "Works exactly like Get-ChildItem -Path C:\\Windows, because dir is an alias for Get-ChildItem."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-Alias -Name dir, ls, cd",
+          "explanation": {
+            "de": "Zeigt, für welche Befehle diese Aliase stehen.",
+            "en": "Shows which commands these aliases stand for."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "ls -la",
+          "right": "Get-ChildItem -Force",
+          "explanation": {
+            "de": "ls ist in PowerShell ein Alias für Get-ChildItem. Linux-Optionen wie -la gibt es nicht; versteckte Dateien zeigst du mit -Force.",
+            "en": "In PowerShell ls is an alias for Get-ChildItem. Linux options like -la don't exist; show hidden files with -Force."
+          }
+        },
+        {
+          "wrong": "dir /s",
+          "right": "Get-ChildItem -Recurse",
+          "explanation": {
+            "de": "cmd.exe-Optionen wie /s funktionieren nicht. „/s“ wird als Pfad verstanden.",
+            "en": "cmd.exe options like /s don't work. '/s' is interpreted as a path."
+          }
+        },
+        {
+          "wrong": "gps | ? CPU -gt 10 | sort CPU",
+          "right": "Get-Process | Where-Object -Property CPU -GT -Value 10 | Sort-Object -Property CPU",
+          "explanation": {
+            "de": "Kein echter Fehler, aber schwer lesbar. In Skripten und Abgaben solltest du vollständige Namen verwenden.",
+            "en": "Not an error, but hard to read. Use full names in scripts and assignments."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ein Alias liefert dieselbe Ausgabe wie der vollständige Befehl.",
+        "en": "An alias produces the same output as the full command."
+      },
+      "schoolNote": {
+        "de": "School Mode zeigt bei Aliasen einen Hinweis (PSD2009) und schlägt den vollständigen Namen vor. In der Konsole zum Ausprobieren sind Aliase okay, in Skripten nicht.",
+        "en": "School Mode flags aliases (PSD2009) and suggests the full name. Aliases are fine for trying things in the console, not in scripts."
+      },
+      "related": [
+        "a-get-alias",
+        "a-set-alias",
+        "d-pipeline-aliases"
+      ]
+    },
+    {
+      "id": "a-get-alias",
+      "title": {
+        "de": "Get-Alias",
+        "en": "Get-Alias"
+      },
+      "keywords": [
+        "Get-Alias",
+        "gal",
+        "Alias finden",
+        "-Definition",
+        "find alias"
+      ],
+      "definition": {
+        "de": "Get-Alias zeigt Aliase an. Du kannst nachsehen, wofür ein Alias steht (Get-Alias -Name ls) oder umgekehrt alle Aliase eines Befehls suchen (Get-Alias -Definition Get-ChildItem).",
+        "en": "Get-Alias lists aliases. You can see what an alias stands for (Get-Alias -Name ls) or, the other way round, find all aliases of a command (Get-Alias -Definition Get-ChildItem)."
+      },
+      "syntax": "Get-Alias [[-Name] <String[]>] [-Definition <String[]>] [-Exclude <String[]>]",
+      "example": {
+        "code": "Get-Alias -Definition Get-ChildItem",
+        "explanation": {
+          "de": "Listet alle Aliase für Get-ChildItem: dir, gci und ls.",
+          "en": "Lists all aliases of Get-ChildItem: dir, gci and ls."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-Alias -Definition Where-Object, ForEach-Object",
+          "explanation": {
+            "de": "Zeigt die Aliase von Where-Object (?, where) und ForEach-Object (%, foreach).",
+            "en": "Shows the aliases of Where-Object (?, where) and ForEach-Object (%, foreach)."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Der Alias, den du nachschlagen willst. Platzhalter erlaubt (g*).",
+            "en": "The alias to look up. Wildcards allowed (g*)."
+          }
+        },
+        {
+          "name": "-Definition",
+          "description": {
+            "de": "Der vollständige Befehlsname, zu dem du die Aliase suchst.",
+            "en": "The full command name whose aliases you want."
+          }
+        },
+        {
+          "name": "-Exclude",
+          "description": {
+            "de": "Aliase, die ausgelassen werden sollen.",
+            "en": "Aliases to leave out."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Alias -Name Get-ChildItem",
+          "right": "Get-Alias -Definition Get-ChildItem",
+          "explanation": {
+            "de": "-Name erwartet den Alias selbst, nicht den Befehl. Für die Rückrichtung brauchst du -Definition.",
+            "en": "-Name expects the alias itself, not the command. For the reverse lookup use -Definition."
+          }
+        },
+        {
+          "wrong": "Get-Alias -Name where.exe",
+          "right": "Get-Command -Name where.exe",
+          "explanation": {
+            "de": "Programme (.exe) sind keine Aliase. Für Programme verwendest du Get-Command.",
+            "en": "Programs (.exe) are not aliases. Use Get-Command for programs."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Tabelle mit CommandType (Alias) und Name im Format „ls -> Get-ChildItem“.",
+        "en": "Table with CommandType (Alias) and Name in the form 'ls -> Get-ChildItem'."
+      },
+      "related": [
+        "a-aliases",
+        "a-set-alias",
+        "d-pipeline-aliases"
+      ]
+    },
+    {
+      "id": "a-set-alias",
+      "title": {
+        "de": "Set-Alias",
+        "en": "Set-Alias"
+      },
+      "keywords": [
+        "Set-Alias",
+        "New-Alias",
+        "eigener Alias",
+        "own alias",
+        "sal"
+      ],
+      "definition": {
+        "de": "Set-Alias legt einen eigenen Alias an (oder ändert einen bestehenden). Der Alias gilt nur in der aktuellen PowerShell-Sitzung – nach dem Schließen ist er weg. Damit er dauerhaft bleibt, müsstest du ihn in dein Profil ($PROFILE) eintragen. Ein Alias kann nur auf einen Befehlsnamen zeigen, nicht auf einen Befehl mit Parametern – dafür brauchst du eine Funktion.",
+        "en": "Set-Alias creates your own alias (or changes an existing one). It only lasts for the current session; after closing it's gone. To keep it, add it to your profile ($PROFILE). An alias can only point to a command name, not to a command with parameters – use a function for that."
+      },
+      "syntax": "Set-Alias [-Name] <String> [-Value] <String> [-Description <String>] [-Scope <String>]",
+      "example": {
+        "code": "Set-Alias -Name np -Value notepad.exe",
+        "explanation": {
+          "de": "Danach startet np den Editor Notepad. Beim nächsten Start von PowerShell existiert np nicht mehr.",
+          "en": "Afterwards np starts Notepad. Next time PowerShell starts, np no longer exists."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Der neue Kurzname.",
+            "en": "The new short name."
+          }
+        },
+        {
+          "name": "-Value",
+          "description": {
+            "de": "Der Befehl, der ausgeführt werden soll (nur der Name, ohne Parameter).",
+            "en": "The command to run (name only, no parameters)."
+          }
+        },
+        {
+          "name": "-Description",
+          "description": {
+            "de": "Optionale Beschreibung.",
+            "en": "Optional description."
+          }
+        },
+        {
+          "name": "-Scope",
+          "description": {
+            "de": "Gültigkeitsbereich, z. B. Global oder Script.",
+            "en": "Scope, e.g. Global or Script."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Set-Alias -Name lsr -Value 'Get-ChildItem -Recurse'",
+          "right": "function Get-ChildItemRecurse { Get-ChildItem -Recurse }",
+          "explanation": {
+            "de": "Ein Alias darf keine Parameter enthalten. Der Aufruf von lsr würde scheitern, weil es keinen Befehl namens „Get-ChildItem -Recurse“ gibt. Nutze stattdessen eine Funktion.",
+            "en": "An alias cannot contain parameters. Calling lsr fails because there is no command named 'Get-ChildItem -Recurse'. Use a function instead."
+          }
+        },
+        {
+          "wrong": "Set-Alias -Name gp -Value Get-Process",
+          "right": "Set-Alias -Name myps -Value Get-Process",
+          "explanation": {
+            "de": "gp ist bereits ein eingebauter Alias (für Get-ItemProperty) und schreibgeschützt (ReadOnly) – du bekommst einen Fehler. Wähle einen freien Namen.",
+            "en": "gp is already a built-in alias (for Get-ItemProperty) and protected – you get an error. Choose an unused name."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Set-Alias gibt nichts aus. Danach kannst du den Alias wie einen Befehl verwenden. Prüfen mit Get-Alias -Name np.",
+        "en": "Set-Alias prints nothing. Afterwards you can use the alias like a command. Check with Get-Alias -Name np."
+      },
+      "schoolNote": {
+        "de": "In Skripten für die Schule bitte keine eigenen Aliase verwenden – Lehrkräfte und andere Rechner kennen sie nicht.",
+        "en": "Don't use your own aliases in school scripts – teachers and other computers don't know them."
+      },
+      "related": [
+        "a-get-alias",
+        "a-aliases",
+        "i-function"
+      ]
+    },
+    {
+      "id": "a-update-help",
+      "title": {
+        "de": "Update-Help",
+        "en": "Update-Help"
+      },
+      "keywords": [
+        "Update-Help",
+        "Hilfe aktualisieren",
+        "help files",
+        "-UICulture",
+        "Administrator"
+      ],
+      "definition": {
+        "de": "Windows PowerShell wird ohne vollständige Hilfedateien ausgeliefert. Update-Help lädt die aktuellen Hilfedateien aus dem Internet herunter. In Windows PowerShell 5.1 brauchst du dafür meist eine Konsole „Als Administrator“, weil die Hilfe der eingebauten Module in Systemordner geschrieben wird. Deutsche Hilfe gibt es für viele Module nicht – mit -UICulture en-US holst du die englische.",
+        "en": "Windows PowerShell ships without full help files. Update-Help downloads current help from the internet. In Windows PowerShell 5.1 you usually need a console 'Run as administrator' because help for built-in modules is written to system folders. German help is missing for many modules – use -UICulture en-US to get the English help."
+      },
+      "syntax": "Update-Help [[-Module] <String[]>] [-UICulture <CultureInfo[]>] [-Force] [-ErrorAction <ActionPreference>]",
+      "example": {
+        "code": "Update-Help -UICulture en-US -ErrorAction SilentlyContinue",
+        "explanation": {
+          "de": "Lädt die englische Hilfe für alle Module. -ErrorAction SilentlyContinue blendet Fehler für einzelne Module aus, die keine Online-Hilfe anbieten.",
+          "en": "Downloads English help for all modules. -ErrorAction SilentlyContinue hides errors for modules that offer no online help."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Module",
+          "description": {
+            "de": "Nur für bestimmte Module aktualisieren.",
+            "en": "Update only certain modules."
+          }
+        },
+        {
+          "name": "-UICulture",
+          "description": {
+            "de": "Sprache der Hilfe, z. B. en-US oder de-DE.",
+            "en": "Help language, e.g. en-US or de-DE."
+          }
+        },
+        {
+          "name": "-Force",
+          "description": {
+            "de": "Lädt auch dann neu, wenn heute schon aktualisiert wurde (sonst nur einmal pro Tag).",
+            "en": "Downloads even if already updated today (otherwise once per day)."
+          }
+        },
+        {
+          "name": "-ErrorAction",
+          "description": {
+            "de": "Wie mit Fehlern umgegangen wird; SilentlyContinue blendet sie aus.",
+            "en": "How errors are handled; SilentlyContinue hides them."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Update-Help",
+          "right": "Update-Help -UICulture en-US",
+          "explanation": {
+            "de": "Ohne -UICulture wird die Hilfe in deiner Systemsprache gesucht. Für Deutsch gibt es oft keine Dateien – dann kommen viele rote Fehlermeldungen.",
+            "en": "Without -UICulture help is requested in your system language. German files often don't exist, so you get many red errors."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Fehler „Zugriff verweigert“ bzw. „requires elevation“: In Windows PowerShell 5.1 Update-Help in einer Konsole ausführen, die du mit „Als Administrator ausführen“ gestartet hast. Ohne Admin-Rechte nutze Get-Help -Online.",
+            "en": "Error 'Access denied' / 'requires elevation': in Windows PowerShell 5.1 run Update-Help from a console started with 'Run as administrator'. Without admin rights use Get-Help -Online."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ein Fortschrittsbalken erscheint, danach keine Ausgabe. Einige Module melden eventuell Fehler, weil sie keine Hilfe anbieten – das ist normal. Ohne Internet schlägt der Befehl fehl.",
+        "en": "A progress bar appears, then no output. Some modules may report errors because they offer no help – that's normal. Without internet the command fails."
+      },
+      "schoolNote": {
+        "de": "Auf Schulrechnern darfst du oft nicht als Administrator arbeiten. Dann nutze Get-Help -Online oder frag die Lehrkraft.",
+        "en": "On school computers you often can't run as administrator. Use Get-Help -Online or ask your teacher."
+      },
+      "related": [
+        "a-get-help",
+        "a-get-help-full-examples"
+      ]
+    },
+    {
+      "id": "a-ise-vs-console",
+      "title": {
+        "de": "PowerShell ISE und PowerShell-Konsole",
+        "en": "PowerShell ISE vs. PowerShell console"
+      },
+      "keywords": [
+        "ISE",
+        "Integrated Scripting Environment",
+        "Konsole",
+        "console",
+        "F5",
+        "F8",
+        "powershell.exe",
+        "pwsh"
+      ],
+      "definition": {
+        "de": "Windows PowerShell 5.1 kannst du auf zwei Arten nutzen: in der blauen Konsole (powershell.exe) oder in der PowerShell ISE (powershell_ise.exe). Die ISE ist ein Editor mit Skriptbereich (oben) und Konsolenbereich (unten), Syntaxfarben, IntelliSense und Debugger. F5 führt das ganze Skript aus, F8 nur die markierte Auswahl. Unterschiede: Die ISE unterstützt keine interaktiven Konsolenprogramme gut (z. B. Out-Host -Paging, more, ssh), führt Skripte im selben Bereich aus, in dem auch die Konsole läuft (Variablen bleiben nach dem Lauf erhalten!), und wird nicht mehr weiterentwickelt. PowerShell 7 (pwsh.exe) läuft nicht in der ISE – dafür gibt es Visual Studio Code.",
+        "en": "You can use Windows PowerShell 5.1 in the blue console (powershell.exe) or in the PowerShell ISE (powershell_ise.exe). The ISE is an editor with a script pane (top) and console pane (bottom), syntax colours, IntelliSense and a debugger. F5 runs the whole script, F8 only the selection. Differences: the ISE handles interactive console programs poorly (e.g. Out-Host -Paging, more, ssh), runs scripts in the same session as its console (variables survive after the run!) and is no longer developed. PowerShell 7 (pwsh.exe) doesn't run in the ISE – use Visual Studio Code."
+      },
+      "syntax": "F5  = ganzes Skript ausführen / run whole script\nF8  = Auswahl ausführen / run selection\nStrg+Untbr / Ctrl+Break = Ausführung stoppen / stop",
+      "example": {
+        "code": "$PSVersionTable.PSVersion\n$Host.Name",
+        "explanation": {
+          "de": "Zeigt die PowerShell-Version und den Namen des Hosts. In der ISE steht dort „Windows PowerShell ISE Host“, in der Konsole „ConsoleHost“.",
+          "en": "Shows the PowerShell version and the host name: 'Windows PowerShell ISE Host' in the ISE, 'ConsoleHost' in the console."
+        }
+      },
+      "parameters": [
+        {
+          "name": "F5",
+          "description": {
+            "de": "Speichert nicht automatisch, führt aber das ganze Skript aus. Bei gespeicherten Dateien ist $PSScriptRoot gesetzt.",
+            "en": "Runs the whole script (doesn't save automatically). For saved files $PSScriptRoot is set."
+          }
+        },
+        {
+          "name": "F8",
+          "description": {
+            "de": "Führt nur die markierte Auswahl (oder die aktuelle Zeile) aus. $PSScriptRoot ist dabei leer.",
+            "en": "Runs only the selection (or current line). $PSScriptRoot is empty then."
+          }
+        },
+        {
+          "name": "Strg+Untbr / Ctrl+Break",
+          "description": {
+            "de": "Bricht ein laufendes Skript ab (oder roter Stopp-Knopf). In der Konsole: Strg+C.",
+            "en": "Stops a running script (or the red stop button). In the console: Ctrl+C."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Variablen aus einem vorherigen Lauf existieren in der ISE weiter. Ein Skript kann deshalb in der ISE funktionieren, aber in einer frischen Konsole scheitern (z. B. weil eine Variable nie zugewiesen wird). Teste wichtige Skripte zusätzlich in einer neuen Konsole.",
+            "en": "Variables from a previous run still exist in the ISE. A script may work in the ISE but fail in a fresh console (e.g. a variable is never assigned). Test important scripts in a new console too."
+          }
+        },
+        {
+          "wrong": "Get-Process | Out-Host -Paging",
+          "right": "Get-Process | Out-Host",
+          "explanation": {
+            "de": "-Paging funktioniert in der ISE nicht (Fehlermeldung). In der normalen Konsole schon.",
+            "en": "-Paging does not work in the ISE (error). It works in the normal console."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Mit F8 gestartete Auswahl kennt $PSScriptRoot nicht – relative Pfade zu Dateien neben dem Skript gehen dann schief. Für Tests mit Dateipfaden das Skript speichern und mit F5 starten.",
+            "en": "A selection run with F8 doesn't know $PSScriptRoot – relative paths to files next to the script then break. Save and run with F5 when testing file paths."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "In der ISE erscheinen Ausgaben im unteren Konsolenbereich. Fehler werden rot angezeigt. Die Version ist in Windows PowerShell 5.1 immer 5.1.x; die genaue Buildnummer hängt von deinem Windows ab.",
+        "en": "In the ISE output appears in the lower console pane; errors are shown in red. The version in Windows PowerShell 5.1 is always 5.1.x; the exact build depends on your Windows."
+      },
+      "schoolNote": {
+        "de": "Speichere Skripte in der ISE immer zuerst (Strg+S) und starte sie mit F5. Teste zum Schluss in einer frischen Konsole mit .\\skript.ps1.",
+        "en": "Always save scripts in the ISE first (Ctrl+S) and run with F5. Finally test in a fresh console with .\\script.ps1."
+      },
+      "related": [
+        "a-run-scripts",
+        "b-psscriptroot",
+        "b-psversiontable",
+        "a-execution-policy"
+      ]
+    },
+    {
+      "id": "a-execution-policy",
+      "title": {
+        "de": "Ausführungsrichtlinie (Execution Policy)",
+        "en": "Execution policy"
+      },
+      "keywords": [
+        "Execution Policy",
+        "Ausführungsrichtlinie",
+        "Get-ExecutionPolicy",
+        "Set-ExecutionPolicy",
+        "RemoteSigned",
+        "Restricted",
+        "AllSigned",
+        "Unrestricted",
+        "Bypass",
+        "Scope",
+        "CurrentUser",
+        "running scripts is disabled",
+        "Ausführung von Skripts ist deaktiviert"
+      ],
+      "definition": {
+        "de": "Die Ausführungsrichtlinie legt fest, ob PowerShell Skriptdateien (.ps1) ausführen darf. Sie ist eine Sicherheitsbremse gegen versehentliches Starten fremder Skripte, aber keine echte Sicherheitsgrenze. Stufen: Restricted (keine Skripte, nur einzelne Befehle – Standard auf Windows-Clients), AllSigned (nur digital signierte Skripte), RemoteSigned (eigene/lokale Skripte erlaubt, aus dem Internet heruntergeladene müssen signiert sein – Standard auf Windows Server), Unrestricted (alles erlaubt, bei Internet-Dateien kommt eine Warnung), Bypass (nichts wird geprüft, keine Warnung – nur für Sonderfälle). Die Richtlinie kann für verschiedene Bereiche (Scopes) gesetzt werden: MachinePolicy und UserPolicy (Gruppenrichtlinie, hat Vorrang), Process (nur aktuelles Fenster), CurrentUser (nur dein Benutzerkonto, ohne Admin-Rechte änderbar) und LocalMachine (alle Benutzer, braucht Admin). Diese App ändert die Ausführungsrichtlinie NIE automatisch. Du entscheidest selbst.",
+        "en": "The execution policy decides whether PowerShell may run script files (.ps1). It is a safety brake against accidentally running foreign scripts, not a real security boundary. Levels: Restricted (no scripts, only single commands – default on Windows clients), AllSigned (only digitally signed scripts), RemoteSigned (local scripts allowed, downloaded ones must be signed – default on Windows Server), Unrestricted (everything, with a warning for internet files), Bypass (nothing checked, no warning – special cases only). It can be set per scope: MachinePolicy and UserPolicy (Group Policy, takes precedence), Process (current window only), CurrentUser (your account only, no admin needed) and LocalMachine (all users, needs admin). This app NEVER changes the execution policy automatically. You decide yourself."
+      },
+      "syntax": "Get-ExecutionPolicy [-Scope <Scope>] [-List]\nSet-ExecutionPolicy [-ExecutionPolicy] <Policy> [-Scope <Scope>]",
+      "example": {
+        "code": "Get-ExecutionPolicy -List",
+        "explanation": {
+          "de": "Zeigt die Richtlinie für jeden Bereich. „Undefined“ heißt: in diesem Bereich nichts festgelegt. Wirksam ist der oberste Bereich, der nicht Undefined ist.",
+          "en": "Shows the policy for each scope. 'Undefined' means nothing is set there. The effective policy is the topmost scope that is not Undefined."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser",
+          "explanation": {
+            "de": "Diesen Befehl kannst DU selbst ausführen, wenn du eigene Skripte starten möchtest. Er gilt nur für dein Benutzerkonto, braucht keine Admin-Rechte und fragt zur Sicherheit nach (J/Y bestätigen). Die App führt ihn nie für dich aus.",
+            "en": "YOU may run this yourself if you want to run your own scripts. It only affects your account, needs no admin rights and asks for confirmation. The app never runs it for you."
+          }
+        },
+        {
+          "code": "Get-ExecutionPolicy",
+          "explanation": {
+            "de": "Zeigt nur die aktuell wirksame Richtlinie.",
+            "en": "Shows only the currently effective policy."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-List",
+          "description": {
+            "de": "Zeigt alle Bereiche (Scopes) mit ihrer Einstellung.",
+            "en": "Shows all scopes with their setting."
+          }
+        },
+        {
+          "name": "-Scope",
+          "description": {
+            "de": "Bereich: Process, CurrentUser, LocalMachine (MachinePolicy/UserPolicy nur per Gruppenrichtlinie).",
+            "en": "Scope: Process, CurrentUser, LocalMachine (MachinePolicy/UserPolicy only via Group Policy)."
+          }
+        },
+        {
+          "name": "-ExecutionPolicy",
+          "description": {
+            "de": "Die gewünschte Stufe: Restricted, AllSigned, RemoteSigned, Unrestricted, Bypass, Undefined.",
+            "en": "The desired level: Restricted, AllSigned, RemoteSigned, Unrestricted, Bypass, Undefined."
+          }
+        },
+        {
+          "name": "Restricted",
+          "description": {
+            "de": "Keine Skripte erlaubt.",
+            "en": "No scripts allowed."
+          }
+        },
+        {
+          "name": "RemoteSigned",
+          "description": {
+            "de": "Lokale Skripte ja; aus dem Internet geladene nur signiert oder nach Unblock-File. Empfehlung zum Lernen.",
+            "en": "Local scripts yes; downloaded ones only signed or after Unblock-File. Recommended for learning."
+          }
+        },
+        {
+          "name": "AllSigned",
+          "description": {
+            "de": "Nur signierte Skripte, auch eigene.",
+            "en": "Only signed scripts, including your own."
+          }
+        },
+        {
+          "name": "Unrestricted / Bypass",
+          "description": {
+            "de": "Kaum bzw. keine Schutzwirkung – nicht als Standardlösung verwenden.",
+            "en": "Little or no protection – don't use as a default fix."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Set-ExecutionPolicy Unrestricted",
+          "right": "Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser",
+          "explanation": {
+            "de": "Unrestricted ohne Scope versucht LocalMachine zu ändern (braucht Admin) und schaltet den Schutz für alle Benutzer weitgehend ab. RemoteSigned für CurrentUser reicht für eigene Skripte und braucht keine Admin-Rechte.",
+            "en": "Unrestricted without a scope tries to change LocalMachine (needs admin) and weakens protection for all users. RemoteSigned for CurrentUser is enough for your own scripts and needs no admin rights."
+          }
+        },
+        {
+          "wrong": "powershell.exe -ExecutionPolicy Bypass -File .\\skript.ps1",
+          "right": "Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser",
+          "explanation": {
+            "de": "Bypass schaltet jede Prüfung ab. Gewöhne dir das nicht als Standardlösung an – damit würdest du auch fremde, schädliche Skripte ohne Warnung starten.",
+            "en": "Bypass disables all checks. Don't make it your default fix – you would also run foreign, harmful scripts without any warning."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Wenn MachinePolicy oder UserPolicy gesetzt sind (z. B. am Schulrechner), kannst du die Richtlinie nicht selbst ändern – Set-ExecutionPolicy meldet dann, dass die Einstellung überschrieben wird. Frag in dem Fall die Lehrkraft oder Administration.",
+            "en": "If MachinePolicy or UserPolicy is set (e.g. on school PCs) you can't change the policy – Set-ExecutionPolicy reports that the setting is overridden. Ask your teacher or the admins."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Get-ExecutionPolicy -List gibt eine Tabelle mit Scope und ExecutionPolicy aus (fünf Zeilen). Ist die Richtlinie Restricted, erscheint beim Start eines Skripts die rote Meldung „Die Datei ... kann nicht geladen werden, da die Ausführung von Skripts auf diesem System deaktiviert ist“. Die Werte hängen von deinem Computer und eventuellen Gruppenrichtlinien ab.",
+        "en": "Get-ExecutionPolicy -List prints a table with Scope and ExecutionPolicy (five rows). If the policy is Restricted, starting a script shows the red error 'File ... cannot be loaded because running scripts is disabled on this system'. The values depend on your computer and any Group Policy."
+      },
+      "schoolNote": {
+        "de": "Die App erklärt dir die Meldung, ändert aber nie selbst etwas an deiner Ausführungsrichtlinie. Die empfohlene, sichere Lösung für eigene Skripte ist RemoteSigned für CurrentUser. Für Dateien aus dem Internet (z. B. aus Moodle/E-Mail) siehe Unblock-File.",
+        "en": "The app explains the message but never changes your execution policy. The recommended safe setting for your own scripts is RemoteSigned for CurrentUser. For files from the internet (e.g. LMS/e-mail) see Unblock-File."
+      },
+      "related": [
+        "a-unblock-file",
+        "a-run-scripts",
+        "a-ise-vs-console"
+      ]
+    },
+    {
+      "id": "a-unblock-file",
+      "title": {
+        "de": "Unblock-File",
+        "en": "Unblock-File"
+      },
+      "keywords": [
+        "Unblock-File",
+        "heruntergeladen",
+        "downloaded",
+        "Zone.Identifier",
+        "Mark of the Web",
+        "nicht digital signiert",
+        "not digitally signed"
+      ],
+      "definition": {
+        "de": "Windows merkt sich bei heruntergeladenen Dateien (Browser, E-Mail-Anhang, manche ZIP-Entpacker), dass sie aus dem Internet stammen. Bei der Richtlinie RemoteSigned werden solche Skripte blockiert: „... ist nicht digital signiert“. Wenn du dem Skript vertraust (z. B. Material deiner Lehrkraft) und es gelesen hast, entfernst du die Markierung mit Unblock-File. Danach gilt es als lokale Datei.",
+        "en": "Windows marks downloaded files (browser, e-mail attachments, some ZIP tools) as coming from the internet. With RemoteSigned such scripts are blocked: '... is not digitally signed'. If you trust the script (e.g. from your teacher) and have read it, remove the mark with Unblock-File. It then counts as a local file."
+      },
+      "syntax": "Unblock-File [-Path] <String[]> [-WhatIf] [-Confirm]",
+      "example": {
+        "code": "Unblock-File -Path .\\Uebung1.ps1",
+        "explanation": {
+          "de": "Entfernt die Internet-Markierung von Uebung1.ps1 im aktuellen Ordner. Danach lässt sich das Skript mit RemoteSigned starten.",
+          "en": "Removes the internet mark from Uebung1.ps1 in the current folder. It can then run under RemoteSigned."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Path",
+          "description": {
+            "de": "Datei(en), die freigegeben werden sollen. Platzhalter möglich (*.ps1).",
+            "en": "File(s) to unblock. Wildcards allowed (*.ps1)."
+          }
+        },
+        {
+          "name": "-WhatIf",
+          "description": {
+            "de": "Zeigt nur, was passieren würde.",
+            "en": "Only shows what would happen."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Set-ExecutionPolicy -ExecutionPolicy Unrestricted",
+          "right": "Unblock-File -Path .\\Uebung1.ps1",
+          "explanation": {
+            "de": "Wegen einer einzigen heruntergeladenen Datei musst du nicht den Schutz für alles lockern. Gib gezielt die eine Datei frei – nachdem du sie gelesen hast.",
+            "en": "You don't need to weaken protection for everything because of one downloaded file. Unblock that one file – after reading it."
+          }
+        },
+        {
+          "wrong": "Unblock-File -Path .\\*",
+          "right": "Get-ChildItem -Path .\\Downloads\\Kurs -Filter *.ps1 | Unblock-File",
+          "explanation": {
+            "de": "Nicht blind alles freigeben. Nur Dateien aus einer vertrauenswürdigen Quelle gezielt freigeben.",
+            "en": "Don't unblock everything blindly. Only unblock files from a trusted source."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Unblock-File gibt nichts aus. Ob eine Datei markiert ist, siehst du im Explorer unter Eigenschaften (Kontrollkästchen „Zulassen“) oder mit Get-Item -Path datei.ps1 -Stream Zone.Identifier.",
+        "en": "Unblock-File prints nothing. You can see the mark in Explorer under Properties ('Unblock' checkbox) or with Get-Item -Path file.ps1 -Stream Zone.Identifier."
+      },
+      "schoolNote": {
+        "de": "Erst lesen, dann freigeben: Öffne fremde Skripte vorher in der ISE und prüfe, was sie tun.",
+        "en": "Read first, then unblock: open foreign scripts in the ISE first and check what they do."
+      },
+      "related": [
+        "a-execution-policy",
+        "a-run-scripts"
+      ]
+    },
+    {
+      "id": "a-run-scripts",
+      "title": {
+        "de": "Skripte (.ps1) ausführen",
+        "en": "Running .ps1 scripts"
+      },
+      "keywords": [
+        "Skript ausführen",
+        "run script",
+        ".ps1",
+        ".\\",
+        "dot slash",
+        "Aufrufoperator",
+        "&",
+        "is not recognized",
+        "wird nicht als Name"
+      ],
+      "definition": {
+        "de": "Ein PowerShell-Skript ist eine Textdatei mit der Endung .ps1. Um es zu starten, musst du den Pfad angeben – auch wenn es im aktuellen Ordner liegt: .\\skript.ps1. Der Grund: PowerShell sucht Befehle aus Sicherheitsgründen NICHT automatisch im aktuellen Ordner (anders als cmd.exe). So kann niemand dir ein Skript „dir.ps1“ unterschieben, das statt des echten Befehls läuft. Enthält der Pfad Leerzeichen, setzt du ihn in Anführungszeichen und stellst den Aufrufoperator & davor.",
+        "en": "A PowerShell script is a text file ending in .ps1. To run it you must give a path – even in the current folder: .\\script.ps1. Reason: for security PowerShell does NOT search the current folder for commands (unlike cmd.exe), so nobody can plant a 'dir.ps1' that runs instead of the real command. If the path contains spaces, quote it and put the call operator & in front."
+      },
+      "syntax": ".\\Skript.ps1 [-Parameter Wert]\n& 'C:\\Pfad mit Leerzeichen\\Skript.ps1'\n& \"$PSScriptRoot\\Hilfsskript.ps1\"",
+      "example": {
+        "code": ".\\Get-MyService.ps1 -Substring pool",
+        "explanation": {
+          "de": "Startet das Skript Get-MyService.ps1 aus dem aktuellen Ordner und übergibt den Parameter -Substring mit dem Wert pool.",
+          "en": "Runs Get-MyService.ps1 from the current folder and passes the -Substring parameter with value pool."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Set-Location -Path C:\\Schule\\PowerShell\n.\\Uebung1.ps1",
+          "explanation": {
+            "de": "Erst in den Skriptordner wechseln, dann das Skript mit .\\ starten.",
+            "en": "First change to the script folder, then start the script with .\\ ."
+          }
+        },
+        {
+          "code": "& \"$PSScriptRoot\\Hilfsskript.ps1\"",
+          "explanation": {
+            "de": "Startet ein zweites Skript, das im selben Ordner wie das aktuelle Skript liegt – unabhängig vom aktuellen Arbeitsordner.",
+            "en": "Runs a second script located in the same folder as the current script – independent of the working directory."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": ".\\",
+          "description": {
+            "de": "Bedeutet „im aktuellen Ordner“. Pflicht, wenn du das Skript nur mit Namen aufrufen würdest.",
+            "en": "Means 'in the current folder'. Required instead of the bare name."
+          }
+        },
+        {
+          "name": "&",
+          "description": {
+            "de": "Aufrufoperator: führt einen Befehl aus, dessen Pfad als Zeichenkette (z. B. in Anführungszeichen) vorliegt.",
+            "en": "Call operator: runs a command whose path is given as a string (e.g. quoted)."
+          }
+        },
+        {
+          "name": "Parameter",
+          "description": {
+            "de": "Hinter dem Skriptpfad übergibst du die Parameter, die das Skript im param()-Block definiert.",
+            "en": "After the script path you pass parameters defined in the script's param() block."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-MyService.ps1",
+          "right": ".\\Get-MyService.ps1",
+          "explanation": {
+            "de": "Ohne .\\ meldet PowerShell „Die Benennung ... wurde nicht als Name eines Cmdlet ... erkannt“ und weist darauf hin, dass der Befehl im aktuellen Ordner existiert.",
+            "en": "Without .\\ PowerShell says 'The term ... is not recognized' and hints that the command exists in the current location."
+          }
+        },
+        {
+          "wrong": "'C:\\Meine Skripte\\test.ps1'",
+          "right": "& 'C:\\Meine Skripte\\test.ps1'",
+          "explanation": {
+            "de": "Ein Pfad in Anführungszeichen ist nur eine Zeichenkette – PowerShell gibt ihn einfach aus. Mit & davor wird er ausgeführt.",
+            "en": "A quoted path is just a string – PowerShell simply prints it. With & in front it gets executed."
+          }
+        },
+        {
+          "wrong": "C:\\Meine Skripte\\test.ps1",
+          "right": "& 'C:\\Meine Skripte\\test.ps1'",
+          "explanation": {
+            "de": "Ohne Anführungszeichen endet der Pfad am Leerzeichen; PowerShell sucht „C:\\Meine“ und findet nichts.",
+            "en": "Without quotes the path ends at the space; PowerShell looks for 'C:\\Meine' and finds nothing."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Das Skript läuft und zeigt seine Ausgaben. Wenn die Ausführungsrichtlinie Skripte verbietet, erscheint stattdessen eine rote Fehlermeldung zur Execution Policy (siehe dort).",
+        "en": "The script runs and shows its output. If the execution policy forbids scripts, you get a red execution-policy error instead (see that topic)."
+      },
+      "schoolNote": {
+        "de": "Die App meldet einen Skriptaufruf ohne .\\ als PSD2005. Gewöhne dir .\\ immer an.",
+        "en": "The app reports a script call without .\\ as PSD2005. Always use .\\ ."
+      },
+      "related": [
+        "a-execution-policy",
+        "a-paths",
+        "b-psscriptroot",
+        "i-param"
+      ]
+    },
+    {
+      "id": "a-paths",
+      "title": {
+        "de": "Relative und absolute Pfade",
+        "en": "Relative and absolute paths"
+      },
+      "keywords": [
+        "Pfad",
+        "path",
+        "absolut",
+        "relativ",
+        "absolute",
+        "relative",
+        ".",
+        "..",
+        "~",
+        "Arbeitsverzeichnis",
+        "working directory",
+        "UNC"
+      ],
+      "definition": {
+        "de": "Ein absoluter Pfad beschreibt den kompletten Weg ab dem Laufwerk, z. B. C:\\Users\\Max\\Documents\\notizen.txt. Er funktioniert immer gleich, egal wo du gerade bist. Ein relativer Pfad geht vom aktuellen Ordner ($PWD) aus: . ist der aktuelle Ordner, .. der übergeordnete Ordner, ~ dein Benutzerordner. Relative Pfade sind kürzer, aber das Ergebnis hängt davon ab, in welchem Ordner du dich gerade befindest. In Skripten ist es daher oft besser, Pfade relativ zum Skriptordner mit $PSScriptRoot zu bauen.",
+        "en": "An absolute path describes the full way from the drive, e.g. C:\\Users\\Max\\Documents\\notes.txt. It always works the same, wherever you are. A relative path starts at the current folder ($PWD): . is the current folder, .. the parent folder, ~ your home folder. Relative paths are shorter but their result depends on your current folder. In scripts it's often better to build paths relative to the script folder with $PSScriptRoot."
+      },
+      "syntax": "C:\\Ordner\\Datei.txt       # absolut / absolute\n.\\Datei.txt               # relativ zum aktuellen Ordner / relative to current folder\n..\\Datei.txt              # im übergeordneten Ordner / in parent folder\n~\\Documents               # im Benutzerordner / in home folder\n\\\\Server\\Freigabe\\Datei.txt # UNC-Netzwerkpfad / network path",
+      "example": {
+        "code": "Resolve-Path -Path ..\\",
+        "explanation": {
+          "de": "Wandelt den relativen Pfad .. (übergeordneter Ordner) in den vollständigen, absoluten Pfad um. Das Ergebnis hängt davon ab, wo du gerade bist.",
+          "en": "Converts the relative path .. (parent folder) into the full absolute path. The result depends on where you currently are."
+        }
+      },
+      "parameters": [
+        {
+          "name": ".",
+          "description": {
+            "de": "Der aktuelle Ordner.",
+            "en": "The current folder."
+          }
+        },
+        {
+          "name": "..",
+          "description": {
+            "de": "Der übergeordnete Ordner (eine Ebene höher).",
+            "en": "The parent folder (one level up)."
+          }
+        },
+        {
+          "name": "~",
+          "description": {
+            "de": "Dein Benutzerordner (wie $HOME).",
+            "en": "Your home folder (like $HOME)."
+          }
+        },
+        {
+          "name": "\\ / /",
+          "description": {
+            "de": "Trennzeichen zwischen Ordnern. PowerShell akzeptiert unter Windows auch /.",
+            "en": "Separator between folders. PowerShell on Windows also accepts /."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Content -Path daten.txt",
+          "right": "Get-Content -Path (Join-Path -Path $PSScriptRoot -ChildPath 'daten.txt')",
+          "explanation": {
+            "de": "Im Skript zeigt der relative Pfad auf den aktuellen Arbeitsordner, nicht auf den Skriptordner. Wird das Skript aus einem anderen Ordner gestartet, wird die Datei nicht gefunden. Mit $PSScriptRoot funktioniert es überall.",
+            "en": "In a script a relative path points to the current working folder, not the script folder. If started from elsewhere, the file isn't found. With $PSScriptRoot it works everywhere."
+          }
+        },
+        {
+          "wrong": "$pfad = 'C:\\Users\\' + 'Max' + 'Documents'",
+          "right": "$pfad = Join-Path -Path 'C:\\Users\\Max' -ChildPath 'Documents'",
+          "explanation": {
+            "de": "Beim Zusammenkleben fehlt schnell ein \\ („C:\\Users\\MaxDocuments“). Join-Path setzt das Trennzeichen automatisch.",
+            "en": "When concatenating, a \\ is easily missing ('C:\\Users\\MaxDocuments'). Join-Path adds the separator automatically."
+          }
+        },
+        {
+          "wrong": "Set-Location C:\\Program Files",
+          "right": "Set-Location -Path 'C:\\Program Files'",
+          "explanation": {
+            "de": "Pfade mit Leerzeichen müssen in Anführungszeichen stehen.",
+            "en": "Paths with spaces must be quoted."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Resolve-Path gibt ein Objekt mit der Eigenschaft Path aus, z. B. den Ordner über deinem aktuellen Ordner. Der genaue Pfad hängt von deinem Computer und deinem aktuellen Ordner ab.",
+        "en": "Resolve-Path returns an object with a Path property, e.g. the folder above your current one. The exact path depends on your computer and current folder."
+      },
+      "schoolNote": {
+        "de": "Die App warnt bei relativen Pfaden in Skripten (PSD4001), weil sie vom Arbeitsordner abhängen. In Abgaben: Pfade mit Join-Path und $PSScriptRoot bauen.",
+        "en": "The app warns about relative paths in scripts (PSD4001) because they depend on the working folder. In assignments build paths with Join-Path and $PSScriptRoot."
+      },
+      "related": [
+        "b-pwd",
+        "b-psscriptroot",
+        "f-join-path",
+        "f-set-location",
+        "f-get-location"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,752 @@
+{
+  "schemaVersion": 1,
+  "id": "K",
+  "order": 11,
+  "title": {
+    "de": "Netzwerk",
+    "en": "Networking"
+  },
+  "topics": [
+    {
+      "id": "k-network-cmdlets-overview",
+      "title": {
+        "de": "Netzwerk-Cmdlets im Überblick",
+        "en": "Network cmdlets overview"
+      },
+      "keywords": [
+        "Netzwerk",
+        "network",
+        "NetTCPIP",
+        "DnsClient",
+        "NetAdapter",
+        "ipconfig",
+        "Windows-only"
+      ],
+      "definition": {
+        "de": "Statt ipconfig liefert PowerShell Netzwerkinformationen als Objekte: Get-NetAdapter (Netzwerkkarten), Get-NetIPAddress (IP-Adressen), Get-DnsClientServerAddress (DNS-Server), Get-NetIPConfiguration (Zusammenfassung) und Test-Connection (Ping). Diese Cmdlets gibt es nur unter Windows (Module NetTCPIP, DnsClient bzw. NetAdapter). Sie funktionieren in Windows PowerShell 5.1 und in PowerShell 7 unter Windows, aber nicht unter Linux oder macOS.",
+        "en": "Instead of ipconfig, PowerShell returns network information as objects: Get-NetAdapter (network adapters), Get-NetIPAddress (IP addresses), Get-DnsClientServerAddress (DNS servers), Get-NetIPConfiguration (summary) and Test-Connection (ping). These cmdlets exist only on Windows (modules NetTCPIP, DnsClient or NetAdapter). They work in Windows PowerShell 5.1 and in PowerShell 7 on Windows, but not on Linux or macOS."
+      },
+      "syntax": "Get-Command -Module NetTCPIP, DnsClient, NetAdapter",
+      "example": {
+        "code": "Get-NetIPConfiguration",
+        "explanation": {
+          "de": "Zeigt pro Netzwerkverbindung Schnittstelle, IPv4-Adresse, Standardgateway und DNS-Server – ähnlich wie ipconfig, aber als Objekte.",
+          "en": "Shows interface, IPv4 address, default gateway and DNS servers per network connection – similar to ipconfig, but as objects."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "ipconfig | Where-Object IPAddress -like '192*'",
+          "right": "Get-NetIPAddress -AddressFamily IPv4 | Where-Object -FilterScript { $_.IPAddress -like '192*' }",
+          "explanation": {
+            "de": "ipconfig liefert nur Textzeilen ohne Eigenschaften. Die Net*-Cmdlets liefern Objekte, die du filtern kannst.",
+            "en": "ipconfig only returns text lines without properties. The Net* cmdlets return objects you can filter."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Unter PowerShell 7 auf Linux oder macOS gibt es diese Cmdlets nicht ('The term ... is not recognized'). Dort nimmst du z. B. 'ip addr'.",
+            "en": "In PowerShell 7 on Linux or macOS these cmdlets don't exist ('The term ... is not recognized'). Use e.g. 'ip addr' there."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Die Ausgabe hängt komplett vom Computer ab: Anzahl der Adapter, Adressen und DNS-Server sind überall verschieden. Einige Cmdlets sind beim ersten Aufruf etwas langsam, weil das Modul geladen wird.",
+        "en": "The output depends completely on the computer: number of adapters, addresses and DNS servers differ everywhere. Some cmdlets are a bit slow on first use because the module is loaded."
+      },
+      "related": [
+        "k-get-netipaddress",
+        "k-get-netadapter",
+        "k-get-dnsclientserveraddress",
+        "k-test-connection"
+      ]
+    },
+    {
+      "id": "k-get-netipaddress",
+      "title": {
+        "de": "Get-NetIPAddress",
+        "en": "Get-NetIPAddress"
+      },
+      "keywords": [
+        "Get-NetIPAddress",
+        "IP-Adresse",
+        "IP address",
+        "IPv4",
+        "IPv6",
+        "PrefixLength",
+        "InterfaceAlias",
+        "NetTCPIP"
+      ],
+      "definition": {
+        "de": "Get-NetIPAddress zeigt die IP-Adressen aller Netzwerkschnittstellen – IPv4 und IPv6. Jede Adresse ist ein eigenes Objekt mit Eigenschaften wie IPAddress, InterfaceAlias (Name der Verbindung), InterfaceIndex, AddressFamily, PrefixLength (Länge der Subnetzmaske) und PrefixOrigin (z. B. Dhcp oder Manual). Diese Cmdlets gibt es nur unter Windows (Module NetTCPIP, DnsClient bzw. NetAdapter). Sie funktionieren in Windows PowerShell 5.1 und in PowerShell 7 unter Windows, aber nicht unter Linux oder macOS.",
+        "en": "Get-NetIPAddress shows the IP addresses of all network interfaces – IPv4 and IPv6. Every address is its own object with properties like IPAddress, InterfaceAlias (connection name), InterfaceIndex, AddressFamily, PrefixLength (subnet mask length) and PrefixOrigin (e.g. Dhcp or Manual). These cmdlets exist only on Windows (modules NetTCPIP, DnsClient or NetAdapter). They work in Windows PowerShell 5.1 and in PowerShell 7 on Windows, but not on Linux or macOS."
+      },
+      "syntax": "Get-NetIPAddress [[-IPAddress] <String[]>] [-InterfaceAlias <String[]>] [-InterfaceIndex <UInt32[]>]\n                 [-AddressFamily <AddressFamily[]>] [-PrefixOrigin <PrefixOrigin[]>]",
+      "example": {
+        "code": "Get-NetIPAddress -AddressFamily IPv4 | Select-Object -Property InterfaceAlias, IPAddress, PrefixLength",
+        "explanation": {
+          "de": "Zeigt alle IPv4-Adressen mit dem Namen der Verbindung und der Präfixlänge. 127.0.0.1 (Loopback) ist meist auch dabei. Die Adressen hängen von deinem Netzwerk ab.",
+          "en": "Shows all IPv4 addresses with the connection name and prefix length. 127.0.0.1 (loopback) is usually included. The addresses depend on your network."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-NetIPAddress -AddressFamily IPv4 | Where-Object -FilterScript { $_.IPAddress -ne '127.0.0.1' } | Select-Object -Property InterfaceAlias, IPAddress",
+          "explanation": {
+            "de": "Blendet die Loopback-Adresse aus.",
+            "en": "Hides the loopback address."
+          }
+        },
+        {
+          "code": "Get-NetIPAddress -InterfaceAlias 'Ethernet*' -AddressFamily IPv4",
+          "explanation": {
+            "de": "Nur IPv4-Adressen von Verbindungen, die mit 'Ethernet' beginnen. Wie die Verbindung heißt, hängt vom Computer ab.",
+            "en": "Only IPv4 addresses of connections starting with 'Ethernet'. The connection name depends on the computer."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-AddressFamily",
+          "description": {
+            "de": "IPv4 oder IPv6 – filtert nach Adresstyp.",
+            "en": "IPv4 or IPv6 – filters by address type."
+          }
+        },
+        {
+          "name": "-InterfaceAlias",
+          "description": {
+            "de": "Name der Verbindung, z. B. 'Ethernet' oder 'WLAN'. Wildcards erlaubt.",
+            "en": "Connection name, e.g. 'Ethernet' or 'Wi-Fi'. Wildcards allowed."
+          }
+        },
+        {
+          "name": "-InterfaceIndex",
+          "description": {
+            "de": "Nummer der Schnittstelle.",
+            "en": "Interface number."
+          }
+        },
+        {
+          "name": "-IPAddress",
+          "description": {
+            "de": "Sucht eine bestimmte Adresse.",
+            "en": "Looks for a specific address."
+          }
+        },
+        {
+          "name": "-PrefixOrigin",
+          "description": {
+            "de": "Herkunft: Dhcp, Manual, WellKnown …",
+            "en": "Origin: Dhcp, Manual, WellKnown …"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-NetIPAddress -AddressFamily IP4",
+          "right": "Get-NetIPAddress -AddressFamily IPv4",
+          "explanation": {
+            "de": "Die gültigen Werte sind IPv4 und IPv6.",
+            "en": "The valid values are IPv4 and IPv6."
+          }
+        },
+        {
+          "wrong": "(Get-NetIPAddress -AddressFamily IPv4).IPAddress[0]",
+          "right": "$addresses = Get-NetIPAddress -AddressFamily IPv4\n$addresses[0].IPAddress",
+          "explanation": {
+            "de": "Hat der Computer nur eine Adresse, ist das Ergebnis kein Array – [0] liefert dann das erste Zeichen. Speichere die Objekte und indiziere die Objektliste.",
+            "en": "If the computer has only one address, the result is not an array – [0] then returns the first character. Store the objects and index the object list."
+          }
+        },
+        {
+          "wrong": "Get-NetIPAddress | Select-Object -Property Address",
+          "right": "Get-NetIPAddress | Select-Object -Property IPAddress",
+          "explanation": {
+            "de": "Die Eigenschaft heißt IPAddress.",
+            "en": "The property is called IPAddress."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Standardmäßig eine Liste mit mehreren Zeilen pro Adresse (IPAddress, InterfaceIndex, InterfaceAlias, AddressFamily, Type, PrefixLength, PrefixOrigin, SuffixOrigin, AddressState …). Anzahl und Werte hängen vom Computer ab.",
+        "en": "By default a list with several lines per address (IPAddress, InterfaceIndex, InterfaceAlias, AddressFamily, Type, PrefixLength, PrefixOrigin, SuffixOrigin, AddressState …). Number and values depend on the computer."
+      },
+      "schoolNote": {
+        "de": "School Mode: Ergebnis zuerst in eine Variable speichern ($addresses = ...) und dann mit Select-Object die gewünschten Eigenschaften zeigen.",
+        "en": "School Mode: store the result in a variable first ($addresses = ...) and then show the wanted properties with Select-Object."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Gib für jede IPv4-Adresse eine Zeile 'Verbindung: Adresse/Präfix' aus.",
+            "en": "Output one line 'Connection: Address/Prefix' for every IPv4 address."
+          },
+          "solutions": [
+            {
+              "code": "$addresses = Get-NetIPAddress -AddressFamily IPv4\nfor ($i = 0; $i -lt $addresses.Count; $i++) {\n    $a = $addresses[$i]\n    Write-Output \"$($a.InterfaceAlias): $($a.IPAddress)/$($a.PrefixLength)\"\n}",
+              "explanation": {
+                "de": "Indizierte Schleife über die Adressobjekte. In 5.1 hat auch ein einzelnes Objekt eine Count-Eigenschaft (1).",
+                "en": "Indexed loop over the address objects. In 5.1 even a single object has a Count property (1)."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "k-addressfamily",
+        "k-ipv4-properties",
+        "k-get-netadapter",
+        "k-inspect-properties",
+        "d-select-object"
+      ]
+    },
+    {
+      "id": "k-addressfamily",
+      "title": {
+        "de": "-AddressFamily IPv4 / IPv6",
+        "en": "-AddressFamily IPv4 / IPv6"
+      },
+      "keywords": [
+        "AddressFamily",
+        "IPv4",
+        "IPv6",
+        "Adressfamilie"
+      ],
+      "definition": {
+        "de": "Viele Netzwerk-Cmdlets haben den Parameter -AddressFamily. Damit wählst du, ob du IPv4-Adressen (z. B. 192.168.1.20) oder IPv6-Adressen (z. B. fe80::1) sehen willst. Im Unterricht brauchst du meistens IPv4. Filtern mit dem Parameter ist schneller und einfacher als hinterher mit Where-Object.",
+        "en": "Many network cmdlets have the -AddressFamily parameter. It chooses whether you see IPv4 addresses (e.g. 192.168.1.20) or IPv6 addresses (e.g. fe80::1). In class you usually need IPv4. Filtering with the parameter is faster and easier than afterwards with Where-Object."
+      },
+      "syntax": "Get-NetIPAddress -AddressFamily IPv4\nGet-DnsClientServerAddress -AddressFamily IPv4",
+      "example": {
+        "code": "Get-NetIPAddress -AddressFamily IPv4\nGet-NetIPAddress -AddressFamily IPv6",
+        "explanation": {
+          "de": "Zeigt erst nur die IPv4-, dann nur die IPv6-Adressen.",
+          "en": "First shows only the IPv4, then only the IPv6 addresses."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-AddressFamily",
+          "description": {
+            "de": "IPv4 oder IPv6.",
+            "en": "IPv4 or IPv6."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-NetIPAddress | Where-Object AddressFamily -eq 4",
+          "right": "Get-NetIPAddress -AddressFamily IPv4",
+          "explanation": {
+            "de": "Die Werte heißen IPv4/IPv6 – und der Parameter filtert direkt.",
+            "en": "The values are called IPv4/IPv6 – and the parameter filters directly."
+          }
+        },
+        {
+          "wrong": "Get-NetIPAddress -AddressFamily 'IPv4, IPv6'",
+          "right": "Get-NetIPAddress -AddressFamily IPv4, IPv6",
+          "explanation": {
+            "de": "Mehrere Werte trennst du mit Komma als Liste, nicht in einem gemeinsamen Text.",
+            "en": "Separate several values with a comma as a list, not within one text."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Nur Adressen der gewählten Familie erscheinen. IPv6-Adressen beginnen oft mit fe80:: (link-lokal).",
+        "en": "Only addresses of the chosen family appear. IPv6 addresses often start with fe80:: (link-local)."
+      },
+      "related": [
+        "k-get-netipaddress",
+        "k-get-dnsclientserveraddress"
+      ]
+    },
+    {
+      "id": "k-ipv4-properties",
+      "title": {
+        "de": "IPv4-Adressen: IPAddress, PrefixLength, InterfaceAlias",
+        "en": "IPv4 addresses: IPAddress, PrefixLength, InterfaceAlias"
+      },
+      "keywords": [
+        "IPAddress",
+        "PrefixLength",
+        "InterfaceAlias",
+        "Subnetzmaske",
+        "CIDR",
+        "/24",
+        "DHCP",
+        "PrefixOrigin"
+      ],
+      "definition": {
+        "de": "Die wichtigsten Eigenschaften eines Adressobjekts: IPAddress ist die Adresse als Text. PrefixLength ist die Länge der Subnetzmaske in Bits (24 entspricht 255.255.255.0). InterfaceAlias ist der Name der Verbindung, wie er in den Windows-Einstellungen steht (z. B. 'Ethernet' oder 'WLAN'). PrefixOrigin sagt, woher die Adresse kommt: Dhcp (automatisch), Manual (fest eingetragen) oder WellKnown (z. B. Loopback).",
+        "en": "The most important properties of an address object: IPAddress is the address as text. PrefixLength is the subnet mask length in bits (24 equals 255.255.255.0). InterfaceAlias is the connection name as in Windows settings (e.g. 'Ethernet' or 'Wi-Fi'). PrefixOrigin tells where the address comes from: Dhcp (automatic), Manual (fixed) or WellKnown (e.g. loopback)."
+      },
+      "syntax": "$address.IPAddress\n$address.PrefixLength\n$address.InterfaceAlias",
+      "example": {
+        "code": "$addresses = Get-NetIPAddress -AddressFamily IPv4\n$addresses | Select-Object -Property InterfaceAlias, IPAddress, PrefixLength, PrefixOrigin",
+        "explanation": {
+          "de": "Zeigt für jede IPv4-Adresse Verbindung, Adresse, Präfixlänge und Herkunft. Beispiel: Ethernet, 192.168.1.20, 24, Dhcp – deine Werte sind anders.",
+          "en": "Shows connection, address, prefix length and origin for every IPv4 address. Example: Ethernet, 192.168.1.20, 24, Dhcp – your values differ."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "$a.IPAddress -gt '192.168.1.10'",
+          "right": "[version]$a.IPAddress -gt [version]'192.168.1.10'",
+          "explanation": {
+            "de": "IP-Adressen sind Text – ein Vergleich mit -gt vergleicht Buchstabe für Buchstabe. Für einen einfachen IPv4-Vergleich hilft [version].",
+            "en": "IP addresses are text – comparing with -gt compares character by character. For a simple IPv4 comparison [version] helps."
+          }
+        },
+        {
+          "wrong": "$a.SubnetMask",
+          "right": "$a.PrefixLength",
+          "explanation": {
+            "de": "Es gibt keine Eigenschaft SubnetMask. Die Maske steckt in PrefixLength (24 = 255.255.255.0).",
+            "en": "There is no SubnetMask property. The mask is in PrefixLength (24 = 255.255.255.0)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "IPAddress ist ein String, PrefixLength eine Zahl (Byte). Werte hängen vom Netzwerk ab.",
+        "en": "IPAddress is a string, PrefixLength a number (byte). Values depend on the network."
+      },
+      "related": [
+        "k-get-netipaddress",
+        "k-inspect-properties"
+      ]
+    },
+    {
+      "id": "k-get-dnsclientserveraddress",
+      "title": {
+        "de": "Get-DnsClientServerAddress",
+        "en": "Get-DnsClientServerAddress"
+      },
+      "keywords": [
+        "Get-DnsClientServerAddress",
+        "DNS",
+        "DNS-Server",
+        "ServerAddresses",
+        "DnsClient",
+        "Namensauflösung"
+      ],
+      "definition": {
+        "de": "Get-DnsClientServerAddress zeigt, welche DNS-Server jede Netzwerkverbindung benutzt. DNS-Server übersetzen Namen wie www.example.org in IP-Adressen. Die Adressen stehen in der Eigenschaft ServerAddresses – das ist eine Liste (Array), weil es mehrere DNS-Server geben kann. Mit -AddressFamily IPv4 siehst du nur die IPv4-Einträge. Diese Cmdlets gibt es nur unter Windows (Module NetTCPIP, DnsClient bzw. NetAdapter). Sie funktionieren in Windows PowerShell 5.1 und in PowerShell 7 unter Windows, aber nicht unter Linux oder macOS.",
+        "en": "Get-DnsClientServerAddress shows which DNS servers each network connection uses. DNS servers translate names like www.example.org into IP addresses. The addresses are in the ServerAddresses property – a list (array), because there can be several DNS servers. With -AddressFamily IPv4 you only see the IPv4 entries. These cmdlets exist only on Windows (modules NetTCPIP, DnsClient or NetAdapter). They work in Windows PowerShell 5.1 and in PowerShell 7 on Windows, but not on Linux or macOS."
+      },
+      "syntax": "Get-DnsClientServerAddress [[-InterfaceAlias] <String[]>] [-InterfaceIndex <UInt32[]>] [-AddressFamily <AddressFamily[]>]",
+      "example": {
+        "code": "Get-DnsClientServerAddress -AddressFamily IPv4 | Select-Object -Property InterfaceAlias, ServerAddresses",
+        "explanation": {
+          "de": "Pro Verbindung eine Zeile mit den DNS-Servern in geschweiften Klammern, z. B. {192.168.1.1}. Verbindungen ohne DNS haben eine leere Liste {}.",
+          "en": "One line per connection with the DNS servers in curly braces, e.g. {192.168.1.1}. Connections without DNS have an empty list {}."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-AddressFamily",
+          "description": {
+            "de": "IPv4 oder IPv6.",
+            "en": "IPv4 or IPv6."
+          }
+        },
+        {
+          "name": "-InterfaceAlias",
+          "description": {
+            "de": "Name der Verbindung (Wildcards erlaubt).",
+            "en": "Connection name (wildcards allowed)."
+          }
+        },
+        {
+          "name": "-InterfaceIndex",
+          "description": {
+            "de": "Nummer der Schnittstelle.",
+            "en": "Interface number."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-DnsClientServerAddress | Select-Object -Property DnsServer",
+          "right": "Get-DnsClientServerAddress -AddressFamily IPv4 | Select-Object -Property InterfaceAlias, ServerAddresses",
+          "explanation": {
+            "de": "Die Eigenschaft heißt ServerAddresses.",
+            "en": "The property is called ServerAddresses."
+          }
+        },
+        {
+          "wrong": "Get-DnsClientServerAddress | Select-Object -Property ServerAddresses | Export-Csv dns.csv",
+          "right": "Get-DnsClientServerAddress -AddressFamily IPv4 | Select-Object -Property InterfaceAlias, @{Name = 'Server'; Expression = { $_.ServerAddresses -join ', ' }}",
+          "explanation": {
+            "de": "ServerAddresses ist ein Array. In CSV oder Text steht dann nur 'System.String[]'. Verbinde die Einträge mit -join zu einem Text.",
+            "en": "ServerAddresses is an array. In CSV or text you'd only see 'System.String[]'. Join the entries into one text with -join."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Tabelle mit InterfaceAlias, Interface Index, Address Family und ServerAddresses. Ohne -AddressFamily erscheint jede Verbindung zweimal (IPv4 und IPv6). Die Server hängen vom Netzwerk ab.",
+        "en": "Table with InterfaceAlias, Interface Index, Address Family and ServerAddresses. Without -AddressFamily every connection appears twice (IPv4 and IPv6). The servers depend on the network."
+      },
+      "related": [
+        "k-dns-server-addresses",
+        "k-addressfamily",
+        "k-get-netadapter"
+      ]
+    },
+    {
+      "id": "k-dns-server-addresses",
+      "title": {
+        "de": "DNS-Serveradressen auswerten",
+        "en": "Evaluating DNS server addresses"
+      },
+      "keywords": [
+        "ServerAddresses",
+        "-ExpandProperty",
+        "DNS-Server",
+        "Array",
+        "-join"
+      ],
+      "definition": {
+        "de": "ServerAddresses ist ein Array von Texten. Willst du die einzelnen DNS-Server als normale Werte weiterverarbeiten, nutzt du Select-Object -ExpandProperty ServerAddresses oder eine Schleife. Mit -join machst du daraus einen einzelnen Text.",
+        "en": "ServerAddresses is an array of strings. To process the individual DNS servers as normal values, use Select-Object -ExpandProperty ServerAddresses or a loop. -join turns them into a single text."
+      },
+      "syntax": "Get-DnsClientServerAddress -AddressFamily IPv4 | Select-Object -ExpandProperty ServerAddresses",
+      "example": {
+        "code": "$entries = Get-DnsClientServerAddress -AddressFamily IPv4\nforeach ($entry in $entries) {\n    if ($entry.ServerAddresses.Count -gt 0) {\n        $list = $entry.ServerAddresses -join ', '\n        Write-Output \"$($entry.InterfaceAlias): $list\"\n    }\n}",
+        "explanation": {
+          "de": "Gibt nur Verbindungen mit DNS-Servern aus, die Server mit Komma getrennt. Die Werte hängen von deinem Netzwerk ab.",
+          "en": "Outputs only connections with DNS servers, the servers separated by commas. The values depend on your network."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-DnsClientServerAddress -AddressFamily IPv4 | Select-Object -ExpandProperty ServerAddresses | Sort-Object -Unique",
+          "explanation": {
+            "de": "Jede DNS-Server-Adresse genau einmal.",
+            "en": "Every DNS server address exactly once."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-DnsClientServerAddress -AddressFamily IPv4 | Select-Object -Property ServerAddresses",
+          "right": "Get-DnsClientServerAddress -AddressFamily IPv4 | Select-Object -ExpandProperty ServerAddresses",
+          "explanation": {
+            "de": "-Property liefert Objekte mit einer Array-Eigenschaft ({...}), -ExpandProperty die einzelnen Adressen.",
+            "en": "-Property returns objects with an array property ({...}), -ExpandProperty the single addresses."
+          }
+        },
+        {
+          "wrong": "Write-Output \"DNS: $entry.ServerAddresses\"",
+          "right": "Write-Output \"DNS: $($entry.ServerAddresses -join ', ')\"",
+          "explanation": {
+            "de": "In einem String wird nur $entry ersetzt. Für Eigenschaften brauchst du $( ).",
+            "en": "In a string only $entry is replaced. For properties you need $( )."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Mit -ExpandProperty: eine Zeile pro DNS-Server (z. B. 192.168.1.1). Doppelte Einträge sind möglich, wenn mehrere Verbindungen denselben Server nutzen – dann hilft Sort-Object -Unique.",
+        "en": "With -ExpandProperty: one line per DNS server (e.g. 192.168.1.1). Duplicates are possible if several connections use the same server – Sort-Object -Unique helps then."
+      },
+      "related": [
+        "k-get-dnsclientserveraddress",
+        "d-select-object",
+        "d-sort-object"
+      ]
+    },
+    {
+      "id": "k-get-netadapter",
+      "title": {
+        "de": "Get-NetAdapter",
+        "en": "Get-NetAdapter"
+      },
+      "keywords": [
+        "Get-NetAdapter",
+        "Netzwerkkarte",
+        "network adapter",
+        "Status",
+        "Up",
+        "Disconnected",
+        "MacAddress",
+        "LinkSpeed",
+        "InterfaceAlias"
+      ],
+      "definition": {
+        "de": "Get-NetAdapter zeigt die Netzwerkadapter (Netzwerkkarten, WLAN, virtuelle Adapter) mit Name, Beschreibung, ifIndex, Status, MAC-Adresse und Geschwindigkeit. Der Name (Eigenschaft Name bzw. InterfaceAlias) ist derselbe, den du bei Get-NetIPAddress -InterfaceAlias benutzt. Diese Cmdlets gibt es nur unter Windows (Module NetTCPIP, DnsClient bzw. NetAdapter). Sie funktionieren in Windows PowerShell 5.1 und in PowerShell 7 unter Windows, aber nicht unter Linux oder macOS.",
+        "en": "Get-NetAdapter shows the network adapters (network cards, Wi-Fi, virtual adapters) with name, description, ifIndex, status, MAC address and speed. The name (property Name or InterfaceAlias) is the same one you use with Get-NetIPAddress -InterfaceAlias. These cmdlets exist only on Windows (modules NetTCPIP, DnsClient or NetAdapter). They work in Windows PowerShell 5.1 and in PowerShell 7 on Windows, but not on Linux or macOS."
+      },
+      "syntax": "Get-NetAdapter [[-Name] <String[]>] [-InterfaceDescription <String[]>] [-IncludeHidden] [-Physical]",
+      "example": {
+        "code": "Get-NetAdapter | Select-Object -Property Name, InterfaceDescription, Status, LinkSpeed, MacAddress",
+        "explanation": {
+          "de": "Eine Zeile pro Adapter. Status ist z. B. Up (verbunden), Disconnected (Kabel/WLAN getrennt) oder Disabled (deaktiviert). Welche Adapter es gibt, hängt vom Computer ab.",
+          "en": "One line per adapter. Status is e.g. Up (connected), Disconnected (cable/Wi-Fi not connected) or Disabled. Which adapters exist depends on the computer."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-NetAdapter -Physical | Where-Object -Property Status -EQ -Value 'Up'",
+          "explanation": {
+            "de": "Nur physische Adapter, die gerade verbunden sind.",
+            "en": "Only physical adapters that are currently connected."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Adaptername (Wildcards erlaubt), z. B. 'Ethernet*'.",
+            "en": "Adapter name (wildcards allowed), e.g. 'Ethernet*'."
+          }
+        },
+        {
+          "name": "-Physical",
+          "description": {
+            "de": "Nur physische Adapter (keine virtuellen).",
+            "en": "Only physical adapters (no virtual ones)."
+          }
+        },
+        {
+          "name": "-IncludeHidden",
+          "description": {
+            "de": "Zeigt auch versteckte Adapter.",
+            "en": "Also shows hidden adapters."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-NetAdapter | Where-Object Status -eq 'Connected'",
+          "right": "Get-NetAdapter | Where-Object -Property Status -EQ -Value 'Up'",
+          "explanation": {
+            "de": "Ein verbundener Adapter hat den Status 'Up', nicht 'Connected'.",
+            "en": "A connected adapter has the status 'Up', not 'Connected'."
+          }
+        },
+        {
+          "wrong": "Disable-NetAdapter -Name 'Ethernet'",
+          "right": "Disable-NetAdapter -Name 'Ethernet' -WhatIf",
+          "explanation": {
+            "de": "Ändernde Befehle wie Disable-NetAdapter trennen die Verbindung sofort (und brauchen Admin-Rechte). Nur mit -WhatIf üben!",
+            "en": "Modifying commands like Disable-NetAdapter disconnect immediately (and need admin rights). Only practice with -WhatIf!"
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Tabelle mit Name, InterfaceDescription, ifIndex, Status, MacAddress und LinkSpeed. Get-NetAdapter liest nur und braucht keine Admin-Rechte.",
+        "en": "Table with Name, InterfaceDescription, ifIndex, Status, MacAddress and LinkSpeed. Get-NetAdapter only reads and needs no admin rights."
+      },
+      "related": [
+        "k-adapter-status",
+        "k-get-netipaddress",
+        "k-network-cmdlets-overview"
+      ]
+    },
+    {
+      "id": "k-adapter-status",
+      "title": {
+        "de": "Adapter-Status und Zuordnung zu IP-Adressen",
+        "en": "Adapter status and mapping to IP addresses"
+      },
+      "keywords": [
+        "Status",
+        "Up",
+        "Disconnected",
+        "Disabled",
+        "InterfaceAlias",
+        "ifIndex",
+        "InterfaceIndex",
+        "verknüpfen"
+      ],
+      "definition": {
+        "de": "Get-NetAdapter und Get-NetIPAddress hängen über den Namen (InterfaceAlias) oder die Nummer (ifIndex bzw. InterfaceIndex) zusammen. So findest du z. B. die IPv4-Adresse aller verbundenen Adapter: erst die Adapter mit Status Up holen, dann für jeden die Adressen abfragen.",
+        "en": "Get-NetAdapter and Get-NetIPAddress are connected via the name (InterfaceAlias) or the number (ifIndex or InterfaceIndex). That way you find e.g. the IPv4 address of all connected adapters: first get the adapters with status Up, then query the addresses for each one."
+      },
+      "syntax": "Get-NetIPAddress -InterfaceIndex <ifIndex> -AddressFamily IPv4",
+      "example": {
+        "code": "$adapters = Get-NetAdapter | Where-Object -Property Status -EQ -Value 'Up'\nforeach ($adapter in $adapters) {\n    $ip = Get-NetIPAddress -InterfaceIndex $adapter.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue\n    Write-Output \"$($adapter.Name): $($ip.IPAddress)\"\n}",
+        "explanation": {
+          "de": "Für jeden verbundenen Adapter wird die IPv4-Adresse gesucht und ausgegeben. -ErrorAction SilentlyContinue verhindert Fehler bei Adaptern ohne IPv4.",
+          "en": "For every connected adapter the IPv4 address is looked up and output. -ErrorAction SilentlyContinue prevents errors for adapters without IPv4."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-NetIPAddress -InterfaceAlias $adapter",
+          "right": "Get-NetIPAddress -InterfaceAlias $adapter.Name -AddressFamily IPv4",
+          "explanation": {
+            "de": "Übergib die passende Eigenschaft (Name oder ifIndex), nicht das ganze Adapter-Objekt.",
+            "en": "Pass the matching property (Name or ifIndex), not the whole adapter object."
+          }
+        },
+        {
+          "wrong": "Get-NetAdapter | Get-NetIPAddress",
+          "right": "Get-NetAdapter | Get-NetIPAddress -AddressFamily IPv4",
+          "explanation": {
+            "de": "Die Pipeline funktioniert, liefert aber auch alle IPv6-Adressen. Grenze mit -AddressFamily ein.",
+            "en": "The pipeline works but also returns all IPv6 addresses. Narrow it down with -AddressFamily."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Zeile pro verbundenem Adapter, z. B. 'Ethernet: 192.168.1.20'. Hat ein Adapter keine IPv4-Adresse, bleibt der Teil nach dem Doppelpunkt leer.",
+        "en": "One line per connected adapter, e.g. 'Ethernet: 192.168.1.20'. If an adapter has no IPv4 address, the part after the colon stays empty."
+      },
+      "related": [
+        "k-get-netadapter",
+        "k-get-netipaddress"
+      ]
+    },
+    {
+      "id": "k-inspect-properties",
+      "title": {
+        "de": "Netzwerk-Objekte untersuchen (Get-Member, Select-Object *)",
+        "en": "Inspecting network objects (Get-Member, Select-Object *)"
+      },
+      "keywords": [
+        "Get-Member",
+        "Select-Object *",
+        "Format-List *",
+        "Eigenschaften",
+        "properties",
+        "CimInstance"
+      ],
+      "definition": {
+        "de": "Netzwerk-Cmdlets zeigen standardmäßig nur einige Eigenschaften. Mit Get-Member siehst du den Typ und alle Eigenschaften (z. B. Microsoft.Management.Infrastructure.CimInstance#ROOT/StandardCimv2/MSFT_NetIPAddress). Mit Select-Object -Property * oder Format-List -Property * siehst du alle Werte eines Objekts.",
+        "en": "Network cmdlets show only some properties by default. Get-Member shows the type and all properties (e.g. Microsoft.Management.Infrastructure.CimInstance#ROOT/StandardCimv2/MSFT_NetIPAddress). Select-Object -Property * or Format-List -Property * shows all values of an object."
+      },
+      "syntax": "<Befehl> | Get-Member -MemberType Property\n<Befehl> | Select-Object -Property *",
+      "example": {
+        "code": "Get-NetIPAddress -AddressFamily IPv4 | Get-Member -MemberType Property",
+        "explanation": {
+          "de": "Listet alle Eigenschaften der Adressobjekte mit Typ (z. B. IPAddress, PrefixLength, InterfaceAlias, ValidLifetime). Oben steht der TypeName.",
+          "en": "Lists all properties of the address objects with type (e.g. IPAddress, PrefixLength, InterfaceAlias, ValidLifetime). The TypeName is at the top."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$first = Get-NetAdapter | Select-Object -First 1\n$first | Format-List -Property *",
+          "explanation": {
+            "de": "Alle Eigenschaften des ersten Adapters untereinander.",
+            "en": "All properties of the first adapter listed one below the other."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-NetAdapter | Format-List * | Select-Object Name",
+          "right": "Get-NetAdapter | Select-Object -Property *",
+          "explanation": {
+            "de": "Format-List gehört ans Ende. Zum Weiterverarbeiten nutze Select-Object.",
+            "en": "Format-List belongs at the end. Use Select-Object for further processing."
+          }
+        },
+        {
+          "wrong": "Get-Member Get-NetAdapter",
+          "right": "Get-NetAdapter | Get-Member",
+          "explanation": {
+            "de": "Get-Member untersucht Objekte aus der Pipeline, nicht den Befehlsnamen.",
+            "en": "Get-Member inspects objects from the pipeline, not the command name."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Get-Member: Liste mit Name, MemberType und Definition. Select-Object *: sehr lange Liste aller Eigenschaften, inkl. CIM-Eigenschaften wie CimClass und CimInstanceProperties. Werte hängen vom Computer ab.",
+        "en": "Get-Member: list with Name, MemberType and Definition. Select-Object *: very long list of all properties, incl. CIM properties like CimClass and CimInstanceProperties. Values depend on the computer."
+      },
+      "related": [
+        "a-get-help",
+        "d-select-object",
+        "k-get-netipaddress",
+        "k-get-netadapter"
+      ]
+    },
+    {
+      "id": "k-test-connection",
+      "title": {
+        "de": "Test-Connection",
+        "en": "Test-Connection"
+      },
+      "keywords": [
+        "Test-Connection",
+        "ping",
+        "Erreichbarkeit",
+        "reachability",
+        "-Count",
+        "-Quiet",
+        "-ComputerName",
+        "-TargetName"
+      ],
+      "definition": {
+        "de": "Test-Connection ist das PowerShell-Gegenstück zu ping. Es schickt ICMP-Echo-Anfragen an einen Computer und liefert Objekte mit Antwortzeiten. Mit -Quiet bekommst du nur True oder False. Achtung: In Windows PowerShell 5.1 heißt der Zielparameter -ComputerName, in PowerShell 7 -TargetName (-ComputerName ist dort ein Alias).",
+        "en": "Test-Connection is PowerShell's counterpart to ping. It sends ICMP echo requests to a computer and returns objects with response times. With -Quiet you only get True or False. Note: in Windows PowerShell 5.1 the target parameter is called -ComputerName, in PowerShell 7 -TargetName (-ComputerName is an alias there)."
+      },
+      "syntax": "Test-Connection [-ComputerName] <String[]> [-Count <Int32>] [-Quiet]     # 5.1",
+      "example": {
+        "code": "Test-Connection -ComputerName localhost -Count 2",
+        "explanation": {
+          "de": "Zwei Ping-Anfragen an den eigenen Computer. Es erscheinen zwei Antwortzeilen mit Ziel und Zeit in ms.",
+          "en": "Two ping requests to your own computer. Two reply lines with target and time in ms appear."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-ComputerName",
+          "description": {
+            "de": "Ziel (Name oder IP). In PowerShell 7: -TargetName.",
+            "en": "Target (name or IP). In PowerShell 7: -TargetName."
+          }
+        },
+        {
+          "name": "-Count",
+          "description": {
+            "de": "Anzahl der Anfragen (Standard: 4).",
+            "en": "Number of requests (default: 4)."
+          }
+        },
+        {
+          "name": "-Quiet",
+          "description": {
+            "de": "Nur True/False zurückgeben.",
+            "en": "Return only True/False."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Test-Connection localhost -n 2",
+          "right": "Test-Connection -ComputerName localhost -Count 2",
+          "explanation": {
+            "de": "-n ist ein ping-Parameter. In PowerShell heißt er -Count.",
+            "en": "-n is a ping parameter. In PowerShell it's called -Count."
+          }
+        },
+        {
+          "wrong": "if (Test-Connection -ComputerName server01) { }",
+          "right": "if (Test-Connection -ComputerName server01 -Count 1 -Quiet) { }",
+          "explanation": {
+            "de": "Ohne -Quiet bekommst du Objekte bzw. Fehler statt True/False. Für if-Abfragen ist -Quiet gedacht.",
+            "en": "Without -Quiet you get objects or errors instead of True/False. -Quiet is meant for if conditions."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ohne -Quiet: eine Zeile pro Antwort (Source, Destination, IPV4Address, Bytes, Time(ms)). Mit -Quiet: True oder False. Antwortet das Ziel nicht (z. B. Firewall), gibt es Fehler bzw. False.",
+        "en": "Without -Quiet: one line per reply (Source, Destination, IPV4Address, Bytes, Time(ms)). With -Quiet: True or False. If the target doesn't answer (e.g. firewall), you get errors or False."
+      },
+      "related": [
+        "k-network-cmdlets-overview",
+        "k-get-netipaddress"
+      ]
+    }
+  ]
+}

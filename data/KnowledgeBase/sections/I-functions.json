@@ -1,0 +1,1224 @@
+{
+  "schemaVersion": 1,
+  "id": "I",
+  "order": 9,
+  "title": {
+    "de": "Funktionen und Skripte",
+    "en": "Functions and scripts"
+  },
+  "topics": [
+    {
+      "id": "i-function",
+      "title": {
+        "de": "Funktionen (function)",
+        "en": "Functions (function)"
+      },
+      "keywords": [
+        "function",
+        "Funktion",
+        "eigener Befehl",
+        "Get-Command -CommandType Function",
+        "Verb-Nomen"
+      ],
+      "definition": {
+        "de": "Eine Funktion ist ein benannter Codeblock, den du mehrmals aufrufen kannst – wie ein eigener kleiner Befehl. Du definierst sie mit dem Schlüsselwort function, einem Namen und geschweiften Klammern. Gute Namen folgen dem Schema Verb-Nomen (z. B. Get-Greeting) mit erlaubten Verben (Get-Verb). Eine Funktion muss definiert sein, bevor du sie aufrufst.",
+        "en": "A function is a named block of code that you can call many times – like your own small command. You define it with the function keyword, a name and curly braces. Good names follow the Verb-Noun pattern (e.g. Get-Greeting) with approved verbs (Get-Verb). A function must be defined before you call it."
+      },
+      "syntax": "function <Verb-Nomen> {\n    param(<Parameter>)\n    <Anweisungen>\n}",
+      "example": {
+        "code": "function Get-Greeting {\n    param([string]$Name)\n    Write-Output \"Hallo $Name!\"\n}\n\nGet-Greeting -Name 'Anna'",
+        "explanation": {
+          "de": "Definiert die Funktion Get-Greeting mit einem Parameter Name und ruft sie danach auf. Ausgabe: Hallo Anna!",
+          "en": "Defines the function Get-Greeting with a Name parameter and then calls it. Output: Hallo Anna!"
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "function Get-Square {\n    param([int]$Number)\n    $result = $Number * $Number\n    return $result\n}\n\n$value = Get-Square -Number 7\nWrite-Output $value",
+          "explanation": {
+            "de": "Eine Funktion mit Rückgabewert. Ausgabe: 49.",
+            "en": "A function with a return value. Output: 49."
+          }
+        },
+        {
+          "code": "Get-Verb | Where-Object -Property Verb -Like -Value 'G*'",
+          "explanation": {
+            "de": "Zeigt erlaubte Verben, die mit G beginnen.",
+            "en": "Shows approved verbs starting with G."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Greeting -Name 'Anna'\nfunction Get-Greeting { param([string]$Name) Write-Output \"Hallo $Name\" }",
+          "right": "function Get-Greeting {\n    param([string]$Name)\n    Write-Output \"Hallo $Name\"\n}\nGet-Greeting -Name 'Anna'",
+          "explanation": {
+            "de": "Ein Skript läuft von oben nach unten. Die Funktion muss vor dem ersten Aufruf definiert sein, sonst kommt 'The term ... is not recognized'.",
+            "en": "A script runs top to bottom. The function must be defined before the first call, otherwise you get 'The term ... is not recognized'."
+          }
+        },
+        {
+          "wrong": "Get-Greeting('Anna', 'Ben')",
+          "right": "Get-Greeting -Name 'Anna'",
+          "explanation": {
+            "de": "PowerShell-Funktionen ruft man wie Cmdlets auf: ohne Klammern und ohne Kommas zwischen den Argumenten. Mit Klammern und Komma wird ein Array übergeben.",
+            "en": "PowerShell functions are called like cmdlets: without parentheses and without commas between arguments. With parentheses and a comma you pass an array."
+          }
+        },
+        {
+          "wrong": "function greeting() { }",
+          "right": "function Get-Greeting {\n}",
+          "explanation": {
+            "de": "Das funktioniert zwar, aber Verb-Nomen-Namen mit erlaubtem Verb sind der PowerShell-Standard.",
+            "en": "That works, but Verb-Noun names with an approved verb are the PowerShell standard."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Die Definition selbst gibt nichts aus. Erst der Aufruf führt den Code aus. Mit Get-Command -CommandType Function siehst du alle Funktionen der Sitzung.",
+        "en": "The definition itself outputs nothing. Only the call runs the code. Get-Command -CommandType Function shows all functions in the session."
+      },
+      "schoolNote": {
+        "de": "Im School Mode: Funktionsnamen nach Verb-Nomen, param-Block immer als erste Anweisung in der Funktion, Parameter beim Aufruf mit Namen (-Name 'Anna').",
+        "en": "In School Mode: Verb-Noun function names, param block always as the first statement in the function, parameters called by name (-Name 'Anna')."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Schreibe eine Funktion Get-Double, die eine Zahl verdoppelt.",
+            "en": "Write a function Get-Double that doubles a number."
+          },
+          "solutions": [
+            {
+              "code": "function Get-Double {\n    param([int]$Number)\n    $result = $Number * 2\n    return $result\n}\n\nGet-Double -Number 21",
+              "explanation": {
+                "de": "Ausgabe: 42.",
+                "en": "Output: 42."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "i-param",
+        "i-return-values",
+        "i-function-scope",
+        "i-named-parameters",
+        "a-get-help"
+      ]
+    },
+    {
+      "id": "i-param",
+      "title": {
+        "de": "Parameterblock (param)",
+        "en": "Parameter block (param)"
+      },
+      "keywords": [
+        "param",
+        "Parameter",
+        "param()",
+        "Skriptparameter",
+        "Funktionsparameter"
+      ],
+      "definition": {
+        "de": "Mit param(...) legst du fest, welche Werte eine Funktion oder ein Skript entgegennimmt. Jeder Parameter ist eine Variable (z. B. $Name), optional mit Typ und Standardwert. Der param-Block muss die erste Anweisung sein – in einer Funktion direkt nach der öffnenden Klammer, in einem Skript ganz oben (nur Kommentare und #Requires dürfen davor stehen).",
+        "en": "With param(...) you define which values a function or script accepts. Every parameter is a variable (e.g. $Name), optionally with type and default value. The param block must be the first statement – in a function right after the opening brace, in a script at the very top (only comments and #Requires may come before it)."
+      },
+      "syntax": "param(\n    [Typ]$Parameter1 = <Standardwert>,\n    [Typ]$Parameter2\n)",
+      "example": {
+        "code": "param(\n    [string]$Substring = 'pool'\n)\n\n$pattern = '*' + $Substring + '*'\nGet-Service -Name $pattern",
+        "explanation": {
+          "de": "Ein Skript (z. B. Get-MyService.ps1) mit dem Parameter Substring. Aufruf: .\\Get-MyService.ps1 -Substring 'win'. Ohne Angabe wird 'pool' genutzt.",
+          "en": "A script (e.g. Get-MyService.ps1) with the Substring parameter. Call: .\\Get-MyService.ps1 -Substring 'win'. Without a value 'pool' is used."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "function Show-Info {\n    param(\n        [string]$Name,\n        [int]$Age = 18\n    )\n    Write-Output \"$Name ist $Age Jahre alt.\"\n}\n\nShow-Info -Name 'Ben' -Age 17\nShow-Info -Name 'Lea'",
+          "explanation": {
+            "de": "Zwei Parameter, einer mit Standardwert. Ausgabe: 'Ben ist 17 Jahre alt.' und 'Lea ist 18 Jahre alt.'",
+            "en": "Two parameters, one with a default value. Output: 'Ben ist 17 Jahre alt.' and 'Lea ist 18 Jahre alt.'"
+          }
+        },
+        {
+          "code": "function Get-Info {\n    [CmdletBinding()]\n    param(\n        [Parameter(Mandatory = $true)]\n        [string]$Name\n    )\n    Write-Output \"Name: $Name\"\n}",
+          "explanation": {
+            "de": "Mit [Parameter(Mandatory = $true)] wird der Parameter Pflicht – fehlt er, fragt PowerShell nach.",
+            "en": "With [Parameter(Mandatory = $true)] the parameter is required – if missing, PowerShell asks for it."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "$x = 1\nparam([string]$Name)",
+          "right": "param([string]$Name)\n$x = 1",
+          "explanation": {
+            "de": "param muss ganz oben stehen. Steht Code davor, ist param kein Parameterblock mehr und es gibt einen Fehler.",
+            "en": "param must be at the very top. If code comes before it, param is no longer a parameter block and you get an error."
+          }
+        },
+        {
+          "wrong": "param([string]$Name; [int]$Age)",
+          "right": "param(\n    [string]$Name,\n    [int]$Age\n)",
+          "explanation": {
+            "de": "Parameter werden mit Komma getrennt, nicht mit Semikolon.",
+            "en": "Parameters are separated by commas, not semicolons."
+          }
+        },
+        {
+          "wrong": "param([string]$Name, [int]$Age,)",
+          "right": "param(\n    [string]$Name,\n    [int]$Age\n)",
+          "explanation": {
+            "de": "Nach dem letzten Parameter darf kein Komma stehen.",
+            "en": "There must be no comma after the last parameter."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Der param-Block selbst gibt nichts aus. Beim Aufruf mit -Parametername werden die Werte in die Variablen übernommen. Get-Help .\\Skript.ps1 zeigt die Parameter an.",
+        "en": "The param block itself outputs nothing. When called with -ParameterName the values go into the variables. Get-Help .\\Script.ps1 shows the parameters."
+      },
+      "schoolNote": {
+        "de": "Schreibe jeden Parameter in eine eigene Zeile, mit Typ. Das ist übersichtlich und verhindert Komma-Fehler.",
+        "en": "Write every parameter on its own line, with a type. That's clear and prevents comma mistakes."
+      },
+      "related": [
+        "i-function",
+        "i-named-parameters",
+        "i-positional-parameters",
+        "i-optional-parameters",
+        "i-default-values",
+        "i-typed-parameters"
+      ]
+    },
+    {
+      "id": "i-named-parameters",
+      "title": {
+        "de": "Benannte Parameter",
+        "en": "Named parameters"
+      },
+      "keywords": [
+        "benannte Parameter",
+        "named parameters",
+        "-Name",
+        "Parametername",
+        "Abkürzung"
+      ],
+      "definition": {
+        "de": "Bei benannten Parametern schreibst du beim Aufruf den Namen mit Bindestrich vor den Wert: -Name 'Anna'. Die Reihenfolge ist dann egal, und dein Code ist leicht lesbar. Parameternamen dürfen abgekürzt werden, solange die Abkürzung eindeutig ist – im School Mode schreibst du sie aber aus.",
+        "en": "With named parameters you write the name with a hyphen before the value: -Name 'Anna'. The order then doesn't matter and your code is easy to read. Parameter names may be abbreviated as long as the abbreviation is unique – in School Mode you write them out though."
+      },
+      "syntax": "<Befehl> -<Parametername> <Wert> -<Parametername2> <Wert2>",
+      "example": {
+        "code": "function Show-Person {\n    param([string]$Name, [int]$Age)\n    Write-Output \"$Name ($Age)\"\n}\n\nShow-Person -Age 17 -Name 'Ben'",
+        "explanation": {
+          "de": "Die Reihenfolge der benannten Parameter ist egal. Ausgabe: Ben (17)",
+          "en": "The order of named parameters doesn't matter. Output: Ben (17)"
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Show-Person -Name='Ben'",
+          "right": "Show-Person -Name 'Ben'",
+          "explanation": {
+            "de": "Zwischen Parametername und Wert steht ein Leerzeichen, kein Gleichheitszeichen.",
+            "en": "A space goes between parameter name and value, not an equals sign."
+          }
+        },
+        {
+          "wrong": "Show-Person Name 'Ben'",
+          "right": "Show-Person -Name 'Ben'",
+          "explanation": {
+            "de": "Ohne Bindestrich wird 'Name' als Wert verstanden, nicht als Parametername.",
+            "en": "Without the hyphen 'Name' is understood as a value, not as a parameter name."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem -Re",
+          "right": "Get-ChildItem -Recurse",
+          "explanation": {
+            "de": "Abkürzungen funktionieren nur, wenn sie eindeutig sind – -Re könnte Recurse oder ReadOnly bedeuten. Schreibe den Namen aus.",
+            "en": "Abbreviations only work if they are unique – -Re could mean Recurse or ReadOnly. Write out the name."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Gibt es den Parameternamen nicht, kommt der Fehler 'A parameter cannot be found that matches parameter name ...'.",
+        "en": "If the parameter name doesn't exist, you get the error 'A parameter cannot be found that matches parameter name ...'."
+      },
+      "schoolNote": {
+        "de": "School Mode: immer benannte, ausgeschriebene Parameter verwenden.",
+        "en": "School Mode: always use named, fully written parameters."
+      },
+      "related": [
+        "i-param",
+        "i-positional-parameters",
+        "i-typed-parameters"
+      ]
+    },
+    {
+      "id": "i-positional-parameters",
+      "title": {
+        "de": "Positionsparameter",
+        "en": "Positional parameters"
+      },
+      "keywords": [
+        "Position",
+        "positional",
+        "[Parameter(Position=0)]",
+        "Positionsparameter",
+        "Reihenfolge"
+      ],
+      "definition": {
+        "de": "Bei Positionsparametern gibst du nur die Werte an, ohne Namen – PowerShell ordnet sie nach der Reihenfolge zu. In einfachen Funktionen ohne Position-Angabe sind alle Parameter automatisch positional, in der Reihenfolge, in der sie im param-Block stehen. Mit [Parameter(Position = 0)] legst du die Position ausdrücklich fest. Am sichersten ist: Position bei allen Parametern angeben, die positional sein sollen.",
+        "en": "With positional parameters you only give the values, without names – PowerShell assigns them by order. In simple functions without a Position setting, all parameters are positional automatically, in the order they appear in the param block. With [Parameter(Position = 0)] you set the position explicitly. Safest: set Position on every parameter that should be positional."
+      },
+      "syntax": "param(\n    [Parameter(Position = 0)]\n    [string]$Erster,\n    [Parameter(Position = 1)]\n    [int]$Zweiter\n)",
+      "example": {
+        "code": "function Show-Person {\n    param(\n        [Parameter(Position = 0)]\n        [string]$Name,\n        [Parameter(Position = 1)]\n        [int]$Age\n    )\n    Write-Output \"$Name ($Age)\"\n}\n\nShow-Person 'Lea' 16\nShow-Person -Name 'Lea' -Age 16",
+        "explanation": {
+          "de": "Beide Aufrufe sind gleichwertig. 'Lea' landet auf Position 0 (Name), 16 auf Position 1 (Age).",
+          "en": "Both calls are equivalent. 'Lea' goes to position 0 (Name), 16 to position 1 (Age)."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-ChildItem C:\\Windows *.exe",
+          "explanation": {
+            "de": "Auch Cmdlets haben Positionsparameter: Hier ist C:\\Windows -Path und *.exe -Filter.",
+            "en": "Cmdlets also have positional parameters: here C:\\Windows is -Path and *.exe is -Filter."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Show-Person 16 'Lea'",
+          "right": "Show-Person -Name 'Lea' -Age 16",
+          "explanation": {
+            "de": "Bei vertauschter Reihenfolge landet 16 in Name und 'Lea' in Age – das gibt einen Umwandlungsfehler. Mit Namen kann das nicht passieren.",
+            "en": "With swapped order 16 ends up in Name and 'Lea' in Age – that causes a conversion error. With names this cannot happen."
+          }
+        },
+        {
+          "wrong": "Show-Person 'Lea', 16",
+          "right": "Show-Person 'Lea' 16",
+          "explanation": {
+            "de": "Das Komma macht aus 'Lea', 16 ein Array für den ersten Parameter. Positionswerte trennst du mit Leerzeichen.",
+            "en": "The comma turns 'Lea', 16 into an array for the first parameter. Separate positional values with spaces."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Positionale Werte werden der Reihe nach zugeordnet. Zu viele Werte führen zum Fehler 'A positional parameter cannot be found that accepts argument ...'.",
+        "en": "Positional values are assigned in order. Too many values cause the error 'A positional parameter cannot be found that accepts argument ...'."
+      },
+      "schoolNote": {
+        "de": "Der Analyzer meldet Positionsparameter im School Mode als Stilhinweis (PSD2010). Schreibe lieber -Path C:\\Windows -Filter *.exe.",
+        "en": "The analyzer reports positional parameters as a style hint in School Mode (PSD2010). Better write -Path C:\\Windows -Filter *.exe."
+      },
+      "related": [
+        "i-named-parameters",
+        "i-param"
+      ]
+    },
+    {
+      "id": "i-optional-parameters",
+      "title": {
+        "de": "Optionale Parameter",
+        "en": "Optional parameters"
+      },
+      "keywords": [
+        "optional",
+        "Mandatory",
+        "Pflichtparameter",
+        "PSBoundParameters",
+        "leer"
+      ],
+      "definition": {
+        "de": "In PowerShell sind Parameter standardmäßig optional. Gibst du beim Aufruf keinen Wert an, ist die Variable leer ($null) – oder sie bekommt den Standardwert. Willst du einen Parameter zur Pflicht machen, schreibst du [Parameter(Mandatory = $true)]. Ob ein Parameter angegeben wurde, prüfst du mit $PSBoundParameters.ContainsKey('Name').",
+        "en": "In PowerShell parameters are optional by default. If you give no value, the variable is empty ($null) – or it gets the default value. To make a parameter required, write [Parameter(Mandatory = $true)]. Whether a parameter was given can be checked with $PSBoundParameters.ContainsKey('Name')."
+      },
+      "syntax": "param(\n    [string]$Optional,\n    [Parameter(Mandatory = $true)]\n    [string]$Pflicht\n)",
+      "example": {
+        "code": "function Get-Greeting {\n    param([string]$Name)\n    if ([string]::IsNullOrEmpty($Name)) {\n        Write-Output 'Hallo Unbekannt!'\n    }\n    else {\n        Write-Output \"Hallo $Name!\"\n    }\n}\n\nGet-Greeting\nGet-Greeting -Name 'Tim'",
+        "explanation": {
+          "de": "Ohne Name wird 'Hallo Unbekannt!' ausgegeben, mit Name 'Hallo Tim!'.",
+          "en": "Without a name 'Hallo Unbekannt!' is output, with a name 'Hallo Tim!'."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "if ($Name -eq $null) { }",
+          "right": "if ($null -eq $Name) { }",
+          "explanation": {
+            "de": "Bei Vergleichen mit $null gehört $null nach links. Bei [string]-Parametern ist ein fehlender Wert übrigens '' (leer), nicht $null – nutze [string]::IsNullOrEmpty().",
+            "en": "When comparing with $null, put $null on the left. For [string] parameters a missing value is '' (empty), not $null – use [string]::IsNullOrEmpty()."
+          }
+        },
+        {
+          "wrong": "[Parameter(Mandatory)]$Name = 'Anna'",
+          "right": "param([string]$Name = 'Anna')",
+          "explanation": {
+            "de": "Ein Pflichtparameter mit Standardwert ist sinnlos – der Standardwert wird nie benutzt.",
+            "en": "A mandatory parameter with a default value makes no sense – the default is never used."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Fehlt ein Pflichtparameter, fragt PowerShell interaktiv: 'Supply values for the following parameters: Name:'. Optionale Parameter ohne Wert bleiben leer.",
+        "en": "If a mandatory parameter is missing, PowerShell asks interactively: 'Supply values for the following parameters: Name:'. Optional parameters without a value stay empty."
+      },
+      "related": [
+        "i-param",
+        "i-default-values",
+        "b-variables"
+      ]
+    },
+    {
+      "id": "i-default-values",
+      "title": {
+        "de": "Standardwerte für Parameter",
+        "en": "Default parameter values"
+      },
+      "keywords": [
+        "Standardwert",
+        "default value",
+        "Vorgabewert",
+        "= 'pool'"
+      ],
+      "definition": {
+        "de": "Ein Standardwert wird benutzt, wenn beim Aufruf kein Wert angegeben wird. Du schreibst ihn mit = hinter den Parameter: [int]$Count = 5. Der Standardwert kann auch ein Ausdruck sein, z. B. (Get-Date) oder $env:USERNAME.",
+        "en": "A default value is used when no value is given in the call. Write it with = after the parameter: [int]$Count = 5. The default can also be an expression, e.g. (Get-Date) or $env:USERNAME."
+      },
+      "syntax": "param(\n    [Typ]$Name = <Standardwert>\n)",
+      "example": {
+        "code": "function Get-TopProcess {\n    param([int]$Count = 5)\n    Get-Process | Sort-Object -Property WorkingSet64 -Descending | Select-Object -First $Count\n}\n\nGet-TopProcess\nGet-TopProcess -Count 3",
+        "explanation": {
+          "de": "Ohne -Count werden die 5 Prozesse mit dem meisten Speicher gezeigt, mit -Count 3 nur drei.",
+          "en": "Without -Count the 5 processes with the most memory are shown, with -Count 3 only three."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "param([int]$Count : 5)",
+          "right": "param([int]$Count = 5)",
+          "explanation": {
+            "de": "Standardwerte werden mit = zugewiesen.",
+            "en": "Default values are assigned with =."
+          }
+        },
+        {
+          "wrong": "param([string]$Path = Get-Location)",
+          "right": "param([string]$Path = (Get-Location).Path)",
+          "explanation": {
+            "de": "Ein Befehl als Standardwert muss in runden Klammern stehen.",
+            "en": "A command as default value must be in parentheses."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Der Standardwert gilt nur, wenn der Parameter weggelassen wird. Die Ausgabe von Get-TopProcess hängt davon ab, welche Prozesse auf dem Computer laufen.",
+        "en": "The default applies only when the parameter is omitted. The output of Get-TopProcess depends on the processes running on the computer."
+      },
+      "related": [
+        "i-param",
+        "i-optional-parameters",
+        "i-typed-parameters",
+        "g-get-process"
+      ]
+    },
+    {
+      "id": "i-typed-parameters",
+      "title": {
+        "de": "Typisierte Parameter ([string], [int], [switch])",
+        "en": "Typed parameters ([string], [int], [switch])"
+      },
+      "keywords": [
+        "[string]",
+        "[int]",
+        "[switch]",
+        "Typ",
+        "type",
+        "Switch-Parameter",
+        "Schalter"
+      ],
+      "definition": {
+        "de": "Mit einem Typ in eckigen Klammern legst du fest, welche Art von Wert ein Parameter annimmt: [string] für Text, [int] für ganze Zahlen, [double] für Kommazahlen, [datetime] für Datum. PowerShell wandelt passende Werte automatisch um und meldet einen Fehler, wenn das nicht geht. [switch] ist ein Schalter: Er ist $true, wenn du ihn angibst (z. B. -Detailed), sonst $false – ohne Wert dahinter.",
+        "en": "A type in square brackets defines what kind of value a parameter accepts: [string] for text, [int] for whole numbers, [double] for decimals, [datetime] for dates. PowerShell converts matching values automatically and reports an error if it can't. [switch] is a flag: it is $true if you specify it (e.g. -Detailed), otherwise $false – without a value after it."
+      },
+      "syntax": "param(\n    [string]$Text,\n    [int]$Number,\n    [switch]$Detailed\n)",
+      "example": {
+        "code": "function Get-ServiceInfo {\n    param(\n        [string]$Name = 'Spooler',\n        [switch]$Detailed\n    )\n    $service = Get-Service -Name $Name\n    if ($Detailed) {\n        $service | Select-Object -Property Name, DisplayName, Status, StartType\n    }\n    else {\n        $service | Select-Object -Property Name, Status\n    }\n}\n\nGet-ServiceInfo\nGet-ServiceInfo -Detailed",
+        "explanation": {
+          "de": "Ohne -Detailed zeigt die Funktion Name und Status, mit -Detailed zusätzlich Anzeigename und Starttyp.",
+          "en": "Without -Detailed the function shows name and status, with -Detailed also display name and startup type."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "function Test-Number {\n    param([int]$Number)\n    $Number.GetType().FullName\n}\nTest-Number -Number '42'",
+          "explanation": {
+            "de": "Der Text '42' wird automatisch zur Zahl. Ausgabe: System.Int32",
+            "en": "The text '42' automatically becomes a number. Output: System.Int32"
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ServiceInfo -Detailed $true",
+          "right": "Get-ServiceInfo -Detailed",
+          "explanation": {
+            "de": "Ein Switch braucht keinen Wert. Der Wert dahinter wird sonst als nächster Positionsparameter verstanden. (Falls nötig: -Detailed:$true mit Doppelpunkt.)",
+            "en": "A switch needs no value. A value after it would be taken as the next positional parameter. (If needed: -Detailed:$true with a colon.)"
+          }
+        },
+        {
+          "wrong": "function Add-One { param([int]$Number) $Number + 1 }\nAdd-One -Number 'zwei'",
+          "right": "Add-One -Number 2",
+          "explanation": {
+            "de": "'zwei' lässt sich nicht in [int] umwandeln – Fehler 'Cannot process argument transformation ... Cannot convert value'.",
+            "en": "'zwei' can't be converted to [int] – error 'Cannot process argument transformation ... Cannot convert value'."
+          }
+        },
+        {
+          "wrong": "param([int]$Price)\n# Aufruf mit 2.5",
+          "right": "param([double]$Price)",
+          "explanation": {
+            "de": "[int] rundet Kommazahlen. Für Kommazahlen nimm [double].",
+            "en": "[int] rounds decimals. For decimals use [double]."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Passende Werte werden still umgewandelt ('5' wird zu 5). Unpassende führen zu einem Fehler beim Aufruf, bevor die Funktion überhaupt startet.",
+        "en": "Matching values are silently converted ('5' becomes 5). Unsuitable values cause an error at call time, before the function even starts."
+      },
+      "schoolNote": {
+        "de": "Gib im School Mode jedem Parameter einen Typ. So erkennt der Analyzer Fehler früher.",
+        "en": "In School Mode give every parameter a type. That way the analyzer detects errors earlier."
+      },
+      "related": [
+        "i-param",
+        "i-default-values",
+        "b-variables"
+      ]
+    },
+    {
+      "id": "i-args",
+      "title": {
+        "de": "Die automatische Variable $args",
+        "en": "The automatic variable $args"
+      },
+      "keywords": [
+        "$args",
+        "Argumente",
+        "arguments",
+        "unbenannte Argumente",
+        "$args[0]"
+      ],
+      "definition": {
+        "de": "$args enthält alle Argumente, die beim Aufruf übergeben wurden, aber zu keinem deklarierten Parameter passen. Bei einer Funktion ganz ohne param-Block landen alle Argumente in $args. $args ist ein Array: $args[0] ist das erste Argument, $args.Count die Anzahl. In erweiterten Funktionen mit [CmdletBinding()] gibt es $args nicht – dort benutzt du param.",
+        "en": "$args contains all arguments passed in the call that don't match any declared parameter. In a function without a param block, all arguments end up in $args. $args is an array: $args[0] is the first argument, $args.Count the count. In advanced functions with [CmdletBinding()] $args isn't available – use param there."
+      },
+      "syntax": "function <Name> {\n    $args[0]\n    $args.Count\n}",
+      "example": {
+        "code": "function Show-Arguments {\n    Write-Output \"Anzahl: $($args.Count)\"\n    for ($i = 0; $i -lt $args.Count; $i++) {\n        Write-Output \"Argument $i = $($args[$i])\"\n    }\n}\n\nShow-Arguments 'rot' 'grün' 'blau'",
+        "explanation": {
+          "de": "Gibt die Anzahl (3) und jedes Argument mit seinem Index aus.",
+          "en": "Outputs the count (3) and every argument with its index."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Write-Output \"Erstes: $args[0]\"",
+          "right": "Write-Output \"Erstes: $($args[0])\"",
+          "explanation": {
+            "de": "In Texten wird nur $args ersetzt, [0] bleibt Text. Nutze $( ) für Ausdrücke im String.",
+            "en": "In strings only $args is replaced, [0] stays text. Use $( ) for expressions in strings."
+          }
+        },
+        {
+          "wrong": "function Get-Sum { $args[1] + $args[2] }",
+          "right": "function Get-Sum { $args[0] + $args[1] }",
+          "explanation": {
+            "de": "Arrays beginnen bei Index 0.",
+            "en": "Arrays start at index 0."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "$args ist schwer lesbar und hat keine Typprüfung. Für eigene Funktionen ist ein param-Block fast immer besser.",
+            "en": "$args is hard to read and has no type checking. For your own functions a param block is almost always better."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "$args ist ein Array (System.Object[]). Ohne Argumente ist $args.Count gleich 0.",
+        "en": "$args is an array (System.Object[]). Without arguments $args.Count is 0."
+      },
+      "schoolNote": {
+        "de": "Im School Mode lieber param mit benannten Parametern statt $args.",
+        "en": "In School Mode prefer param with named parameters over $args."
+      },
+      "related": [
+        "i-param",
+        "i-function",
+        "c-for"
+      ]
+    },
+    {
+      "id": "i-return-values",
+      "title": {
+        "de": "Rückgabewerte: Ausgabe und return",
+        "en": "Return values: output and return"
+      },
+      "keywords": [
+        "return",
+        "Rückgabe",
+        "Ausgabe",
+        "output",
+        "Out-Null",
+        "[void]",
+        "Write-Output",
+        "Write-Host"
+      ],
+      "definition": {
+        "de": "In PowerShell gibt eine Funktion ALLES zurück, was sie ausgibt und was nicht aufgefangen wird – nicht nur den Wert hinter return. return beendet die Funktion und gibt zusätzlich seinen Wert aus. Wenn ein Befehl in der Funktion ungewollt etwas ausgibt (z. B. New-Item oder ArrayList.Add), landet das auch im Ergebnis. Unterdrücke solche Ausgaben mit $null = ..., [void](...) oder | Out-Null. Write-Host schreibt nur auf den Bildschirm und gehört nicht zum Rückgabewert.",
+        "en": "In PowerShell a function returns EVERYTHING it outputs that isn't captured – not just the value after return. return ends the function and also outputs its value. If a command in the function outputs something unintentionally (e.g. New-Item or ArrayList.Add), that also ends up in the result. Suppress such output with $null = ..., [void](...) or | Out-Null. Write-Host only writes to the screen and is not part of the return value."
+      },
+      "syntax": "function <Name> {\n    <Ausgabe>          # wird zurückgegeben\n    return <Wert>      # gibt aus und beendet\n}",
+      "example": {
+        "code": "function Get-Numbers {\n    Write-Output 1\n    2\n    return 3\n    Write-Output 4\n}\n\n$result = Get-Numbers\n$result.Count",
+        "explanation": {
+          "de": "$result enthält 1, 2 und 3 – alle drei wurden ausgegeben. Die 4 wird nie erreicht, weil return die Funktion beendet. Ausgabe: 3",
+          "en": "$result contains 1, 2 and 3 – all three were output. The 4 is never reached because return ends the function. Output: 3"
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "function New-Folder {\n    New-Item -ItemType Directory -Path $env:TEMP\\Test -Force\n    return 'fertig'\n}",
+          "right": "function New-Folder {\n    $null = New-Item -ItemType Directory -Path \"$env:TEMP\\Test\" -Force\n    return 'fertig'\n}",
+          "explanation": {
+            "de": "New-Item gibt das Ordner-Objekt aus – das wäre Teil des Rückgabewerts. Mit $null = ... unterdrückst du das.",
+            "en": "New-Item outputs the folder object – that would become part of the return value. $null = ... suppresses it."
+          }
+        },
+        {
+          "wrong": "function Get-Sum { param([int]$A, [int]$B) Write-Host ($A + $B) }\n$sum = Get-Sum -A 1 -B 2",
+          "right": "function Get-Sum {\n    param([int]$A, [int]$B)\n    return $A + $B\n}\n$sum = Get-Sum -A 1 -B 2",
+          "explanation": {
+            "de": "Write-Host gibt nichts zurück – $sum bleibt leer. Nutze return oder Write-Output.",
+            "en": "Write-Host returns nothing – $sum stays empty. Use return or Write-Output."
+          }
+        },
+        {
+          "wrong": "$list = New-Object System.Collections.ArrayList\n$list.Add('a')",
+          "right": "$list = New-Object -TypeName System.Collections.ArrayList\n[void]$list.Add('a')",
+          "explanation": {
+            "de": "ArrayList.Add gibt den neuen Index aus. In einer Funktion verfälscht das den Rückgabewert.",
+            "en": "ArrayList.Add outputs the new index. Inside a function this corrupts the return value."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine einzelne Ausgabe wird als einzelnes Objekt zurückgegeben, mehrere als Array (System.Object[]). Keine Ausgabe ergibt $null.",
+        "en": "A single output is returned as a single object, several as an array (System.Object[]). No output results in $null."
+      },
+      "schoolNote": {
+        "de": "Im School Mode: Rückgabewert mit return am Ende, andere Ausgaben bewusst mit $null = ... unterdrücken. Write-Host nur für reine Bildschirmmeldungen.",
+        "en": "In School Mode: return value with return at the end, consciously suppress other output with $null = .... Write-Host only for pure screen messages."
+      },
+      "related": [
+        "i-function",
+        "i-function-scope",
+        "b-variables"
+      ]
+    },
+    {
+      "id": "i-function-scope",
+      "title": {
+        "de": "Gültigkeitsbereich in Funktionen (Scope)",
+        "en": "Function scope"
+      },
+      "keywords": [
+        "Scope",
+        "Gültigkeitsbereich",
+        "lokal",
+        "local",
+        "Variable in Funktion",
+        "$global:"
+      ],
+      "definition": {
+        "de": "Variablen, die du in einer Funktion anlegst oder änderst, gelten nur innerhalb dieser Funktion (lokaler Scope). Nach dem Ende der Funktion sind sie weg. Eine Funktion kann Variablen von außen lesen, aber eine Zuweisung erzeugt eine neue lokale Kopie – das Original bleibt unverändert. Werte gibst du deshalb besser als Rückgabewert zurück.",
+        "en": "Variables you create or change in a function only exist inside that function (local scope). After the function ends they are gone. A function can read variables from outside, but an assignment creates a new local copy – the original stays unchanged. So it's better to return values as the return value."
+      },
+      "syntax": "function <Name> {\n    $lokal = 1      # nur hier gültig\n}",
+      "example": {
+        "code": "$counter = 0\n\nfunction Add-Counter {\n    $counter = $counter + 1\n    Write-Output \"In der Funktion: $counter\"\n}\n\nAdd-Counter\nWrite-Output \"Außerhalb: $counter\"",
+        "explanation": {
+          "de": "In der Funktion wird 1 ausgegeben, außerhalb bleibt $counter 0 – die Funktion hat nur eine lokale Kopie geändert.",
+          "en": "Inside the function 1 is output, outside $counter stays 0 – the function only changed a local copy."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "function Set-Total { $total = 100 }\nSet-Total\n$total",
+          "right": "function Get-Total { return 100 }\n$total = Get-Total\n$total",
+          "explanation": {
+            "de": "$total aus der Funktion ist außerhalb nicht sichtbar. Gib den Wert zurück und speichere ihn.",
+            "en": "$total from the function isn't visible outside. Return the value and store it."
+          }
+        },
+        {
+          "wrong": "$global:counter = $global:counter + 1",
+          "right": "$script:counter = $script:counter + 1",
+          "explanation": {
+            "de": "$global: wirkt auf die ganze Sitzung und bleibt nach dem Skript erhalten. Für Skript-weite Werte reicht $script:.",
+            "en": "$global: affects the whole session and stays after the script. $script: is enough for script-wide values."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Lokale Variablen verschwinden nach dem Funktionsaufruf. Lesender Zugriff auf äußere Variablen funktioniert.",
+        "en": "Local variables disappear after the function call. Read access to outer variables works."
+      },
+      "related": [
+        "i-script-scope",
+        "i-return-values",
+        "b-variables"
+      ]
+    },
+    {
+      "id": "i-script-scope",
+      "title": {
+        "de": "Skript-Scope ($script:)",
+        "en": "Script scope ($script:)"
+      },
+      "keywords": [
+        "$script:",
+        "Script Scope",
+        "Skriptvariable",
+        "Zähler",
+        "counter"
+      ],
+      "definition": {
+        "de": "Mit dem Präfix $script: greifst du auf eine Variable im Skript-Scope zu – also auf die Ebene der .ps1-Datei. So kann eine Funktion eine Variable des Skripts wirklich ändern, z. B. einen Zähler. Wird das Skript mit Punkt (dot-sourcing) geladen, ist der Skript-Scope der Scope des Aufrufers.",
+        "en": "With the prefix $script: you access a variable in the script scope – the level of the .ps1 file. That way a function can really change a script variable, e.g. a counter. If the script is dot-sourced, the script scope is the caller's scope."
+      },
+      "syntax": "$script:<Name> = <Wert>",
+      "example": {
+        "code": "$script:errorCount = 0\n\nfunction Add-Error {\n    $script:errorCount = $script:errorCount + 1\n}\n\nAdd-Error\nAdd-Error\nWrite-Output \"Fehler gezählt: $script:errorCount\"",
+        "explanation": {
+          "de": "Die Funktion erhöht den Skript-Zähler wirklich. Ausgabe: Fehler gezählt: 2",
+          "en": "The function really increases the script counter. Output: Fehler gezählt: 2"
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "function Add-Error { $errorCount++ }",
+          "right": "function Add-Error { $script:errorCount++ }",
+          "explanation": {
+            "de": "Ohne $script: erhöht die Funktion nur eine lokale Variable – der Skript-Zähler bleibt gleich.",
+            "en": "Without $script: the function only increases a local variable – the script counter stays the same."
+          }
+        },
+        {
+          "wrong": "$script errorCount = 0",
+          "right": "$script:errorCount = 0",
+          "explanation": {
+            "de": "Zwischen script und dem Variablennamen steht ein Doppelpunkt ohne Leerzeichen.",
+            "en": "Between script and the variable name there is a colon without spaces."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "$script:-Variablen leben, solange das Skript läuft. In der interaktiven Konsole entspricht der Skript-Scope der Sitzung.",
+        "en": "$script: variables live as long as the script runs. In the interactive console the script scope corresponds to the session."
+      },
+      "schoolNote": {
+        "de": "Nutze $script: sparsam. Besser: Werte als Parameter hineingeben und mit return zurückgeben.",
+        "en": "Use $script: sparingly. Better: pass values in as parameters and return them with return."
+      },
+      "related": [
+        "i-function-scope",
+        "i-invoke-scripts",
+        "b-variables"
+      ]
+    },
+    {
+      "id": "i-invoke-scripts",
+      "title": {
+        "de": "Skripte aufrufen",
+        "en": "Invoking scripts"
+      },
+      "keywords": [
+        ".\\",
+        "Skript starten",
+        "run script",
+        "&",
+        "Call-Operator",
+        "Leerzeichen im Pfad",
+        "$PSScriptRoot",
+        "ExecutionPolicy"
+      ],
+      "definition": {
+        "de": "Ein Skript im aktuellen Ordner startest du mit .\\Name.ps1 – der Punkt mit Backslash ist Pflicht, weil PowerShell aus Sicherheitsgründen den aktuellen Ordner nicht automatisch durchsucht. Enthält der Pfad Leerzeichen, setzt du ihn in Anführungszeichen und nutzt den Aufrufoperator &. Parameter hängst du wie bei Cmdlets an. Ob Skripte überhaupt laufen dürfen, regelt die Ausführungsrichtlinie (Get-ExecutionPolicy) – die legt in der Schule meist der Administrator fest.",
+        "en": "You start a script in the current folder with .\\Name.ps1 – the dot-backslash is required because PowerShell doesn't search the current folder automatically, for security reasons. If the path contains spaces, put it in quotes and use the call operator &. Add parameters like with cmdlets. Whether scripts may run at all is controlled by the execution policy (Get-ExecutionPolicy) – at school usually set by the administrator."
+      },
+      "syntax": ".\\<Skript>.ps1 [-Parameter <Wert>]\n& '<Pfad mit Leerzeichen>\\<Skript>.ps1' [-Parameter <Wert>]",
+      "example": {
+        "code": ".\\Get-MyService.ps1 -Substring 'pool'",
+        "explanation": {
+          "de": "Startet das Skript Get-MyService.ps1 aus dem aktuellen Ordner und übergibt den Parameter Substring.",
+          "en": "Runs the script Get-MyService.ps1 from the current folder and passes the Substring parameter."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "& \"$PSScriptRoot\\Helper.ps1\"",
+          "explanation": {
+            "de": "Ruft ein Skript im selben Ordner wie das aktuelle Skript auf – unabhängig vom aktuellen Arbeitsordner. ($PSScriptRoot ist nur innerhalb eines Skripts gefüllt.)",
+            "en": "Calls a script in the same folder as the current script – independent of the current working folder. ($PSScriptRoot is only set inside a script.)"
+          }
+        },
+        {
+          "code": "Get-ExecutionPolicy -List",
+          "explanation": {
+            "de": "Zeigt die Ausführungsrichtlinien aller Ebenen – nur lesen, nichts ändern.",
+            "en": "Shows the execution policies of all scopes – read only, change nothing."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-MyService.ps1",
+          "right": ".\\Get-MyService.ps1",
+          "explanation": {
+            "de": "Ohne .\\ meldet PowerShell 'The term ... is not recognized' – mit dem Hinweis, dass die Datei zwar im aktuellen Ordner liegt, aber mit .\\ aufgerufen werden muss.",
+            "en": "Without .\\ PowerShell reports 'The term ... is not recognized' – with a hint that the file exists in the current location but must be called with .\\."
+          }
+        },
+        {
+          "wrong": "'C:\\Meine Skripte\\test.ps1'",
+          "right": "& 'C:\\Meine Skripte\\test.ps1'",
+          "explanation": {
+            "de": "Ein Pfad in Anführungszeichen ist nur ein Text – PowerShell gibt ihn aus. Erst & führt ihn aus.",
+            "en": "A path in quotes is just a text – PowerShell outputs it. Only & runs it."
+          }
+        },
+        {
+          "wrong": "C:\\Meine Skripte\\test.ps1",
+          "right": "& 'C:\\Meine Skripte\\test.ps1'",
+          "explanation": {
+            "de": "Ohne Anführungszeichen wird beim Leerzeichen getrennt: PowerShell sucht 'C:\\Meine'.",
+            "en": "Without quotes the path is split at the space: PowerShell looks for 'C:\\Meine'."
+          }
+        },
+        {
+          "wrong": "Set-ExecutionPolicy Bypass",
+          "right": "Get-ExecutionPolicy -List",
+          "explanation": {
+            "de": "Sicherheitseinstellungen nicht abschwächen! Schau dir nur an, welche Richtlinie gilt, und frag bei Problemen deine Lehrkraft.",
+            "en": "Don't weaken security settings! Just look at which policy applies, and ask your teacher if there are problems."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Das Skript läuft in einem eigenen Skript-Scope: Seine Variablen und Funktionen sind danach wieder weg. Ist die Ausführung blockiert, erscheint '... cannot be loaded because running scripts is disabled on this system'.",
+        "en": "The script runs in its own script scope: its variables and functions are gone afterwards. If execution is blocked, you see '... cannot be loaded because running scripts is disabled on this system'."
+      },
+      "schoolNote": {
+        "de": "In der ISE kannst du ein gespeichertes Skript auch mit F5 starten. Parameter übergibst du dann aber nicht – teste Parameter in der Konsole mit .\\Skript.ps1 -Parameter Wert.",
+        "en": "In ISE you can also run a saved script with F5. But then you can't pass parameters – test parameters in the console with .\\Script.ps1 -Parameter Value."
+      },
+      "related": [
+        "i-dot-sourcing",
+        "i-param",
+        "i-aliases",
+        "f-test-path"
+      ]
+    },
+    {
+      "id": "i-dot-sourcing",
+      "title": {
+        "de": "Dot-Sourcing (. .\\lib.ps1)",
+        "en": "Dot-sourcing (. .\\lib.ps1)"
+      },
+      "keywords": [
+        "dot-sourcing",
+        "Punkt",
+        ". .\\",
+        "Bibliothek",
+        "library",
+        "Funktionen laden"
+      ],
+      "definition": {
+        "de": "Beim Dot-Sourcing startest du ein Skript mit einem Punkt und Leerzeichen davor: . .\\lib.ps1. Das Skript läuft dann im aktuellen Scope – seine Funktionen und Variablen bleiben danach verfügbar. So lagerst du Funktionen in eine eigene Datei aus und lädst sie in anderen Skripten.",
+        "en": "With dot-sourcing you run a script with a dot and a space in front: . .\\lib.ps1. The script then runs in the current scope – its functions and variables remain available afterwards. That way you put functions into their own file and load them in other scripts."
+      },
+      "syntax": ". .\\<Datei>.ps1\n. \"$PSScriptRoot\\<Datei>.ps1\"",
+      "example": {
+        "code": ". .\\lib.ps1\nGet-Greeting -Name 'Mia'",
+        "explanation": {
+          "de": "lib.ps1 enthält z. B. die Funktion Get-Greeting. Nach dem Dot-Sourcing kannst du sie direkt aufrufen.",
+          "en": "lib.ps1 contains e.g. the function Get-Greeting. After dot-sourcing you can call it directly."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": ".\\lib.ps1\nGet-Greeting -Name 'Mia'",
+          "right": ". .\\lib.ps1\nGet-Greeting -Name 'Mia'",
+          "explanation": {
+            "de": "Ohne den ersten Punkt läuft lib.ps1 in einem eigenen Scope – die Funktion ist danach wieder weg.",
+            "en": "Without the first dot lib.ps1 runs in its own scope – the function is gone afterwards."
+          }
+        },
+        {
+          "wrong": "..\\lib.ps1",
+          "right": ". .\\lib.ps1",
+          "explanation": {
+            "de": "'..' bedeutet übergeordneter Ordner. Für Dot-Sourcing brauchst du Punkt, Leerzeichen, dann den Pfad.",
+            "en": "'..' means parent folder. For dot-sourcing you need a dot, a space, then the path."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Dot-Sourcing selbst gibt nur das aus, was das Skript beim Laden ausgibt (bei reinen Funktionsdateien nichts). Danach zeigt Get-Command -CommandType Function die geladenen Funktionen.",
+        "en": "Dot-sourcing itself only outputs what the script outputs while loading (nothing for pure function files). Afterwards Get-Command -CommandType Function shows the loaded functions."
+      },
+      "schoolNote": {
+        "de": "Nutze im Skript besser . \"$PSScriptRoot\\lib.ps1\" – dann funktioniert es unabhängig davon, in welchem Ordner du gerade bist.",
+        "en": "In scripts better use . \"$PSScriptRoot\\lib.ps1\" – then it works regardless of which folder you are currently in."
+      },
+      "related": [
+        "i-invoke-scripts",
+        "i-script-scope",
+        "i-function"
+      ]
+    },
+    {
+      "id": "i-methods",
+      "title": {
+        "de": "Methoden aufrufen",
+        "en": "Calling methods"
+      },
+      "keywords": [
+        "Methode",
+        "method",
+        "ToUpper",
+        "[Math]::Round",
+        "statisch",
+        "static",
+        "::",
+        "Get-Member -MemberType Method"
+      ],
+      "definition": {
+        "de": "Objekte haben nicht nur Eigenschaften, sondern auch Methoden – Aktionen, die du mit dem Objekt ausführst. Du rufst sie mit Punkt, Namen und runden Klammern auf: $text.ToUpper(). Argumente stehen in den Klammern, durch Kommas getrennt. Statische Methoden gehören zu einem Typ statt zu einem Objekt und werden mit :: aufgerufen: [Math]::Round(3.14159, 2). Welche Methoden es gibt, zeigt Get-Member -MemberType Method.",
+        "en": "Objects have not only properties but also methods – actions you perform with the object. Call them with a dot, the name and parentheses: $text.ToUpper(). Arguments go inside the parentheses, separated by commas. Static methods belong to a type instead of an object and are called with ::: [Math]::Round(3.14159, 2). Get-Member -MemberType Method shows which methods exist."
+      },
+      "syntax": "$objekt.Methode(<Argument1>, <Argument2>)\n[Typ]::StatischeMethode(<Argumente>)",
+      "example": {
+        "code": "$text = 'PowerShell macht Spaß'\n$text.ToUpper()\n$text.Replace('Spaß', 'Freude')\n[Math]::Round(3.14159, 2)",
+        "explanation": {
+          "de": "Ausgaben: 'POWERSHELL MACHT SPASS', 'PowerShell macht Freude' und 3.14. $text selbst bleibt unverändert.",
+          "en": "Output: 'POWERSHELL MACHT SPASS', 'PowerShell macht Freude' and 3.14. $text itself stays unchanged."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$now = Get-Date\n$tomorrow = $now.AddDays(1)\n$tomorrow.ToString('dd.MM.yyyy')",
+          "explanation": {
+            "de": "Methoden kann man hintereinander benutzen: Datum von morgen als Text.",
+            "en": "Methods can be used one after another: tomorrow's date as text."
+          }
+        },
+        {
+          "code": "'Hallo' | Get-Member -MemberType Method",
+          "explanation": {
+            "de": "Zeigt alle Methoden eines Strings.",
+            "en": "Shows all methods of a string."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "$text.ToUpper",
+          "right": "$text.ToUpper()",
+          "explanation": {
+            "de": "Ohne Klammern wird die Methode nicht ausgeführt, sondern ihre Beschreibung (OverloadDefinitions) angezeigt.",
+            "en": "Without parentheses the method isn't run; its description (OverloadDefinitions) is shown instead."
+          }
+        },
+        {
+          "wrong": "$text.ToUpper ()",
+          "right": "$text.ToUpper()",
+          "explanation": {
+            "de": "Zwischen Methodenname und Klammer darf kein Leerzeichen stehen – das ist ein Syntaxfehler.",
+            "en": "There must be no space between method name and parenthesis – that's a syntax error."
+          }
+        },
+        {
+          "wrong": "[Math].Round(2.567, 1)",
+          "right": "[Math]::Round(2.567, 1)",
+          "explanation": {
+            "de": "Statische Methoden rufst du mit :: auf, nicht mit einem Punkt.",
+            "en": "Call static methods with ::, not with a dot."
+          }
+        },
+        {
+          "wrong": "[Math]::Round(2.5)",
+          "right": "[Math]::Round(2.5, [MidpointRounding]::AwayFromZero)",
+          "explanation": {
+            "de": "Round rundet bei .5 zur nächsten geraden Zahl (2.5 → 2). Für kaufmännisches Runden (→ 3) gib AwayFromZero an.",
+            "en": "Round rounds .5 to the nearest even number (2.5 → 2). For commercial rounding (→ 3) specify AwayFromZero."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Methoden geben meistens einen neuen Wert zurück; das Original-Objekt (z. B. ein String) ändert sich nicht. Methoden wie Kill() oder Delete() verändern dagegen wirklich etwas – vorsichtig benutzen.",
+        "en": "Methods usually return a new value; the original object (e.g. a string) doesn't change. Methods like Kill() or Delete() however really change something – use with care."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Wandle den Text '  hallo welt  ' in Großbuchstaben um und entferne die Leerzeichen am Rand.",
+            "en": "Convert the text '  hallo welt  ' to upper case and remove the spaces at the edges."
+          },
+          "solutions": [
+            {
+              "code": "$text = '  hallo welt  '\n$trimmed = $text.Trim()\n$upper = $trimmed.ToUpper()\nWrite-Output $upper",
+              "explanation": {
+                "de": "Ausgabe: HALLO WELT",
+                "en": "Output: HALLO WELT"
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "a-get-help",
+        "b-variables",
+        "l-add-methods"
+      ]
+    },
+    {
+      "id": "i-aliases",
+      "title": {
+        "de": "Aliase für Skripte und Funktionen",
+        "en": "Aliases for scripts and functions"
+      },
+      "keywords": [
+        "Set-Alias",
+        "New-Alias",
+        "Alias",
+        "gms",
+        "$PROFILE",
+        "Profil",
+        "Get-Alias"
+      ],
+      "definition": {
+        "de": "Mit Set-Alias gibst du einem Befehl, einer Funktion oder einem Skript einen kurzen Zweitnamen, z. B. gms für Get-MyService.ps1. Ein Alias gilt nur in der aktuellen Sitzung – nach dem Schließen von PowerShell ist er weg. Soll er dauerhaft sein, trägst du Set-Alias in dein Profilskript $PROFILE ein. Aliase können keine Parameter vorbelegen; dafür schreibst du eine kleine Funktion.",
+        "en": "With Set-Alias you give a command, function or script a short second name, e.g. gms for Get-MyService.ps1. An alias only lasts for the current session – after closing PowerShell it's gone. To make it permanent, put Set-Alias into your profile script $PROFILE. Aliases can't preset parameters; write a small function for that."
+      },
+      "syntax": "Set-Alias -Name <Alias> -Value <Befehl oder Skriptpfad>",
+      "example": {
+        "code": "Set-Alias -Name gms -Value \"$HOME\\Skripte\\Get-MyService.ps1\"\ngms -Substring 'pool'",
+        "explanation": {
+          "de": "Legt den Alias gms für das Skript an. Danach reicht 'gms -Substring pool'. Parameter werden normal weitergegeben.",
+          "en": "Creates the alias gms for the script. Afterwards 'gms -Substring pool' is enough. Parameters are passed through normally."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Test-Path -Path $PROFILE\n$PROFILE",
+          "explanation": {
+            "de": "Prüft, ob dein Profilskript schon existiert, und zeigt seinen Pfad (ISE und Konsole haben unterschiedliche Profile).",
+            "en": "Checks whether your profile script exists and shows its path (ISE and console have different profiles)."
+          }
+        },
+        {
+          "code": "Get-Alias -Definition Get-ChildItem",
+          "explanation": {
+            "de": "Zeigt alle Aliase von Get-ChildItem (dir, gci, ls).",
+            "en": "Shows all aliases of Get-ChildItem (dir, gci, ls)."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Der neue kurze Name.",
+            "en": "The new short name."
+          }
+        },
+        {
+          "name": "-Value",
+          "description": {
+            "de": "Befehl, Funktion oder Pfad zum Skript, auf den der Alias zeigt.",
+            "en": "Command, function or script path the alias points to."
+          }
+        },
+        {
+          "name": "-Scope",
+          "description": {
+            "de": "Gültigkeitsbereich, z. B. Global.",
+            "en": "Scope, e.g. Global."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Set-Alias -Name gms -Value 'Get-Service -Name *pool*'",
+          "right": "function Get-PoolService {\n    Get-Service -Name *pool*\n}\nSet-Alias -Name gps2 -Value Get-PoolService",
+          "explanation": {
+            "de": "Ein Alias zeigt nur auf einen Befehlsnamen – keine Parameter. Für vorbelegte Parameter brauchst du eine Funktion.",
+            "en": "An alias only points to a command name – no parameters. For preset parameters you need a function."
+          }
+        },
+        {
+          "wrong": "Set-Alias -Name gms -Value .\\Get-MyService.ps1",
+          "right": "Set-Alias -Name gms -Value \"$HOME\\Skripte\\Get-MyService.ps1\"",
+          "explanation": {
+            "de": "Ein relativer Pfad wird erst beim Aufruf aufgelöst – in einem anderen Ordner findet der Alias das Skript nicht. Nimm den vollständigen Pfad.",
+            "en": "A relative path is resolved only when called – in another folder the alias won't find the script. Use the full path."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Der Alias ist nach dem Neustart weg? Das ist normal. Für dauerhafte Aliase: Set-Alias in $PROFILE eintragen.",
+            "en": "The alias is gone after restart? That's normal. For permanent aliases: add Set-Alias to $PROFILE."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Set-Alias gibt nichts aus. Get-Alias -Name gms zeigt den neuen Alias. $PROFILE enthält den Pfad zu deinem Profilskript (die Datei existiert nicht automatisch – prüfe mit Test-Path $PROFILE).",
+        "en": "Set-Alias outputs nothing. Get-Alias -Name gms shows the new alias. $PROFILE contains the path to your profile script (the file doesn't exist automatically – check with Test-Path $PROFILE)."
+      },
+      "schoolNote": {
+        "de": "Eigene Aliase sind praktisch an der Konsole. In Skripten für die Schule schreibst du aber immer den vollen Befehlsnamen (School Mode meldet Aliase als PSD2009).",
+        "en": "Your own aliases are handy at the console. In school scripts always write the full command name though (School Mode reports aliases as PSD2009)."
+      },
+      "related": [
+        "i-invoke-scripts",
+        "i-function",
+        "a-get-help"
+      ]
+    },
+    {
+      "id": "i-yes-function",
+      "title": {
+        "de": "Beispiel: eine yes-Funktion",
+        "en": "Example: a yes function"
+      },
+      "keywords": [
+        "yes",
+        "Wiederholung",
+        "Schleife",
+        "Endlosschleife",
+        "Strg+C",
+        "Ctrl+C",
+        "Zähler",
+        "Limit"
+      ],
+      "definition": {
+        "de": "Unter Unix gibt es das Programm yes, das immer wieder denselben Text ausgibt. In PowerShell baust du das mit einer Funktion und einer Schleife nach. Damit sie nicht endlos läuft, bekommt sie einen Parameter für die Anzahl (Limit). Eine Variante ohne Limit kannst du jederzeit mit Strg+C abbrechen (in der ISE auch mit dem roten Stopp-Knopf oder Strg+Pause).",
+        "en": "Unix has a program called yes that outputs the same text over and over. In PowerShell you rebuild it with a function and a loop. So it doesn't run forever, it gets a parameter for the count (Limit). A variant without a limit can be cancelled any time with Ctrl+C (in ISE also with the red stop button or Ctrl+Break)."
+      },
+      "syntax": "function Write-Yes {\n    param([string]$Text = 'y', [int]$Limit = 10)\n    for ($i = 1; $i -le $Limit; $i++) { Write-Output $Text }\n}",
+      "example": {
+        "code": "function Write-Yes {\n    param(\n        [string]$Text = 'y',\n        [int]$Limit = 10\n    )\n    for ($i = 1; $i -le $Limit; $i++) {\n        Write-Output $Text\n    }\n}\n\nWrite-Yes\nWrite-Yes -Text 'ja' -Limit 3",
+        "explanation": {
+          "de": "Der erste Aufruf gibt zehnmal 'y' aus, der zweite dreimal 'ja'. Die for-Schleife zählt von 1 bis Limit.",
+          "en": "The first call outputs 'y' ten times, the second 'ja' three times. The for loop counts from 1 to Limit."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "function Write-YesForever {\n    param([string]$Text = 'y')\n    Write-Output 'Abbrechen mit Strg+C'\n    while ($true) {\n        Write-Output $Text\n        Start-Sleep -Milliseconds 500\n    }\n}",
+          "explanation": {
+            "de": "Endlos-Variante mit kleiner Pause, damit der Bildschirm nicht überläuft. Beenden mit Strg+C. Der Analyzer warnt hier bewusst vor while ($true) (PSD7001).",
+            "en": "Endless variant with a small pause so the screen doesn't overflow. Stop with Ctrl+C. The analyzer deliberately warns about while ($true) here (PSD7001)."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "function Write-Yes {\n    while ($true) { Write-Output 'y' }\n}",
+          "right": "function Write-Yes {\n    param([int]$Limit = 10)\n    $count = 0\n    while ($count -lt $Limit) {\n        Write-Output 'y'\n        $count = $count + 1\n    }\n}",
+          "explanation": {
+            "de": "Eine Endlosschleife ohne Ausstieg läuft, bis du Strg+C drückst, und füllt den Bildschirm. Mit Zähler hört sie von selbst auf.",
+            "en": "An endless loop without an exit runs until you press Ctrl+C and floods the screen. With a counter it stops by itself."
+          }
+        },
+        {
+          "wrong": "$count = 0\nwhile ($count -lt 10) {\n    Write-Output 'y'\n}",
+          "right": "$count = 0\nwhile ($count -lt 10) {\n    Write-Output 'y'\n    $count = $count + 1\n}",
+          "explanation": {
+            "de": "Wird der Zähler in der Schleife nie erhöht, bleibt die Bedingung immer wahr – eine ungewollte Endlosschleife.",
+            "en": "If the counter is never increased in the loop, the condition stays true forever – an unintended endless loop."
+          }
+        },
+        {
+          "wrong": "for ($i = 1; $i -lt $Limit; $i++) {\n    Write-Output $Text\n}",
+          "right": "for ($i = 1; $i -le $Limit; $i++) {\n    Write-Output $Text\n}",
+          "explanation": {
+            "de": "Mit -lt und Start bei 1 gibt die Schleife nur Limit-1 Zeilen aus.",
+            "en": "With -lt and starting at 1 the loop outputs only Limit-1 lines."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Es erscheinen genau Limit Zeilen mit dem Text. Die Variante ohne Limit läuft, bis du Strg+C drückst – PowerShell bricht dann die Schleife sauber ab.",
+        "en": "Exactly Limit lines with the text appear. The variant without a limit runs until you press Ctrl+C – PowerShell then stops the loop cleanly."
+      },
+      "schoolNote": {
+        "de": "School Mode: normale indizierte for-Schleife mit klarem Limit statt while ($true). Ein Funktionsname wie Write-Yes folgt dem Verb-Nomen-Schema.",
+        "en": "School Mode: a normal indexed for loop with a clear limit instead of while ($true). A function name like Write-Yes follows the Verb-Noun pattern."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Erweitere Write-Yes so, dass vor jedem Text die Zeilennummer steht (1: y, 2: y …).",
+            "en": "Extend Write-Yes so every line starts with the line number (1: y, 2: y …)."
+          },
+          "solutions": [
+            {
+              "code": "function Write-Yes {\n    param(\n        [string]$Text = 'y',\n        [int]$Limit = 5\n    )\n    for ($i = 1; $i -le $Limit; $i++) {\n        Write-Output \"${i}: $Text\"\n    }\n}\n\nWrite-Yes",
+              "explanation": {
+                "de": "${i} trennt den Variablennamen vom Doppelpunkt.",
+                "en": "${i} separates the variable name from the colon."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "i-function",
+        "i-default-values",
+        "c-for",
+        "c-while",
+        "n-start-sleep"
+      ]
+    }
+  ]
+}
