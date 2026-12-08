@@ -1,0 +1,1231 @@
+{
+  "schemaVersion": 1,
+  "id": "C",
+  "order": 3,
+  "title": {
+    "de": "Kontrollstrukturen",
+    "en": "Control structures"
+  },
+  "topics": [
+    {
+      "id": "c-if",
+      "title": {
+        "de": "if-Anweisung",
+        "en": "if statement"
+      },
+      "keywords": [
+        "if",
+        "Bedingung",
+        "condition",
+        "Verzweigung",
+        "branch",
+        "wenn"
+      ],
+      "definition": {
+        "de": "Mit if führst du Code nur dann aus, wenn eine Bedingung wahr ($true) ist. Die Bedingung steht in runden Klammern ( ), der auszuführende Code in geschweiften Klammern { }. Für Vergleiche benutzt du -eq, -gt, -like usw., nicht == oder >.",
+        "en": "if runs code only when a condition is true ($true). The condition goes in parentheses ( ), the code in braces { }. Use -eq, -gt, -like etc. for comparisons, not == or >."
+      },
+      "syntax": "if (Bedingung) {\n    Anweisungen\n}",
+      "example": {
+        "code": "$freierSpeicherGB = 8\nif ($freierSpeicherGB -lt 10) {\n    Write-Output 'Achtung: wenig Speicherplatz!'\n}",
+        "explanation": {
+          "de": "8 ist kleiner als 10, die Bedingung ist also wahr und die Warnung wird ausgegeben. Bei 20 würde nichts passieren.",
+          "en": "8 is less than 10, so the condition is true and the warning is printed. With 20 nothing would happen."
+        }
+      },
+      "parameters": [
+        {
+          "name": "( )",
+          "description": {
+            "de": "Enthält die Bedingung; sie wird zu $true oder $false ausgewertet.",
+            "en": "Holds the condition, evaluated to $true or $false."
+          }
+        },
+        {
+          "name": "{ }",
+          "description": {
+            "de": "Anweisungsblock, der nur bei $true ausgeführt wird.",
+            "en": "Statement block executed only when $true."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "if ($zahl > 10) { 'groß' }",
+          "right": "if ($zahl -gt 10) { 'groß' }",
+          "explanation": {
+            "de": "> leitet in eine Datei um! Es entsteht eine Datei namens „10“ und die Bedingung ist nicht der gewünschte Vergleich (PSD6003).",
+            "en": "> redirects to a file! A file named '10' is created and the condition is not the intended comparison (PSD6003)."
+          }
+        },
+        {
+          "wrong": "if ($zahl = 10) { 'zehn' }",
+          "right": "if ($zahl -eq 10) { 'zehn' }",
+          "explanation": {
+            "de": "= weist zu, statt zu vergleichen. $zahl wird 10 und die Bedingung ist immer wahr (PSD3005).",
+            "en": "= assigns instead of comparing. $zahl becomes 10 and the condition is always true (PSD3005)."
+          }
+        },
+        {
+          "wrong": "if ($zahl -gt 10) then\n    'groß'\nfi",
+          "right": "if ($zahl -gt 10) {\n    'groß'\n}",
+          "explanation": {
+            "de": "then und fi stammen aus Bash. PowerShell benutzt geschweifte Klammern (PSD1007).",
+            "en": "then and fi come from Bash. PowerShell uses braces (PSD1007)."
+          }
+        },
+        {
+          "wrong": "if $zahl -gt 10 { 'groß' }",
+          "right": "if ($zahl -gt 10) { 'groß' }",
+          "explanation": {
+            "de": "Die runden Klammern um die Bedingung sind Pflicht.",
+            "en": "The parentheses around the condition are required."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ist die Bedingung wahr, erscheint die Ausgabe aus dem Block; sonst passiert nichts (keine Meldung).",
+        "en": "If the condition is true the block's output appears; otherwise nothing happens (no message)."
+      },
+      "schoolNote": {
+        "de": "Schreib den Block immer mit { } auf eigene Zeilen und rücke den Inhalt mit 4 Leerzeichen ein.",
+        "en": "Always put the block in { } on separate lines and indent the content with 4 spaces."
+      },
+      "related": [
+        "c-elseif",
+        "c-else",
+        "b-comparison-operators",
+        "b-logical-operators"
+      ]
+    },
+    {
+      "id": "c-elseif",
+      "title": {
+        "de": "elseif (kein elif!)",
+        "en": "elseif (no elif!)"
+      },
+      "keywords": [
+        "elseif",
+        "elif",
+        "else if",
+        "mehrere Bedingungen",
+        "multiple conditions",
+        "Bash"
+      ],
+      "definition": {
+        "de": "Mit elseif prüfst du weitere Bedingungen, wenn die vorherige falsch war. PowerShell geht die Bedingungen von oben nach unten durch und führt NUR den ersten Block aus, dessen Bedingung wahr ist. Das Schlüsselwort heißt elseif – in einem Wort. „elif“ (Bash/Python) und „else if“ (C/Java) gibt es in PowerShell nicht.",
+        "en": "elseif checks further conditions when the previous one was false. PowerShell checks conditions top to bottom and runs ONLY the first block whose condition is true. The keyword is elseif – one word. 'elif' (Bash/Python) and 'else if' (C/Java) don't exist in PowerShell."
+      },
+      "syntax": "if (Bedingung1) {\n    ...\n} elseif (Bedingung2) {\n    ...\n} else {\n    ...\n}",
+      "example": {
+        "code": "$punkte = 72\nif ($punkte -ge 90) {\n    $note = 1\n} elseif ($punkte -ge 75) {\n    $note = 2\n} elseif ($punkte -ge 60) {\n    $note = 3\n} else {\n    $note = 4\n}\n\"Note: $note\"",
+        "explanation": {
+          "de": "72 ist nicht ≥ 90 und nicht ≥ 75, aber ≥ 60 – also wird Note 3 vergeben. Die weiteren Zweige werden nicht mehr geprüft.",
+          "en": "72 is not ≥ 90 and not ≥ 75 but ≥ 60 – so grade 3 is set. Later branches are not checked."
+        }
+      },
+      "parameters": [
+        {
+          "name": "elseif (…)",
+          "description": {
+            "de": "Weitere Bedingung; wird nur geprüft, wenn alle vorherigen falsch waren.",
+            "en": "Further condition; checked only if all previous ones were false."
+          }
+        },
+        {
+          "name": "Reihenfolge",
+          "description": {
+            "de": "Die erste wahre Bedingung gewinnt – sortiere von streng nach weniger streng.",
+            "en": "The first true condition wins – order from strictest to least strict."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "if ($a -gt 5) { 'groß' }\nelif ($a -gt 2) { 'mittel' }",
+          "right": "if ($a -gt 5) { 'groß' }\nelseif ($a -gt 2) { 'mittel' }",
+          "explanation": {
+            "de": "elif gibt es nicht. PowerShell hält es für einen Befehl und meldet „Die Benennung 'elif' wurde nicht ... erkannt“ (PSD1006).",
+            "en": "elif doesn't exist. PowerShell treats it as a command: \"The term 'elif' is not recognized\" (PSD1006)."
+          }
+        },
+        {
+          "wrong": "if ($a -gt 5) { 'groß' } else if ($a -gt 2) { 'mittel' }",
+          "right": "if ($a -gt 5) { 'groß' } elseif ($a -gt 2) { 'mittel' }",
+          "explanation": {
+            "de": "„else if“ mit Leerzeichen führt zum Syntaxfehler „Anweisungsblock nach dem Schlüsselwort 'else' fehlt“ (PSD1006).",
+            "en": "'else if' with a space gives the syntax error 'Missing statement block after else keyword' (PSD1006)."
+          }
+        },
+        {
+          "wrong": "if ($punkte -ge 60) { $note = 3 }\nelseif ($punkte -ge 90) { $note = 1 }",
+          "right": "if ($punkte -ge 90) { $note = 1 }\nelseif ($punkte -ge 60) { $note = 3 }",
+          "explanation": {
+            "de": "Falsche Reihenfolge: Bei 95 Punkten ist schon die erste Bedingung (≥ 60) wahr, die Note 1 wird nie erreicht (unerreichbarer Code).",
+            "en": "Wrong order: with 95 points the first condition (≥ 60) is already true, grade 1 is never reached (unreachable code)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ausgabe: „Note: 3“. Es wird immer genau ein Zweig (oder bei fehlendem else keiner) ausgeführt.",
+        "en": "Output: 'Note: 3'. Exactly one branch runs (or none if there is no else)."
+      },
+      "schoolNote": {
+        "de": "Im Unterricht: vollständige if/elseif/else-Blöcke schreiben, keine Tricks wie ternäre Operatoren (die gibt es in 5.1 ohnehin nicht).",
+        "en": "In class: write full if/elseif/else blocks, no tricks like ternary operators (they don't exist in 5.1 anyway)."
+      },
+      "related": [
+        "c-if",
+        "c-else",
+        "c-switch"
+      ]
+    },
+    {
+      "id": "c-else",
+      "title": {
+        "de": "else",
+        "en": "else"
+      },
+      "keywords": [
+        "else",
+        "sonst",
+        "otherwise",
+        "Alternative"
+      ],
+      "definition": {
+        "de": "else ist der „Sonst“-Zweig: Sein Block wird ausgeführt, wenn keine der vorherigen if- oder elseif-Bedingungen wahr war. else hat keine eigene Bedingung und steht immer am Ende.",
+        "en": "else is the 'otherwise' branch: its block runs when none of the preceding if or elseif conditions was true. else has no condition of its own and always comes last."
+      },
+      "syntax": "if (Bedingung) {\n    ...\n} else {\n    ...\n}",
+      "example": {
+        "code": "$pfad = 'C:\\Windows'\nif (Test-Path -Path $pfad) {\n    'Der Ordner existiert.'\n} else {\n    'Der Ordner fehlt.'\n}",
+        "explanation": {
+          "de": "Test-Path liefert $true oder $false. Bei $true läuft der if-Block, sonst der else-Block.",
+          "en": "Test-Path returns $true or $false. With $true the if block runs, otherwise the else block."
+        }
+      },
+      "parameters": [
+        {
+          "name": "else { }",
+          "description": {
+            "de": "Block, der ausgeführt wird, wenn nichts davor zutraf. Keine Bedingung!",
+            "en": "Block executed when nothing before matched. No condition!"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "if ($a -gt 5) { 'groß' } else ($a -le 5) { 'klein' }",
+          "right": "if ($a -gt 5) { 'groß' } else { 'klein' }",
+          "explanation": {
+            "de": "else hat keine Bedingung. Willst du eine Bedingung prüfen, nimm elseif.",
+            "en": "else has no condition. Use elseif if you need a condition."
+          }
+        },
+        {
+          "wrong": "if ($a -gt 5) { 'groß' }\n'irgendwas'\nelse { 'klein' }",
+          "right": "if ($a -gt 5) { 'groß' } else { 'klein' }",
+          "explanation": {
+            "de": "Zwischen dem if-Block und else darf keine andere Anweisung stehen, sonst gehört else zu nichts und es gibt einen Fehler.",
+            "en": "No other statement may stand between the if block and else, otherwise else belongs to nothing and causes an error."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Auf einem normalen Windows-Rechner: „Der Ordner existiert.“",
+        "en": "On a normal Windows machine: 'Der Ordner existiert.'"
+      },
+      "schoolNote": {
+        "de": "Schreibe auch einen else-Zweig, wenn du einen sinnvollen Hinweis ausgeben kannst – das hilft beim Testen.",
+        "en": "Write an else branch whenever you can print a helpful message – it helps testing."
+      },
+      "related": [
+        "c-if",
+        "c-elseif",
+        "f-test-path"
+      ]
+    },
+    {
+      "id": "c-for",
+      "title": {
+        "de": "for-Schleife",
+        "en": "for loop"
+      },
+      "keywords": [
+        "for",
+        "Schleife",
+        "loop",
+        "Zählschleife",
+        "counting loop",
+        "$i",
+        "Schleifenzähler",
+        "loop counter"
+      ],
+      "definition": {
+        "de": "Die for-Schleife ist eine Zählschleife. In den runden Klammern stehen drei Teile, getrennt durch Semikolons: 1. Startwert des Zählers ($i = 0), 2. Bedingung, solange die Schleife läuft ($i -lt 10), 3. Änderung des Zählers nach jedem Durchlauf ($i++). Sie eignet sich, wenn du eine bestimmte Anzahl von Durchläufen brauchst oder mit dem Index über ein Array laufen willst.",
+        "en": "The for loop is a counting loop. The parentheses hold three parts separated by semicolons: 1. counter start value ($i = 0), 2. condition while the loop runs ($i -lt 10), 3. counter change after each pass ($i++). Use it when you need a specific number of passes or want to walk an array by index."
+      },
+      "syntax": "for (Startwert; Bedingung; Schritt) {\n    Anweisungen\n}\n\nfor ($i = 0; $i -lt $array.Count; $i++) {\n    $array[$i]\n}",
+      "example": {
+        "code": "$namen = 'Ali', 'Bea', 'Cem'\nfor ($i = 0; $i -lt $namen.Count; $i++) {\n    Write-Output \"Platz $($i + 1): $($namen[$i])\"\n}",
+        "explanation": {
+          "de": "$i läuft von 0 bis 2 (weil -lt 3). Bei jedem Durchlauf wird ein Name mit seiner Platznummer ausgegeben ($i + 1, damit die Zählung für Menschen bei 1 beginnt).",
+          "en": "$i runs from 0 to 2 (because -lt 3). Each pass prints a name with its position ($i + 1 so humans count from 1)."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "for ($i = 10; $i -ge 0; $i -= 2) {\n    $i\n}",
+          "explanation": {
+            "de": "Rückwärts in Zweierschritten: 10, 8, 6, 4, 2, 0.",
+            "en": "Counting down in steps of two: 10, 8, 6, 4, 2, 0."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "$i = 0",
+          "description": {
+            "de": "Initialisierung: läuft einmal vor dem ersten Durchlauf.",
+            "en": "Initialisation: runs once before the first pass."
+          }
+        },
+        {
+          "name": "$i -lt $namen.Count",
+          "description": {
+            "de": "Bedingung: wird VOR jedem Durchlauf geprüft; ist sie falsch, endet die Schleife.",
+            "en": "Condition: checked BEFORE each pass; if false the loop ends."
+          }
+        },
+        {
+          "name": "$i++",
+          "description": {
+            "de": "Schritt: läuft NACH jedem Durchlauf.",
+            "en": "Step: runs AFTER each pass."
+          }
+        },
+        {
+          "name": ";",
+          "description": {
+            "de": "Trennt die drei Teile. Kein Komma!",
+            "en": "Separates the three parts. No comma!"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "for ($i = 0, $i -lt 5, $i++) { $i }",
+          "right": "for ($i = 0; $i -lt 5; $i++) { $i }",
+          "explanation": {
+            "de": "Mit Kommas wird alles zu einem einzigen Startwert (ein Array). Bedingung und Schritt fehlen – die Schleife läuft endlos.",
+            "en": "With commas everything becomes one start value (an array). Condition and step are missing – the loop runs forever."
+          }
+        },
+        {
+          "wrong": "for ($i = 0; $i -le $namen.Count; $i++) { $namen[$i] }",
+          "right": "for ($i = 0; $i -lt $namen.Count; $i++) { $namen[$i] }",
+          "explanation": {
+            "de": "Off-by-one-Fehler: Mit -le gibt es einen Durchlauf zu viel, $namen[3] existiert nicht und liefert $null (PSD7005).",
+            "en": "Off-by-one error: -le does one pass too many; $namen[3] doesn't exist and returns $null (PSD7005)."
+          }
+        },
+        {
+          "wrong": "for ($i = 0; $i -lt 10; $j++) { $i }",
+          "right": "for ($i = 0; $i -lt 10; $i++) { $i }",
+          "explanation": {
+            "de": "Es wird der falsche Zähler erhöht. $i bleibt 0 – Endlosschleife (PSD7003).",
+            "en": "The wrong counter is incremented. $i stays 0 – endless loop (PSD7003)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Drei Zeilen: „Platz 1: Ali“, „Platz 2: Bea“, „Platz 3: Cem“.",
+        "en": "Three lines: 'Platz 1: Ali', 'Platz 2: Bea', 'Platz 3: Cem'."
+      },
+      "schoolNote": {
+        "de": "School Mode bevorzugt die klassische indizierte for-Schleife mit $i = 0 und -lt $array.Count, weil man den Zähler gut nachvollziehen kann.",
+        "en": "School Mode prefers the classic indexed for loop with $i = 0 and -lt $array.Count, because the counter is easy to follow."
+      },
+      "related": [
+        "c-loop-counter-bounds",
+        "c-foreach-statement",
+        "c-while",
+        "b-array-index",
+        "b-assignment-operators"
+      ]
+    },
+    {
+      "id": "c-loop-counter-bounds",
+      "title": {
+        "de": "Schleifenzähler und Array-Grenzen (Off-by-one)",
+        "en": "Loop counters and array bounds (off-by-one)"
+      },
+      "keywords": [
+        "Off-by-one",
+        "Array-Grenze",
+        "array bounds",
+        "-lt",
+        "-le",
+        "Count",
+        "Index",
+        "Schleifenzähler",
+        "loop counter",
+        "IndexOutOfRange"
+      ],
+      "definition": {
+        "de": "Ein Array mit Count Elementen hat die Indizes 0 bis Count - 1. Eine Schleife über alle Elemente startet deshalb bei $i = 0 und läuft, solange $i -lt $array.Count (kleiner als!) gilt. Der häufigste Fehler ist -le (kleiner oder gleich): Dann gibt es einen Durchlauf zu viel und $array[$array.Count] wird gelesen. PowerShell meldet dabei KEINEN Fehler, sondern liefert still $null – das Ergebnis ist eine leere Zeile, ein falscher Durchschnitt oder ein Fehler später im Code. Ein Start bei 1 überspringt dagegen das erste Element.",
+        "en": "An array with Count elements has indexes 0 to Count - 1. A loop over all elements therefore starts at $i = 0 and runs while $i -lt $array.Count (less than!). The most common mistake is -le (less or equal): one extra pass reads $array[$array.Count]. PowerShell gives NO error but silently returns $null – resulting in an empty line, a wrong average or an error later. Starting at 1 skips the first element."
+      },
+      "syntax": "for ($i = 0; $i -lt $array.Count; $i++) { ... }   # richtig / correct\n# letzter Index / last index: $array.Count - 1",
+      "example": {
+        "code": "$werte = 4, 8, 15\n$summe = 0\nfor ($i = 0; $i -lt $werte.Count; $i++) {\n    Write-Output \"i = $i, Wert = $($werte[$i])\"\n    $summe += $werte[$i]\n}\n\"Summe: $summe\"",
+        "explanation": {
+          "de": "Der Zähler nimmt die Werte 0, 1, 2 an. Bei $i = 3 ist 3 -lt 3 falsch, die Schleife endet. Die Summe ist 27. Die Ausgabe von $i in jedem Durchlauf hilft, den Zähler zu verstehen.",
+          "en": "The counter takes the values 0, 1, 2. At $i = 3, 3 -lt 3 is false and the loop ends. The sum is 27. Printing $i each pass helps understand the counter."
+        }
+      },
+      "parameters": [
+        {
+          "name": "0",
+          "description": {
+            "de": "Erster Index.",
+            "en": "First index."
+          }
+        },
+        {
+          "name": "Count - 1",
+          "description": {
+            "de": "Letzter Index.",
+            "en": "Last index."
+          }
+        },
+        {
+          "name": "-lt Count",
+          "description": {
+            "de": "Richtige Bedingung für alle Elemente.",
+            "en": "Correct condition for all elements."
+          }
+        },
+        {
+          "name": "Set-StrictMode -Version Latest",
+          "description": {
+            "de": "Macht Zugriffe außerhalb des Arrays zu einem echten Fehler – hilfreich beim Testen.",
+            "en": "Turns out-of-range access into a real error – helpful when testing."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "for ($i = 0; $i -le $werte.Count; $i++) { $werte[$i] }",
+          "right": "for ($i = 0; $i -lt $werte.Count; $i++) { $werte[$i] }",
+          "explanation": {
+            "de": "-le läuft bis Index 3, den es nicht gibt. Ergebnis: eine zusätzliche leere Ausgabe ($null) (PSD7005).",
+            "en": "-le runs to index 3, which doesn't exist. Result: an extra empty output ($null) (PSD7005)."
+          }
+        },
+        {
+          "wrong": "for ($i = 1; $i -lt $werte.Count; $i++) { $werte[$i] }",
+          "right": "for ($i = 0; $i -lt $werte.Count; $i++) { $werte[$i] }",
+          "explanation": {
+            "de": "Start bei 1 überspringt das erste Element (Index 0) (PSD7006).",
+            "en": "Starting at 1 skips the first element (index 0) (PSD7006)."
+          }
+        },
+        {
+          "wrong": "for ($i = $werte.Count; $i -ge 0; $i--) { $werte[$i] }",
+          "right": "for ($i = $werte.Count - 1; $i -ge 0; $i--) { $werte[$i] }",
+          "explanation": {
+            "de": "Rückwärts muss der Start bei Count - 1 liegen, sonst ist der erste Zugriff außerhalb des Arrays.",
+            "en": "Counting backwards must start at Count - 1, otherwise the first access is out of range."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Drei Zeilen „i = 0, Wert = 4“, „i = 1, Wert = 8“, „i = 2, Wert = 15“ und danach „Summe: 27“.",
+        "en": "Three lines 'i = 0, Wert = 4', 'i = 1, Wert = 8', 'i = 2, Wert = 15' then 'Summe: 27'."
+      },
+      "schoolNote": {
+        "de": "Tipp zum Debuggen: Gib den Zähler in jeder Runde mit Write-Output aus. So siehst du sofort, ob die Schleife zu früh oder zu spät endet.",
+        "en": "Debugging tip: print the counter each pass with Write-Output. You immediately see if the loop ends too early or too late."
+      },
+      "related": [
+        "c-for",
+        "b-array-index",
+        "b-arrays"
+      ]
+    },
+    {
+      "id": "c-foreach-statement",
+      "title": {
+        "de": "foreach-Anweisung",
+        "en": "foreach statement"
+      },
+      "keywords": [
+        "foreach",
+        "foreach in",
+        "Schleife",
+        "loop",
+        "Sammlung durchlaufen",
+        "iterate collection"
+      ],
+      "definition": {
+        "de": "Die foreach-Anweisung läuft über jedes Element einer Sammlung (Array, Befehlsergebnis). In jedem Durchlauf steht das aktuelle Element in der Schleifenvariable, die du selbst benennst. Du brauchst keinen Index und kannst die Grenzen nicht verfehlen. Die Sammlung wird vorher komplett in den Speicher geladen.",
+        "en": "The foreach statement walks over every element of a collection (array, command result). In each pass the current element is in the loop variable you name yourself. No index needed and you can't miss the bounds. The whole collection is loaded into memory first."
+      },
+      "syntax": "foreach ($element in $sammlung) {\n    Anweisungen mit $element\n}",
+      "example": {
+        "code": "$dateien = Get-ChildItem -Path $HOME -File\nforeach ($datei in $dateien) {\n    Write-Output \"$($datei.Name) - $($datei.Length) Bytes\"\n}",
+        "explanation": {
+          "de": "Für jede Datei in deinem Benutzerordner wird Name und Größe ausgegeben. $datei enthält in jeder Runde ein anderes FileInfo-Objekt.",
+          "en": "Name and size are printed for every file in your home folder. $datei holds a different FileInfo object each pass."
+        }
+      },
+      "parameters": [
+        {
+          "name": "$element",
+          "description": {
+            "de": "Schleifenvariable, frei benennbar, enthält das aktuelle Element.",
+            "en": "Loop variable, any name, holds the current element."
+          }
+        },
+        {
+          "name": "in",
+          "description": {
+            "de": "Schlüsselwort zwischen Variable und Sammlung.",
+            "en": "Keyword between variable and collection."
+          }
+        },
+        {
+          "name": "$sammlung",
+          "description": {
+            "de": "Array oder Befehl in Klammern, z. B. (Get-Process).",
+            "en": "Array or command in parentheses, e.g. (Get-Process)."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "foreach ($datei in $dateien) { $_.Name }",
+          "right": "foreach ($datei in $dateien) { $datei.Name }",
+          "explanation": {
+            "de": "In der foreach-Anweisung gibt es kein $_ – benutze die Schleifenvariable (PSD5006).",
+            "en": "There is no $_ in the foreach statement – use the loop variable (PSD5006)."
+          }
+        },
+        {
+          "wrong": "foreach ($datei in $dateien) { $dateien.Name }",
+          "right": "foreach ($datei in $dateien) { $datei.Name }",
+          "explanation": {
+            "de": "Tippfehler: $dateien (die ganze Liste) statt $datei (das aktuelle Element). Jede Runde gibt dann alle Namen aus.",
+            "en": "Typo: $dateien (whole list) instead of $datei (current element). Each pass then prints all names."
+          }
+        },
+        {
+          "wrong": "foreach $datei in $dateien { $datei }",
+          "right": "foreach ($datei in $dateien) { $datei }",
+          "explanation": {
+            "de": "Die runden Klammern sind Pflicht.",
+            "en": "The parentheses are required."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Zeile pro Datei mit Name und Größe. Welche Dateien erscheinen, hängt von deinem Computer ab.",
+        "en": "One line per file with name and size. Which files appear depends on your computer."
+      },
+      "schoolNote": {
+        "de": "Gib der Schleifenvariable den Einzahl-Namen der Liste: foreach ($dienst in $dienste).",
+        "en": "Name the loop variable as the singular of the list: foreach ($service in $services)."
+      },
+      "related": [
+        "c-foreach-vs-foreach-object",
+        "c-for",
+        "d-foreach-object",
+        "b-arrays"
+      ]
+    },
+    {
+      "id": "c-foreach-vs-foreach-object",
+      "title": {
+        "de": "foreach-Anweisung vs. ForEach-Object",
+        "en": "foreach statement vs. ForEach-Object"
+      },
+      "keywords": [
+        "foreach",
+        "ForEach-Object",
+        "%",
+        "Unterschied",
+        "difference",
+        "Pipeline",
+        "Streaming",
+        "$_"
+      ],
+      "definition": {
+        "de": "Es gibt zwei „foreach“: Die foreach-ANWEISUNG (foreach ($x in $liste) { }) ist ein Sprachkonstrukt, lädt alle Elemente zuerst und ist meist schneller. Das Cmdlet ForEach-Object (Alias foreach und %) arbeitet IN der Pipeline, verarbeitet ein Objekt nach dem anderen (spart Speicher, erste Ergebnisse kommen sofort) und benutzt $_ für das aktuelle Objekt. Verwirrend: Das Wort foreach ist in einer Pipeline (nach |) ein Alias für ForEach-Object, am Zeilenanfang dagegen die Anweisung. Wichtig: break und continue verhalten sich in ForEach-Object anders – sie beenden nicht nur den aktuellen Durchlauf, sondern die ganze umgebende Schleife oder sogar das Skript. In ForEach-Object springst du mit return zum nächsten Objekt.",
+        "en": "There are two 'foreach': the foreach STATEMENT (foreach ($x in $list) { }) is a language construct, loads all elements first and is usually faster. The cmdlet ForEach-Object (aliases foreach and %) works IN the pipeline, processes one object at a time (saves memory, first results appear immediately) and uses $_ for the current object. Confusing: after a pipe | the word foreach is an alias for ForEach-Object, at the start of a line it's the statement. Important: break and continue behave differently in ForEach-Object – they end not just the current pass but the enclosing loop or even the script. In ForEach-Object use return to skip to the next object."
+      },
+      "syntax": "foreach ($x in $liste) { $x }          # Anweisung / statement\n$liste | ForEach-Object { $_ }          # Cmdlet",
+      "example": {
+        "code": "$zahlen = 1..5\nforeach ($zahl in $zahlen) {\n    $zahl * 10\n}\n$zahlen | ForEach-Object { $_ * 10 }",
+        "explanation": {
+          "de": "Beide Varianten geben 10, 20, 30, 40, 50 aus. Links mit eigener Variable $zahl, rechts in der Pipeline mit $_.",
+          "en": "Both variants print 10, 20, 30, 40, 50. The first with its own variable $zahl, the second in the pipeline with $_."
+        }
+      },
+      "parameters": [
+        {
+          "name": "foreach (…in…)",
+          "description": {
+            "de": "Anweisung: eigene Variable, ganze Sammlung im Speicher, schnell.",
+            "en": "Statement: own variable, whole collection in memory, fast."
+          }
+        },
+        {
+          "name": "ForEach-Object { }",
+          "description": {
+            "de": "Cmdlet: arbeitet in der Pipeline mit $_, Objekt für Objekt.",
+            "en": "Cmdlet: works in the pipeline with $_, one object at a time."
+          }
+        },
+        {
+          "name": "return (in ForEach-Object)",
+          "description": {
+            "de": "Springt zum nächsten Pipeline-Objekt (wie continue).",
+            "en": "Skips to the next pipeline object (like continue)."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "1..5 | ForEach-Object { if ($_ -eq 3) { continue }; $_ }",
+          "right": "1..5 | ForEach-Object { if ($_ -eq 3) { return }; $_ }",
+          "explanation": {
+            "de": "continue in ForEach-Object überspringt nicht nur die 3: Es sucht eine umgebende Schleife – gibt es keine, wird die Pipeline und sogar das ganze Skript beendet. Ausgabe wäre nur 1 und 2. Mit return wird nur die 3 übersprungen.",
+            "en": "continue inside ForEach-Object doesn't just skip 3: it looks for an enclosing loop – if there is none, the pipeline and even the whole script end. Output would be only 1 and 2. return skips only 3."
+          }
+        },
+        {
+          "wrong": "foreach ($p in Get-Process) | Select-Object Name",
+          "right": "Get-Process | ForEach-Object { $_.Name }",
+          "explanation": {
+            "de": "Die foreach-Anweisung kann man nicht direkt weiterpipen. Willst du in der Pipeline arbeiten, nimm ForEach-Object.",
+            "en": "You can't pipe the foreach statement directly. To work in the pipeline use ForEach-Object."
+          }
+        },
+        {
+          "wrong": "Get-Process | ForEach-Object { $p.Name }",
+          "right": "Get-Process | ForEach-Object { $_.Name }",
+          "explanation": {
+            "de": "In ForEach-Object gibt es keine eigene Schleifenvariable – das aktuelle Objekt ist $_.",
+            "en": "ForEach-Object has no own loop variable – the current object is $_."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Zweimal die Zahlen 10 bis 50, jeweils eine pro Zeile.",
+        "en": "The numbers 10 to 50 twice, one per line."
+      },
+      "schoolNote": {
+        "de": "Für Skripte mit Variablen ist die foreach-Anweisung oft übersichtlicher. Für Einzeiler in der Pipeline ist ForEach-Object passend. In beiden Fällen: vollständiger Name, nicht %.",
+        "en": "In scripts with variables the foreach statement is often clearer. For pipeline one-liners ForEach-Object fits. Either way: full name, not %."
+      },
+      "related": [
+        "c-foreach-statement",
+        "d-foreach-object",
+        "c-continue",
+        "c-break",
+        "b-dollar-underscore"
+      ]
+    },
+    {
+      "id": "c-while",
+      "title": {
+        "de": "while-Schleife",
+        "en": "while loop"
+      },
+      "keywords": [
+        "while",
+        "Schleife",
+        "loop",
+        "solange",
+        "Endlosschleife",
+        "endless loop",
+        "Kopfgesteuert"
+      ],
+      "definition": {
+        "de": "Die while-Schleife wiederholt ihren Block, SOLANGE die Bedingung wahr ist. Die Bedingung wird VOR jedem Durchlauf geprüft – ist sie schon am Anfang falsch, läuft die Schleife kein einziges Mal. Du musst im Block selbst dafür sorgen, dass sich die Bedingung irgendwann ändert, sonst entsteht eine Endlosschleife (abbrechen mit Strg+C in der Konsole bzw. Strg+Untbr/Stopp-Knopf in der ISE).",
+        "en": "The while loop repeats its block AS LONG AS the condition is true. The condition is checked BEFORE each pass – if false from the start, the loop doesn't run at all. You must make sure inside the block that the condition eventually changes, otherwise you get an endless loop (stop with Ctrl+C in the console or Ctrl+Break/stop button in the ISE)."
+      },
+      "syntax": "while (Bedingung) {\n    Anweisungen\n}",
+      "example": {
+        "code": "$countdown = 3\nwhile ($countdown -gt 0) {\n    Write-Output \"Noch $countdown ...\"\n    $countdown--\n}\nWrite-Output 'Start!'",
+        "explanation": {
+          "de": "Die Schleife läuft mit 3, 2 und 1. Danach ist $countdown 0, die Bedingung falsch und „Start!“ wird ausgegeben.",
+          "en": "The loop runs with 3, 2 and 1. Then $countdown is 0, the condition is false and 'Start!' is printed."
+        }
+      },
+      "parameters": [
+        {
+          "name": "( Bedingung )",
+          "description": {
+            "de": "Wird vor jedem Durchlauf geprüft.",
+            "en": "Checked before each pass."
+          }
+        },
+        {
+          "name": "{ }",
+          "description": {
+            "de": "Block, der wiederholt wird. Muss die Bedingung verändern.",
+            "en": "Block that repeats. Must change the condition."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$i = 0\nwhile ($i -lt 5) {\n    $i\n}",
+          "right": "$i = 0\nwhile ($i -lt 5) {\n    $i\n    $i++\n}",
+          "explanation": {
+            "de": "$i wird nie erhöht, die Bedingung bleibt immer wahr: Endlosschleife (PSD7002).",
+            "en": "$i is never increased, the condition stays true forever: endless loop (PSD7002)."
+          }
+        },
+        {
+          "wrong": "while ($true) {\n    $eingabe = Read-Host -Prompt 'Befehl'\n}",
+          "right": "while ($true) {\n    $eingabe = Read-Host -Prompt 'Befehl (q = Ende)'\n    if ($eingabe -eq 'q') {\n        break\n    }\n}",
+          "explanation": {
+            "de": "while ($true) ist nur sinnvoll, wenn es im Block einen Ausstieg mit break gibt (PSD7001).",
+            "en": "while ($true) only makes sense with an exit via break inside the block (PSD7001)."
+          }
+        },
+        {
+          "wrong": "while ($i -lt 5) do { $i++ } done",
+          "right": "while ($i -lt 5) { $i++ }",
+          "explanation": {
+            "de": "do/done ist Bash-Syntax. PowerShell nutzt geschweifte Klammern (PSD1007).",
+            "en": "do/done is Bash syntax. PowerShell uses braces (PSD1007)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ausgabe: „Noch 3 ...“, „Noch 2 ...“, „Noch 1 ...“, „Start!“.",
+        "en": "Output: 'Noch 3 ...', 'Noch 2 ...', 'Noch 1 ...', 'Start!'."
+      },
+      "related": [
+        "c-do-while-until",
+        "c-for",
+        "c-break",
+        "b-assignment-operators"
+      ]
+    },
+    {
+      "id": "c-do-while-until",
+      "title": {
+        "de": "do-while und do-until",
+        "en": "do-while and do-until"
+      },
+      "keywords": [
+        "do",
+        "do-while",
+        "do-until",
+        "until",
+        "fußgesteuert",
+        "mindestens einmal",
+        "at least once",
+        "Eingabe prüfen",
+        "input validation"
+      ],
+      "definition": {
+        "de": "Bei do-Schleifen steht die Bedingung am ENDE. Der Block läuft deshalb mindestens einmal. do { } while (Bedingung) wiederholt, SOLANGE die Bedingung wahr ist. do { } until (Bedingung) wiederholt, BIS die Bedingung wahr wird (also solange sie falsch ist). Typischer Einsatz: Eingaben abfragen, bis sie gültig sind.",
+        "en": "In do loops the condition is at the END, so the block runs at least once. do { } while (condition) repeats WHILE the condition is true. do { } until (condition) repeats UNTIL the condition becomes true (i.e. while it is false). Typical use: asking for input until it's valid."
+      },
+      "syntax": "do {\n    Anweisungen\n} while (Bedingung)\n\ndo {\n    Anweisungen\n} until (Bedingung)",
+      "example": {
+        "code": "do {\n    $eingabe = Read-Host -Prompt 'Gib eine Zahl von 1 bis 10 ein'\n    $zahl = 0\n    $istZahl = [int]::TryParse($eingabe, [ref]$zahl)\n} until ($istZahl -and $zahl -ge 1 -and $zahl -le 10)\n\"Danke, du hast $zahl gewählt.\"",
+        "explanation": {
+          "de": "Die Frage wird mindestens einmal gestellt und so lange wiederholt, bis eine gültige Zahl zwischen 1 und 10 eingegeben wurde. TryParse prüft, ob der Text eine Zahl ist, ohne einen Fehler zu werfen.",
+          "en": "The question is asked at least once and repeated until a valid number between 1 and 10 is entered. TryParse checks whether the text is a number without throwing an error."
+        }
+      },
+      "parameters": [
+        {
+          "name": "do { }",
+          "description": {
+            "de": "Block, der mindestens einmal läuft.",
+            "en": "Block that runs at least once."
+          }
+        },
+        {
+          "name": "while ( )",
+          "description": {
+            "de": "Wiederholen, solange wahr.",
+            "en": "Repeat while true."
+          }
+        },
+        {
+          "name": "until ( )",
+          "description": {
+            "de": "Wiederholen, bis wahr.",
+            "en": "Repeat until true."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "do {\n    $eingabe = Read-Host -Prompt 'Weiter? (j/n)'\n} while ($eingabe -eq 'n')",
+          "right": "do {\n    $eingabe = Read-Host -Prompt 'Weiter? (j/n)'\n} until ($eingabe -eq 'j' -or $eingabe -eq 'n')",
+          "explanation": {
+            "de": "while und until verwechselt: Hier soll so lange gefragt werden, bis eine gültige Antwort kommt. Überlege: „solange“ → while, „bis“ → until.",
+            "en": "Mixing up while and until: here we want to ask until a valid answer arrives. Think: 'as long as' → while, 'until' → until."
+          }
+        },
+        {
+          "wrong": "$i = 0\ndo {\n    Write-Output $i\n} while ($i -lt 5)",
+          "right": "$i = 0\ndo {\n    Write-Output $i\n    $i++\n} while ($i -lt 5)",
+          "explanation": {
+            "de": "Auch in do-Schleifen muss sich die Bedingung im Block ändern. Ohne $i++ bleibt $i bei 0 – Endlosschleife (PSD7002).",
+            "en": "do loops also need the condition to change inside the block. Without $i++ $i stays 0 – endless loop (PSD7002)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Die Eingabeaufforderung erscheint so lange, bis die Eingabe gültig ist; danach erscheint der Dank mit der gewählten Zahl. Was ausgegeben wird, hängt von deinen Eingaben ab.",
+        "en": "The prompt repeats until the input is valid; then the thank-you with the chosen number appears. Output depends on your input."
+      },
+      "related": [
+        "c-while",
+        "c-for",
+        "b-logical-operators"
+      ]
+    },
+    {
+      "id": "c-switch",
+      "title": {
+        "de": "switch-Anweisung",
+        "en": "switch statement"
+      },
+      "keywords": [
+        "switch",
+        "case",
+        "default",
+        "-Wildcard",
+        "-Regex",
+        "-CaseSensitive",
+        "Mehrfachauswahl",
+        "multiple choice"
+      ],
+      "definition": {
+        "de": "switch vergleicht einen Wert mit mehreren möglichen Fällen und führt den passenden Block aus – übersichtlicher als lange elseif-Ketten. default greift, wenn kein Fall passt. Besonderheiten in PowerShell: Passen mehrere Fälle, werden ALLE ausgeführt (mit break verhinderst du das). Ist der Wert ein Array, wird jedes Element einzeln geprüft. Mit -Wildcard kannst du Platzhalter (*, ?) verwenden, mit -Regex reguläre Ausdrücke. Im Block steht $_ für den aktuellen Wert. Statt eines festen Werts kann ein Fall auch ein Skriptblock mit einer Bedingung sein: { $_ -gt 10 }.",
+        "en": "switch compares a value with several cases and runs the matching block – clearer than long elseif chains. default runs when no case matches. PowerShell specials: if several cases match, ALL run (use break to prevent this). If the value is an array, each element is tested. -Wildcard allows wildcards (*, ?), -Regex regular expressions. Inside a block $_ is the current value. A case may also be a script block with a condition: { $_ -gt 10 }."
+      },
+      "syntax": "switch (Wert) {\n    Fall1 { Anweisungen }\n    Fall2 { Anweisungen }\n    default { Anweisungen }\n}\n\nswitch -Wildcard (Wert) { 'a*' { ... } }\nswitch -Regex (Wert) { '^\\d+$' { ... } }",
+      "example": {
+        "code": "$tag = (Get-Date).DayOfWeek\nswitch ($tag) {\n    'Saturday' { 'Wochenende!' }\n    'Sunday'   { 'Wochenende!' }\n    default    { \"Heute ist $tag, ein Schultag.\" }\n}",
+        "explanation": {
+          "de": "DayOfWeek liefert den englischen Wochentag. Am Samstag oder Sonntag erscheint „Wochenende!“, sonst der Text aus default.",
+          "en": "DayOfWeek returns the English weekday. On Saturday or Sunday 'Wochenende!' appears, otherwise the default text."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$dienstName = 'wuauserv'\nswitch -Wildcard ($dienstName) {\n    'w*'   { 'beginnt mit w' }\n    '*serv' { 'endet mit serv' }\n}",
+          "explanation": {
+            "de": "Beide Muster passen, deshalb erscheinen beide Zeilen.",
+            "en": "Both patterns match, so both lines appear."
+          }
+        },
+        {
+          "code": "switch -Regex ('Raum B204') {\n    '([A-Z])(\\d+)' { \"Gebäude $($Matches[1]), Nummer $($Matches[2])\" }\n}",
+          "explanation": {
+            "de": "Mit -Regex werden Gruppen aus dem Text herausgelöst: Gebäude B, Nummer 204.",
+            "en": "With -Regex groups are extracted: building B, number 204."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "default",
+          "description": {
+            "de": "Wird ausgeführt, wenn kein anderer Fall passt.",
+            "en": "Runs when no other case matches."
+          }
+        },
+        {
+          "name": "-Wildcard",
+          "description": {
+            "de": "Fälle sind Platzhaltermuster wie 'svc*'.",
+            "en": "Cases are wildcard patterns like 'svc*'."
+          }
+        },
+        {
+          "name": "-Regex",
+          "description": {
+            "de": "Fälle sind reguläre Ausdrücke; Treffer stehen in $Matches.",
+            "en": "Cases are regular expressions; matches are in $Matches."
+          }
+        },
+        {
+          "name": "-CaseSensitive",
+          "description": {
+            "de": "Groß-/Kleinschreibung beachten (Standard: nicht).",
+            "en": "Respect case (default: no)."
+          }
+        },
+        {
+          "name": "$_",
+          "description": {
+            "de": "Der gerade geprüfte Wert.",
+            "en": "The value currently being tested."
+          }
+        },
+        {
+          "name": "break",
+          "description": {
+            "de": "Beendet den switch nach dem ersten Treffer.",
+            "en": "Ends the switch after the first match."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "switch ($note) {\n    1 { 'sehr gut' }\n    1 { 'Bestnote' }\n}",
+          "right": "switch ($note) {\n    1 { 'sehr gut'; break }\n    2 { 'gut'; break }\n}",
+          "explanation": {
+            "de": "Anders als in C# laufen in PowerShell ALLE passenden Fälle. Bei 1 erscheinen hier beide Texte. Mit break endet der switch nach dem ersten Treffer.",
+            "en": "Unlike C#, PowerShell runs ALL matching cases. For 1 both texts appear here. break ends the switch after the first match."
+          }
+        },
+        {
+          "wrong": "switch ($datei) {\n    '*.txt' { 'Textdatei' }\n}",
+          "right": "switch -Wildcard ($datei) {\n    '*.txt' { 'Textdatei' }\n}",
+          "explanation": {
+            "de": "Ohne -Wildcard wird '*.txt' wörtlich verglichen und passt nie.",
+            "en": "Without -Wildcard '*.txt' is compared literally and never matches."
+          }
+        },
+        {
+          "wrong": "switch ($zahl) {\n    $_ -gt 10 { 'groß' }\n}",
+          "right": "switch ($zahl) {\n    { $_ -gt 10 } { 'groß' }\n}",
+          "explanation": {
+            "de": "Eine Bedingung als Fall muss in einem Skriptblock { } stehen.",
+            "en": "A condition as a case must be inside a script block { }."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Zeile Text abhängig vom heutigen Wochentag – die Ausgabe hängt also vom Datum ab.",
+        "en": "One line of text depending on today's weekday – output depends on the date."
+      },
+      "schoolNote": {
+        "de": "Für mehr als drei feste Werte ist switch übersichtlicher als elseif. Setze break, wenn nur ein Fall laufen soll.",
+        "en": "For more than three fixed values switch is clearer than elseif. Use break when only one case should run."
+      },
+      "related": [
+        "c-elseif",
+        "c-break",
+        "e-wildcards",
+        "e-match",
+        "b-dollar-underscore"
+      ]
+    },
+    {
+      "id": "c-break",
+      "title": {
+        "de": "break",
+        "en": "break"
+      },
+      "keywords": [
+        "break",
+        "Schleife abbrechen",
+        "exit loop",
+        "Label",
+        "Sprungmarke"
+      ],
+      "definition": {
+        "de": "break beendet die innerste Schleife (for, foreach, while, do) oder einen switch sofort. Das Skript läuft nach der Schleife weiter. Bei verschachtelten Schleifen kannst du mit einer Sprungmarke (:aussen) angeben, welche Schleife beendet werden soll. Vorsicht: break außerhalb einer Schleife oder in ForEach-Object beendet unter Umständen das gesamte Skript.",
+        "en": "break immediately ends the innermost loop (for, foreach, while, do) or a switch. The script continues after the loop. With nested loops a label (:outer) chooses which loop to end. Careful: break outside a loop or inside ForEach-Object may end the entire script."
+      },
+      "syntax": "break\nbreak sprungmarke\n:sprungmarke foreach (...) { ... }",
+      "example": {
+        "code": "$zahlen = 3, 8, 12, 5, 20\nforeach ($zahl in $zahlen) {\n    if ($zahl -gt 10) {\n        Write-Output \"Erste Zahl über 10: $zahl\"\n        break\n    }\n}\nWrite-Output 'Fertig.'",
+        "explanation": {
+          "de": "Die Schleife sucht die erste Zahl über 10. Bei 12 wird sie ausgegeben und break beendet die Schleife; 5 und 20 werden nicht mehr geprüft.",
+          "en": "The loop finds the first number above 10. At 12 it's printed and break ends the loop; 5 and 20 are not checked."
+        }
+      },
+      "parameters": [
+        {
+          "name": "break",
+          "description": {
+            "de": "Beendet die innerste Schleife bzw. den switch.",
+            "en": "Ends the innermost loop or switch."
+          }
+        },
+        {
+          "name": ":label",
+          "description": {
+            "de": "Sprungmarke vor einer Schleife; break label beendet genau diese Schleife.",
+            "en": "Label before a loop; break label ends exactly that loop."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "1..10 | ForEach-Object { if ($_ -eq 5) { break }; $_ }\n'Danach'",
+          "right": "foreach ($zahl in 1..10) {\n    if ($zahl -eq 5) {\n        break\n    }\n    $zahl\n}\n'Danach'",
+          "explanation": {
+            "de": "break in ForEach-Object ist keine Schleife im Sinne von break – es beendet das ganze Skript bzw. die Pipeline, „Danach“ wird nicht mehr ausgegeben. Verwende die foreach-Anweisung, wenn du abbrechen willst.",
+            "en": "break in ForEach-Object isn't a loop for break – it ends the whole script/pipeline, 'Danach' is never printed. Use the foreach statement if you need to break."
+          }
+        },
+        {
+          "wrong": "foreach ($a in 1..3) {\n    foreach ($b in 1..3) {\n        if ($b -eq 2) { break }\n    }\n}",
+          "right": ":aussen foreach ($a in 1..3) {\n    foreach ($b in 1..3) {\n        if ($b -eq 2) { break aussen }\n    }\n}",
+          "explanation": {
+            "de": "break beendet nur die INNERE Schleife; die äußere läuft weiter. Soll alles enden, brauchst du eine Sprungmarke.",
+            "en": "break ends only the INNER loop; the outer one continues. To end everything use a label."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ausgabe: „Erste Zahl über 10: 12“ und „Fertig.“.",
+        "en": "Output: 'Erste Zahl über 10: 12' and 'Fertig.'."
+      },
+      "related": [
+        "c-continue",
+        "c-return",
+        "c-exit",
+        "c-foreach-vs-foreach-object",
+        "c-switch"
+      ]
+    },
+    {
+      "id": "c-continue",
+      "title": {
+        "de": "continue",
+        "en": "continue"
+      },
+      "keywords": [
+        "continue",
+        "überspringen",
+        "skip",
+        "nächster Durchlauf",
+        "next iteration"
+      ],
+      "definition": {
+        "de": "continue bricht nur den AKTUELLEN Schleifendurchlauf ab und springt direkt zum nächsten. Der Rest des Blocks wird für dieses Element übersprungen. In for-Schleifen wird vorher noch der Schritt ($i++) ausgeführt. In ForEach-Object funktioniert continue NICHT wie erwartet – dort nimmst du return.",
+        "en": "continue aborts only the CURRENT loop pass and jumps straight to the next. The rest of the block is skipped for this element. In for loops the step ($i++) still runs first. In ForEach-Object continue does NOT work as expected – use return there."
+      },
+      "syntax": "continue",
+      "example": {
+        "code": "foreach ($zahl in 1..10) {\n    if ($zahl % 2 -ne 0) {\n        continue\n    }\n    Write-Output \"$zahl ist gerade\"\n}",
+        "explanation": {
+          "de": "Ungerade Zahlen (Rest bei Division durch 2 ist nicht 0) werden mit continue übersprungen. Ausgegeben werden nur 2, 4, 6, 8 und 10.",
+          "en": "Odd numbers (remainder not 0) are skipped with continue. Only 2, 4, 6, 8 and 10 are printed."
+        }
+      },
+      "parameters": [
+        {
+          "name": "continue",
+          "description": {
+            "de": "Springt zum nächsten Durchlauf der innersten Schleife.",
+            "en": "Jumps to the next pass of the innermost loop."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ChildItem | ForEach-Object { if ($_.PSIsContainer) { continue }; $_.Name }",
+          "right": "Get-ChildItem | ForEach-Object { if ($_.PSIsContainer) { return }; $_.Name }",
+          "explanation": {
+            "de": "continue in ForEach-Object beendet beim ersten Ordner die ganze Pipeline – ohne umgebende Schleife sogar das Skript. return überspringt nur das aktuelle Objekt.",
+            "en": "continue in ForEach-Object ends the whole pipeline at the first folder – without an enclosing loop even the script. return skips only the current object."
+          }
+        },
+        {
+          "wrong": "$i = 0\nwhile ($i -lt 5) {\n    if ($i -eq 2) { continue }\n    $i\n    $i++\n}",
+          "right": "$i = 0\nwhile ($i -lt 5) {\n    $i++\n    if ($i -eq 2) { continue }\n    $i\n}",
+          "explanation": {
+            "de": "In while-Schleifen springt continue sofort zur Bedingung – steht das $i++ danach, wird es nie erreicht und die Schleife hängt bei 2 fest (Endlosschleife).",
+            "en": "In while loops continue jumps right to the condition – if $i++ comes after it, it's never reached and the loop is stuck at 2 (endless loop)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Fünf Zeilen: „2 ist gerade“ bis „10 ist gerade“.",
+        "en": "Five lines: '2 ist gerade' to '10 ist gerade'."
+      },
+      "related": [
+        "c-break",
+        "c-foreach-vs-foreach-object",
+        "c-while"
+      ]
+    },
+    {
+      "id": "c-return",
+      "title": {
+        "de": "return",
+        "en": "return"
+      },
+      "keywords": [
+        "return",
+        "Rückgabewert",
+        "return value",
+        "Funktion verlassen",
+        "exit function"
+      ],
+      "definition": {
+        "de": "return beendet die aktuelle Funktion (oder den aktuellen Skriptblock bzw. das Skript) und gibt optional einen Wert zurück. Wichtig in PowerShell: Eine Funktion gibt nicht nur den Wert hinter return zurück, sondern ALLES, was sie unterwegs ausgibt (jeder nicht zugewiesene Wert landet in der Ausgabe). In ForEach-Object- und Where-Object-Blöcken springt return zum nächsten Pipeline-Objekt. In der Konsole hat return keine sichtbare Wirkung.",
+        "en": "return ends the current function (or script block or script) and optionally returns a value. Important in PowerShell: a function returns not only the value after return but EVERYTHING it outputs along the way (every unassigned value ends up in the output). In ForEach-Object and Where-Object blocks return skips to the next pipeline object. In the console return has no visible effect."
+      },
+      "syntax": "return\nreturn $wert",
+      "example": {
+        "code": "function Get-Note {\n    param([int]$Punkte)\n    if ($Punkte -ge 50) {\n        return 'bestanden'\n    }\n    return 'nicht bestanden'\n}\nGet-Note -Punkte 64",
+        "explanation": {
+          "de": "Bei 64 Punkten ist die Bedingung wahr: return gibt „bestanden“ zurück und beendet die Funktion sofort – das zweite return wird nicht erreicht.",
+          "en": "With 64 points the condition is true: return gives 'bestanden' and ends the function immediately – the second return is never reached."
+        }
+      },
+      "parameters": [
+        {
+          "name": "return",
+          "description": {
+            "de": "Beendet Funktion/Skript ohne zusätzlichen Wert.",
+            "en": "Ends function/script without an extra value."
+          }
+        },
+        {
+          "name": "return $wert",
+          "description": {
+            "de": "Gibt $wert aus und beendet.",
+            "en": "Outputs $wert and ends."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "function Get-Summe {\n    param($a, $b)\n    'Rechne ...'\n    return $a + $b\n}\n$ergebnis = Get-Summe -a 2 -b 3",
+          "right": "function Get-Summe {\n    param($a, $b)\n    Write-Verbose -Message 'Rechne ...'\n    return $a + $b\n}\n$ergebnis = Get-Summe -a 2 -b 3",
+          "explanation": {
+            "de": "Der Text 'Rechne ...' wird ebenfalls zurückgegeben. $ergebnis ist dann ein Array ('Rechne ...', 5) statt 5. Für Hinweise Write-Verbose oder Write-Host verwenden.",
+            "en": "The text 'Rechne ...' is returned too. $ergebnis becomes an array ('Rechne ...', 5) instead of 5. Use Write-Verbose or Write-Host for messages."
+          }
+        },
+        {
+          "wrong": "function Test-X {\n    return 1\n    'Fertig'\n}",
+          "right": "function Test-X {\n    'Fertig'\n    return 1\n}",
+          "explanation": {
+            "de": "Code nach return wird nie ausgeführt (unerreichbarer Code, PSD7004).",
+            "en": "Code after return never runs (unreachable code, PSD7004)."
+          }
+        },
+        {
+          "wrong": "function Get-Wert {\n    exit 5\n}",
+          "right": "function Get-Wert {\n    return 5\n}",
+          "explanation": {
+            "de": "exit in einer Funktion beendet das GANZE Skript (bzw. in der Konsole das Fenster), nicht nur die Funktion (PSD7007).",
+            "en": "exit inside a function ends the WHOLE script (or the console window), not just the function (PSD7007)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ausgabe: „bestanden“.",
+        "en": "Output: 'bestanden'."
+      },
+      "schoolNote": {
+        "de": "Sammle das Ergebnis in einer Variable und gib es am Ende mit einem einzigen return zurück – so ist klar, was die Funktion liefert.",
+        "en": "Collect the result in a variable and return it once at the end – then it's clear what the function returns."
+      },
+      "related": [
+        "c-exit",
+        "c-break",
+        "i-function",
+        "c-foreach-vs-foreach-object"
+      ]
+    },
+    {
+      "id": "c-exit",
+      "title": {
+        "de": "exit (Skript, Funktion, Konsole)",
+        "en": "exit (script, function, console)"
+      },
+      "keywords": [
+        "exit",
+        "Skript beenden",
+        "end script",
+        "Exitcode",
+        "exit code",
+        "$LASTEXITCODE",
+        "Konsole schließt",
+        "console closes"
+      ],
+      "definition": {
+        "de": "exit beendet das gesamte laufende Skript – egal ob es in einer Schleife oder Funktion steht. Mit exit Zahl gibst du einen Exit-Code zurück, den der Aufrufer in $LASTEXITCODE sieht (0 = Erfolg). Die Wirkung hängt vom Ort ab: Im Skript endet nur das Skript, der Aufrufer läuft weiter. In einer Funktion endet trotzdem das ganze Skript (nicht nur die Funktion – dafür ist return da). Direkt in der Konsole eingetippt schließt exit das PowerShell-Fenster; in der ISE kann es die ganze ISE schließen.",
+        "en": "exit ends the whole running script – whether it's in a loop or a function. exit number returns an exit code the caller sees in $LASTEXITCODE (0 = success). The effect depends on where: in a script only the script ends and the caller continues. In a function the whole script still ends (not just the function – that's what return is for). Typed directly in the console exit closes the PowerShell window; in the ISE it can close the whole ISE."
+      },
+      "syntax": "exit\nexit Zahl",
+      "example": {
+        "code": "$pfad = Join-Path -Path $PSScriptRoot -ChildPath 'daten.csv'\nif (-not (Test-Path -Path $pfad)) {\n    Write-Warning -Message \"Datei fehlt: $pfad\"\n    exit 1\n}\nWrite-Output 'Datei gefunden, es geht weiter.'",
+        "explanation": {
+          "de": "Fehlt die Datei, gibt das Skript eine Warnung aus und endet mit Exit-Code 1. Der Aufrufer kann danach $LASTEXITCODE prüfen. Ist die Datei da, läuft das Skript normal weiter.",
+          "en": "If the file is missing the script prints a warning and ends with exit code 1. The caller can then check $LASTEXITCODE. If the file exists the script continues normally."
+        }
+      },
+      "parameters": [
+        {
+          "name": "exit",
+          "description": {
+            "de": "Beendet das Skript (Exit-Code 0).",
+            "en": "Ends the script (exit code 0)."
+          }
+        },
+        {
+          "name": "exit n",
+          "description": {
+            "de": "Beendet mit Exit-Code n; üblich: 0 = ok, alles andere = Fehler.",
+            "en": "Ends with exit code n; usually 0 = ok, anything else = error."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "function Test-Eingabe {\n    param($Wert)\n    if (-not $Wert) { exit }\n}",
+          "right": "function Test-Eingabe {\n    param($Wert)\n    if (-not $Wert) { return $false }\n    return $true\n}",
+          "explanation": {
+            "de": "exit in einer Funktion beendet das gesamte Skript, nicht nur die Funktion (PSD7007). Für das Verlassen einer Funktion return verwenden.",
+            "en": "exit in a function ends the entire script, not just the function (PSD7007). Use return to leave a function."
+          }
+        },
+        {
+          "wrong": "exit   # in der Konsole getippt, um ein Skript zu stoppen",
+          "right": "",
+          "explanation": {
+            "de": "In der Konsole schließt exit das ganze Fenster. Ein laufendes Skript stoppst du mit Strg+C (Konsole) bzw. Strg+Untbr / Stopp-Knopf (ISE).",
+            "en": "In the console exit closes the whole window. Stop a running script with Ctrl+C (console) or Ctrl+Break / stop button (ISE)."
+          }
+        },
+        {
+          "wrong": "foreach ($d in $dateien) {\n    if ($d.Length -eq 0) { exit }\n}",
+          "right": "foreach ($d in $dateien) {\n    if ($d.Length -eq 0) { continue }\n}",
+          "explanation": {
+            "de": "Wer nur ein Element überspringen oder die Schleife beenden will, nimmt continue bzw. break – exit beendet das ganze Skript.",
+            "en": "To skip one element or end the loop use continue or break – exit ends the whole script."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Bei fehlender Datei: gelbe WARNUNG-Zeile, danach endet das Skript; $LASTEXITCODE ist 1. Sonst: „Datei gefunden, es geht weiter.“ Das Ergebnis hängt davon ab, ob die Datei bei dir existiert.",
+        "en": "If the file is missing: a yellow WARNING line, then the script ends; $LASTEXITCODE is 1. Otherwise: 'Datei gefunden, es geht weiter.' Depends on whether the file exists on your machine."
+      },
+      "schoolNote": {
+        "de": "Verwende exit nur auf oberster Ebene eines Skripts, z. B. wenn eine Voraussetzung fehlt. In Funktionen return, in Schleifen break/continue.",
+        "en": "Use exit only at the top level of a script, e.g. when a prerequisite is missing. In functions use return, in loops break/continue."
+      },
+      "related": [
+        "c-return",
+        "c-break",
+        "b-last-status",
+        "i-function"
+      ]
+    }
+  ]
+}

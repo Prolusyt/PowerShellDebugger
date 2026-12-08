@@ -1,0 +1,1626 @@
+{
+  "schemaVersion": 1,
+  "id": "E",
+  "order": 5,
+  "title": {
+    "de": "Platzhalter und Filtern",
+    "en": "Wildcards and filtering"
+  },
+  "topics": [
+    {
+      "id": "e-wildcards",
+      "title": {
+        "de": "Platzhalter (Wildcards): * und ?",
+        "en": "Wildcards: * and ?"
+      },
+      "keywords": [
+        "Wildcard",
+        "Platzhalter",
+        "*",
+        "?",
+        "Stern",
+        "asterisk",
+        "Fragezeichen",
+        "question mark",
+        "Muster",
+        "pattern"
+      ],
+      "definition": {
+        "de": "Wildcards (Platzhalter) sind einfache Suchmuster. * steht für beliebig viele Zeichen (auch null), ? für genau EIN beliebiges Zeichen. Ein Wildcard-Muster muss auf den GANZEN Text passen: 'p*' bedeutet „beginnt mit p“, '*p' „endet mit p“, '*p*' „enthält p“. Wildcards funktionieren mit dem Operator -like und bei vielen Parametern, z. B. Get-Service -Name, Get-ChildItem -Path/-Filter, Get-Process -Name, Get-Command -Name. Groß-/Kleinschreibung spielt keine Rolle.",
+        "en": "Wildcards are simple search patterns. * stands for any number of characters (even zero), ? for exactly ONE character. A wildcard pattern must match the WHOLE text: 'p*' means 'starts with p', '*p' 'ends with p', '*p*' 'contains p'. Wildcards work with the -like operator and many parameters, e.g. Get-Service -Name, Get-ChildItem -Path/-Filter, Get-Process -Name, Get-Command -Name. Case doesn't matter."
+      },
+      "syntax": "*        beliebig viele Zeichen / any number of characters\n?        genau ein Zeichen / exactly one character\n'p*'     beginnt mit p / starts with p\n'*p'     endet mit p / ends with p\n'*p*'    enthält p / contains p",
+      "example": {
+        "code": "Get-ChildItem -Path $env:windir -Filter *.exe\nGet-Process -Name s*\n'Bericht_2024.txt' -like 'Bericht_????.txt'",
+        "explanation": {
+          "de": "1. Alle .exe-Dateien im Windows-Ordner. 2. Alle Prozesse, deren Name mit s beginnt. 3. True, weil ???? genau vier Zeichen (2024) abdeckt.",
+          "en": "1. All .exe files in the Windows folder. 2. All processes whose name starts with s. 3. True, because ???? covers exactly four characters (2024)."
+        }
+      },
+      "parameters": [
+        {
+          "name": "*",
+          "description": {
+            "de": "Null oder mehr beliebige Zeichen.",
+            "en": "Zero or more characters."
+          }
+        },
+        {
+          "name": "?",
+          "description": {
+            "de": "Genau ein beliebiges Zeichen.",
+            "en": "Exactly one character."
+          }
+        },
+        {
+          "name": "[ ]",
+          "description": {
+            "de": "Ein Zeichen aus einer Menge oder einem Bereich (siehe eigenes Thema).",
+            "en": "One character from a set or range (see separate topic)."
+          }
+        },
+        {
+          "name": "`",
+          "description": {
+            "de": "Backtick: maskiert ein Sonderzeichen, z. B. '`*' für einen echten Stern.",
+            "en": "Backtick: escapes a special character, e.g. '`*' for a literal star."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "'Powershell' -like 'Power'",
+          "right": "'Powershell' -like 'Power*'",
+          "explanation": {
+            "de": "Ohne * muss der Text GENAU passen. -like ohne Platzhalter ist wie -eq (PSD6006).",
+            "en": "Without * the text must match EXACTLY. -like without wildcards is like -eq (PSD6006)."
+          }
+        },
+        {
+          "wrong": "Get-Service -Name pool",
+          "right": "Get-Service -Name *pool*",
+          "explanation": {
+            "de": "Ohne Sterne sucht Get-Service einen Dienst, der exakt „pool“ heißt, und meldet einen Fehler, wenn es ihn nicht gibt.",
+            "en": "Without stars Get-Service looks for a service named exactly 'pool' and errors if it doesn't exist."
+          }
+        },
+        {
+          "wrong": "'abc' -like 'a?'",
+          "right": "'abc' -like 'a??'",
+          "explanation": {
+            "de": "? steht für genau EIN Zeichen. 'a?' passt nur auf zweistellige Texte wie „ab“.",
+            "en": "? stands for exactly ONE character. 'a?' only matches two-character texts like 'ab'."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Liste von .exe-Dateien, Liste von Prozessen (beides abhängig von deinem Computer) und True.",
+        "en": "A list of .exe files, a list of processes (both depend on your computer) and True."
+      },
+      "schoolNote": {
+        "de": "Lies Muster laut: 'p*' = „p, danach egal was“. So vermeidest du vergessene Sterne.",
+        "en": "Read patterns aloud: 'p*' = 'p, then anything'. This avoids forgotten stars."
+      },
+      "related": [
+        "e-wildcard-ranges-sets",
+        "e-like",
+        "e-multiple-patterns",
+        "e-regex-vs-wildcards",
+        "h-wildcard-filter"
+      ]
+    },
+    {
+      "id": "e-wildcard-ranges-sets",
+      "title": {
+        "de": "Wildcard-Bereiche [h-m] und Mengen [abc]",
+        "en": "Wildcard ranges [h-m] and sets [abc]"
+      },
+      "keywords": [
+        "[a-z]",
+        "[h-m]",
+        "[abc]",
+        "Bereich",
+        "range",
+        "Menge",
+        "set",
+        "eckige Klammern",
+        "square brackets",
+        "LiteralPath"
+      ],
+      "definition": {
+        "de": "Mit eckigen Klammern beschreibst du GENAU EIN Zeichen aus einer Auswahl. [abc] = a, b oder c (Menge). [h-m] = ein Zeichen von h bis m (Bereich: h, i, j, k, l, m). Du kannst kombinieren: [a-cx] = a, b, c oder x. Danach folgt meist ein *, damit der Rest egal ist: [h-m]* = „beginnt mit h bis m“. Wichtig: Wildcards kennen KEINE Verneinung innerhalb der Klammern ([!a] oder [^a] funktionieren nicht wie in Regex). Für „nicht“ nimmst du -notlike oder den Parameter -Exclude. Achtung bei Dateinamen, die selbst [ ] enthalten: Dann -LiteralPath statt -Path verwenden.",
+        "en": "Square brackets describe EXACTLY ONE character from a choice. [abc] = a, b or c (set). [h-m] = one character from h to m (range: h, i, j, k, l, m). You can combine: [a-cx] = a, b, c or x. Usually a * follows so the rest doesn't matter: [h-m]* = 'starts with h to m'. Important: wildcards have NO negation inside the brackets ([!a] or [^a] don't work as in regex). For 'not' use -notlike or the -Exclude parameter. Careful with file names that contain [ ] themselves: use -LiteralPath instead of -Path."
+      },
+      "syntax": "[abc]*      beginnt mit a, b oder c / starts with a, b or c\n[h-m]*      beginnt mit h bis m / starts with h to m\n*[0-9]      endet mit einer Ziffer / ends with a digit\n[a-cx-z]*   beginnt mit a–c oder x–z / starts with a–c or x–z",
+      "example": {
+        "code": "Get-Service -Name [h-m]*\n'Kiel' -like '[h-m]*'\n'Berlin' -like '[h-m]*'",
+        "explanation": {
+          "de": "Zeigt alle Dienste mit Anfangsbuchstaben h bis m. „Kiel“ beginnt mit K → True. „Berlin“ beginnt mit B → False.",
+          "en": "Shows all services starting with h to m. 'Kiel' starts with K → True. 'Berlin' starts with B → False."
+        }
+      },
+      "parameters": [
+        {
+          "name": "[abc]",
+          "description": {
+            "de": "Menge: eines der aufgezählten Zeichen.",
+            "en": "Set: one of the listed characters."
+          }
+        },
+        {
+          "name": "[h-m]",
+          "description": {
+            "de": "Bereich: ein Zeichen zwischen h und m (inklusive).",
+            "en": "Range: one character between h and m (inclusive)."
+          }
+        },
+        {
+          "name": "-LiteralPath",
+          "description": {
+            "de": "Pfad wörtlich nehmen, [ ] werden nicht als Wildcard gedeutet.",
+            "en": "Take the path literally; [ ] are not treated as wildcards."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Service -Name [h-m]",
+          "right": "Get-Service -Name [h-m]*",
+          "explanation": {
+            "de": "[h-m] allein passt nur auf Namen, die aus EINEM einzigen Zeichen bestehen. Der * für den Rest fehlt.",
+            "en": "[h-m] alone only matches names consisting of ONE single character. The * for the rest is missing."
+          }
+        },
+        {
+          "wrong": "Get-Service -Name [!c-w]*",
+          "right": "Get-Service -Exclude [c-w]*",
+          "explanation": {
+            "de": "Wildcards haben keine Verneinung: [!c-w] bedeutet „ein Zeichen aus !, c bis w“. Für „nicht c bis w“ nimmst du -Exclude oder -notlike.",
+            "en": "Wildcards have no negation: [!c-w] means 'one character out of !, c to w'. For 'not c to w' use -Exclude or -notlike."
+          }
+        },
+        {
+          "wrong": "Get-Item -Path 'C:\\Fotos\\Urlaub[1].jpg'",
+          "right": "Get-Item -LiteralPath 'C:\\Fotos\\Urlaub[1].jpg'",
+          "explanation": {
+            "de": "Mit -Path wird [1] als Wildcard für das Zeichen „1“ gedeutet, die Datei mit echten Klammern wird nicht gefunden.",
+            "en": "With -Path [1] is read as a wildcard for the character '1', so the file with real brackets isn't found."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Liste von Diensten (je nach Computer), dann True und False.",
+        "en": "A list of services (depending on the computer), then True and False."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Zeige alle Dienste, deren Name mit einem Buchstaben von h bis m beginnt.",
+            "en": "Show all services whose name starts with a letter from h to m."
+          },
+          "solutions": [
+            {
+              "code": "Get-Service -Name [h-m]*",
+              "explanation": {
+                "de": "Direkte Filterung: [h-m] steht für genau EIN Zeichen aus dem Bereich h, i, j, k, l, m; danach beliebig viel (*).",
+                "en": "Direct filtering: [h-m] stands for exactly ONE character in the range h, i, j, k, l, m; followed by anything (*)."
+              }
+            },
+            {
+              "code": "Get-Service | Where-Object -FilterScript { $_.Name -like '[h-m]*' }",
+              "explanation": {
+                "de": "Pipeline-Lösung mit demselben Wildcard-Muster in -like. Muster in Anführungszeichen setzen, damit [ ] nicht falsch gedeutet wird.",
+                "en": "Pipeline solution with the same wildcard pattern in -like. Quote the pattern so [ ] isn't misinterpreted."
+              }
+            },
+            {
+              "code": "Get-Service | Where-Object -FilterScript { $_.Name -match '^[h-m]' }",
+              "explanation": {
+                "de": "Regex-Variante: ^ verankert am Anfang. Ohne ^ würde -match ein h–m IRGENDWO im Namen finden – also fast alle Dienste.",
+                "en": "Regex variant: ^ anchors at the start. Without ^ -match would find h–m ANYWHERE in the name – almost every service."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "e-wildcards",
+        "e-notlike",
+        "e-include-exclude",
+        "e-regex-vs-wildcards",
+        "h-wildcard-filter"
+      ]
+    },
+    {
+      "id": "e-like",
+      "title": {
+        "de": "-like",
+        "en": "-like"
+      },
+      "keywords": [
+        "-like",
+        "like",
+        "Mustervergleich",
+        "pattern match",
+        "Wildcard",
+        "Platzhalter",
+        "enthält",
+        "contains text"
+      ],
+      "definition": {
+        "de": "-like vergleicht einen Text mit einem Wildcard-Muster (*, ?, [ ]) und liefert $true oder $false. Das Muster muss auf den ganzen Text passen. -like ist NICHT case-sensitiv (-clike ist die case-sensitive Variante). Steht links ein Array, gibt -like die passenden Elemente zurück. In Where-Object ist -like der typische Weg, nach Namensteilen zu filtern – z. B. „enthält“ mit '*text*'.",
+        "en": "-like compares text with a wildcard pattern (*, ?, [ ]) and returns $true or $false. The pattern must match the whole text. -like is case-insensitive (-clike is the case-sensitive variant). With an array on the left, -like returns the matching elements. In Where-Object -like is the typical way to filter by name parts – e.g. 'contains' with '*text*'."
+      },
+      "syntax": "$text -like 'Muster'\nBefehl | Where-Object { $_.Eigenschaft -like 'Muster' }",
+      "example": {
+        "code": "'Windows Update' -like '*update*'\n'notepad.exe' -like '*.txt'\nGet-Process | Where-Object -FilterScript { $_.Name -like '*host*' }",
+        "explanation": {
+          "de": "1. True – enthält „update“ (Groß-/Kleinschreibung egal). 2. False – endet nicht auf .txt. 3. Alle Prozesse, deren Name „host“ enthält (z. B. svchost, sihost – je nach Computer).",
+          "en": "1. True – contains 'update' (case ignored). 2. False – doesn't end with .txt. 3. All processes whose name contains 'host' (e.g. svchost, sihost – depending on the computer)."
+        }
+      },
+      "parameters": [
+        {
+          "name": "links / left",
+          "description": {
+            "de": "Der zu prüfende Text (oder ein Array).",
+            "en": "The text to test (or an array)."
+          }
+        },
+        {
+          "name": "rechts / right",
+          "description": {
+            "de": "Das Wildcard-Muster, am besten in Anführungszeichen.",
+            "en": "The wildcard pattern, best in quotes."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$name -like '%pool%'",
+          "right": "$name -like '*pool*'",
+          "explanation": {
+            "de": "% ist der Platzhalter aus SQL. In PowerShell ist es * (bzw. ? für ein Zeichen).",
+            "en": "% is the SQL wildcard. In PowerShell it's * (or ? for one character)."
+          }
+        },
+        {
+          "wrong": "$name -like 'pool'",
+          "right": "$name -like '*pool*'",
+          "explanation": {
+            "de": "Ohne Sterne ist -like ein exakter Vergleich (PSD6006).",
+            "en": "Without stars -like is an exact comparison (PSD6006)."
+          }
+        },
+        {
+          "wrong": "$name -like '.*pool.*'",
+          "right": "$name -like '*pool*'",
+          "explanation": {
+            "de": "'.*' ist Regex-Schreibweise. Bei -like bedeutet der Punkt einen echten Punkt. Für Regex nimmst du -match (PSD6005).",
+            "en": "'.*' is regex syntax. With -like the dot is a literal dot. Use -match for regex (PSD6005)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "True, False und eine Prozesstabelle. Die Prozesse hängen von deinem Computer ab.",
+        "en": "True, False and a process table. The processes depend on your computer."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Zeige alle Dienste, deren Name mit b beginnt, „oo“ enthält ODER mit k endet.",
+            "en": "Show all services whose name starts with b, contains 'oo' OR ends with k."
+          },
+          "solutions": [
+            {
+              "code": "Get-Service -Name b*, *oo*, *k",
+              "explanation": {
+                "de": "Direkte Filterung mit drei Mustern: b* (beginnt mit b), *oo* (enthält oo irgendwo), *k (endet mit k). Mehrere Muster sind automatisch mit ODER verknüpft.",
+                "en": "Direct filtering with three patterns: b* (starts with b), *oo* (contains oo anywhere), *k (ends with k). Several patterns are automatically combined with OR."
+              }
+            },
+            {
+              "code": "Get-Service | Where-Object -FilterScript { $_.Name -like 'b*' -or $_.Name -like '*oo*' -or $_.Name -like '*k' }",
+              "explanation": {
+                "de": "Pipeline-Lösung mit drei -like-Vergleichen, verbunden mit -or. Achte auf die Sterne: *oo* braucht vorne UND hinten einen Stern, *k nur vorne.",
+                "en": "Pipeline solution with three -like comparisons joined with -or. Watch the stars: *oo* needs one at the front AND back, *k only at the front."
+              }
+            },
+            {
+              "code": "Get-Service | Where-Object -FilterScript { $_.Name -match '^b|oo|k$' }",
+              "explanation": {
+                "de": "Regex-Variante: ^b = beginnt mit b, oo = enthält oo, k$ = endet mit k; | bedeutet ODER.",
+                "en": "Regex variant: ^b = starts with b, oo = contains oo, k$ = ends with k; | means OR."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "e-notlike",
+        "e-wildcards",
+        "e-match",
+        "e-case-sensitivity",
+        "d-where-object"
+      ]
+    },
+    {
+      "id": "e-notlike",
+      "title": {
+        "de": "-notlike",
+        "en": "-notlike"
+      },
+      "keywords": [
+        "-notlike",
+        "notlike",
+        "passt nicht",
+        "does not match",
+        "ausschließen",
+        "exclude",
+        "Verneinung"
+      ],
+      "definition": {
+        "de": "-notlike ist das Gegenteil von -like: Es liefert $true, wenn der Text NICHT zum Wildcard-Muster passt. Damit schließt du Objekte aus, z. B. alle Dateien außer .tmp oder alle Dienste, die nicht mit c bis w beginnen.",
+        "en": "-notlike is the opposite of -like: it returns $true if the text does NOT match the wildcard pattern. Use it to exclude objects, e.g. all files except .tmp or all services not starting with c to w."
+      },
+      "syntax": "$text -notlike 'Muster'\nBefehl | Where-Object { $_.Eigenschaft -notlike 'Muster' }",
+      "example": {
+        "code": "Get-ChildItem -Path $env:TEMP -File | Where-Object -FilterScript { $_.Name -notlike '*.tmp' }",
+        "explanation": {
+          "de": "Zeigt alle Dateien im Temp-Ordner, deren Name NICHT auf .tmp endet.",
+          "en": "Shows all files in the Temp folder whose name does NOT end with .tmp."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-notlike",
+          "description": {
+            "de": "True, wenn das Muster NICHT passt.",
+            "en": "True if the pattern does NOT match."
+          }
+        },
+        {
+          "name": "-cnotlike",
+          "description": {
+            "de": "Case-sensitive Variante.",
+            "en": "Case-sensitive variant."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Where-Object { $_.Name -notlike '*.tmp' -or $_.Name -notlike '*.log' }",
+          "right": "Where-Object { $_.Name -notlike '*.tmp' -and $_.Name -notlike '*.log' }",
+          "explanation": {
+            "de": "Logikfalle: „weder .tmp noch .log“ braucht -and. Mit -or ist die Bedingung immer wahr (jede Datei ist mindestens eins von beiden NICHT).",
+            "en": "Logic trap: 'neither .tmp nor .log' needs -and. With -or the condition is always true (every file is NOT at least one of them)."
+          }
+        },
+        {
+          "wrong": "Where-Object { -not $_.Name -like 'a*' }",
+          "right": "Where-Object { $_.Name -notlike 'a*' }",
+          "explanation": {
+            "de": "-not bindet stärker und wird zuerst auf $_.Name angewendet (ergibt $false). Nutze -notlike oder setze Klammern: -not ($_.Name -like 'a*').",
+            "en": "-not binds tighter and applies to $_.Name first (giving $false). Use -notlike or parentheses: -not ($_.Name -like 'a*')."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Dateiliste. Welche Dateien, hängt von deinem Computer ab – eventuell ist der Ordner fast leer.",
+        "en": "A file list. Which files depends on your computer – the folder may be almost empty."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Zeige alle Dienste, deren Name NICHT mit einem Buchstaben von c bis w beginnt.",
+            "en": "Show all services whose name does NOT start with a letter from c to w."
+          },
+          "solutions": [
+            {
+              "code": "Get-Service -Exclude [c-w]*",
+              "explanation": {
+                "de": "Direkte Filterung: -Exclude entfernt alle Dienste, deren Name zum Muster passt. Übrig bleiben Namen, die mit a, b, x, y, z, Ziffern oder Sonderzeichen beginnen. Wildcards kennen kein „nicht“ im Muster – deshalb -Exclude.",
+                "en": "Direct filtering: -Exclude removes all services whose name matches the pattern. Left are names starting with a, b, x, y, z, digits or other characters. Wildcards have no 'not' inside the pattern – hence -Exclude."
+              }
+            },
+            {
+              "code": "Get-Service -Name [abxyz]*",
+              "explanation": {
+                "de": "Alternative direkte Lösung: positiv die erlaubten Anfangsbuchstaben aufzählen ([abxyz] = a, b, x, y oder z; gleichwertig: Get-Service -Name [a-b]*, [x-z]*). Unterschied: Namen, die mit einer Ziffer oder einem Sonderzeichen beginnen, fehlen hier.",
+                "en": "Alternative direct solution: list the allowed first letters ([abxyz] = a, b, x, y or z; equivalent: Get-Service -Name [a-b]*, [x-z]*). Difference: names starting with a digit or other character are missing here."
+              }
+            },
+            {
+              "code": "Get-Service | Where-Object -FilterScript { $_.Name -notlike '[c-w]*' }",
+              "explanation": {
+                "de": "Pipeline-Lösung: -notlike kehrt den Mustervergleich um.",
+                "en": "Pipeline solution: -notlike negates the pattern match."
+              }
+            },
+            {
+              "code": "Get-Service | Where-Object -FilterScript { $_.Name -notmatch '^[c-w]' }",
+              "explanation": {
+                "de": "Regex-Variante mit -notmatch und ^ für den Anfang. (Gleichwertig: -match '^[^c-w]' – in Regex bedeutet ^ INNERHALB der eckigen Klammern „nicht“.)",
+                "en": "Regex variant with -notmatch and ^ for the start. (Equivalent: -match '^[^c-w]' – in regex a ^ INSIDE the brackets means 'not'.)"
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "e-like",
+        "e-not",
+        "e-include-exclude",
+        "e-and-or"
+      ]
+    },
+    {
+      "id": "e-match",
+      "title": {
+        "de": "-match und $Matches",
+        "en": "-match and $Matches"
+      },
+      "keywords": [
+        "-match",
+        "match",
+        "Regex",
+        "regulärer Ausdruck",
+        "regular expression",
+        "$Matches",
+        "Gruppe",
+        "group",
+        "^",
+        "$"
+      ],
+      "definition": {
+        "de": "-match prüft, ob ein Text zu einem regulären Ausdruck (Regex) passt. Anders als -like muss der Ausdruck NICHT den ganzen Text abdecken – ein Treffer irgendwo reicht. Mit ^ verankerst du am Anfang, mit $ am Ende. Wichtige Regex-Bausteine: . (ein beliebiges Zeichen), \\d (Ziffer), \\w (Buchstabe/Ziffer), + (einmal oder öfter), * (beliebig oft), [a-z] (Zeichenklasse), | (oder), ( ) (Gruppe). Nach einem erfolgreichen -match mit einem einzelnen Text steht der Treffer in der automatischen Variable $Matches: $Matches[0] ist der ganze Treffer, $Matches[1] die erste Gruppe. -match ist nicht case-sensitiv (-cmatch schon).",
+        "en": "-match tests whether text matches a regular expression (regex). Unlike -like the expression does NOT need to cover the whole text – a hit anywhere is enough. ^ anchors at the start, $ at the end. Key regex parts: . (any character), \\d (digit), \\w (letter/digit), + (one or more), * (any number), [a-z] (character class), | (or), ( ) (group). After a successful -match on a single text the hit is in the automatic variable $Matches: $Matches[0] is the whole hit, $Matches[1] the first group. -match is case-insensitive (-cmatch is not)."
+      },
+      "syntax": "$text -match 'Regex'\n$Matches[0]   # ganzer Treffer / whole match\n$Matches[1]   # erste Gruppe / first group",
+      "example": {
+        "code": "$zeile = 'Benutzer: max.mustermann, Raum: B204'\nif ($zeile -match 'Raum: ([A-Z])(\\d+)') {\n    \"Gebäude: $($Matches[1])\"\n    \"Raumnummer: $($Matches[2])\"\n}",
+        "explanation": {
+          "de": "Der Ausdruck sucht „Raum: “, dann einen Großbuchstaben (Gruppe 1) und eine oder mehr Ziffern (Gruppe 2). Danach enthält $Matches[1] „B“ und $Matches[2] „204“.",
+          "en": "The expression looks for 'Raum: ', then a capital letter (group 1) and one or more digits (group 2). Afterwards $Matches[1] is 'B' and $Matches[2] is '204'."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-Service | Where-Object -FilterScript { $_.Name -match '^w.*svc$' }",
+          "explanation": {
+            "de": "Dienste, die mit w beginnen und mit svc enden (z. B. wuauserv nicht, Wcmsvc ja – je nach Computer).",
+            "en": "Services starting with w and ending with svc (depends on the computer)."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "^ / $",
+          "description": {
+            "de": "Anfang / Ende des Textes.",
+            "en": "Start / end of the text."
+          }
+        },
+        {
+          "name": ".",
+          "description": {
+            "de": "Ein beliebiges Zeichen (für einen echten Punkt: \\.).",
+            "en": "Any character (for a literal dot: \\.)."
+          }
+        },
+        {
+          "name": "\\d / \\w / \\s",
+          "description": {
+            "de": "Ziffer / Wortzeichen / Leerraum.",
+            "en": "Digit / word character / whitespace."
+          }
+        },
+        {
+          "name": "+ / * / ?",
+          "description": {
+            "de": "Einmal oder öfter / beliebig oft / optional.",
+            "en": "One or more / any number / optional."
+          }
+        },
+        {
+          "name": "( )",
+          "description": {
+            "de": "Gruppe; Inhalt landet in $Matches[1], [2] …",
+            "en": "Group; content goes to $Matches[1], [2] …"
+          }
+        },
+        {
+          "name": "$Matches",
+          "description": {
+            "de": "Hashtable mit den Treffern des letzten erfolgreichen -match.",
+            "en": "Hashtable with the hits of the last successful -match."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$name -match 'p*'",
+          "right": "$name -match '^p'",
+          "explanation": {
+            "de": "In Regex bedeutet * „das vorherige Zeichen beliebig oft (auch 0-mal)“. 'p*' passt deshalb auf JEDEN Text. „Beginnt mit p“ heißt in Regex '^p' (PSD6005).",
+            "en": "In regex * means 'the previous character any number of times (even 0)'. 'p*' therefore matches EVERY text. 'Starts with p' in regex is '^p' (PSD6005)."
+          }
+        },
+        {
+          "wrong": "$datei -match '.txt'",
+          "right": "$datei -match '\\.txt$'",
+          "explanation": {
+            "de": "Der Punkt steht in Regex für ein beliebiges Zeichen und ohne $ darf der Treffer irgendwo sein. „bericht_txt_alt.doc“ würde sonst auch passen.",
+            "en": "The dot means any character in regex, and without $ the hit can be anywhere. 'report_txt_old.doc' would match too."
+          }
+        },
+        {
+          "wrong": "$liste = 'a1', 'b2'\n$liste -match '\\d'\n$Matches[0]",
+          "right": "foreach ($eintrag in $liste) {\n    if ($eintrag -match '\\d') {\n        $Matches[0]\n    }\n}",
+          "explanation": {
+            "de": "Steht links ein Array, filtert -match nur die Elemente; $Matches wird dabei NICHT gefüllt. Für Gruppen einzeln prüfen.",
+            "en": "With an array on the left -match only filters elements; $Matches is NOT filled. Test elements one by one for groups."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Zwei Zeilen: „Gebäude: B“ und „Raumnummer: 204“.",
+        "en": "Two lines: 'Gebäude: B' and 'Raumnummer: 204'."
+      },
+      "related": [
+        "e-notmatch",
+        "e-regex-vs-wildcards",
+        "e-like",
+        "c-switch"
+      ]
+    },
+    {
+      "id": "e-notmatch",
+      "title": {
+        "de": "-notmatch",
+        "en": "-notmatch"
+      },
+      "keywords": [
+        "-notmatch",
+        "notmatch",
+        "Regex",
+        "passt nicht",
+        "does not match"
+      ],
+      "definition": {
+        "de": "-notmatch ist das Gegenteil von -match: True, wenn der reguläre Ausdruck im Text NICHT gefunden wird. Gut zum Ausschließen nach Regex-Mustern. $Matches liefert bei -notmatch keine nützlichen Treffer – brauchst du Gruppen, verwende -match.",
+        "en": "-notmatch is the opposite of -match: True if the regular expression is NOT found in the text. Good for excluding by regex patterns. $Matches gives no useful hits with -notmatch – use -match if you need groups."
+      },
+      "syntax": "$text -notmatch 'Regex'\nBefehl | Where-Object { $_.Eigenschaft -notmatch 'Regex' }",
+      "example": {
+        "code": "Get-Process | Where-Object -FilterScript { $_.Name -notmatch '^(svchost|System|Idle)$' }",
+        "explanation": {
+          "de": "Zeigt alle Prozesse außer svchost, System und Idle. ^( … )$ sorgt dafür, dass der ganze Name genau einem der Wörter entsprechen muss.",
+          "en": "Shows all processes except svchost, System and Idle. ^( … )$ makes the whole name match exactly one of the words."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-notmatch",
+          "description": {
+            "de": "True, wenn KEIN Treffer.",
+            "en": "True if NO hit."
+          }
+        },
+        {
+          "name": "-cnotmatch",
+          "description": {
+            "de": "Case-sensitive Variante.",
+            "en": "Case-sensitive variant."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Where-Object { $_.Name -notmatch 'svchost' }",
+          "right": "Where-Object { $_.Name -notmatch '^svchost$' }",
+          "explanation": {
+            "de": "Ohne ^ und $ werden auch Namen ausgeschlossen, die „svchost“ nur enthalten. Meist ist das gewünscht – wenn nicht, verankern.",
+            "en": "Without ^ and $ names that merely contain 'svchost' are excluded too. Usually fine – otherwise anchor."
+          }
+        },
+        {
+          "wrong": "Where-Object { $_.Name -notmatch '*.tmp' }",
+          "right": "Where-Object { $_.Name -notmatch '\\.tmp$' }",
+          "explanation": {
+            "de": "'*.tmp' ist ein Wildcard-Muster und als Regex ungültig (Fehler „Quantifizierer ohne vorangehendes Zeichen“). Für Wildcards -notlike verwenden (PSD6005).",
+            "en": "'*.tmp' is a wildcard pattern and invalid as regex (error 'Quantifier following nothing'). Use -notlike for wildcards (PSD6005)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Prozesstabelle ohne die ausgeschlossenen Namen. Die Prozesse hängen von deinem Computer ab.",
+        "en": "A process table without the excluded names. The processes depend on your computer."
+      },
+      "related": [
+        "e-match",
+        "e-notlike",
+        "e-regex-vs-wildcards"
+      ]
+    },
+    {
+      "id": "e-contains-notcontains",
+      "title": {
+        "de": "-contains und -notcontains (Mitglied einer Liste – kein Teilstring!)",
+        "en": "-contains and -notcontains (list membership – not substring!)"
+      },
+      "keywords": [
+        "-contains",
+        "-notcontains",
+        "contains",
+        "enthält",
+        "Liste",
+        "collection",
+        "Array",
+        "Mitglied",
+        "member",
+        "Teilstring",
+        "substring"
+      ],
+      "definition": {
+        "de": "-contains prüft, ob eine LISTE (Array) ein bestimmtes ELEMENT enthält: $liste -contains $wert. Die Liste steht links, der gesuchte Wert rechts. Verglichen wird wie mit -eq, also das ganze Element. -contains prüft NICHT, ob ein Text einen Teiltext enthält! 'PowerShell' -contains 'Shell' ist False, weil der Text kein Array mit dem Element „Shell“ ist. Für Teiltexte nimmst du -like '*Shell*' oder -match 'Shell'. -notcontains ist die Verneinung.",
+        "en": "-contains checks whether a LIST (array) contains a certain ELEMENT: $list -contains $value. The list is on the left, the value on the right. It compares like -eq, i.e. the whole element. -contains does NOT check whether a text contains a substring! 'PowerShell' -contains 'Shell' is False because the text isn't an array with the element 'Shell'. For substrings use -like '*Shell*' or -match 'Shell'. -notcontains is the negation."
+      },
+      "syntax": "$liste -contains $wert\n$liste -notcontains $wert",
+      "example": {
+        "code": "$erlaubt = 'notepad', 'calc', 'mspaint'\n$erlaubt -contains 'Calc'\n$erlaubt -contains 'cal'\n$erlaubt -notcontains 'cmd'\n'PowerShell' -contains 'Shell'\n'PowerShell' -like '*Shell*'",
+        "explanation": {
+          "de": "True (calc ist in der Liste, Groß-/Kleinschreibung egal). False (cal ist kein ganzes Element). True (cmd ist nicht in der Liste). False (-contains ist kein Teilstring-Test!). True (-like prüft auf Teiltext).",
+          "en": "True (calc is in the list, case ignored). False (cal is not a whole element). True (cmd is not in the list). False (-contains is not a substring test!). True (-like checks for substring)."
+        }
+      },
+      "parameters": [
+        {
+          "name": "links / left",
+          "description": {
+            "de": "Die Liste (Array).",
+            "en": "The list (array)."
+          }
+        },
+        {
+          "name": "rechts / right",
+          "description": {
+            "de": "Ein einzelner gesuchter Wert.",
+            "en": "A single value to look for."
+          }
+        },
+        {
+          "name": "-ccontains",
+          "description": {
+            "de": "Case-sensitive Variante.",
+            "en": "Case-sensitive variant."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "if ($dienstName -contains 'pool') { 'Pool-Dienst' }",
+          "right": "if ($dienstName -like '*pool*') { 'Pool-Dienst' }",
+          "explanation": {
+            "de": "-contains auf einen einzelnen Text prüft nur, ob der Text GENAU „pool“ ist. Für „enthält“ -like mit Sternen verwenden (PSD6004).",
+            "en": "-contains on a single text only checks whether the text is EXACTLY 'pool'. For 'contains' use -like with stars (PSD6004)."
+          }
+        },
+        {
+          "wrong": "'cmd' -contains $erlaubt",
+          "right": "$erlaubt -contains 'cmd'",
+          "explanation": {
+            "de": "Reihenfolge vertauscht: Die Liste muss links stehen. (Andersherum gibt es -in.)",
+            "en": "Order swapped: the list must be on the left. (The other way round is -in.)"
+          }
+        },
+        {
+          "wrong": "$namen = Get-Process | Select-Object -Property Name\n$namen -contains 'explorer'",
+          "right": "$namen = Get-Process | Select-Object -ExpandProperty Name\n$namen -contains 'explorer'",
+          "explanation": {
+            "de": "Select-Object -Property liefert Objekte @{Name=…}, keine Strings – -contains findet nichts. Mit -ExpandProperty klappt es (PSD5008).",
+            "en": "Select-Object -Property yields @{Name=…} objects, not strings – -contains finds nothing. With -ExpandProperty it works (PSD5008)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Fünf Zeilen: True, False, True, False, True.",
+        "en": "Five lines: True, False, True, False, True."
+      },
+      "schoolNote": {
+        "de": "Merksatz: contains = „Liste enthält Element“, like = „Text enthält Teiltext“.",
+        "en": "Remember: contains = 'list contains element', like = 'text contains substring'."
+      },
+      "related": [
+        "e-in-notin",
+        "e-like",
+        "b-arrays",
+        "b-string-methods",
+        "d-select-expandproperty"
+      ]
+    },
+    {
+      "id": "e-in-notin",
+      "title": {
+        "de": "-in und -notin",
+        "en": "-in and -notin"
+      },
+      "keywords": [
+        "-in",
+        "-notin",
+        "in",
+        "notin",
+        "Liste",
+        "list",
+        "Mitglied",
+        "membership"
+      ],
+      "definition": {
+        "de": "-in ist -contains mit vertauschten Seiten: $wert -in $liste. Der gesuchte Wert steht links, die Liste rechts. Das liest sich oft natürlicher („ist der Wert in der Liste?“) und passt gut in die vereinfachte Where-Object-Syntax. -notin ist die Verneinung. Es wird das ganze Element verglichen, nicht ein Teiltext, und Groß-/Kleinschreibung wird ignoriert.",
+        "en": "-in is -contains with the sides swapped: $value -in $list. The value is on the left, the list on the right. This often reads more naturally ('is the value in the list?') and fits the simplified Where-Object syntax. -notin is the negation. Whole elements are compared, not substrings, and case is ignored."
+      },
+      "syntax": "$wert -in $liste\n$wert -notin $liste",
+      "example": {
+        "code": "$wochenende = 'Saturday', 'Sunday'\n$heute = (Get-Date).DayOfWeek.ToString()\nif ($heute -in $wochenende) { 'Frei!' } else { 'Schule.' }",
+        "explanation": {
+          "de": "Prüft, ob der heutige (englische) Wochentag in der Wochenend-Liste steht. Die Ausgabe hängt vom heutigen Tag ab.",
+          "en": "Checks whether today's (English) weekday is in the weekend list. Output depends on today's date."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-Service | Where-Object -Property Name -In -Value 'Spooler', 'BITS', 'wuauserv'",
+          "explanation": {
+            "de": "Vereinfachte Where-Object-Syntax: nur die drei genannten Dienste.",
+            "en": "Simplified Where-Object syntax: only the three named services."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "links / left",
+          "description": {
+            "de": "Der einzelne Wert.",
+            "en": "The single value."
+          }
+        },
+        {
+          "name": "rechts / right",
+          "description": {
+            "de": "Die Liste.",
+            "en": "The list."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$liste -in 'a'",
+          "right": "'a' -in $liste",
+          "explanation": {
+            "de": "Bei -in steht der einzelne Wert LINKS. Andersherum ist -contains richtig.",
+            "en": "With -in the single value is on the LEFT. The other way round use -contains."
+          }
+        },
+        {
+          "wrong": "'Power' -in 'PowerShell'",
+          "right": "'PowerShell' -like '*Power*'",
+          "explanation": {
+            "de": "-in prüft keine Teiltexte. 'Power' ist nicht dasselbe Element wie 'PowerShell' → False.",
+            "en": "-in doesn't check substrings. 'Power' is not the same element as 'PowerShell' → False."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "„Frei!“ am Samstag/Sonntag, sonst „Schule.“.",
+        "en": "'Frei!' on Saturday/Sunday, otherwise 'Schule.'."
+      },
+      "related": [
+        "e-contains-notcontains",
+        "e-eq-ne",
+        "d-where-object"
+      ]
+    },
+    {
+      "id": "e-eq-ne",
+      "title": {
+        "de": "-eq und -ne",
+        "en": "-eq and -ne"
+      },
+      "keywords": [
+        "-eq",
+        "-ne",
+        "gleich",
+        "equal",
+        "ungleich",
+        "not equal",
+        "==",
+        "!="
+      ],
+      "definition": {
+        "de": "-eq prüft auf Gleichheit, -ne auf Ungleichheit. Bei Texten wird Groß-/Kleinschreibung ignoriert ('Max' -eq 'max' ist True). Wichtig: Der Typ des LINKEN Werts entscheidet. Steht links eine Zahl, wird rechts in eine Zahl umgewandelt; steht links ein Text, wird als Text verglichen. Steht links ein Array, gibt -eq alle gleichen Elemente zurück (statt True/False).",
+        "en": "-eq tests equality, -ne inequality. For text, case is ignored ('Max' -eq 'max' is True). Important: the type of the LEFT value decides. A number on the left converts the right side to a number; text on the left compares as text. With an array on the left, -eq returns all equal elements (instead of True/False)."
+      },
+      "syntax": "$a -eq $b\n$a -ne $b",
+      "example": {
+        "code": "$status = (Get-Service -Name Spooler).Status\n$status -eq 'Running'\n'Max' -eq 'max'\n5 -ne 5.0\n1, 2, 3, 2 -eq 2",
+        "explanation": {
+          "de": "1. True oder False, je nachdem ob der Druckdienst läuft. 2. True. 3. False (5 und 5.0 sind gleich). 4. Gibt 2 und 2 zurück – Filter statt Vergleich.",
+          "en": "1. True or False depending on whether the print spooler runs. 2. True. 3. False (5 and 5.0 are equal). 4. Returns 2 and 2 – a filter instead of a comparison."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-eq",
+          "description": {
+            "de": "gleich (equal)",
+            "en": "equal"
+          }
+        },
+        {
+          "name": "-ne",
+          "description": {
+            "de": "ungleich (not equal)",
+            "en": "not equal"
+          }
+        },
+        {
+          "name": "-ceq / -cne",
+          "description": {
+            "de": "case-sensitive Varianten",
+            "en": "case-sensitive variants"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "if ($antwort != 'ja') { 'nein' }",
+          "right": "if ($antwort -ne 'ja') { 'nein' }",
+          "explanation": {
+            "de": "!= gibt es in PowerShell nicht (PSD1008).",
+            "en": "!= doesn't exist in PowerShell (PSD1008)."
+          }
+        },
+        {
+          "wrong": "if ($dienst.Status -eq Running) { 'läuft' }",
+          "right": "if ($dienst.Status -eq 'Running') { 'läuft' }",
+          "explanation": {
+            "de": "Im Ausdruck braucht ein Textwert Anführungszeichen – ohne sie wird Running als Befehl gesucht. (Nur in der vereinfachten Where-Object-Syntax als Parameterwert geht es ohne.)",
+            "en": "In an expression a text value needs quotes – otherwise Running is treated as a command. (Only as a parameter value in simplified Where-Object syntax it works without.)"
+          }
+        },
+        {
+          "wrong": "if ($werte -eq $null) { 'leer' }",
+          "right": "if ($null -eq $werte) { 'leer' }",
+          "explanation": {
+            "de": "Ist $werte ein Array, filtert -eq statt zu vergleichen. $null gehört nach links (PSD6007).",
+            "en": "If $werte is an array, -eq filters instead of comparing. Put $null on the left (PSD6007)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Mehrere Zeilen: True/False (abhängig vom Druckdienst auf deinem Computer), True, False, 2 und 2.",
+        "en": "Several lines: True/False (depending on the print spooler on your computer), True, False, 2 and 2."
+      },
+      "related": [
+        "e-gt-ge-lt-le",
+        "e-case-sensitivity",
+        "b-comparison-operators",
+        "b-null"
+      ]
+    },
+    {
+      "id": "e-gt-ge-lt-le",
+      "title": {
+        "de": "-gt, -ge, -lt, -le",
+        "en": "-gt, -ge, -lt, -le"
+      },
+      "keywords": [
+        "-gt",
+        "-ge",
+        "-lt",
+        "-le",
+        "größer",
+        "kleiner",
+        "greater",
+        "less",
+        ">",
+        "<",
+        ">=",
+        "<="
+      ],
+      "definition": {
+        "de": "-gt (greater than, größer), -ge (greater or equal, größer gleich), -lt (less than, kleiner), -le (less or equal, kleiner gleich) vergleichen Größen. Sie funktionieren mit Zahlen, Datumswerten und Texten (alphabetisch). Achtung: Werden zwei Texte verglichen, ist auch „10“ < „9“, weil Zeichen für Zeichen verglichen wird. Zahlen aus Read-Host oder Dateien deshalb erst in [int] umwandeln. > und < sind in PowerShell KEINE Vergleiche, sondern Umleitungen.",
+        "en": "-gt (greater than), -ge (greater or equal), -lt (less than), -le (less or equal) compare magnitudes. They work with numbers, dates and text (alphabetically). Careful: comparing two strings, '10' < '9' because comparison goes character by character. Convert numbers from Read-Host or files to [int] first. > and < are NOT comparisons in PowerShell but redirections."
+      },
+      "syntax": "$a -gt $b    # größer / greater\n$a -ge $b    # größer gleich / greater or equal\n$a -lt $b    # kleiner / less\n$a -le $b    # kleiner gleich / less or equal",
+      "example": {
+        "code": "Get-ChildItem -Path $HOME -File | Where-Object -FilterScript { $_.Length -gt 5MB -and $_.LastWriteTime -lt (Get-Date).AddDays(-30) }",
+        "explanation": {
+          "de": "Dateien größer als 5 MB, die zuletzt vor mehr als 30 Tagen geändert wurden. -gt vergleicht Zahlen (Bytes), -lt vergleicht Datumswerte.",
+          "en": "Files larger than 5 MB last modified more than 30 days ago. -gt compares numbers (bytes), -lt compares dates."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-gt / -ge",
+          "description": {
+            "de": "größer / größer oder gleich",
+            "en": "greater / greater or equal"
+          }
+        },
+        {
+          "name": "-lt / -le",
+          "description": {
+            "de": "kleiner / kleiner oder gleich",
+            "en": "less / less or equal"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "if ($alter > 17) { 'volljährig' }",
+          "right": "if ($alter -gt 17) { 'volljährig' }",
+          "explanation": {
+            "de": "> leitet die Ausgabe in eine Datei namens „17“ um. Es entsteht eine Datei und der Vergleich findet nicht statt (PSD6003).",
+            "en": "> redirects output into a file named '17'. A file is created and no comparison happens (PSD6003)."
+          }
+        },
+        {
+          "wrong": "$eingabe = Read-Host -Prompt 'Alter'\nif ($eingabe -ge 18) { 'ok' }",
+          "right": "$eingabe = [int](Read-Host -Prompt 'Alter')\nif ($eingabe -ge 18) { 'ok' }",
+          "explanation": {
+            "de": "Ohne Umwandlung ist $eingabe ein String und es wird alphabetisch verglichen: '9' -ge 18 ist True (PSD6001).",
+            "en": "Without conversion $eingabe is a string and compared alphabetically: '9' -ge 18 is True (PSD6001)."
+          }
+        },
+        {
+          "wrong": "Where-Object { $_.Length -gt 5 }",
+          "right": "Where-Object { $_.Length -gt 5MB }",
+          "explanation": {
+            "de": "Length ist in Bytes. Ohne Einheit bedeutet 5 nur 5 Bytes (PSD6008).",
+            "en": "Length is in bytes. Without a unit 5 means only 5 bytes (PSD6008)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Dateiliste (möglicherweise leer). Das Ergebnis hängt von deinen Dateien und dem heutigen Datum ab.",
+        "en": "A file list (possibly empty). Result depends on your files and today's date."
+      },
+      "related": [
+        "e-eq-ne",
+        "b-size-units",
+        "f-large-files",
+        "l-get-date"
+      ]
+    },
+    {
+      "id": "e-case-sensitivity",
+      "title": {
+        "de": "Groß-/Kleinschreibung bei Vergleichen (-ceq, -clike, -cmatch …)",
+        "en": "Case sensitivity in comparisons (-ceq, -clike, -cmatch …)"
+      },
+      "keywords": [
+        "case-sensitive",
+        "case-insensitive",
+        "Groß-/Kleinschreibung",
+        "-ceq",
+        "-clike",
+        "-cmatch",
+        "-ccontains",
+        "-ieq",
+        "-ilike"
+      ],
+      "definition": {
+        "de": "Alle PowerShell-Vergleichsoperatoren ignorieren standardmäßig die Groß-/Kleinschreibung: 'ABC' -eq 'abc' ist True. Willst du sie beachten, setzt du ein c davor: -ceq, -cne, -clike, -cnotlike, -cmatch, -cnotmatch, -ccontains, -cin, -cgt usw. Mit einem i davor (-ieq, -ilike …) machst du die Unempfindlichkeit ausdrücklich sichtbar. Achtung: .NET-String-Methoden wie .Contains(), .Replace(), .StartsWith() sind dagegen standardmäßig case-sensitiv!",
+        "en": "All PowerShell comparison operators ignore case by default: 'ABC' -eq 'abc' is True. To respect case put a c in front: -ceq, -cne, -clike, -cnotlike, -cmatch, -cnotmatch, -ccontains, -cin, -cgt etc. An i prefix (-ieq, -ilike …) makes insensitivity explicit. Careful: .NET string methods like .Contains(), .Replace(), .StartsWith() are case-sensitive by default!"
+      },
+      "syntax": "-eq   / -ceq   / -ieq\n-like / -clike / -ilike\n-match / -cmatch / -imatch\n-contains / -ccontains / -icontains",
+      "example": {
+        "code": "'PowerShell' -eq 'powershell'\n'PowerShell' -ceq 'powershell'\n'PowerShell' -clike 'Power*'\n'PowerShell'.Contains('shell')",
+        "explanation": {
+          "de": "True (Standard ignoriert Schreibweise), False (-ceq beachtet sie), True (P und S stimmen), False (.Contains() ist case-sensitiv).",
+          "en": "True (default ignores case), False (-ceq respects it), True (P and S match), False (.Contains() is case-sensitive)."
+        }
+      },
+      "parameters": [
+        {
+          "name": "c-Präfix",
+          "description": {
+            "de": "case-sensitive: -ceq, -clike, -cmatch …",
+            "en": "case-sensitive: -ceq, -clike, -cmatch …"
+          }
+        },
+        {
+          "name": "i-Präfix",
+          "description": {
+            "de": "ausdrücklich case-insensitive: -ieq, -ilike …",
+            "en": "explicitly case-insensitive: -ieq, -ilike …"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$text.Contains('power')",
+          "right": "$text -like '*power*'",
+          "explanation": {
+            "de": "Die Methode .Contains() unterscheidet Groß-/Kleinschreibung, -like nicht. Bei Benutzereingaben meist -like oder -match verwenden.",
+            "en": "The .Contains() method is case-sensitive, -like isn't. For user input mostly use -like or -match."
+          }
+        },
+        {
+          "wrong": "$text.Replace('welt', 'Erde')",
+          "right": "$text -replace 'welt', 'Erde'",
+          "explanation": {
+            "de": "'Hallo Welt'.Replace('welt', …) ersetzt nichts (W ≠ w). Der -replace-Operator ist case-insensitiv (aber Regex!).",
+            "en": "'Hallo Welt'.Replace('welt', …) replaces nothing (W ≠ w). The -replace operator is case-insensitive (but regex!)."
+          }
+        },
+        {
+          "wrong": "if ($passwort -eq 'Geheim') { 'ok' }",
+          "right": "if ($passwort -ceq 'Geheim') { 'ok' }",
+          "explanation": {
+            "de": "Wenn die Schreibweise zählt (z. B. Codes), musst du -ceq verwenden – sonst wäre auch „GEHEIM“ korrekt.",
+            "en": "When case matters (e.g. codes) use -ceq – otherwise 'GEHEIM' would also be accepted."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Vier Zeilen: True, False, True, False.",
+        "en": "Four lines: True, False, True, False."
+      },
+      "related": [
+        "e-eq-ne",
+        "e-like",
+        "e-match",
+        "b-string-methods"
+      ]
+    },
+    {
+      "id": "e-and-or",
+      "title": {
+        "de": "-and und -or beim Filtern",
+        "en": "-and and -or in filters"
+      },
+      "keywords": [
+        "-and",
+        "-or",
+        "und",
+        "oder",
+        "mehrere Bedingungen",
+        "multiple conditions",
+        "Where-Object",
+        "Klammern",
+        "parentheses"
+      ],
+      "definition": {
+        "de": "Mit -and und -or kombinierst du mehrere Filterbedingungen in Where-Object. -and: beide Bedingungen müssen stimmen (schränkt ein, weniger Treffer). -or: mindestens eine muss stimmen (erweitert, mehr Treffer). Jede Teilbedingung braucht einen vollständigen Vergleich mit $_.Eigenschaft – „$_.Name -like 'a*' -or 'b*'“ funktioniert nicht. -and und -or haben in PowerShell gleichen Rang; bei Mischungen Klammern setzen.",
+        "en": "-and and -or combine several filter conditions in Where-Object. -and: both must be true (narrows, fewer hits). -or: at least one must be true (widens, more hits). Each part needs a complete comparison with $_.Property – \"$_.Name -like 'a*' -or 'b*'\" doesn't work. -and and -or have equal precedence in PowerShell; use parentheses when mixing."
+      },
+      "syntax": "Where-Object { ($_.A -eq 1) -and ($_.B -like 'x*') }\nWhere-Object { ($_.Name -like 'p*') -or ($_.Name -like 's*') }",
+      "example": {
+        "code": "Get-Service | Where-Object -FilterScript { ($_.Status -eq 'Running') -and (($_.Name -like 'w*') -or ($_.Name -like 'b*')) }",
+        "explanation": {
+          "de": "Laufende Dienste, deren Name mit w ODER b beginnt. Die inneren Klammern sorgen dafür, dass das -or zuerst ausgewertet wird.",
+          "en": "Running services whose name starts with w OR b. The inner parentheses make the -or evaluate first."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-and",
+          "description": {
+            "de": "Beide Bedingungen müssen wahr sein.",
+            "en": "Both conditions must be true."
+          }
+        },
+        {
+          "name": "-or",
+          "description": {
+            "de": "Mindestens eine Bedingung muss wahr sein.",
+            "en": "At least one condition must be true."
+          }
+        },
+        {
+          "name": "( )",
+          "description": {
+            "de": "Gruppieren; bestimmt die Reihenfolge.",
+            "en": "Grouping; sets the order."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Where-Object { $_.Name -like 'p*' -or 's*' }",
+          "right": "Where-Object { $_.Name -like 'p*' -or $_.Name -like 's*' }",
+          "explanation": {
+            "de": "'s*' allein ist ein nicht leerer Text und damit immer wahr – es kommen ALLE Dienste durch. Jede Seite braucht einen eigenen Vergleich.",
+            "en": "'s*' alone is a non-empty string and therefore always true – ALL services pass. Each side needs its own comparison."
+          }
+        },
+        {
+          "wrong": "Where-Object { $_.Name -like 'p*' -and $_.Name -like 's*' }",
+          "right": "Where-Object { $_.Name -like 'p*' -or $_.Name -like 's*' }",
+          "explanation": {
+            "de": "Ein Name kann nicht gleichzeitig mit p UND mit s beginnen – das Ergebnis ist immer leer. Für „p oder s“ -or verwenden.",
+            "en": "A name can't start with p AND s at the same time – the result is always empty. Use -or for 'p or s'."
+          }
+        },
+        {
+          "wrong": "Where-Object { $_.Status -eq 'Running' -and $_.Name -like 'w*' -or $_.Name -like 'b*' }",
+          "right": "Where-Object { $_.Status -eq 'Running' -and ($_.Name -like 'w*' -or $_.Name -like 'b*') }",
+          "explanation": {
+            "de": "Ohne Klammern wird von links ausgewertet: (Running UND w*) ODER b* – dann kommen auch gestoppte b-Dienste durch.",
+            "en": "Without parentheses it's evaluated left to right: (Running AND w*) OR b* – stopped b services also pass."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Diensttabelle. Welche Dienste erscheinen, hängt von deinem Computer ab.",
+        "en": "A service table. Which services appear depends on your computer."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Zeige alle Dienste, deren Name mit p ODER mit s beginnt.",
+            "en": "Show all services whose name starts with p OR with s."
+          },
+          "solutions": [
+            {
+              "code": "Get-Service -Name p*, s*",
+              "explanation": {
+                "de": "Direkte Filterung: -Name akzeptiert mehrere Wildcard-Muster, getrennt durch Komma. Ein Dienst erscheint, wenn er zu irgendeinem Muster passt. Schnell, weil Get-Service selbst filtert.",
+                "en": "Direct filtering: -Name accepts several wildcard patterns separated by commas. A service appears if it matches any pattern. Fast because Get-Service filters itself."
+              }
+            },
+            {
+              "code": "Get-Service | Where-Object -FilterScript { $_.Name -like 'p*' -or $_.Name -like 's*' }",
+              "explanation": {
+                "de": "Pipeline-Lösung: Alle Dienste holen, dann mit -like und -or prüfen. Jede Teilbedingung braucht ihr eigenes $_.Name -like.",
+                "en": "Pipeline solution: get all services, then check with -like and -or. Each part needs its own $_.Name -like."
+              }
+            },
+            {
+              "code": "Get-Service | Where-Object -FilterScript { $_.Name -match '^[ps]' }",
+              "explanation": {
+                "de": "Regex-Variante: ^ = Anfang des Namens, [ps] = ein Zeichen p oder s. -match ist nicht case-sensitiv, findet also auch P und S.",
+                "en": "Regex variant: ^ = start of the name, [ps] = one character p or s. -match is case-insensitive, so P and S are found too."
+              }
+            }
+          ]
+        },
+        {
+          "task": {
+            "de": "Zeige alle Dienste, deren Name mit b beginnt, „oo“ enthält ODER mit k endet.",
+            "en": "Show all services whose name starts with b, contains 'oo' OR ends with k."
+          },
+          "solutions": [
+            {
+              "code": "Get-Service -Name b*, *oo*, *k",
+              "explanation": {
+                "de": "Direkte Filterung mit drei Mustern: b* (beginnt mit b), *oo* (enthält oo irgendwo), *k (endet mit k). Mehrere Muster sind automatisch mit ODER verknüpft.",
+                "en": "Direct filtering with three patterns: b* (starts with b), *oo* (contains oo anywhere), *k (ends with k). Several patterns are automatically combined with OR."
+              }
+            },
+            {
+              "code": "Get-Service | Where-Object -FilterScript { $_.Name -like 'b*' -or $_.Name -like '*oo*' -or $_.Name -like '*k' }",
+              "explanation": {
+                "de": "Pipeline-Lösung mit drei -like-Vergleichen, verbunden mit -or. Achte auf die Sterne: *oo* braucht vorne UND hinten einen Stern, *k nur vorne.",
+                "en": "Pipeline solution with three -like comparisons joined with -or. Watch the stars: *oo* needs one at the front AND back, *k only at the front."
+              }
+            },
+            {
+              "code": "Get-Service | Where-Object -FilterScript { $_.Name -match '^b|oo|k$' }",
+              "explanation": {
+                "de": "Regex-Variante: ^b = beginnt mit b, oo = enthält oo, k$ = endet mit k; | bedeutet ODER.",
+                "en": "Regex variant: ^b = starts with b, oo = contains oo, k$ = ends with k; | means OR."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "b-logical-operators",
+        "e-not",
+        "d-where-object",
+        "e-multiple-patterns"
+      ]
+    },
+    {
+      "id": "e-not",
+      "title": {
+        "de": "-not und !",
+        "en": "-not and !"
+      },
+      "keywords": [
+        "-not",
+        "!",
+        "nicht",
+        "not",
+        "Verneinung",
+        "negation",
+        "umkehren"
+      ],
+      "definition": {
+        "de": "-not (oder kurz !) kehrt einen Wahrheitswert um: aus $true wird $false und umgekehrt. Typisch: if (-not (Test-Path -Path $pfad)) { … } – „wenn der Pfad NICHT existiert“. Steht hinter -not ein Befehl oder ein Vergleich, muss er in Klammern stehen. Für viele Vergleiche gibt es eigene Negativ-Operatoren (-ne, -notlike, -notmatch, -notcontains, -notin), die oft besser lesbar sind.",
+        "en": "-not (or short !) negates a Boolean: $true becomes $false and vice versa. Typical: if (-not (Test-Path -Path $path)) { … } – 'if the path does NOT exist'. A command or comparison after -not must be in parentheses. Many comparisons have their own negative operators (-ne, -notlike, -notmatch, -notcontains, -notin), often easier to read."
+      },
+      "syntax": "-not (Ausdruck)\n!(Ausdruck)",
+      "example": {
+        "code": "$ordner = Join-Path -Path $env:TEMP -ChildPath 'Uebung'\nif (-not (Test-Path -Path $ordner)) {\n    New-Item -Path $ordner -ItemType Directory | Out-Null\n    'Ordner angelegt.'\n} else {\n    'Ordner war schon da.'\n}",
+        "explanation": {
+          "de": "Legt den Ordner nur an, wenn er noch NICHT existiert. Beim ersten Lauf: „Ordner angelegt.“, danach „Ordner war schon da.“",
+          "en": "Creates the folder only if it does NOT exist yet. First run: 'Ordner angelegt.', afterwards 'Ordner war schon da.'"
+        }
+      },
+      "parameters": [
+        {
+          "name": "-not",
+          "description": {
+            "de": "Logisches NICHT.",
+            "en": "Logical NOT."
+          }
+        },
+        {
+          "name": "!",
+          "description": {
+            "de": "Kurzform von -not.",
+            "en": "Short form of -not."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "if (-not Test-Path -Path $ordner) { 'fehlt' }",
+          "right": "if (-not (Test-Path -Path $ordner)) { 'fehlt' }",
+          "explanation": {
+            "de": "Ohne Klammern versteht PowerShell -not Test-Path nicht und meldet einen Syntaxfehler (PSD1009).",
+            "en": "Without parentheses PowerShell can't parse -not Test-Path and reports a syntax error (PSD1009)."
+          }
+        },
+        {
+          "wrong": "if (Test-Path -Path $ordner -eq $false) { 'fehlt' }",
+          "right": "if (-not (Test-Path -Path $ordner)) { 'fehlt' }",
+          "explanation": {
+            "de": "-eq $false wird hier als Argument an Test-Path übergeben und nicht als Vergleich ausgeführt – Fehler oder falsches Ergebnis (PSD2006).",
+            "en": "-eq $false is passed as an argument to Test-Path, not evaluated as a comparison – error or wrong result (PSD2006)."
+          }
+        },
+        {
+          "wrong": "Where-Object { -not $_.Name -like 'a*' }",
+          "right": "Where-Object { $_.Name -notlike 'a*' }",
+          "explanation": {
+            "de": "-not wirkt zuerst nur auf $_.Name. Klammern setzen oder den passenden Negativ-Operator nehmen.",
+            "en": "-not applies to $_.Name first. Use parentheses or the matching negative operator."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "„Ordner angelegt.“ beim ersten Mal, danach „Ordner war schon da.“.",
+        "en": "'Ordner angelegt.' the first time, afterwards 'Ordner war schon da.'."
+      },
+      "related": [
+        "b-logical-operators",
+        "e-notlike",
+        "f-test-path",
+        "e-and-or"
+      ]
+    },
+    {
+      "id": "e-include-exclude",
+      "title": {
+        "de": "-Include und -Exclude",
+        "en": "-Include and -Exclude"
+      },
+      "keywords": [
+        "-Include",
+        "-Exclude",
+        "einschließen",
+        "ausschließen",
+        "include",
+        "exclude",
+        "Get-ChildItem",
+        "-Recurse",
+        "Wildcard"
+      ],
+      "definition": {
+        "de": "Viele Cmdlets (Get-ChildItem, Get-Service, Copy-Item, Remove-Item …) haben -Include und -Exclude. -Include behält nur Elemente, deren Name zu einem der Muster passt; -Exclude entfernt passende Elemente. Beide nehmen mehrere Wildcard-Muster. Wichtige Falle bei Get-ChildItem: -Include wirkt nur, wenn du auch -Recurse angibst ODER der Pfad selbst einen Platzhalter enthält (z. B. C:\\Temp\\*). Ohne das bekommst du eine leere Ausgabe – ohne Fehlermeldung! -Exclude prüft nur den Namen eines Elements, nicht den Pfad: Schließt du einen Ordnernamen aus, werden Dateien darin bei -Recurse trotzdem gefunden.",
+        "en": "Many cmdlets (Get-ChildItem, Get-Service, Copy-Item, Remove-Item …) have -Include and -Exclude. -Include keeps only items whose name matches one of the patterns; -Exclude removes matching items. Both take several wildcard patterns. Important trap with Get-ChildItem: -Include only works if you also use -Recurse OR the path itself contains a wildcard (e.g. C:\\Temp\\*). Otherwise you get empty output – with no error! -Exclude only checks an item's name, not its path: excluding a folder name still finds files inside it with -Recurse."
+      },
+      "syntax": "Get-ChildItem -Path <Ordner>\\* -Include <Muster1>, <Muster2>\nGet-ChildItem -Path <Ordner> -Include <Muster> -Recurse\nGet-ChildItem -Path <Ordner> -Exclude <Muster>\nGet-Service -Include <Muster> / -Exclude <Muster>",
+      "example": {
+        "code": "Get-ChildItem -Path \"$HOME\\Documents\\*\" -Include *.docx, *.pdf\nGet-ChildItem -Path \"$HOME\\Documents\" -Exclude *.tmp, ~*",
+        "explanation": {
+          "de": "1. Nur Word- und PDF-Dateien direkt im Dokumente-Ordner – \\* am Pfadende macht -Include wirksam. 2. Alles außer .tmp-Dateien und Dateien, die mit ~ beginnen (Office-Sperrdateien).",
+          "en": "1. Only Word and PDF files directly in Documents – the \\* at the end of the path makes -Include work. 2. Everything except .tmp files and files starting with ~ (Office lock files)."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Include",
+          "description": {
+            "de": "Nur passende Namen behalten (mehrere Muster möglich).",
+            "en": "Keep only matching names (several patterns allowed)."
+          }
+        },
+        {
+          "name": "-Exclude",
+          "description": {
+            "de": "Passende Namen entfernen.",
+            "en": "Remove matching names."
+          }
+        },
+        {
+          "name": "\\* im Pfad",
+          "description": {
+            "de": "Damit wirkt -Include ohne -Recurse.",
+            "en": "Makes -Include work without -Recurse."
+          }
+        },
+        {
+          "name": "-Recurse",
+          "description": {
+            "de": "Unterordner durchsuchen; -Include wirkt dann ebenfalls.",
+            "en": "Search subfolders; -Include then works too."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ChildItem -Path C:\\Temp -Include *.txt",
+          "right": "Get-ChildItem -Path C:\\Temp\\* -Include *.txt",
+          "explanation": {
+            "de": "Ohne \\* im Pfad (und ohne -Recurse) liefert -Include in Get-ChildItem gar nichts – ohne Fehlermeldung. Alternativ: -Filter *.txt.",
+            "en": "Without \\* in the path (and without -Recurse) -Include returns nothing in Get-ChildItem – no error. Alternatively: -Filter *.txt."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem -Path C:\\Projekt -Recurse -Exclude bin",
+          "right": "Get-ChildItem -Path C:\\Projekt -Recurse | Where-Object -FilterScript { $_.FullName -notlike '*\\bin\\*' }",
+          "explanation": {
+            "de": "-Exclude bin entfernt nur den Ordner „bin“ selbst, nicht die Dateien darin. Um ganze Unterordner auszuschließen, nach FullName filtern.",
+            "en": "-Exclude bin only removes the folder 'bin' itself, not the files inside. To exclude whole subfolders filter by FullName."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem -Path C:\\Temp -Filter *.txt, *.log",
+          "right": "Get-ChildItem -Path C:\\Temp\\* -Include *.txt, *.log",
+          "explanation": {
+            "de": "-Filter kann nur EIN Muster. Für mehrere Muster -Include verwenden.",
+            "en": "-Filter accepts only ONE pattern. Use -Include for several patterns."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Zwei Dateilisten. Was angezeigt wird, hängt von deinem Dokumente-Ordner ab.",
+        "en": "Two file lists. What's shown depends on your Documents folder."
+      },
+      "related": [
+        "f-filter-extensions",
+        "f-get-childitem",
+        "e-multiple-patterns",
+        "e-wildcards"
+      ]
+    },
+    {
+      "id": "e-multiple-patterns",
+      "title": {
+        "de": "Mehrere Wildcard-Muster (Get-Service -Name p*, s*)",
+        "en": "Multiple wildcard patterns (Get-Service -Name p*, s*)"
+      },
+      "keywords": [
+        "mehrere Muster",
+        "multiple patterns",
+        "p*, s*",
+        "Komma",
+        "comma",
+        "-Name",
+        "ODER",
+        "OR"
+      ],
+      "definition": {
+        "de": "Viele Parameter wie -Name, -Path, -Include oder -Exclude akzeptieren ein Array von Mustern. Du trennst sie mit Komma: Get-Service -Name p*, s*. Ein Objekt wird ausgegeben, wenn es zu IRGENDEINEM der Muster passt – die Muster sind also mit ODER verknüpft. Das ist die kürzeste und schnellste Lösung für „beginnt mit p oder s“. Mit Where-Object erreichst du dasselbe über mehrere -like-Vergleiche mit -or.",
+        "en": "Many parameters like -Name, -Path, -Include or -Exclude accept an array of patterns. Separate them with commas: Get-Service -Name p*, s*. An object is returned if it matches ANY of the patterns – the patterns are combined with OR. This is the shortest and fastest solution for 'starts with p or s'. With Where-Object you achieve the same with several -like comparisons joined with -or."
+      },
+      "syntax": "Befehl -Name Muster1, Muster2, Muster3",
+      "example": {
+        "code": "Get-Service -Name p*, s*\nGet-Process -Name *host*, explorer\nGet-ChildItem -Path $env:windir -Include *.log, *.txt -Recurse -Depth 1 -ErrorAction SilentlyContinue",
+        "explanation": {
+          "de": "1. Dienste, die mit p oder s beginnen. 2. Prozesse, deren Name host enthält, oder explorer heißen. 3. .log- und .txt-Dateien im Windows-Ordner und eine Ebene darunter.",
+          "en": "1. Services starting with p or s. 2. Processes whose name contains host or that are named explorer. 3. .log and .txt files in the Windows folder and one level below."
+        }
+      },
+      "parameters": [
+        {
+          "name": ",",
+          "description": {
+            "de": "Trennt mehrere Muster (Array).",
+            "en": "Separates several patterns (array)."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Service -Name p* s*",
+          "right": "Get-Service -Name p*, s*",
+          "explanation": {
+            "de": "Ohne Komma ist s* ein zusätzliches Argument, das keinem Parameter zugeordnet werden kann – Fehler „Es wurde kein Positionsparameter gefunden …“.",
+            "en": "Without the comma s* is an extra argument with no parameter – error 'A positional parameter cannot be found …'."
+          }
+        },
+        {
+          "wrong": "Get-Service -Name 'p*, s*'",
+          "right": "Get-Service -Name 'p*', 's*'",
+          "explanation": {
+            "de": "In EINEN String gepackt, ist es ein einziges Muster „p*, s*“ (mit Komma und Leerzeichen im Text). Jedes Muster einzeln in Anführungszeichen setzen.",
+            "en": "Packed into ONE string it's a single pattern 'p*, s*' (comma and space as text). Quote each pattern separately."
+          }
+        },
+        {
+          "wrong": "Get-Service -Name p*, s* | Where-Object -FilterScript { $_.Name -like 'p*' -and $_.Name -like 's*' }",
+          "right": "Get-Service -Name p*, s*",
+          "explanation": {
+            "de": "Doppelt und falsch verknüpft: Die Muster sind schon ODER-verknüpft; ein zusätzliches -and-Filter macht das Ergebnis leer.",
+            "en": "Redundant and wrongly combined: the patterns are already OR'ed; an extra -and filter empties the result."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Drei Listen (Dienste, Prozesse, Dateien). Der Inhalt hängt von deinem Computer ab. Passt ein Muster auf nichts, gibt Get-Service bei Wildcard-Mustern keinen Fehler aus.",
+        "en": "Three lists (services, processes, files). Contents depend on your computer. If a wildcard pattern matches nothing, Get-Service reports no error."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Zeige alle Dienste, deren Name mit p ODER mit s beginnt.",
+            "en": "Show all services whose name starts with p OR with s."
+          },
+          "solutions": [
+            {
+              "code": "Get-Service -Name p*, s*",
+              "explanation": {
+                "de": "Direkte Filterung: -Name akzeptiert mehrere Wildcard-Muster, getrennt durch Komma. Ein Dienst erscheint, wenn er zu irgendeinem Muster passt. Schnell, weil Get-Service selbst filtert.",
+                "en": "Direct filtering: -Name accepts several wildcard patterns separated by commas. A service appears if it matches any pattern. Fast because Get-Service filters itself."
+              }
+            },
+            {
+              "code": "Get-Service | Where-Object -FilterScript { $_.Name -like 'p*' -or $_.Name -like 's*' }",
+              "explanation": {
+                "de": "Pipeline-Lösung: Alle Dienste holen, dann mit -like und -or prüfen. Jede Teilbedingung braucht ihr eigenes $_.Name -like.",
+                "en": "Pipeline solution: get all services, then check with -like and -or. Each part needs its own $_.Name -like."
+              }
+            },
+            {
+              "code": "Get-Service | Where-Object -FilterScript { $_.Name -match '^[ps]' }",
+              "explanation": {
+                "de": "Regex-Variante: ^ = Anfang des Namens, [ps] = ein Zeichen p oder s. -match ist nicht case-sensitiv, findet also auch P und S.",
+                "en": "Regex variant: ^ = start of the name, [ps] = one character p or s. -match is case-insensitive, so P and S are found too."
+              }
+            }
+          ]
+        },
+        {
+          "task": {
+            "de": "Zeige alle Dienste, deren Name mit b beginnt, „oo“ enthält ODER mit k endet.",
+            "en": "Show all services whose name starts with b, contains 'oo' OR ends with k."
+          },
+          "solutions": [
+            {
+              "code": "Get-Service -Name b*, *oo*, *k",
+              "explanation": {
+                "de": "Direkte Filterung mit drei Mustern: b* (beginnt mit b), *oo* (enthält oo irgendwo), *k (endet mit k). Mehrere Muster sind automatisch mit ODER verknüpft.",
+                "en": "Direct filtering with three patterns: b* (starts with b), *oo* (contains oo anywhere), *k (ends with k). Several patterns are automatically combined with OR."
+              }
+            },
+            {
+              "code": "Get-Service | Where-Object -FilterScript { $_.Name -like 'b*' -or $_.Name -like '*oo*' -or $_.Name -like '*k' }",
+              "explanation": {
+                "de": "Pipeline-Lösung mit drei -like-Vergleichen, verbunden mit -or. Achte auf die Sterne: *oo* braucht vorne UND hinten einen Stern, *k nur vorne.",
+                "en": "Pipeline solution with three -like comparisons joined with -or. Watch the stars: *oo* needs one at the front AND back, *k only at the front."
+              }
+            },
+            {
+              "code": "Get-Service | Where-Object -FilterScript { $_.Name -match '^b|oo|k$' }",
+              "explanation": {
+                "de": "Regex-Variante: ^b = beginnt mit b, oo = enthält oo, k$ = endet mit k; | bedeutet ODER.",
+                "en": "Regex variant: ^b = starts with b, oo = contains oo, k$ = ends with k; | means OR."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "e-wildcards",
+        "e-and-or",
+        "d-filter-left",
+        "h-get-service",
+        "h-wildcard-filter"
+      ]
+    },
+    {
+      "id": "e-regex-vs-wildcards",
+      "title": {
+        "de": "Reguläre Ausdrücke vs. Wildcards (Vergleich)",
+        "en": "Regular expressions vs. wildcards (comparison)"
+      },
+      "keywords": [
+        "Regex",
+        "Wildcard",
+        "Vergleich",
+        "comparison",
+        "-like",
+        "-match",
+        "Unterschied",
+        "difference",
+        "Tabelle",
+        "table"
+      ],
+      "definition": {
+        "de": "Wildcards (-like, -Name, -Filter, -Include) und reguläre Ausdrücke (-match, -replace, -split, switch -Regex, Select-String) sind zwei verschiedene Mustersprachen. Wildcards sind einfach und müssen den GANZEN Text treffen. Regex ist mächtiger (Wiederholungen, Verneinung, Gruppen), sucht aber standardmäßig IRGENDWO im Text. Gleiche Zeichen bedeuten etwas anderes: * ist in Wildcards „beliebig viele Zeichen“, in Regex „das vorige Zeichen beliebig oft“; . ist in Wildcards ein echter Punkt, in Regex „irgendein Zeichen“.",
+        "en": "Wildcards (-like, -Name, -Filter, -Include) and regular expressions (-match, -replace, -split, switch -Regex, Select-String) are two different pattern languages. Wildcards are simple and must match the WHOLE text. Regex is more powerful (repetition, negation, groups) but searches ANYWHERE in the text by default. The same characters mean different things: * in wildcards is 'any characters', in regex 'the previous character any number of times'; . in wildcards is a literal dot, in regex 'any character'."
+      },
+      "syntax": "Bedeutung / meaning        Wildcard (-like)   Regex (-match)\nbeginnt mit p / starts p   'p*'               '^p'\nendet mit p / ends p       '*p'               'p$'\nenthält p / contains p     '*p*'              'p'\nein Zeichen / one char     '?'                '.'\nbeliebig viele / any       '*'                '.*'\nBereich / range            '[h-m]*'           '^[h-m]'\nNICHT h-m / NOT h-m        (-notlike)         '^[^h-m]'\necht Punkt / literal dot   '.'                '\\.'\nZiffer / digit             '[0-9]'            '\\d'\nWiederholung / repeat      –                  '\\d{3}', '+'\noder / or                  mehrere Muster     'a|b'",
+      "example": {
+        "code": "$name = 'spoolsv'\n$name -like 's*'\n$name -match '^s'\n$name -like '*oo*'\n$name -match 'oo'\n$name -match '^s.*v$'",
+        "explanation": {
+          "de": "Alle fünf Vergleiche ergeben True. Die Paare zeigen die gleiche Frage einmal als Wildcard, einmal als Regex. Der letzte Regex: beginnt mit s, beliebige Zeichen, endet mit v.",
+          "en": "All five comparisons return True. The pairs show the same question as wildcard and as regex. The last regex: starts with s, any characters, ends with v."
+        }
+      },
+      "parameters": [
+        {
+          "name": "Wildcard",
+          "description": {
+            "de": "Einfach, ganzer Text muss passen, keine Verneinung im Muster.",
+            "en": "Simple, whole text must match, no negation in the pattern."
+          }
+        },
+        {
+          "name": "Regex",
+          "description": {
+            "de": "Mächtig, Treffer irgendwo, ^ und $ zum Verankern, [^…] für „nicht“.",
+            "en": "Powerful, match anywhere, ^ and $ to anchor, [^…] for 'not'."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$datei -match '*.txt'",
+          "right": "$datei -like '*.txt'",
+          "explanation": {
+            "de": "Wildcard-Muster mit -match: '*' am Anfang ist ungültiges Regex und erzeugt einen Fehler (PSD6005).",
+            "en": "Wildcard pattern with -match: a leading '*' is invalid regex and causes an error (PSD6005)."
+          }
+        },
+        {
+          "wrong": "$name -like '^p'",
+          "right": "$name -like 'p*'",
+          "explanation": {
+            "de": "Regex-Zeichen mit -like: ^ ist hier ein ganz normales Zeichen. Der Vergleich passt nur auf den Text „^p“.",
+            "en": "Regex characters with -like: ^ is just a normal character here. It only matches the text '^p'."
+          }
+        },
+        {
+          "wrong": "Get-Service -Name '^s'",
+          "right": "Get-Service -Name s*",
+          "explanation": {
+            "de": "Parameter wie -Name verstehen nur Wildcards, keine Regex.",
+            "en": "Parameters like -Name only understand wildcards, not regex."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Fünf Zeilen True.",
+        "en": "Five lines of True."
+      },
+      "schoolNote": {
+        "de": "Für die meisten Schulaufgaben reichen Wildcards mit -like. Regex lohnt sich, wenn du Teile herauslösen (Gruppen, $Matches) oder komplexe Muster prüfen musst.",
+        "en": "Wildcards with -like are enough for most school tasks. Regex pays off when you need to extract parts (groups, $Matches) or test complex patterns."
+      },
+      "related": [
+        "e-wildcards",
+        "e-match",
+        "e-like",
+        "e-wildcard-ranges-sets"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1819 @@
+{
+  "schemaVersion": 1,
+  "id": "D",
+  "order": 4,
+  "title": {
+    "de": "Objektorientierte Pipelines",
+    "en": "Object-oriented pipelines"
+  },
+  "topics": [
+    {
+      "id": "d-pipeline-operator",
+      "title": {
+        "de": "Der Pipeline-Operator |",
+        "en": "The pipeline operator |"
+      },
+      "keywords": [
+        "Pipeline",
+        "|",
+        "Pipe",
+        "verketten",
+        "chain",
+        "Objektpipeline",
+        "object pipeline"
+      ],
+      "definition": {
+        "de": "Mit dem senkrechten Strich | (Pipe) gibst du die Ausgabe eines Befehls direkt als Eingabe an den nächsten Befehl weiter. So baust du aus kleinen Befehlen eine Verarbeitungskette: holen → filtern → sortieren → auswählen → anzeigen. In PowerShell fließen dabei ganze Objekte durch die Pipeline, nicht nur Text. Jedes Objekt wird einzeln weitergereicht, sobald es fertig ist. Eine lange Pipeline darfst du nach einem | auf der nächsten Zeile fortsetzen.",
+        "en": "The vertical bar | (pipe) passes the output of one command directly as input to the next. This builds a processing chain from small commands: get → filter → sort → select → display. In PowerShell whole objects flow through the pipeline, not just text. Each object is passed on as soon as it's ready. A long pipeline may continue on the next line after a |."
+      },
+      "syntax": "Befehl1 | Befehl2 | Befehl3\n\nBefehl1 |\n    Befehl2 |\n    Befehl3",
+      "example": {
+        "code": "Get-Process |\n    Where-Object -FilterScript { $_.WorkingSet64 -gt 100MB } |\n    Sort-Object -Property WorkingSet64 -Descending |\n    Select-Object -Property Name, Id, WorkingSet64",
+        "explanation": {
+          "de": "1. Alle Prozesse holen, 2. nur die mit mehr als 100 MB Arbeitsspeicher behalten, 3. nach Speicher absteigend sortieren, 4. nur Name, Id und Speicher anzeigen.",
+          "en": "1. Get all processes, 2. keep only those using more than 100 MB, 3. sort by memory descending, 4. show only Name, Id and memory."
+        }
+      },
+      "parameters": [
+        {
+          "name": "|",
+          "description": {
+            "de": "Leitet die Objekte des linken Befehls an den rechten weiter.",
+            "en": "Passes the objects of the left command to the right one."
+          }
+        },
+        {
+          "name": "Zeilenumbruch nach |",
+          "description": {
+            "de": "Erlaubt: die Pipeline geht in der nächsten Zeile weiter.",
+            "en": "Allowed: the pipeline continues on the next line."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Process\n| Sort-Object -Property CPU",
+          "right": "Get-Process |\n    Sort-Object -Property CPU",
+          "explanation": {
+            "de": "In Windows PowerShell 5.1 darf eine Zeile NICHT mit | beginnen (das geht erst ab PowerShell 7). Setze den | ans Ende der vorherigen Zeile.",
+            "en": "In Windows PowerShell 5.1 a line must NOT start with | (only from PowerShell 7). Put the | at the end of the previous line."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem | Remove-Item",
+          "right": "Get-ChildItem -Filter *.tmp | Remove-Item -WhatIf",
+          "explanation": {
+            "de": "Eine Pipeline gibt ALLE Objekte weiter. Ohne Filter würde alles im Ordner gelöscht. Bei gefährlichen Befehlen zuerst filtern und mit -WhatIf testen.",
+            "en": "A pipeline passes ALL objects. Without a filter everything in the folder would be deleted. With dangerous commands filter first and test with -WhatIf."
+          }
+        },
+        {
+          "wrong": "Get-Process | Format-Table | Sort-Object -Property CPU",
+          "right": "Get-Process | Sort-Object -Property CPU | Format-Table",
+          "explanation": {
+            "de": "Format-* gehört ans Ende. Danach gibt es keine Prozessobjekte mehr, sondern nur Formatierungsdaten (PSD5001).",
+            "en": "Format-* belongs at the end. After it there are no process objects left, only formatting data (PSD5001)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Tabelle mit den Spalten Name, Id und WorkingSet64 (Bytes), größter Speicherverbrauch oben. Welche Prozesse erscheinen, hängt von deinem Computer ab.",
+        "en": "A table with the columns Name, Id and WorkingSet64 (bytes), biggest memory user at the top. Which processes appear depends on your computer."
+      },
+      "schoolNote": {
+        "de": "Schreibe längere Pipelines mit einem Befehl pro Zeile – der | steht am Zeilenende. Das ist besser lesbar und leichter zu debuggen.",
+        "en": "Write longer pipelines with one command per line – the | at the end of each line. Easier to read and debug."
+      },
+      "related": [
+        "d-objects-vs-text",
+        "d-where-object",
+        "d-sort-object",
+        "d-select-object",
+        "d-format-must-be-last"
+      ]
+    },
+    {
+      "id": "d-objects-vs-text",
+      "title": {
+        "de": "Objekte statt Text (Vergleich mit Bash)",
+        "en": "Objects instead of text (compared with Bash)"
+      },
+      "keywords": [
+        "Objekt",
+        "object",
+        "Text",
+        "Bash",
+        "grep",
+        "awk",
+        "cut",
+        "objektorientiert",
+        "object-oriented",
+        "Pipeline"
+      ],
+      "definition": {
+        "de": "In Bash (Linux) geben Befehle Text aus. Wer etwas weiterverarbeiten will, muss den Text zerlegen: z. B. ps aux | grep firefox | awk '{print $2}' holt die zweite Spalte (PID) – das bricht, wenn sich das Format ändert. In PowerShell geben Cmdlets Objekte aus: strukturierte Daten mit benannten Eigenschaften (Name, Id, CPU …) und Methoden (Kill(), Refresh() …). Du greifst direkt per Name auf die Eigenschaft zu, ganz ohne Textzerlegung. Die Tabelle, die du am Bildschirm siehst, ist nur eine Darstellung der Objekte – sie enthält oft weniger Eigenschaften, als das Objekt wirklich hat.",
+        "en": "In Bash (Linux) commands output text. To process it further you must cut the text apart: e.g. ps aux | grep firefox | awk '{print $2}' takes the second column (PID) – this breaks if the format changes. In PowerShell cmdlets output objects: structured data with named properties (Name, Id, CPU …) and methods (Kill(), Refresh() …). You access a property directly by name, no text parsing. The table you see on screen is just a display of the objects – it often shows fewer properties than the object really has."
+      },
+      "syntax": "Befehl | Where-Object { $_.Eigenschaft ... }\n(Befehl).Eigenschaft\nBefehl | Select-Object -ExpandProperty Eigenschaft",
+      "example": {
+        "code": "Get-Process -Name explorer | Select-Object -ExpandProperty Id",
+        "explanation": {
+          "de": "Statt Textspalten zu zählen, fragst du direkt nach der Eigenschaft Id. Das entspricht in Bash etwa „ps aux | grep explorer | awk '{print $2}'“ – nur robuster.",
+          "en": "Instead of counting text columns you ask directly for the Id property. Roughly the Bash equivalent of \"ps aux | grep explorer | awk '{print $2}'\" – just more robust."
+        }
+      },
+      "parameters": [
+        {
+          "name": "Eigenschaft / Property",
+          "description": {
+            "de": "Ein benannter Wert eines Objekts, z. B. Name oder Length.",
+            "en": "A named value of an object, e.g. Name or Length."
+          }
+        },
+        {
+          "name": "Methode / Method",
+          "description": {
+            "de": "Eine Aktion, die das Objekt ausführen kann, z. B. ToUpper() oder Kill().",
+            "en": "An action the object can perform, e.g. ToUpper() or Kill()."
+          }
+        },
+        {
+          "name": "Darstellung / Display",
+          "description": {
+            "de": "Die Bildschirmausgabe ist nur eine Ansicht; die Objekte enthalten mehr.",
+            "en": "The screen output is just a view; the objects contain more."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Process | Select-String -Pattern 'explorer'",
+          "right": "Get-Process -Name explorer",
+          "explanation": {
+            "de": "Select-String arbeitet mit Text, wie grep. Für Objekte filterst du über Parameter oder Where-Object mit Eigenschaften.",
+            "en": "Select-String works on text, like grep. Filter objects via parameters or Where-Object with properties."
+          }
+        },
+        {
+          "wrong": "(Get-Process | Out-String).Split(' ')[5]",
+          "right": "(Get-Process -Name explorer).Id",
+          "explanation": {
+            "de": "Text zerschneiden ist in PowerShell fast nie nötig und sehr fehleranfällig. Greif direkt auf die Eigenschaft zu.",
+            "en": "Cutting text apart is almost never needed in PowerShell and very error-prone. Access the property directly."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem | Where-Object { $_ -like '*.txt' }",
+          "right": "Get-ChildItem | Where-Object { $_.Extension -eq '.txt' }",
+          "explanation": {
+            "de": "$_ ist ein Dateiobjekt, kein Text. Der Vergleich nutzt zwar die Textdarstellung, eindeutiger ist der Vergleich einer Eigenschaft wie Extension oder Name.",
+            "en": "$_ is a file object, not text. The comparison uses its text form, but comparing a property like Extension or Name is clearer."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine oder mehrere Zahlen (Prozess-IDs) – eine pro laufendem explorer-Prozess. Die IDs sind auf jedem Computer anders.",
+        "en": "One or more numbers (process IDs) – one per running explorer process. The IDs differ on every computer."
+      },
+      "schoolNote": {
+        "de": "Denke bei jeder Pipeline: Welche Objekte kommen hier an, und welche Eigenschaften haben sie? Get-Member hilft dir dabei.",
+        "en": "For every pipeline think: which objects arrive here and which properties do they have? Get-Member helps."
+      },
+      "related": [
+        "d-pipeline-operator",
+        "d-properties-methods",
+        "d-get-member",
+        "d-select-expandproperty"
+      ]
+    },
+    {
+      "id": "d-properties-methods",
+      "title": {
+        "de": "Eigenschaften und Methoden",
+        "en": "Properties and methods"
+      },
+      "keywords": [
+        "Eigenschaft",
+        "property",
+        "Methode",
+        "method",
+        "Punkt-Notation",
+        "dot notation",
+        ".",
+        "()"
+      ],
+      "definition": {
+        "de": "Objekte haben Eigenschaften (Daten) und Methoden (Aktionen). Auf beides greifst du mit einem Punkt zu: $objekt.Eigenschaft liest einen Wert, $objekt.Methode() führt eine Aktion aus. Methoden erkennst du an den runden Klammern – auch wenn keine Argumente nötig sind. Beim Ergebnis eines Befehls setzt du den Befehl in Klammern: (Get-Date).Year. Greifst du auf eine Eigenschaft einer Liste zu, liefert PowerShell die Eigenschaft aller Elemente (Member-Enumeration): (Get-Process).Name.",
+        "en": "Objects have properties (data) and methods (actions). Use a dot for both: $object.Property reads a value, $object.Method() performs an action. Methods have parentheses – even without arguments. For a command's result put the command in parentheses: (Get-Date).Year. Accessing a property on a list returns that property of all elements (member enumeration): (Get-Process).Name."
+      },
+      "syntax": "$objekt.Eigenschaft\n$objekt.Methode()\n$objekt.Methode(Argument1, Argument2)\n(Befehl).Eigenschaft",
+      "example": {
+        "code": "$datei = Get-Item -Path $env:windir\\notepad.exe\n$datei.Name\n$datei.Extension\n$datei.LastWriteTime.Year\n$datei.Name.ToUpper()\n(Get-Date).AddDays(7)",
+        "explanation": {
+          "de": "Name, Extension und LastWriteTime sind Eigenschaften der Datei. LastWriteTime ist selbst ein Objekt mit der Eigenschaft Year. ToUpper() ist eine Methode des Strings Name. AddDays(7) ist eine Methode von DateTime.",
+          "en": "Name, Extension and LastWriteTime are file properties. LastWriteTime is itself an object with a Year property. ToUpper() is a method of the Name string. AddDays(7) is a DateTime method."
+        }
+      },
+      "parameters": [
+        {
+          "name": ".Eigenschaft",
+          "description": {
+            "de": "Liest (oder setzt) einen Wert.",
+            "en": "Reads (or sets) a value."
+          }
+        },
+        {
+          "name": ".Methode()",
+          "description": {
+            "de": "Führt eine Aktion aus; Klammern sind Pflicht.",
+            "en": "Performs an action; parentheses are required."
+          }
+        },
+        {
+          "name": "( )",
+          "description": {
+            "de": "Um einen Befehl, um auf sein Ergebnis zuzugreifen.",
+            "en": "Around a command to access its result."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Date.Year",
+          "right": "(Get-Date).Year",
+          "explanation": {
+            "de": "Ohne Klammern sucht PowerShell einen Befehl namens „Get-Date.Year“. Der Befehl muss zuerst in Klammern ausgeführt werden.",
+            "en": "Without parentheses PowerShell looks for a command called 'Get-Date.Year'. Run the command in parentheses first."
+          }
+        },
+        {
+          "wrong": "$text.ToUpper",
+          "right": "$text.ToUpper()",
+          "explanation": {
+            "de": "Ohne () wird die Methode nicht ausgeführt; PowerShell zeigt nur ihre Beschreibung (OverloadDefinitions) an.",
+            "en": "Without () the method isn't called; PowerShell only shows its description (OverloadDefinitions)."
+          }
+        },
+        {
+          "wrong": "$datei.length",
+          "right": "$datei.Length",
+          "explanation": {
+            "de": "Kein Fehler – Eigenschaftsnamen sind nicht case-sensitiv. Für Lesbarkeit aber die Schreibweise aus Get-Member übernehmen.",
+            "en": "Not an error – property names are case-insensitive. For readability use the spelling from Get-Member."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Mehrere Zeilen: notepad.exe, .exe, ein Jahr, NOTEPAD.EXE und das Datum in einer Woche. Jahr und Datum hängen von deinem Computer und dem heutigen Tag ab.",
+        "en": "Several lines: notepad.exe, .exe, a year, NOTEPAD.EXE and the date in one week. Year and date depend on your computer and today's date."
+      },
+      "related": [
+        "d-get-member",
+        "d-objects-vs-text",
+        "b-string-methods",
+        "f-file-properties"
+      ]
+    },
+    {
+      "id": "d-get-member",
+      "title": {
+        "de": "Get-Member",
+        "en": "Get-Member"
+      },
+      "keywords": [
+        "Get-Member",
+        "gm",
+        "TypeName",
+        "Eigenschaften anzeigen",
+        "show properties",
+        "MemberType",
+        "Property",
+        "Method"
+      ],
+      "definition": {
+        "de": "Get-Member zeigt, was für Objekte in der Pipeline ankommen (TypeName) und welche Eigenschaften und Methoden sie haben. Es ist das wichtigste Werkzeug, um herauszufinden, wonach du filtern, sortieren oder was du auswählen kannst. Mit -MemberType Property siehst du nur Eigenschaften.",
+        "en": "Get-Member shows what kind of objects arrive in the pipeline (TypeName) and which properties and methods they have. It's the key tool to find out what you can filter, sort or select by. -MemberType Property shows properties only."
+      },
+      "syntax": "Befehl | Get-Member [-MemberType <Typ>] [-Name <String[]>]\nGet-Member -InputObject $objekt",
+      "example": {
+        "code": "Get-Process | Get-Member -MemberType Property",
+        "explanation": {
+          "de": "Zeigt TypeName: System.Diagnostics.Process und eine Liste aller Eigenschaften wie Id, ProcessName, StartTime, WorkingSet64 – viel mehr als in der normalen Tabelle von Get-Process.",
+          "en": "Shows TypeName: System.Diagnostics.Process and all properties like Id, ProcessName, StartTime, WorkingSet64 – far more than Get-Process's normal table."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-ChildItem -Path $HOME | Get-Member -MemberType Property",
+          "explanation": {
+            "de": "Zeigt zwei Blöcke: System.IO.DirectoryInfo (Ordner) und System.IO.FileInfo (Dateien).",
+            "en": "Shows two blocks: System.IO.DirectoryInfo (folders) and System.IO.FileInfo (files)."
+          }
+        },
+        {
+          "code": "Get-Process | Get-Member -Name *Memory*",
+          "explanation": {
+            "de": "Findet alle Eigenschaften, die mit Speicher zu tun haben.",
+            "en": "Finds all memory-related properties."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-MemberType",
+          "description": {
+            "de": "Filter: Property, Method, AliasProperty, ScriptProperty, NoteProperty …",
+            "en": "Filter: Property, Method, AliasProperty, ScriptProperty, NoteProperty …"
+          }
+        },
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Nur bestimmte Mitglieder, Platzhalter erlaubt (*Time).",
+            "en": "Only certain members, wildcards allowed (*Time)."
+          }
+        },
+        {
+          "name": "-InputObject",
+          "description": {
+            "de": "Untersucht das übergebene Objekt selbst (z. B. ein ganzes Array) statt seiner Elemente.",
+            "en": "Inspects the given object itself (e.g. a whole array) instead of its elements."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Member Get-Process",
+          "right": "Get-Process | Get-Member",
+          "explanation": {
+            "de": "Get-Member braucht Objekte aus der Pipeline. „Get-Member Get-Process“ untersucht nur den Text „Get-Process“ (einen String).",
+            "en": "Get-Member needs objects from the pipeline. 'Get-Member Get-Process' just inspects the text 'Get-Process' (a string)."
+          }
+        },
+        {
+          "wrong": "Get-Process | Format-Table | Get-Member",
+          "right": "Get-Process | Get-Member",
+          "explanation": {
+            "de": "Nach Format-Table sind nur noch Formatierungsobjekte übrig (TypeName Microsoft.PowerShell.Commands.Internal.Format…). Untersuche die Objekte vor dem Formatieren.",
+            "en": "After Format-Table only formatting objects remain (TypeName Microsoft.PowerShell.Commands.Internal.Format…). Inspect objects before formatting."
+          }
+        },
+        {
+          "wrong": "Get-Process | Select-Object -Property Name | Get-Member",
+          "right": "Get-Process | Get-Member",
+          "explanation": {
+            "de": "Nach Select-Object sind nur noch die ausgewählten Eigenschaften vorhanden (Selected.System.Diagnostics.Process mit nur Name).",
+            "en": "After Select-Object only the selected properties remain (Selected.System.Diagnostics.Process with only Name)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Überschrift „TypeName: …“ und darunter eine Tabelle mit Name, MemberType und Definition. Bei gemischten Objekten (z. B. Dateien und Ordner aus Get-ChildItem) erscheint für jeden Typ ein eigener Block.",
+        "en": "A heading 'TypeName: …' followed by a table with Name, MemberType and Definition. With mixed objects (e.g. files and folders from Get-ChildItem) each type gets its own block."
+      },
+      "schoolNote": {
+        "de": "Bevor du eine Eigenschaft im Skript benutzt, prüfe den genauen Namen mit Get-Member. Die App warnt bei unbekannten Eigenschaften (PSD5005).",
+        "en": "Before using a property in a script, check its exact name with Get-Member. The app warns about unknown properties (PSD5005)."
+      },
+      "related": [
+        "d-properties-methods",
+        "d-objects-vs-text",
+        "d-select-object",
+        "b-data-types"
+      ]
+    },
+    {
+      "id": "d-where-object",
+      "title": {
+        "de": "Where-Object",
+        "en": "Where-Object"
+      },
+      "keywords": [
+        "Where-Object",
+        "where",
+        "?",
+        "filtern",
+        "filter",
+        "FilterScript",
+        "vereinfachte Syntax",
+        "simplified syntax",
+        "$_"
+      ],
+      "definition": {
+        "de": "Where-Object lässt nur die Objekte in der Pipeline durch, die eine Bedingung erfüllen. Es gibt zwei Schreibweisen: 1. Skriptblock-Syntax: Where-Object { $_.Status -eq 'Running' } – flexibel, mehrere Bedingungen mit -and/-or möglich. 2. Vereinfachte Syntax: Where-Object Status -eq Running – kürzer, aber nur EINE Bedingung und kein $_. Ausgeschrieben lautet sie Where-Object -Property Status -EQ -Value Running.",
+        "en": "Where-Object lets only those pipeline objects through that meet a condition. Two syntaxes: 1. script block: Where-Object { $_.Status -eq 'Running' } – flexible, several conditions with -and/-or. 2. simplified: Where-Object Status -eq Running – shorter, but only ONE condition and no $_. Written out: Where-Object -Property Status -EQ -Value Running."
+      },
+      "syntax": "Befehl | Where-Object -FilterScript { $_.Eigenschaft -Operator Wert }\nBefehl | Where-Object { Bedingung1 -and Bedingung2 }\nBefehl | Where-Object -Property Eigenschaft -Operator -Value Wert\nBefehl | Where-Object Eigenschaft -Operator Wert",
+      "example": {
+        "code": "Get-Service | Where-Object -FilterScript { $_.Status -eq 'Running' -and $_.Name -like 'w*' }",
+        "explanation": {
+          "de": "Zeigt nur laufende Dienste, deren Name mit w beginnt. Beide Bedingungen werden mit -and verknüpft – das geht nur mit der Skriptblock-Syntax.",
+          "en": "Shows only running services whose name starts with w. Both conditions are joined with -and – only possible with the script block syntax."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-Service | Where-Object Status -eq Running",
+          "explanation": {
+            "de": "Vereinfachte Syntax: alle laufenden Dienste.",
+            "en": "Simplified syntax: all running services."
+          }
+        },
+        {
+          "code": "Get-Service | Where-Object -Property Status -EQ -Value Running",
+          "explanation": {
+            "de": "Dasselbe vollständig ausgeschrieben, wie es School Mode bevorzugt.",
+            "en": "The same fully written out, as preferred by School Mode."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-FilterScript { }",
+          "description": {
+            "de": "Skriptblock mit Bedingung; $_ ist das aktuelle Objekt.",
+            "en": "Script block with condition; $_ is the current object."
+          }
+        },
+        {
+          "name": "-Property",
+          "description": {
+            "de": "Vereinfachte Syntax: Name der Eigenschaft.",
+            "en": "Simplified syntax: property name."
+          }
+        },
+        {
+          "name": "-EQ, -NE, -GT, -LT, -Like, -Match, -Contains …",
+          "description": {
+            "de": "Vereinfachte Syntax: der Vergleichsoperator als Parameter.",
+            "en": "Simplified syntax: the comparison operator as a parameter."
+          }
+        },
+        {
+          "name": "-Value",
+          "description": {
+            "de": "Vereinfachte Syntax: der Vergleichswert.",
+            "en": "Simplified syntax: the value to compare with."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Service | Where-Object { $_.Status = 'Running' }",
+          "right": "Get-Service | Where-Object { $_.Status -eq 'Running' }",
+          "explanation": {
+            "de": "= ist eine Zuweisung. Statt zu filtern, versucht PowerShell den Status zu ändern (Fehler oder alle Objekte kommen durch) (PSD5002).",
+            "en": "= is an assignment. Instead of filtering PowerShell tries to change the status (error, or everything passes) (PSD5002)."
+          }
+        },
+        {
+          "wrong": "Get-Service | Where-Object Status -eq Running -and Name -like 'w*'",
+          "right": "Get-Service | Where-Object { $_.Status -eq 'Running' -and $_.Name -like 'w*' }",
+          "explanation": {
+            "de": "Die vereinfachte Syntax kann nur EINE Bedingung. Für mehrere brauchst du die Skriptblock-Syntax.",
+            "en": "The simplified syntax supports only ONE condition. Use the script block syntax for several."
+          }
+        },
+        {
+          "wrong": "Get-Service | Where-Object { Status -eq 'Running' }",
+          "right": "Get-Service | Where-Object { $_.Status -eq 'Running' }",
+          "explanation": {
+            "de": "Im Skriptblock musst du $_. vor die Eigenschaft schreiben (PSD5003).",
+            "en": "In the script block you need $_. before the property (PSD5003)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Tabelle mit Status, Name und DisplayName der passenden Dienste. Welche Dienste erscheinen, hängt von deinem Computer ab. Passt nichts, gibt es keine Ausgabe (keine Fehlermeldung).",
+        "en": "A table with Status, Name and DisplayName of the matching services. Which services appear depends on your computer. If nothing matches there's no output (no error)."
+      },
+      "schoolNote": {
+        "de": "School Mode: Skriptblock-Syntax mit -FilterScript oder die vollständig ausgeschriebene vereinfachte Syntax verwenden, nicht ? als Alias.",
+        "en": "School Mode: use the script block syntax with -FilterScript or the fully written simplified syntax, not the ? alias."
+      },
+      "related": [
+        "d-filter-left",
+        "b-dollar-underscore",
+        "e-like",
+        "e-and-or",
+        "h-get-service",
+        "h-wildcard-filter"
+      ]
+    },
+    {
+      "id": "d-foreach-object",
+      "title": {
+        "de": "ForEach-Object",
+        "en": "ForEach-Object"
+      },
+      "keywords": [
+        "ForEach-Object",
+        "foreach",
+        "%",
+        "für jedes Objekt",
+        "for each object",
+        "-Process",
+        "-Begin",
+        "-End",
+        "-MemberName"
+      ],
+      "definition": {
+        "de": "ForEach-Object führt einen Skriptblock für JEDES Objekt in der Pipeline aus. $_ ist dabei das aktuelle Objekt. Damit kannst du Werte berechnen, Texte bauen oder Methoden aufrufen. Mit -Begin und -End legst du Code fest, der einmal vor bzw. nach allen Objekten läuft. Kurzform für eine einzelne Eigenschaft: ForEach-Object -MemberName Name.",
+        "en": "ForEach-Object runs a script block for EACH object in the pipeline; $_ is the current object. Use it to calculate values, build texts or call methods. -Begin and -End define code that runs once before/after all objects. Short form for a single property: ForEach-Object -MemberName Name."
+      },
+      "syntax": "Befehl | ForEach-Object -Process { ... $_ ... }\nBefehl | ForEach-Object -Begin { ... } -Process { ... } -End { ... }\nBefehl | ForEach-Object -MemberName Eigenschaft",
+      "example": {
+        "code": "Get-ChildItem -Path $HOME -File |\n    ForEach-Object -Begin { $summe = 0 } -Process { $summe += $_.Length } -End { \"Gesamt: $([Math]::Round($summe / 1MB, 2)) MB\" }",
+        "explanation": {
+          "de": "-Begin setzt die Summe auf 0, -Process addiert die Größe jeder Datei, -End gibt einmal die Gesamtgröße in MB aus.",
+          "en": "-Begin sets the sum to 0, -Process adds each file's size, -End prints the total size in MB once."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "1..5 | ForEach-Object -Process { $_ * $_ }",
+          "explanation": {
+            "de": "Gibt die Quadratzahlen 1, 4, 9, 16, 25 aus.",
+            "en": "Prints the squares 1, 4, 9, 16, 25."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Process { }",
+          "description": {
+            "de": "Läuft für jedes Objekt (Standard-Parameter, wenn nur ein Block angegeben ist).",
+            "en": "Runs for every object (default when only one block is given)."
+          }
+        },
+        {
+          "name": "-Begin { }",
+          "description": {
+            "de": "Läuft einmal vor dem ersten Objekt.",
+            "en": "Runs once before the first object."
+          }
+        },
+        {
+          "name": "-End { }",
+          "description": {
+            "de": "Läuft einmal nach dem letzten Objekt.",
+            "en": "Runs once after the last object."
+          }
+        },
+        {
+          "name": "-MemberName",
+          "description": {
+            "de": "Gibt nur eine Eigenschaft aus bzw. ruft eine Methode auf.",
+            "en": "Outputs one property or calls a method."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Process | ForEach-Object { Name }",
+          "right": "Get-Process | ForEach-Object { $_.Name }",
+          "explanation": {
+            "de": "Ohne $_. wird „Name“ als Befehl gesucht (PSD5003).",
+            "en": "Without $_. 'Name' is treated as a command (PSD5003)."
+          }
+        },
+        {
+          "wrong": "Get-Process | ForEach-Object { if ($_.CPU -lt 1) { continue }; $_.Name }",
+          "right": "Get-Process | ForEach-Object { if ($_.CPU -lt 1) { return }; $_.Name }",
+          "explanation": {
+            "de": "continue beendet in ForEach-Object die ganze Pipeline (oder das Skript). Zum Überspringen eines Objekts return verwenden.",
+            "en": "continue ends the whole pipeline (or script) inside ForEach-Object. Use return to skip one object."
+          }
+        },
+        {
+          "wrong": "Get-Process | ForEach-Object -Parallel { $_.Name }",
+          "right": "Get-Process | ForEach-Object -Process { $_.Name }",
+          "explanation": {
+            "de": "-Parallel gibt es erst in PowerShell 7 (PSD9001). In Windows PowerShell 5.1 führt es zu einem Parameterfehler.",
+            "en": "-Parallel only exists in PowerShell 7 (PSD9001). In Windows PowerShell 5.1 it causes a parameter error."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Zeile „Gesamt: … MB“. Der Wert hängt von den Dateien in deinem Benutzerordner ab.",
+        "en": "One line 'Gesamt: … MB'. The value depends on the files in your home folder."
+      },
+      "schoolNote": {
+        "de": "Für einfache Summen ist Measure-Object -Sum oft die bessere Wahl. ForEach-Object ist gut, wenn du pro Objekt etwas Eigenes berechnen willst.",
+        "en": "For simple sums Measure-Object -Sum is often better. ForEach-Object is good when you compute something custom per object."
+      },
+      "related": [
+        "c-foreach-vs-foreach-object",
+        "b-dollar-underscore",
+        "d-measure-object",
+        "d-where-object"
+      ]
+    },
+    {
+      "id": "d-select-object",
+      "title": {
+        "de": "Select-Object",
+        "en": "Select-Object"
+      },
+      "keywords": [
+        "Select-Object",
+        "select",
+        "Eigenschaften auswählen",
+        "select properties",
+        "-First",
+        "-Last",
+        "-Unique",
+        "-Skip",
+        "berechnete Eigenschaft",
+        "calculated property"
+      ],
+      "definition": {
+        "de": "Select-Object wählt aus: entweder bestimmte EIGENSCHAFTEN (Spalten) mit -Property oder bestimmte OBJEKTE (Zeilen) mit -First, -Last, -Skip oder -Unique. Mit einer berechneten Eigenschaft (Hashtable mit Name und Expression) kannst du neue Spalten erzeugen, z. B. eine Größe in MB. Wichtig: Select-Object -Property erzeugt NEUE Objekte, die nur noch die ausgewählten Eigenschaften enthalten.",
+        "en": "Select-Object selects: either certain PROPERTIES (columns) with -Property or certain OBJECTS (rows) with -First, -Last, -Skip or -Unique. A calculated property (hashtable with Name and Expression) creates new columns, e.g. a size in MB. Important: Select-Object -Property creates NEW objects containing only the selected properties."
+      },
+      "syntax": "Befehl | Select-Object -Property Eig1, Eig2\nBefehl | Select-Object -First n\nBefehl | Select-Object -Property Name, @{Name='Neu'; Expression={ $_.Wert / 1MB }}",
+      "example": {
+        "code": "Get-Process |\n    Sort-Object -Property WorkingSet64 -Descending |\n    Select-Object -First 5 -Property Name, Id, @{Name='RAM (MB)'; Expression={ [Math]::Round($_.WorkingSet64 / 1MB, 1) }}",
+        "explanation": {
+          "de": "Nach dem Sortieren werden die ersten 5 Prozesse genommen und nur Name, Id und eine neue Spalte „RAM (MB)“ angezeigt.",
+          "en": "After sorting the first 5 processes are taken and only Name, Id and a new column 'RAM (MB)' are shown."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Property",
+          "description": {
+            "de": "Liste der Eigenschaften, die übrig bleiben sollen (* = alle).",
+            "en": "List of properties to keep (* = all)."
+          }
+        },
+        {
+          "name": "-First / -Last",
+          "description": {
+            "de": "Nur die ersten / letzten n Objekte.",
+            "en": "Only the first / last n objects."
+          }
+        },
+        {
+          "name": "-Skip",
+          "description": {
+            "de": "Die ersten n Objekte überspringen.",
+            "en": "Skip the first n objects."
+          }
+        },
+        {
+          "name": "-Unique",
+          "description": {
+            "de": "Doppelte entfernen.",
+            "en": "Remove duplicates."
+          }
+        },
+        {
+          "name": "-ExpandProperty",
+          "description": {
+            "de": "Gibt den reinen Wert einer Eigenschaft aus (siehe eigenes Thema).",
+            "en": "Outputs the plain value of one property (see separate topic)."
+          }
+        },
+        {
+          "name": "@{Name=…; Expression={…}}",
+          "description": {
+            "de": "Berechnete Eigenschaft mit eigenem Namen und eigener Formel.",
+            "en": "Calculated property with its own name and formula."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Process | Select-Object -First 5 | Sort-Object -Property CPU -Descending",
+          "right": "Get-Process | Sort-Object -Property CPU -Descending | Select-Object -First 5",
+          "explanation": {
+            "de": "Reihenfolge beachten: Erst sortieren, dann die ersten 5 nehmen. Sonst werden 5 beliebige Prozesse sortiert.",
+            "en": "Mind the order: sort first, then take the first 5. Otherwise 5 random processes get sorted."
+          }
+        },
+        {
+          "wrong": "Get-Process | Select-Object -Property Name | Sort-Object -Property CPU",
+          "right": "Get-Process | Sort-Object -Property CPU | Select-Object -Property Name",
+          "explanation": {
+            "de": "Nach Select-Object Name gibt es die Eigenschaft CPU nicht mehr – die Sortierung hat keine Wirkung (PSD5004).",
+            "en": "After Select-Object Name the CPU property no longer exists – sorting has no effect (PSD5004)."
+          }
+        },
+        {
+          "wrong": "Select-Object -Property @{Name='MB'; Expression=$_.Length / 1MB}",
+          "right": "Select-Object -Property @{Name='MB'; Expression={ $_.Length / 1MB }}",
+          "explanation": {
+            "de": "Expression braucht einen Skriptblock in geschweiften Klammern, sonst wird $_ sofort (und leer) ausgewertet.",
+            "en": "Expression needs a script block in braces, otherwise $_ is evaluated immediately (and empty)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Tabelle mit fünf Zeilen und den Spalten Name, Id und RAM (MB). Die Prozesse und Werte hängen von deinem Computer ab.",
+        "en": "A table with five rows and the columns Name, Id and RAM (MB). Processes and values depend on your computer."
+      },
+      "related": [
+        "d-select-expandproperty",
+        "d-sort-object",
+        "g-select-properties",
+        "g-sort-by-memory"
+      ]
+    },
+    {
+      "id": "d-select-expandproperty",
+      "title": {
+        "de": "Select-Object -ExpandProperty",
+        "en": "Select-Object -ExpandProperty"
+      },
+      "keywords": [
+        "-ExpandProperty",
+        "ExpandProperty",
+        "@{Name=",
+        "nur Wert",
+        "plain value",
+        "Selected",
+        "PSCustomObject"
+      ],
+      "definition": {
+        "de": "Select-Object -Property Name liefert Objekte, die EINE Eigenschaft Name haben – nicht den Namen selbst. Das siehst du, wenn du das Ergebnis in einen Text einbaust: Dort erscheint @{Name=notepad}. Brauchst du nur die reinen Werte (Strings, Zahlen), nimm -ExpandProperty: Select-Object -ExpandProperty Name liefert die Namen als einfache Strings. Das ist wichtig, wenn du Werte vergleichen, in Texte einsetzen oder an Parameter übergeben willst.",
+        "en": "Select-Object -Property Name returns objects that HAVE a Name property – not the name itself. You notice when you put the result into a string: you get @{Name=notepad}. For plain values (strings, numbers) use -ExpandProperty: Select-Object -ExpandProperty Name returns the names as simple strings. This matters when you compare values, insert them into text or pass them to parameters."
+      },
+      "syntax": "Befehl | Select-Object -ExpandProperty Eigenschaft",
+      "example": {
+        "code": "$mitObjekt = Get-Process -Id $PID | Select-Object -Property Name\n$nurWert   = Get-Process -Id $PID | Select-Object -ExpandProperty Name\n\"Objekt: $mitObjekt\"\n\"Wert:   $nurWert\"",
+        "explanation": {
+          "de": "Die erste Variable enthält ein Objekt mit der Eigenschaft Name – im Text erscheint @{Name=powershell_ise} o. Ä. Die zweite enthält nur den String, im Text steht der reine Name.",
+          "en": "The first variable holds an object with a Name property – in the text you see @{Name=powershell_ise} or similar. The second holds just the string; the text shows the plain name."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-ExpandProperty",
+          "description": {
+            "de": "Name genau EINER Eigenschaft, deren Wert ausgegeben werden soll.",
+            "en": "Name of exactly ONE property whose value is output."
+          }
+        },
+        {
+          "name": "-Property",
+          "description": {
+            "de": "Zum Vergleich: behält die Eigenschaft als Spalte in einem neuen Objekt.",
+            "en": "For comparison: keeps the property as a column in a new object."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$namen = Get-Service | Select-Object -Property Name\nif ($namen -contains 'Spooler') { 'gefunden' }",
+          "right": "$namen = Get-Service | Select-Object -ExpandProperty Name\nif ($namen -contains 'Spooler') { 'gefunden' }",
+          "explanation": {
+            "de": "-contains vergleicht 'Spooler' mit Objekten @{Name=Spooler} – das passt nie. Mit -ExpandProperty enthält $namen echte Strings (PSD5008).",
+            "en": "-contains compares 'Spooler' with objects @{Name=Spooler} – never a match. With -ExpandProperty $namen holds real strings (PSD5008)."
+          }
+        },
+        {
+          "wrong": "Get-Process | Select-Object -ExpandProperty Name, Id",
+          "right": "Get-Process | Select-Object -Property Name, Id",
+          "explanation": {
+            "de": "-ExpandProperty kann nur EINE Eigenschaft auspacken. Für mehrere Spalten -Property verwenden.",
+            "en": "-ExpandProperty can expand only ONE property. Use -Property for several columns."
+          }
+        },
+        {
+          "wrong": "$pfad = Get-ChildItem -Filter *.txt | Select-Object -Property FullName\nGet-Content -Path $pfad",
+          "right": "$pfad = Get-ChildItem -Filter *.txt | Select-Object -ExpandProperty FullName\nGet-Content -Path $pfad",
+          "explanation": {
+            "de": "Get-Content würde versuchen, den Text „@{FullName=…}“ als Pfad zu öffnen und scheitern.",
+            "en": "Get-Content would try to open the text '@{FullName=…}' as a path and fail."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Zwei Zeilen: „Objekt: @{Name=…}“ und „Wert: …“ mit dem Namen deines PowerShell-Prozesses (z. B. powershell oder powershell_ise).",
+        "en": "Two lines: 'Objekt: @{Name=…}' and 'Wert: …' with the name of your PowerShell process (e.g. powershell or powershell_ise)."
+      },
+      "schoolNote": {
+        "de": "Merke: @{Name=...} in deiner Ausgabe ist ein Zeichen dafür, dass du -ExpandProperty brauchst.",
+        "en": "Remember: @{Name=...} in your output is a sign that you need -ExpandProperty."
+      },
+      "related": [
+        "d-select-object",
+        "d-objects-vs-text",
+        "e-contains-notcontains"
+      ]
+    },
+    {
+      "id": "d-sort-object",
+      "title": {
+        "de": "Sort-Object",
+        "en": "Sort-Object"
+      },
+      "keywords": [
+        "Sort-Object",
+        "sort",
+        "sortieren",
+        "-Descending",
+        "absteigend",
+        "descending",
+        "mehrere Eigenschaften",
+        "multiple properties",
+        "-Unique"
+      ],
+      "definition": {
+        "de": "Sort-Object sortiert Objekte nach einer oder mehreren Eigenschaften. Standard ist aufsteigend (A–Z, klein → groß); mit -Descending absteigend. Bei mehreren Eigenschaften wird zuerst nach der ersten sortiert, bei Gleichstand nach der zweiten usw. Sollen die Eigenschaften in unterschiedliche Richtungen sortiert werden, gibst du Hashtables mit Expression und Descending an. Achtung: Sortiert wird nach dem echten Wert, nicht nach dem angezeigten Text – Zahlen numerisch, Datumswerte chronologisch, der Dienst-Status nach seiner internen Nummer (Stopped vor Running).",
+        "en": "Sort-Object sorts objects by one or more properties. Default is ascending (A–Z, small → large); -Descending sorts descending. With several properties it sorts by the first, then by the second on ties, etc. For different directions per property use hashtables with Expression and Descending. Note: sorting uses the real value, not the displayed text – numbers numerically, dates chronologically, service status by its internal number (Stopped before Running)."
+      },
+      "syntax": "Befehl | Sort-Object -Property Eigenschaft [-Descending]\nBefehl | Sort-Object -Property Eig1, Eig2\nBefehl | Sort-Object -Property @{Expression='Eig1'; Descending=$true}, @{Expression='Eig2'; Descending=$false}",
+      "example": {
+        "code": "Get-ChildItem -Path $HOME -File | Sort-Object -Property Length -Descending | Select-Object -First 5 -Property Name, Length",
+        "explanation": {
+          "de": "Sortiert die Dateien im Benutzerordner nach Größe, größte zuerst, und zeigt die fünf größten.",
+          "en": "Sorts the files in your home folder by size, largest first, and shows the five largest."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Property",
+          "description": {
+            "de": "Eigenschaft(en), nach denen sortiert wird.",
+            "en": "Property/properties to sort by."
+          }
+        },
+        {
+          "name": "-Descending",
+          "description": {
+            "de": "Absteigend sortieren (gilt für alle angegebenen Eigenschaften).",
+            "en": "Sort descending (applies to all given properties)."
+          }
+        },
+        {
+          "name": "-Unique",
+          "description": {
+            "de": "Doppelte Einträge entfernen.",
+            "en": "Remove duplicates."
+          }
+        },
+        {
+          "name": "@{Expression=…; Descending=…}",
+          "description": {
+            "de": "Richtung pro Eigenschaft einzeln festlegen.",
+            "en": "Set the direction per property."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Process | Sort-Object -Property CPU -Descending | Select-Object -Last 5",
+          "right": "Get-Process | Sort-Object -Property CPU -Descending | Select-Object -First 5",
+          "explanation": {
+            "de": "Bei absteigender Sortierung stehen die größten Werte OBEN – also -First nehmen.",
+            "en": "With descending sort the largest values are at the TOP – so use -First."
+          }
+        },
+        {
+          "wrong": "Get-Process | Sort-Object -Property WS(K)",
+          "right": "Get-Process | Sort-Object -Property WorkingSet64",
+          "explanation": {
+            "de": "Spaltenüberschriften der Anzeige wie „WS(K)“ oder „CPU(s)“ sind keine Eigenschaftsnamen. Den echten Namen findest du mit Get-Member.",
+            "en": "Display column headers like 'WS(K)' or 'CPU(s)' are not property names. Find the real name with Get-Member."
+          }
+        },
+        {
+          "wrong": "Get-Service | Sort-Object -Property Status, Name -Descending",
+          "right": "Get-Service | Sort-Object -Property @{Expression='Status'; Descending=$true}, @{Expression='Name'; Descending=$false}",
+          "explanation": {
+            "de": "-Descending gilt für ALLE Eigenschaften. Soll Status absteigend, Name aber aufsteigend sortiert werden, brauchst du Hashtables.",
+            "en": "-Descending applies to ALL properties. For Status descending but Name ascending you need hashtables."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Tabelle mit fünf Dateien und ihrer Größe in Bytes, größte oben. Welche Dateien es sind, hängt von deinem Computer ab.",
+        "en": "A table with five files and their size in bytes, largest at the top. Which files depends on your computer."
+      },
+      "related": [
+        "d-select-object",
+        "f-sort-by-size",
+        "g-sort-by-memory",
+        "d-measure-object"
+      ]
+    },
+    {
+      "id": "d-measure-object",
+      "title": {
+        "de": "Measure-Object",
+        "en": "Measure-Object"
+      },
+      "keywords": [
+        "Measure-Object",
+        "measure",
+        "Summe",
+        "sum",
+        "Durchschnitt",
+        "average",
+        "Maximum",
+        "Minimum",
+        "Count",
+        "Anzahl",
+        "zählen"
+      ],
+      "definition": {
+        "de": "Measure-Object berechnet Kennzahlen über die Objekte in der Pipeline: Count (Anzahl, immer dabei), und mit -Property Eigenschaft zusätzlich -Sum (Summe), -Average (Durchschnitt), -Maximum und -Minimum. Für Text gibt es -Line, -Word und -Character. Das Ergebnis ist EIN Objekt mit den Eigenschaften Count, Sum, Average, Maximum, Minimum – einzelne Werte holst du mit .Sum oder Select-Object -ExpandProperty Sum.",
+        "en": "Measure-Object computes statistics over pipeline objects: Count (always included), and with -Property additionally -Sum, -Average, -Maximum and -Minimum. For text there are -Line, -Word and -Character. The result is ONE object with the properties Count, Sum, Average, Maximum, Minimum – get single values with .Sum or Select-Object -ExpandProperty Sum."
+      },
+      "syntax": "Befehl | Measure-Object\nBefehl | Measure-Object -Property Eigenschaft -Sum -Average -Maximum -Minimum",
+      "example": {
+        "code": "$statistik = Get-ChildItem -Path $env:windir -File | Measure-Object -Property Length -Sum -Average -Maximum -Minimum\n$statistik.Count\n[Math]::Round($statistik.Sum / 1MB, 2)\n[Math]::Round($statistik.Average / 1KB, 1)",
+        "explanation": {
+          "de": "Misst alle Dateien direkt im Windows-Ordner: Anzahl, Gesamtgröße (in MB umgerechnet) und Durchschnittsgröße (in KB).",
+          "en": "Measures all files directly in the Windows folder: count, total size (converted to MB) and average size (in KB)."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "(Get-Process | Measure-Object).Count",
+          "explanation": {
+            "de": "Wie viele Prozesse laufen gerade?",
+            "en": "How many processes are running right now?"
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Property",
+          "description": {
+            "de": "Die Eigenschaft, die gemessen wird (z. B. Length, WorkingSet64).",
+            "en": "The property to measure (e.g. Length, WorkingSet64)."
+          }
+        },
+        {
+          "name": "-Sum / -Average",
+          "description": {
+            "de": "Summe / Durchschnitt.",
+            "en": "Sum / average."
+          }
+        },
+        {
+          "name": "-Maximum / -Minimum",
+          "description": {
+            "de": "Größter / kleinster Wert.",
+            "en": "Largest / smallest value."
+          }
+        },
+        {
+          "name": "Count",
+          "description": {
+            "de": "Anzahl der Objekte – wird immer berechnet.",
+            "en": "Number of objects – always computed."
+          }
+        },
+        {
+          "name": "-Line / -Word / -Character",
+          "description": {
+            "de": "Zählt Zeilen, Wörter, Zeichen in Text.",
+            "en": "Counts lines, words, characters in text."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ChildItem -File | Measure-Object -Sum",
+          "right": "Get-ChildItem -File | Measure-Object -Property Length -Sum",
+          "explanation": {
+            "de": "Ohne -Property weiß Measure-Object nicht, WAS summiert werden soll; es gibt einen Fehler, weil die Objekte selbst keine Zahlen sind.",
+            "en": "Without -Property Measure-Object doesn't know WHAT to sum; it errors because the objects themselves are not numbers."
+          }
+        },
+        {
+          "wrong": "$summe = Get-ChildItem -File | Measure-Object -Property Length -Sum\n\"Gesamt: $summe Bytes\"",
+          "right": "$summe = (Get-ChildItem -File | Measure-Object -Property Length -Sum).Sum\n\"Gesamt: $summe Bytes\"",
+          "explanation": {
+            "de": "Das Ergebnis ist ein Objekt (GenericMeasureInfo), nicht die Zahl. Mit .Sum greifst du auf den Wert zu.",
+            "en": "The result is an object (GenericMeasureInfo), not the number. Use .Sum to access the value."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem | Measure-Object -Property Length -Sum",
+          "right": "Get-ChildItem -File | Measure-Object -Property Length -Sum",
+          "explanation": {
+            "de": "Ordner haben keine Length. Ohne -File können Fehlermeldungen entstehen bzw. Ordner zählen bei Count mit.",
+            "en": "Folders have no Length. Without -File you may get errors and folders are included in Count."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Drei Zahlen: Anzahl der Dateien, Gesamtgröße in MB und Durchschnittsgröße in KB. Die Werte hängen von deiner Windows-Installation ab. Ohne Zuweisung zeigt Measure-Object eine Liste mit Count, Average, Sum, Maximum, Minimum und Property.",
+        "en": "Three numbers: file count, total size in MB and average size in KB. Values depend on your Windows installation. Without assignment Measure-Object shows a list with Count, Average, Sum, Maximum, Minimum and Property."
+      },
+      "related": [
+        "d-group-object",
+        "d-foreach-object",
+        "b-size-units",
+        "g-memory"
+      ]
+    },
+    {
+      "id": "d-group-object",
+      "title": {
+        "de": "Group-Object",
+        "en": "Group-Object"
+      },
+      "keywords": [
+        "Group-Object",
+        "group",
+        "gruppieren",
+        "zählen nach",
+        "count by",
+        "-NoElement",
+        "Count",
+        "Group"
+      ],
+      "definition": {
+        "de": "Group-Object fasst Objekte mit gleichem Wert einer Eigenschaft zu Gruppen zusammen. Das Ergebnis hat pro Gruppe die Eigenschaften Count (Anzahl), Name (der gemeinsame Wert) und Group (die Objekte der Gruppe). Ideal für Fragen wie „Wie viele Dienste laufen, wie viele sind gestoppt?“ oder „Welche Dateitypen gibt es wie oft?“.",
+        "en": "Group-Object combines objects with the same value of a property into groups. Each group has Count, Name (the shared value) and Group (the objects in the group). Ideal for questions like 'How many services are running, how many stopped?' or 'Which file types exist how often?'."
+      },
+      "syntax": "Befehl | Group-Object -Property Eigenschaft [-NoElement]",
+      "example": {
+        "code": "Get-ChildItem -Path $HOME -File -Recurse -ErrorAction SilentlyContinue |\n    Group-Object -Property Extension -NoElement |\n    Sort-Object -Property Count -Descending |\n    Select-Object -First 10",
+        "explanation": {
+          "de": "Zählt, wie oft jede Dateiendung in deinem Benutzerordner (mit Unterordnern) vorkommt, und zeigt die 10 häufigsten. -NoElement lässt die Spalte Group weg.",
+          "en": "Counts how often each file extension appears in your home folder (with subfolders) and shows the 10 most common. -NoElement omits the Group column."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-Service | Group-Object -Property Status -NoElement",
+          "explanation": {
+            "de": "Wie viele Dienste sind Running, wie viele Stopped?",
+            "en": "How many services are Running, how many Stopped?"
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Property",
+          "description": {
+            "de": "Eigenschaft, nach der gruppiert wird.",
+            "en": "Property to group by."
+          }
+        },
+        {
+          "name": "-NoElement",
+          "description": {
+            "de": "Lässt die Objektliste (Group) weg – übersichtlicher.",
+            "en": "Omits the object list (Group) – clearer."
+          }
+        },
+        {
+          "name": "Count / Name / Group",
+          "description": {
+            "de": "Eigenschaften des Ergebnisses.",
+            "en": "Properties of the result."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Service | Group-Object -Property Status | Sort-Object -Property Anzahl",
+          "right": "Get-Service | Group-Object -Property Status | Sort-Object -Property Count",
+          "explanation": {
+            "de": "Die Eigenschaft heißt Count (englisch), nicht Anzahl.",
+            "en": "The property is called Count, not 'Anzahl'."
+          }
+        },
+        {
+          "wrong": "Get-Service | Group-Object Status | Select-Object -ExpandProperty Name | Measure-Object",
+          "right": "Get-Service | Group-Object -Property Status -NoElement",
+          "explanation": {
+            "de": "Die Anzahl pro Gruppe steht schon in Count – du musst nicht selbst zählen.",
+            "en": "The count per group is already in Count – no need to count yourself."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Tabelle mit den Spalten Count und Name, z. B. „.txt“, „.png“, „“ (Dateien ohne Endung). Die Werte hängen von deinen Dateien ab. Fehler wegen fehlender Zugriffsrechte werden durch -ErrorAction SilentlyContinue ausgeblendet.",
+        "en": "A table with the columns Count and Name, e.g. '.txt', '.png', '' (files without extension). Values depend on your files. Access errors are hidden by -ErrorAction SilentlyContinue."
+      },
+      "related": [
+        "d-measure-object",
+        "d-sort-object",
+        "h-status"
+      ]
+    },
+    {
+      "id": "d-out-host-paging",
+      "title": {
+        "de": "Out-Host -Paging",
+        "en": "Out-Host -Paging"
+      },
+      "keywords": [
+        "Out-Host",
+        "-Paging",
+        "seitenweise",
+        "page by page",
+        "more",
+        "oh"
+      ],
+      "definition": {
+        "de": "Out-Host -Paging zeigt eine lange Ausgabe Seite für Seite an. Mit Leertaste geht es eine Seite weiter, mit Enter eine Zeile, mit Q brichst du ab. Wichtig: Das funktioniert nur in der normalen PowerShell-Konsole, NICHT in der PowerShell ISE – dort gibt es einen Fehler. In der ISE kannst du stattdessen im Ausgabebereich scrollen oder Out-GridView verwenden.",
+        "en": "Out-Host -Paging shows long output page by page. Space shows the next page, Enter the next line, Q quits. Important: this only works in the normal PowerShell console, NOT in the PowerShell ISE – there you get an error. In the ISE scroll the output pane or use Out-GridView instead."
+      },
+      "syntax": "Befehl | Out-Host -Paging",
+      "example": {
+        "code": "Get-Command | Out-Host -Paging",
+        "explanation": {
+          "de": "Zeigt die sehr lange Liste aller Befehle seitenweise an (nur in der Konsole).",
+          "en": "Shows the very long list of all commands page by page (console only)."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Paging",
+          "description": {
+            "de": "Seitenweise Ausgabe; Leertaste = nächste Seite, Enter = nächste Zeile, Q = Ende.",
+            "en": "Paged output; Space = next page, Enter = next line, Q = quit."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Process | Out-Host -Paging   # in der ISE",
+          "right": "Get-Process | Out-GridView",
+          "explanation": {
+            "de": "In der ISE meldet -Paging einen Fehler („Die Methode oder der Vorgang ist nicht implementiert“). Nutze dort Out-GridView oder scrolle.",
+            "en": "In the ISE -Paging fails ('The method or operation is not implemented'). Use Out-GridView or scroll there."
+          }
+        },
+        {
+          "wrong": "Get-Process | Out-Host -Paging | Sort-Object -Property CPU",
+          "right": "Get-Process | Sort-Object -Property CPU | Out-Host -Paging",
+          "explanation": {
+            "de": "Out-Host gibt nichts an die Pipeline weiter – es muss am Ende stehen.",
+            "en": "Out-Host passes nothing down the pipeline – it must be last."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Die Konsole füllt sich bis zum unteren Rand und zeigt dann „<LEERTASTE> nächste Seite; <EINGABETASTE> nächste Zeile; Q beenden“.",
+        "en": "The console fills up to the bottom and then shows '<SPACE> next page; <CR> next line; Q quit'."
+      },
+      "related": [
+        "d-out-gridview",
+        "a-ise-vs-console",
+        "d-format-must-be-last"
+      ]
+    },
+    {
+      "id": "d-out-gridview",
+      "title": {
+        "de": "Out-GridView",
+        "en": "Out-GridView"
+      },
+      "keywords": [
+        "Out-GridView",
+        "ogv",
+        "Tabelle",
+        "Fenster",
+        "window",
+        "grid",
+        "filtern",
+        "GUI"
+      ],
+      "definition": {
+        "de": "Out-GridView zeigt die Objekte der Pipeline in einem eigenen Fenster als Tabelle an. Dort kannst du Spalten sortieren (Klick auf Überschrift), über das Suchfeld filtern und Kriterien hinzufügen. Out-GridView gibt es in Windows PowerShell 5.1 auf Windows mit Desktop (nicht auf Server Core); in PowerShell 7 nur nach Installation eines Zusatzmoduls. Ohne -PassThru gibt es nichts an die Pipeline zurück.",
+        "en": "Out-GridView shows pipeline objects in a separate window as a table. You can sort columns (click a header), filter via the search box and add criteria. It exists in Windows PowerShell 5.1 on Windows with a desktop (not on Server Core); in PowerShell 7 only after installing an extra module. Without -PassThru it returns nothing to the pipeline."
+      },
+      "syntax": "Befehl | Out-GridView [-Title <String>] [-PassThru] [-OutputMode <None|Single|Multiple>] [-Wait]",
+      "example": {
+        "code": "Get-Service | Out-GridView -Title 'Alle Dienste'",
+        "explanation": {
+          "de": "Öffnet ein Fenster mit dem Titel „Alle Dienste“ und allen Diensten als Tabelle. Das Skript läuft sofort weiter, das Fenster bleibt offen.",
+          "en": "Opens a window titled 'Alle Dienste' with all services as a table. The script continues immediately, the window stays open."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Title",
+          "description": {
+            "de": "Fenstertitel.",
+            "en": "Window title."
+          }
+        },
+        {
+          "name": "-PassThru",
+          "description": {
+            "de": "Ausgewählte Zeilen werden nach OK an die Pipeline weitergegeben (siehe eigenes Thema).",
+            "en": "Selected rows are passed on after OK (see separate topic)."
+          }
+        },
+        {
+          "name": "-OutputMode",
+          "description": {
+            "de": "Single = genau eine Zeile wählbar, Multiple = mehrere.",
+            "en": "Single = exactly one row, Multiple = several."
+          }
+        },
+        {
+          "name": "-Wait",
+          "description": {
+            "de": "Das Skript wartet, bis das Fenster geschlossen wird.",
+            "en": "The script waits until the window is closed."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Service | Format-Table | Out-GridView",
+          "right": "Get-Service | Out-GridView",
+          "explanation": {
+            "de": "Formatierte Daten kann Out-GridView nicht anzeigen – es gibt einen Fehler. Gib die Originalobjekte weiter.",
+            "en": "Out-GridView can't show formatted data – you get an error. Pass the original objects."
+          }
+        },
+        {
+          "wrong": "Get-Service | Out-GridView | Stop-Service",
+          "right": "Get-Service | Out-GridView -PassThru | Stop-Service -WhatIf",
+          "explanation": {
+            "de": "Ohne -PassThru kommt nach Out-GridView nichts an. Für Auswahl -PassThru verwenden (und bei gefährlichen Befehlen -WhatIf).",
+            "en": "Without -PassThru nothing comes out of Out-GridView. Use -PassThru for selection (and -WhatIf with dangerous commands)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ein separates Fenster mit einer sortier- und filterbaren Tabelle. Die Inhalte hängen von deinem Computer ab. Auf Systemen ohne grafische Oberfläche erscheint ein Fehler.",
+        "en": "A separate window with a sortable, filterable table. Contents depend on your computer. On systems without a GUI an error appears."
+      },
+      "related": [
+        "d-out-gridview-passthru",
+        "g-out-gridview-select",
+        "h-out-gridview-service"
+      ]
+    },
+    {
+      "id": "d-out-gridview-passthru",
+      "title": {
+        "de": "Out-GridView -PassThru (interaktive Auswahl)",
+        "en": "Out-GridView -PassThru (interactive selection)"
+      },
+      "keywords": [
+        "-PassThru",
+        "Out-GridView -PassThru",
+        "Auswahl",
+        "selection",
+        "interaktiv",
+        "interactive",
+        "-Title",
+        "-OutputMode"
+      ],
+      "definition": {
+        "de": "Mit -PassThru wird Out-GridView zu einem Auswahlfenster: Du markierst eine oder mehrere Zeilen (Strg/Shift + Klick) und klickst auf OK. Genau die ausgewählten Objekte werden dann an die Pipeline weitergegeben oder in einer Variable gespeichert. Mit „Abbrechen“ wird nichts weitergegeben. -Title gibt dem Fenster eine Anweisung für den Benutzer, -OutputMode Single erlaubt nur eine einzige Auswahl.",
+        "en": "With -PassThru Out-GridView becomes a selection window: you mark one or more rows (Ctrl/Shift + click) and click OK. Exactly the selected objects are then passed down the pipeline or stored in a variable. 'Cancel' passes nothing. -Title gives the user an instruction, -OutputMode Single allows only one selection."
+      },
+      "syntax": "$auswahl = Befehl | Out-GridView -Title 'Bitte auswählen' -PassThru\nBefehl | Out-GridView -Title '...' -OutputMode Single",
+      "example": {
+        "code": "$dateien = Get-ChildItem -Path $HOME -File | Out-GridView -Title 'Wähle Dateien aus und klicke OK' -PassThru\nforeach ($datei in $dateien) {\n    Write-Output \"$($datei.Name): $($datei.Length) Bytes\"\n}",
+        "explanation": {
+          "de": "Das Fenster zeigt deine Dateien. Nach Auswahl und OK stehen die gewählten Dateiobjekte in $dateien und werden in der Schleife ausgegeben.",
+          "en": "The window shows your files. After selecting and clicking OK the chosen file objects are in $dateien and printed in the loop."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-PassThru",
+          "description": {
+            "de": "Gibt die ausgewählten Objekte zurück (mehrere erlaubt).",
+            "en": "Returns the selected objects (several allowed)."
+          }
+        },
+        {
+          "name": "-OutputMode Single",
+          "description": {
+            "de": "Nur eine Zeile auswählbar.",
+            "en": "Only one row selectable."
+          }
+        },
+        {
+          "name": "-OutputMode Multiple",
+          "description": {
+            "de": "Wie -PassThru: mehrere Zeilen.",
+            "en": "Like -PassThru: several rows."
+          }
+        },
+        {
+          "name": "-Title",
+          "description": {
+            "de": "Text in der Titelleiste – nutze ihn als Anweisung.",
+            "en": "Title bar text – use it as an instruction."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$p = Get-Process | Out-GridView -PassThru -OutputMode Single",
+          "right": "$p = Get-Process | Out-GridView -Title 'Einen Prozess wählen' -OutputMode Single",
+          "explanation": {
+            "de": "-PassThru und -OutputMode dürfen nicht zusammen verwendet werden (Parametersatz-Fehler). Nimm das eine ODER das andere.",
+            "en": "-PassThru and -OutputMode can't be combined (parameter set error). Use one OR the other."
+          }
+        },
+        {
+          "wrong": "Get-Process | Out-GridView -PassThru | Stop-Process",
+          "right": "Get-Process | Out-GridView -Title 'Prozess zum Beenden wählen (nur Test)' -PassThru | Stop-Process -WhatIf",
+          "explanation": {
+            "de": "Ein falscher Klick kann wichtige Prozesse beenden. Teste die Auswahl zuerst mit -WhatIf.",
+            "en": "One wrong click can end important processes. Test the selection with -WhatIf first."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Klickst du auf „Abbrechen“ oder schließt das Fenster, ist das Ergebnis leer ($null). Prüfe das, bevor du weiterarbeitest: if ($null -eq $auswahl) { … }.",
+            "en": "If you click Cancel or close the window, the result is empty ($null). Check it before continuing: if ($null -eq $auswahl) { … }."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ein Fenster mit OK- und Abbrechen-Schaltfläche. Nach OK erscheinen die Ausgaben für die gewählten Dateien in der Konsole. Was angezeigt wird, hängt von deinen Dateien und deiner Auswahl ab.",
+        "en": "A window with OK and Cancel buttons. After OK the output for the chosen files appears in the console. What's shown depends on your files and selection."
+      },
+      "schoolNote": {
+        "de": "Gut für Übungen: Out-GridView -PassThru mit -WhatIf kombinieren – du siehst, was passieren würde, ohne etwas kaputt zu machen.",
+        "en": "Good for exercises: combine Out-GridView -PassThru with -WhatIf – you see what would happen without breaking anything."
+      },
+      "related": [
+        "d-out-gridview",
+        "g-out-gridview-select",
+        "h-out-gridview-service",
+        "g-stop-process"
+      ]
+    },
+    {
+      "id": "d-format-table",
+      "title": {
+        "de": "Format-Table",
+        "en": "Format-Table"
+      },
+      "keywords": [
+        "Format-Table",
+        "ft",
+        "Tabelle",
+        "table",
+        "-AutoSize",
+        "-Wrap",
+        "-GroupBy",
+        "Spalten",
+        "columns"
+      ],
+      "definition": {
+        "de": "Format-Table formatiert die Ausgabe als Tabelle. Du legst mit -Property fest, welche Spalten angezeigt werden, mit -AutoSize passt sich die Spaltenbreite dem Inhalt an, mit -Wrap werden lange Texte umgebrochen statt abgeschnitten (…). Format-Table ist NUR für die Anzeige am Bildschirm gedacht und muss am Ende der Pipeline stehen.",
+        "en": "Format-Table formats output as a table. -Property chooses the columns, -AutoSize fits column widths to the content, -Wrap wraps long text instead of truncating (…). Format-Table is ONLY for on-screen display and must be at the end of the pipeline."
+      },
+      "syntax": "Befehl | Format-Table [-Property <Eig1, Eig2>] [-AutoSize] [-Wrap] [-GroupBy <Eig>]",
+      "example": {
+        "code": "Get-Process | Sort-Object -Property CPU -Descending | Select-Object -First 10 | Format-Table -Property Name, Id, CPU, Path -AutoSize",
+        "explanation": {
+          "de": "Die 10 Prozesse mit der meisten CPU-Zeit als Tabelle mit vier Spalten, Breite automatisch angepasst.",
+          "en": "The 10 processes with the most CPU time as a table with four columns, widths auto-fitted."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Property",
+          "description": {
+            "de": "Spalten, die angezeigt werden (auch berechnete Eigenschaften).",
+            "en": "Columns to display (calculated properties too)."
+          }
+        },
+        {
+          "name": "-AutoSize",
+          "description": {
+            "de": "Spaltenbreiten an den Inhalt anpassen.",
+            "en": "Fit column widths to the content."
+          }
+        },
+        {
+          "name": "-Wrap",
+          "description": {
+            "de": "Lange Inhalte umbrechen statt mit … abschneiden.",
+            "en": "Wrap long content instead of truncating with …."
+          }
+        },
+        {
+          "name": "-GroupBy",
+          "description": {
+            "de": "Für jeden Wert einer Eigenschaft eine eigene Teiltabelle (vorher danach sortieren!).",
+            "en": "A separate sub-table per value of a property (sort by it first!)."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Process | Format-Table -Property Name, CPU | Export-Csv -Path prozesse.csv",
+          "right": "Get-Process | Select-Object -Property Name, CPU | Export-Csv -Path prozesse.csv",
+          "explanation": {
+            "de": "Nach Format-Table enthält die CSV nur unbrauchbare Formatierungsdaten. Zum Auswählen von Spalten Select-Object verwenden (PSD5001).",
+            "en": "After Format-Table the CSV only contains useless formatting data. Use Select-Object to choose columns (PSD5001)."
+          }
+        },
+        {
+          "wrong": "$tabelle = Get-Service | Format-Table\n$tabelle | Where-Object { $_.Status -eq 'Running' }",
+          "right": "$dienste = Get-Service\n$dienste | Where-Object { $_.Status -eq 'Running' } | Format-Table",
+          "explanation": {
+            "de": "In $tabelle stehen Formatierungsobjekte ohne Status-Eigenschaft – der Filter findet nichts.",
+            "en": "$tabelle holds formatting objects without a Status property – the filter finds nothing."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Tabelle mit Überschriften Name, Id, CPU, Path. Bei Prozessen anderer Benutzer bleibt Path ohne Admin-Rechte leer. Die Werte hängen von deinem Computer ab.",
+        "en": "A table with headings Name, Id, CPU, Path. For other users' processes Path stays empty without admin rights. Values depend on your computer."
+      },
+      "schoolNote": {
+        "de": "Format-Table nur ganz am Ende und nur für die Bildschirmausgabe. Für alles Weitere Select-Object.",
+        "en": "Format-Table only at the very end and only for screen output. For anything else use Select-Object."
+      },
+      "related": [
+        "d-format-list",
+        "d-format-must-be-last",
+        "d-select-object"
+      ]
+    },
+    {
+      "id": "d-format-list",
+      "title": {
+        "de": "Format-List",
+        "en": "Format-List"
+      },
+      "keywords": [
+        "Format-List",
+        "fl",
+        "Liste",
+        "list",
+        "alle Eigenschaften",
+        "all properties",
+        "-Property *"
+      ],
+      "definition": {
+        "de": "Format-List zeigt jedes Objekt als Liste „Eigenschaft : Wert“ untereinander an. Das ist praktisch, wenn ein Objekt viele Eigenschaften hat oder die Werte lang sind. Mit Format-List -Property * siehst du ALLE Eigenschaften eines Objekts mit ihren aktuellen Werten – ideal zum Erkunden. Wie Format-Table gehört Format-List ans Ende der Pipeline.",
+        "en": "Format-List displays each object as a list of 'Property : Value' lines. Handy when an object has many properties or long values. Format-List -Property * shows ALL properties of an object with their current values – ideal for exploring. Like Format-Table it belongs at the end of the pipeline."
+      },
+      "syntax": "Befehl | Format-List [-Property <Eig1, Eig2 | *>]",
+      "example": {
+        "code": "Get-Process -Id $PID | Format-List -Property *",
+        "explanation": {
+          "de": "Zeigt alle Eigenschaften deines eigenen PowerShell-Prozesses mit Werten, z. B. Name, Id, Path, StartTime, WorkingSet64.",
+          "en": "Shows all properties of your own PowerShell process with values, e.g. Name, Id, Path, StartTime, WorkingSet64."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Property",
+          "description": {
+            "de": "Welche Eigenschaften gezeigt werden; * = alle.",
+            "en": "Which properties are shown; * = all."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Item -Path C:\\Windows | Format-List * | Select-Object -Property Name",
+          "right": "Get-Item -Path C:\\Windows | Select-Object -Property Name",
+          "explanation": {
+            "de": "Nach Format-List gibt es keine Objekteigenschaften mehr. Format-* immer zuletzt (PSD5001).",
+            "en": "After Format-List there are no object properties left. Format-* always last (PSD5001)."
+          }
+        },
+        {
+          "wrong": "Get-Process | Format-List -Property *",
+          "right": "Get-Process -Name explorer | Format-List -Property *",
+          "explanation": {
+            "de": "Alle Eigenschaften ALLER Prozesse ergeben tausende Zeilen. Wähle vorher ein einzelnes Objekt aus.",
+            "en": "All properties of ALL processes produce thousands of lines. Select a single object first."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine lange Liste „Name : Wert“. Manche Werte sind leer. Die Werte hängen von deinem Computer ab.",
+        "en": "A long list of 'Name : Value' lines. Some values are empty. Values depend on your computer."
+      },
+      "related": [
+        "d-format-table",
+        "d-format-must-be-last",
+        "d-get-member"
+      ]
+    },
+    {
+      "id": "d-format-must-be-last",
+      "title": {
+        "de": "Warum Format-* am Ende stehen muss",
+        "en": "Why Format-* must come last"
+      },
+      "keywords": [
+        "Format-Table",
+        "Format-List",
+        "Format-Wide",
+        "am Ende",
+        "last",
+        "Formatierungsobjekte",
+        "format objects",
+        "PSD5001"
+      ],
+      "definition": {
+        "de": "Format-Table, Format-List und Format-Wide wandeln die echten Objekte in spezielle Formatierungsobjekte um, die nur noch beschreiben, wie etwas auf dem Bildschirm aussehen soll. Danach gibt es keine Eigenschaften wie Name oder CPU mehr. Befehle dahinter (Sort-Object, Where-Object, Export-Csv, Select-Object …) bekommen deshalb unbrauchbare Daten. Regel: Erst holen, filtern, sortieren, auswählen – formatieren ganz zum Schluss. Erlaubt danach sind nur Out-Befehle wie Out-File, Out-String oder Out-Host.",
+        "en": "Format-Table, Format-List and Format-Wide turn the real objects into special formatting objects that only describe how things should look on screen. Afterwards properties like Name or CPU no longer exist. Commands after them (Sort-Object, Where-Object, Export-Csv, Select-Object …) receive useless data. Rule: get, filter, sort, select – format at the very end. Only Out commands like Out-File, Out-String or Out-Host are fine afterwards."
+      },
+      "syntax": "Holen | Filtern | Sortieren | Auswählen | Format-Table\nGet-… | Where-Object … | Sort-Object … | Select-Object … | Format-Table",
+      "example": {
+        "code": "Get-Service |\n    Where-Object -FilterScript { $_.Status -eq 'Running' } |\n    Sort-Object -Property DisplayName |\n    Format-Table -Property Name, DisplayName -AutoSize",
+        "explanation": {
+          "de": "Richtige Reihenfolge: Erst filtern und sortieren, dann ganz am Ende als Tabelle formatieren.",
+          "en": "Correct order: filter and sort first, then format as a table at the very end."
+        }
+      },
+      "parameters": [
+        {
+          "name": "Format-Table / Format-List / Format-Wide",
+          "description": {
+            "de": "Nur zur Anzeige; erzeugen Formatierungsobjekte.",
+            "en": "Display only; produce formatting objects."
+          }
+        },
+        {
+          "name": "Out-File / Out-String / Out-Host",
+          "description": {
+            "de": "Dürfen nach Format-* stehen, weil sie die Anzeige weiterverarbeiten.",
+            "en": "Allowed after Format-* because they process the display."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Process | Format-Table -Property Name, CPU | Sort-Object -Property CPU",
+          "right": "Get-Process | Sort-Object -Property CPU | Format-Table -Property Name, CPU",
+          "explanation": {
+            "de": "Sort-Object findet in den Formatierungsobjekten keine Eigenschaft CPU; die Ausgabe ist durcheinander oder fehlerhaft (PSD5001).",
+            "en": "Sort-Object finds no CPU property in formatting objects; output is garbled or broken (PSD5001)."
+          }
+        },
+        {
+          "wrong": "Get-Process | Format-List | Export-Csv -Path prozesse.csv",
+          "right": "Get-Process | Select-Object -Property Name, Id, CPU | Export-Csv -Path prozesse.csv",
+          "explanation": {
+            "de": "Die CSV enthält dann Zeilen wie „Microsoft.PowerShell.Commands.Internal.Format…“ statt Prozessdaten.",
+            "en": "The CSV then contains rows like 'Microsoft.PowerShell.Commands.Internal.Format…' instead of process data."
+          }
+        },
+        {
+          "wrong": "$liste = Get-ChildItem | Format-Table\n$liste.Count",
+          "right": "$liste = Get-ChildItem\n$liste.Count",
+          "explanation": {
+            "de": "Speichere die Objekte, nicht ihre Formatierung, in Variablen.",
+            "en": "Store the objects, not their formatting, in variables."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Tabelle laufender Dienste, alphabetisch nach Anzeigename sortiert. Die Dienste hängen von deinem Computer ab.",
+        "en": "A table of running services sorted alphabetically by display name. The services depend on your computer."
+      },
+      "schoolNote": {
+        "de": "Merksatz: „Format ist das Ende.“ Die App meldet Format-* mitten in der Pipeline als PSD5001.",
+        "en": "Rule: 'Format is the end.' The app reports Format-* in the middle of a pipeline as PSD5001."
+      },
+      "related": [
+        "d-format-table",
+        "d-format-list",
+        "d-pipeline-operator",
+        "d-select-object"
+      ]
+    },
+    {
+      "id": "d-pipeline-aliases",
+      "title": {
+        "de": "Aliase in Pipelines (?, %, sort, select, gps …)",
+        "en": "Aliases in pipelines (?, %, sort, select, gps …)"
+      },
+      "keywords": [
+        "?",
+        "%",
+        "sort",
+        "select",
+        "gps",
+        "ps",
+        "ls",
+        "gi",
+        "ogv",
+        "where",
+        "foreach",
+        "gm",
+        "ft",
+        "fl",
+        "Alias",
+        "Abkürzung"
+      ],
+      "definition": {
+        "de": "In Beispielen aus dem Internet stehen oft Kurzformen. Die wichtigsten: ? und where = Where-Object; % und foreach = ForEach-Object; sort = Sort-Object; select = Select-Object; gps und ps = Get-Process; ls, dir und gci = Get-ChildItem; gi = Get-Item; ogv = Out-GridView; gm = Get-Member; ft = Format-Table; fl = Format-List. Sie funktionieren genauso wie die vollständigen Namen. Hinweis: Unter Linux/macOS gibt es einige dieser Aliase (z. B. ls, ps, sort) in PowerShell 7 nicht, weil sie mit Systemprogrammen kollidieren.",
+        "en": "Internet examples often use short forms. The most important: ? and where = Where-Object; % and foreach = ForEach-Object; sort = Sort-Object; select = Select-Object; gps and ps = Get-Process; ls, dir and gci = Get-ChildItem; gi = Get-Item; ogv = Out-GridView; gm = Get-Member; ft = Format-Table; fl = Format-List. They work exactly like the full names. Note: on Linux/macOS some of these aliases (e.g. ls, ps, sort) don't exist in PowerShell 7 because they clash with system programs."
+      },
+      "syntax": "?      -> Where-Object      %      -> ForEach-Object\nwhere  -> Where-Object      foreach-> ForEach-Object (in der Pipeline)\nsort   -> Sort-Object       select -> Select-Object\ngps/ps -> Get-Process       ls/dir/gci -> Get-ChildItem\ngi     -> Get-Item          ogv    -> Out-GridView\ngm     -> Get-Member        ft / fl -> Format-Table / Format-List",
+      "example": {
+        "code": "gps | ? { $_.CPU -gt 10 } | sort CPU -Descending | select -First 5 Name, CPU | ft -AutoSize\nGet-Process | Where-Object -FilterScript { $_.CPU -gt 10 } | Sort-Object -Property CPU -Descending | Select-Object -First 5 -Property Name, CPU | Format-Table -AutoSize",
+        "explanation": {
+          "de": "Beide Zeilen tun dasselbe: Prozesse mit mehr als 10 Sekunden CPU-Zeit, absteigend sortiert, die ersten 5 als Tabelle. Die zweite Zeile ist länger, aber für jeden lesbar.",
+          "en": "Both lines do the same: processes with more than 10 seconds CPU time, sorted descending, the first 5 as a table. The second line is longer but readable by anyone."
+        }
+      },
+      "parameters": [
+        {
+          "name": "? / where",
+          "description": {
+            "de": "Where-Object",
+            "en": "Where-Object"
+          }
+        },
+        {
+          "name": "% / foreach",
+          "description": {
+            "de": "ForEach-Object",
+            "en": "ForEach-Object"
+          }
+        },
+        {
+          "name": "sort / select",
+          "description": {
+            "de": "Sort-Object / Select-Object",
+            "en": "Sort-Object / Select-Object"
+          }
+        },
+        {
+          "name": "gps / ps",
+          "description": {
+            "de": "Get-Process",
+            "en": "Get-Process"
+          }
+        },
+        {
+          "name": "ls / dir / gci / gi",
+          "description": {
+            "de": "Get-ChildItem / Get-Item",
+            "en": "Get-ChildItem / Get-Item"
+          }
+        },
+        {
+          "name": "ogv / gm / ft / fl",
+          "description": {
+            "de": "Out-GridView / Get-Member / Format-Table / Format-List",
+            "en": "Out-GridView / Get-Member / Format-Table / Format-List"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "ls | % Name",
+          "right": "Get-ChildItem | ForEach-Object -MemberName Name",
+          "explanation": {
+            "de": "Kurz, aber für Anfänger kaum lesbar. In Skripten vollständige Namen und Parameternamen verwenden (PSD2009, PSD2010).",
+            "en": "Short but hard to read for beginners. Use full command and parameter names in scripts (PSD2009, PSD2010)."
+          }
+        },
+        {
+          "wrong": "gps | ? Name -like 'a*' | ft",
+          "right": "Get-Process | Where-Object -Property Name -Like -Value 'a*' | Format-Table",
+          "explanation": {
+            "de": "Gleiche Wirkung, aber die ausgeschriebene Form zeigt klar, welcher Parameter welchen Wert bekommt.",
+            "en": "Same effect, but the written-out form clearly shows which parameter gets which value."
+          }
+        },
+        {
+          "wrong": "% { $_.Name }   # am Zeilenanfang",
+          "right": "Get-Process | ForEach-Object -Process { $_.Name }",
+          "explanation": {
+            "de": "% und ? sind nur in einer Pipeline sinnvoll. Am Zeilenanfang ohne Eingabe passiert nichts Sinnvolles.",
+            "en": "% and ? only make sense in a pipeline. At the start of a line without input nothing useful happens."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Zweimal dieselbe Tabelle mit fünf Prozessen. Welche Prozesse, hängt von deinem Computer ab.",
+        "en": "The same table with five processes twice. Which processes depends on your computer."
+      },
+      "schoolNote": {
+        "de": "Lies Aliase in fremdem Code mit Get-Alias nach und schreibe in deinen Abgaben die vollständigen Namen. School Mode markiert Aliase.",
+        "en": "Look up aliases in foreign code with Get-Alias and use full names in your assignments. School Mode flags aliases."
+      },
+      "related": [
+        "a-aliases",
+        "a-get-alias",
+        "d-where-object",
+        "d-foreach-object"
+      ]
+    },
+    {
+      "id": "d-filter-left",
+      "title": {
+        "de": "Filtern mit Parametern vs. Where-Object (Filter left)",
+        "en": "Filtering with parameters vs. Where-Object (filter left)"
+      },
+      "keywords": [
+        "Filter left",
+        "früh filtern",
+        "filter early",
+        "-Filter",
+        "-Name",
+        "Where-Object",
+        "Performance",
+        "schneller",
+        "faster",
+        "mehrere Lösungen",
+        "multiple solutions"
+      ],
+      "definition": {
+        "de": "Viele Aufgaben lassen sich auf mehreren Wegen lösen. Du kannst direkt beim holenden Befehl mit seinen Parametern filtern (z. B. Get-Service -Name *pool*, Get-ChildItem -Filter *.txt) oder erst alles holen und danach mit Where-Object filtern. Beide Wege sind richtig. Faustregel „Filter left“: So früh (weit links) wie möglich filtern – der Befehl muss dann weniger Objekte erzeugen und durch die Pipeline schicken, das ist schneller. Where-Object ist dafür flexibler: Es kann nach jeder Eigenschaft und mit kombinierten Bedingungen filtern, die der Befehl selbst nicht anbietet.",
+        "en": "Many tasks can be solved in several ways. You can filter directly in the producing command with its parameters (e.g. Get-Service -Name *pool*, Get-ChildItem -Filter *.txt) or get everything and filter afterwards with Where-Object. Both are correct. Rule of thumb 'filter left': filter as early (far left) as possible – the command creates and sends fewer objects, which is faster. Where-Object is more flexible: it can filter by any property and with combined conditions the command itself doesn't offer."
+      },
+      "syntax": "Befehl -Parameter Muster                     # direkt filtern / filter directly\nBefehl | Where-Object { $_.Eig -like 'Muster' } # danach filtern / filter afterwards",
+      "example": {
+        "code": "Get-Service -Name *pool*\nGet-Service | Where-Object -FilterScript { $_.Name -like '*pool*' }",
+        "explanation": {
+          "de": "Beide Zeilen liefern Dienste, deren Name „pool“ enthält. Die erste filtert direkt in Get-Service, die zweite holt alle Dienste und sortiert dann aus.",
+          "en": "Both lines return services whose name contains 'pool'. The first filters directly in Get-Service, the second gets all services and then filters."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-ChildItem -Path $HOME -Filter *.txt\nGet-ChildItem -Path $HOME | Where-Object -FilterScript { $_.Extension -eq '.txt' }",
+          "explanation": {
+            "de": "Gleiches Ergebnis für Textdateien: einmal mit -Filter, einmal mit Where-Object.",
+            "en": "Same result for text files: once with -Filter, once with Where-Object."
+          }
+        },
+        {
+          "code": "Measure-Command -Expression { Get-ChildItem -Path $env:windir -Filter *.dll -Recurse -ErrorAction SilentlyContinue }\nMeasure-Command -Expression { Get-ChildItem -Path $env:windir -Recurse -ErrorAction SilentlyContinue | Where-Object -FilterScript { $_.Extension -eq '.dll' } }",
+          "explanation": {
+            "de": "Misst die Laufzeit beider Varianten. Die Zeiten hängen von deinem Computer ab – die -Filter-Variante ist aber meist deutlich schneller.",
+            "en": "Measures the runtime of both variants. Times depend on your computer – but the -Filter variant is usually much faster."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Name / -Filter / -Include",
+          "description": {
+            "de": "Filterparameter des holenden Befehls – schnell, aber nur für bestimmte Eigenschaften.",
+            "en": "Filter parameters of the producing command – fast but only for certain properties."
+          }
+        },
+        {
+          "name": "Where-Object",
+          "description": {
+            "de": "Filtert nach beliebigen Eigenschaften und Bedingungen – flexibel, aber erst nach dem Holen.",
+            "en": "Filters by any property and condition – flexible but only after getting everything."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ChildItem -Path C:\\ -Recurse | Where-Object { $_.Extension -eq '.log' }",
+          "right": "Get-ChildItem -Path C:\\ -Filter *.log -Recurse -ErrorAction SilentlyContinue",
+          "explanation": {
+            "de": "Funktioniert, ist aber sehr langsam: Es werden erst ALLE Dateien der Festplatte als Objekte erzeugt. -Filter sortiert schon im Dateisystem aus.",
+            "en": "Works but is very slow: ALL files on the disk are created as objects first. -Filter discards them in the file system already."
+          }
+        },
+        {
+          "wrong": "Get-Service -Status Running",
+          "right": "Get-Service | Where-Object -Property Status -EQ -Value Running",
+          "explanation": {
+            "de": "Nicht jeder Befehl hat für jede Eigenschaft einen Filterparameter. Get-Service hat kein -Status – dann ist Where-Object richtig.",
+            "en": "Not every command has a filter parameter for every property. Get-Service has no -Status – then Where-Object is correct."
+          }
+        },
+        {
+          "wrong": "Get-Service -Name *Druck*",
+          "right": "Get-Service -DisplayName *Druck*",
+          "explanation": {
+            "de": "-Name filtert nach dem kurzen Dienstnamen (z. B. Spooler), nicht nach dem Anzeigenamen. Für den Anzeigenamen gibt es -DisplayName.",
+            "en": "-Name filters by the short service name (e.g. Spooler), not the display name. Use -DisplayName for that."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Zweimal dieselbe Liste von Diensten (oft z. B. Druck- oder Pool-Dienste – je nach Computer, eventuell auch keine). Mit Measure-Command { … } kannst du die Zeit beider Varianten vergleichen; bei großen Datenmengen ist der direkte Filter deutlich schneller.",
+        "en": "The same list of services twice (depending on the computer, possibly none). With Measure-Command { … } you can compare the time of both variants; with large data the direct filter is much faster."
+      },
+      "schoolNote": {
+        "de": "In Prüfungen sind oft beide Lösungen erlaubt. Kenne beide und erkläre, warum der direkte Filter schneller ist. Where-Object ist richtig, wenn der Befehl keinen passenden Parameter hat.",
+        "en": "In exams both solutions are often accepted. Know both and explain why the direct filter is faster. Where-Object is right when the command has no suitable parameter."
+      },
+      "related": [
+        "d-where-object",
+        "e-multiple-patterns",
+        "f-filter-extensions",
+        "h-get-service",
+        "h-wildcard-filter"
+      ]
+    }
+  ]
+}

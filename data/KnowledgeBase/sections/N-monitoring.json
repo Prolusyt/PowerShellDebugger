@@ -1,0 +1,1271 @@
+{
+  "schemaVersion": 1,
+  "id": "N",
+  "order": 14,
+  "title": {
+    "de": "Überwachung und Ereignisprotokolle",
+    "en": "Monitoring and event logs"
+  },
+  "topics": [
+    {
+      "id": "n-get-ciminstance",
+      "title": {
+        "de": "Get-CimInstance",
+        "en": "Get-CimInstance"
+      },
+      "keywords": [
+        "Get-CimInstance",
+        "CIM",
+        "WMI",
+        "Win32_",
+        "-ClassName",
+        "-Filter",
+        "Get-WmiObject",
+        "Systeminformationen"
+      ],
+      "definition": {
+        "de": "Get-CimInstance fragt Systeminformationen über CIM/WMI ab. Windows beschreibt fast alles als Klassen: Win32_Processor (CPU), Win32_LogicalDisk (Laufwerke), Win32_Service (Dienste), Win32_OperatingSystem (Betriebssystem), Win32_ComputerSystem (Computer). Get-CimInstance liefert Objekte mit den Eigenschaften dieser Klassen. Es funktioniert in Windows PowerShell 5.1 und PowerShell 7 unter Windows. Das ältere Get-WmiObject gibt es nur in 5.1.",
+        "en": "Get-CimInstance queries system information via CIM/WMI. Windows describes almost everything as classes: Win32_Processor (CPU), Win32_LogicalDisk (drives), Win32_Service (services), Win32_OperatingSystem (operating system), Win32_ComputerSystem (computer). Get-CimInstance returns objects with the properties of these classes. It works in Windows PowerShell 5.1 and PowerShell 7 on Windows. The older Get-WmiObject exists only in 5.1."
+      },
+      "syntax": "Get-CimInstance [-ClassName] <String> [-Filter <String>] [-Property <String[]>] [-ComputerName <String[]>]\nGet-CimInstance -Query <String>",
+      "example": {
+        "code": "Get-CimInstance -ClassName Win32_OperatingSystem | Select-Object -Property Caption, Version, LastBootUpTime",
+        "explanation": {
+          "de": "Zeigt Windows-Name, Version und letzten Startzeitpunkt. Die Werte hängen vom Computer ab.",
+          "en": "Shows Windows name, version and last boot time. The values depend on the computer."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-CimInstance -ClassName Win32_ComputerSystem | Select-Object -Property Name, Manufacturer, Model, @{Name = 'RAM_GB'; Expression = { [Math]::Round($_.TotalPhysicalMemory / 1GB, 1) }}",
+          "explanation": {
+            "de": "Computername, Hersteller, Modell und Arbeitsspeicher in GB.",
+            "en": "Computer name, manufacturer, model and RAM in GB."
+          }
+        },
+        {
+          "code": "Get-CimClass -ClassName Win32_*Disk*",
+          "explanation": {
+            "de": "Sucht Klassennamen mit 'Disk'.",
+            "en": "Searches class names containing 'Disk'."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-ClassName",
+          "description": {
+            "de": "Name der CIM-Klasse, z. B. Win32_Processor.",
+            "en": "Name of the CIM class, e.g. Win32_Processor."
+          }
+        },
+        {
+          "name": "-Filter",
+          "description": {
+            "de": "WQL-Bedingung, z. B. \"Name='Spooler'\" – filtert schon bei der Abfrage.",
+            "en": "WQL condition, e.g. \"Name='Spooler'\" – filters during the query."
+          }
+        },
+        {
+          "name": "-Property",
+          "description": {
+            "de": "Nur bestimmte Eigenschaften abfragen (schneller).",
+            "en": "Query only certain properties (faster)."
+          }
+        },
+        {
+          "name": "-ComputerName",
+          "description": {
+            "de": "Fragt einen anderen Computer ab (Remoting muss erlaubt sein).",
+            "en": "Queries another computer (remoting must be allowed)."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-CimInstance Win32_Processor.LoadPercentage",
+          "right": "(Get-CimInstance -ClassName Win32_Processor).LoadPercentage",
+          "explanation": {
+            "de": "Erst den Befehl in Klammern ausführen, dann auf die Eigenschaft zugreifen.",
+            "en": "Run the command in parentheses first, then access the property."
+          }
+        },
+        {
+          "wrong": "Get-CimInstance -ClassName Win32_Service -Filter 'Name=Spooler'",
+          "right": "Get-CimInstance -ClassName Win32_Service -Filter \"Name='Spooler'\"",
+          "explanation": {
+            "de": "Im Filter (WQL-Syntax) stehen Texte in einfachen Anführungszeichen; außen nimmst du dann doppelte.",
+            "en": "In the filter (WQL syntax) texts are in single quotes; use double quotes outside."
+          }
+        },
+        {
+          "wrong": "Get-WmiObject -Class Win32_Processor   # in PowerShell 7",
+          "right": "Get-CimInstance -ClassName Win32_Processor",
+          "explanation": {
+            "de": "Get-WmiObject gibt es in PowerShell 7 nicht mehr. Get-CimInstance funktioniert in beiden Versionen.",
+            "en": "Get-WmiObject no longer exists in PowerShell 7. Get-CimInstance works in both versions."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "CimInstance-Objekte; die Standardansicht zeigt nur einige Eigenschaften. Mit Select-Object -Property * siehst du alle. Unbekannte Klassennamen ergeben den Fehler 'Invalid class'.",
+        "en": "CimInstance objects; the default view shows only some properties. Select-Object -Property * shows all. Unknown class names give the error 'Invalid class'."
+      },
+      "schoolNote": {
+        "de": "School Mode: -ClassName ausschreiben und das Ergebnis in einer Variablen speichern ($cpu = Get-CimInstance -ClassName Win32_Processor).",
+        "en": "School Mode: write out -ClassName and store the result in a variable ($cpu = Get-CimInstance -ClassName Win32_Processor)."
+      },
+      "related": [
+        "n-win32-processor",
+        "n-cpu-load",
+        "j-win32-logicaldisk",
+        "h-starttype"
+      ]
+    },
+    {
+      "id": "n-win32-processor",
+      "title": {
+        "de": "Win32_Processor",
+        "en": "Win32_Processor"
+      },
+      "keywords": [
+        "Win32_Processor",
+        "CPU",
+        "Prozessor",
+        "NumberOfCores",
+        "NumberOfLogicalProcessors",
+        "MaxClockSpeed",
+        "LoadPercentage"
+      ],
+      "definition": {
+        "de": "Die Klasse Win32_Processor beschreibt die Prozessoren (CPUs) des Computers. Wichtige Eigenschaften: Name (Modellbezeichnung), Manufacturer (Hersteller), NumberOfCores (physische Kerne), NumberOfLogicalProcessors (Threads), MaxClockSpeed (maximaler Takt in MHz) und LoadPercentage (aktuelle Auslastung in Prozent). Die meisten PCs haben einen Prozessor-Sockel – also ein Objekt; Server können mehrere haben.",
+        "en": "The Win32_Processor class describes the computer's processors (CPUs). Important properties: Name (model name), Manufacturer, NumberOfCores (physical cores), NumberOfLogicalProcessors (threads), MaxClockSpeed (maximum clock in MHz) and LoadPercentage (current load in percent). Most PCs have one processor socket – so one object; servers can have several."
+      },
+      "syntax": "Get-CimInstance -ClassName Win32_Processor",
+      "example": {
+        "code": "$cpu = Get-CimInstance -ClassName Win32_Processor\n$cpu | Select-Object -Property Name, Manufacturer, NumberOfCores, NumberOfLogicalProcessors, MaxClockSpeed, LoadPercentage",
+        "explanation": {
+          "de": "Zeigt Modell, Hersteller, Kerne, Threads, Takt (MHz) und momentane Last. Alle Werte hängen vom Computer und vom Moment ab.",
+          "en": "Shows model, manufacturer, cores, threads, clock (MHz) and current load. All values depend on the computer and the moment."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "$cpu.Cores",
+          "right": "$cpu.NumberOfCores",
+          "explanation": {
+            "de": "Die Eigenschaft heißt NumberOfCores.",
+            "en": "The property is called NumberOfCores."
+          }
+        },
+        {
+          "wrong": "$cpu.MaxClockSpeed / 1GB",
+          "right": "$cpu.MaxClockSpeed / 1000",
+          "explanation": {
+            "de": "MaxClockSpeed ist in MHz, nicht in Bytes. Für GHz teilst du durch 1000.",
+            "en": "MaxClockSpeed is in MHz, not bytes. For GHz divide by 1000."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ein Objekt pro CPU-Sockel. LoadPercentage kann in manchen Umgebungen (z. B. virtuelle Maschinen) leer sein.",
+        "en": "One object per CPU socket. LoadPercentage can be empty in some environments (e.g. virtual machines)."
+      },
+      "related": [
+        "n-get-ciminstance",
+        "n-cpu-load",
+        "n-measure-object"
+      ]
+    },
+    {
+      "id": "n-cpu-load",
+      "title": {
+        "de": "CPU-Auslastung messen (LoadPercentage)",
+        "en": "Measuring CPU load (LoadPercentage)"
+      },
+      "keywords": [
+        "LoadPercentage",
+        "CPU-Last",
+        "CPU load",
+        "Auslastung",
+        "Durchschnitt",
+        "Measure-Object -Average"
+      ],
+      "definition": {
+        "de": "LoadPercentage von Win32_Processor gibt die momentane Auslastung eines Prozessors in Prozent an (0–100). Hat der Computer mehrere Prozessoren, bekommst du mehrere Objekte – dann berechnest du den Durchschnitt mit Measure-Object -Property LoadPercentage -Average. Das funktioniert auch bei nur einem Prozessor, deshalb ist es der sichere Weg.",
+        "en": "LoadPercentage of Win32_Processor gives the current load of a processor in percent (0–100). If the computer has several processors you get several objects – then calculate the average with Measure-Object -Property LoadPercentage -Average. This also works with just one processor, so it's the safe way."
+      },
+      "syntax": "(Get-CimInstance -ClassName Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average",
+      "example": {
+        "code": "$cpus = Get-CimInstance -ClassName Win32_Processor\n$measure = $cpus | Measure-Object -Property LoadPercentage -Average\n$load = [Math]::Round($measure.Average, 0)\nWrite-Output \"CPU-Last: $load %\"",
+        "explanation": {
+          "de": "Fragt alle Prozessoren ab, bildet den Durchschnitt und rundet ihn. Der Wert ändert sich ständig und hängt vom Computer ab.",
+          "en": "Queries all processors, calculates the average and rounds it. The value changes constantly and depends on the computer."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "$load = (Get-CimInstance -ClassName Win32_Processor).LoadPercentage\nif ($load -gt 80) { }",
+          "right": "$load = (Get-CimInstance -ClassName Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average\nif ($load -gt 80) { }",
+          "explanation": {
+            "de": "Bei mehreren CPUs ist LoadPercentage ein Array (z. B. 10, 95). 'Array -gt 80' filtert dann nur, statt True/False zu liefern. Bilde den Durchschnitt.",
+            "en": "With several CPUs LoadPercentage is an array (e.g. 10, 95). 'array -gt 80' then only filters instead of returning True/False. Calculate the average."
+          }
+        },
+        {
+          "wrong": "$load = Get-CimInstance -ClassName Win32_Processor | Measure-Object -Property LoadPercentage -Average\nif ($load -gt 80) { }",
+          "right": "$measure = Get-CimInstance -ClassName Win32_Processor | Measure-Object -Property LoadPercentage -Average\n$load = $measure.Average\nif ($load -gt 80) { }",
+          "explanation": {
+            "de": "Measure-Object liefert ein Objekt (GenericMeasureInfo). Die Zahl steckt in der Eigenschaft Average.",
+            "en": "Measure-Object returns an object (GenericMeasureInfo). The number is in the Average property."
+          }
+        },
+        {
+          "wrong": "Get-Counter '\\Processor(_Total)\\% Processor Time'   # auf deutschem Windows",
+          "right": "(Get-CimInstance -ClassName Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average",
+          "explanation": {
+            "de": "Leistungsindikator-Namen sind auf deutschem Windows übersetzt ('\\Prozessor(_Total)\\Prozessorzeit (%)'). LoadPercentage funktioniert sprachunabhängig.",
+            "en": "Performance counter names are translated on German Windows ('\\Prozessor(_Total)\\Prozessorzeit (%)'). LoadPercentage works independent of the language."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Zahl zwischen 0 und 100, die sich bei jedem Aufruf ändert. Ist LoadPercentage leer (z. B. in manchen VMs), ist auch Average leer.",
+        "en": "A number between 0 and 100 that changes with every call. If LoadPercentage is empty (e.g. in some VMs), Average is empty too."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Miss die CPU-Last und gib 'hoch' aus, wenn sie über 50 % liegt, sonst 'normal'.",
+            "en": "Measure the CPU load and output 'high' if it is above 50 %, otherwise 'normal'."
+          },
+          "solutions": [
+            {
+              "code": "$measure = Get-CimInstance -ClassName Win32_Processor | Measure-Object -Property LoadPercentage -Average\n$load = $measure.Average\nif ($load -gt 50) {\n    Write-Output \"hoch ($load %)\"\n}\nelse {\n    Write-Output \"normal ($load %)\"\n}",
+              "explanation": {
+                "de": "Durchschnitt bilden, dann vergleichen.",
+                "en": "Calculate the average, then compare."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "n-win32-processor",
+        "n-measure-object",
+        "n-threshold-warning",
+        "n-monitoring-loop"
+      ]
+    },
+    {
+      "id": "n-measure-object",
+      "title": {
+        "de": "Measure-Object für Messwerte",
+        "en": "Measure-Object for measurements"
+      },
+      "keywords": [
+        "Measure-Object",
+        "measure",
+        "-Average",
+        "-Sum",
+        "-Maximum",
+        "-Minimum",
+        "Count",
+        "GenericMeasureInfo"
+      ],
+      "definition": {
+        "de": "Measure-Object berechnet aus vielen Objekten Kennzahlen: Count (Anzahl), Average (Durchschnitt), Sum (Summe), Maximum und Minimum einer Eigenschaft. Das Ergebnis ist ein einzelnes Objekt (GenericMeasureInfo); die Zahlen liest du über seine Eigenschaften aus. Beim Monitoring nutzt du es z. B. für die durchschnittliche CPU-Last oder den Speicherverbrauch aller Prozesse.",
+        "en": "Measure-Object calculates key figures from many objects: Count, Average, Sum, Maximum and Minimum of a property. The result is a single object (GenericMeasureInfo); read the numbers via its properties. In monitoring you use it e.g. for average CPU load or the memory use of all processes."
+      },
+      "syntax": "<Objekte> | Measure-Object -Property <Eigenschaft> [-Average] [-Sum] [-Maximum] [-Minimum]",
+      "example": {
+        "code": "$stats = Get-Process | Measure-Object -Property WorkingSet64 -Sum -Average -Maximum\n$totalMB = [Math]::Round($stats.Sum / 1MB, 0)\nWrite-Output \"Prozesse: $($stats.Count), Speicher gesamt: $totalMB MB\"",
+        "explanation": {
+          "de": "Zählt die Prozesse und summiert ihren Arbeitsspeicher. Die Zahlen hängen davon ab, was gerade läuft.",
+          "en": "Counts the processes and sums up their working memory. The numbers depend on what's currently running."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Property",
+          "description": {
+            "de": "Eigenschaft, die ausgewertet wird.",
+            "en": "Property to evaluate."
+          }
+        },
+        {
+          "name": "-Average",
+          "description": {
+            "de": "Durchschnitt berechnen.",
+            "en": "Calculate the average."
+          }
+        },
+        {
+          "name": "-Sum",
+          "description": {
+            "de": "Summe berechnen.",
+            "en": "Calculate the sum."
+          }
+        },
+        {
+          "name": "-Maximum / -Minimum",
+          "description": {
+            "de": "Größten bzw. kleinsten Wert finden.",
+            "en": "Find the largest or smallest value."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Process | Measure-Object WorkingSet64 -Average | Write-Output $_.Average",
+          "right": "$stats = Get-Process | Measure-Object -Property WorkingSet64 -Average\n$stats.Average",
+          "explanation": {
+            "de": "Speichere das Ergebnis und lies dann die Eigenschaft Average.",
+            "en": "Store the result and then read the Average property."
+          }
+        },
+        {
+          "wrong": "Get-Process | Measure-Object -Property WorkingSet64 -StandardDeviation",
+          "right": "Get-Process | Measure-Object -Property WorkingSet64 -Average",
+          "explanation": {
+            "de": "-StandardDeviation (und -AllStats) gibt es erst ab PowerShell 6. In 5.1: -Average, -Sum, -Maximum, -Minimum.",
+            "en": "-StandardDeviation (and -AllStats) exist only from PowerShell 6. In 5.1: -Average, -Sum, -Maximum, -Minimum."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ein GenericMeasureInfo-Objekt mit Count, Average, Sum, Maximum, Minimum und Property. Nicht angeforderte Werte bleiben leer.",
+        "en": "A GenericMeasureInfo object with Count, Average, Sum, Maximum, Minimum and Property. Values not requested stay empty."
+      },
+      "related": [
+        "d-measure-object",
+        "n-cpu-load",
+        "g-get-process"
+      ]
+    },
+    {
+      "id": "n-start-sleep",
+      "title": {
+        "de": "Start-Sleep",
+        "en": "Start-Sleep"
+      },
+      "keywords": [
+        "Start-Sleep",
+        "sleep",
+        "warten",
+        "Pause",
+        "-Seconds",
+        "-Milliseconds",
+        "wait"
+      ],
+      "definition": {
+        "de": "Start-Sleep hält das Skript für eine bestimmte Zeit an. Mit -Seconds gibst du Sekunden an, mit -Milliseconds Millisekunden (1000 ms = 1 s). Beim Monitoring sorgt Start-Sleep dafür, dass eine Schleife nicht ununterbrochen misst und die CPU selbst belastet.",
+        "en": "Start-Sleep pauses the script for a certain time. -Seconds specifies seconds, -Milliseconds milliseconds (1000 ms = 1 s). In monitoring Start-Sleep makes sure a loop doesn't measure non-stop and load the CPU itself."
+      },
+      "syntax": "Start-Sleep [-Seconds] <Int32>\nStart-Sleep -Milliseconds <Int32>",
+      "example": {
+        "code": "Write-Output 'Warte 3 Sekunden ...'\nStart-Sleep -Seconds 3\nWrite-Output 'Weiter geht es.'",
+        "explanation": {
+          "de": "Zwischen den beiden Ausgaben vergehen etwa 3 Sekunden.",
+          "en": "About 3 seconds pass between the two outputs."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Seconds",
+          "description": {
+            "de": "Wartezeit in Sekunden (ganze Zahl in 5.1).",
+            "en": "Wait time in seconds (whole number in 5.1)."
+          }
+        },
+        {
+          "name": "-Milliseconds",
+          "description": {
+            "de": "Wartezeit in Millisekunden.",
+            "en": "Wait time in milliseconds."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Start-Sleep 500   # gemeint: eine halbe Sekunde",
+          "right": "Start-Sleep -Milliseconds 500",
+          "explanation": {
+            "de": "Ohne Parameternamen sind es Sekunden – 500 Sekunden sind über 8 Minuten!",
+            "en": "Without a parameter name the value is seconds – 500 seconds are over 8 minutes!"
+          }
+        },
+        {
+          "wrong": "Start-Sleep -Seconds 0.5",
+          "right": "Start-Sleep -Milliseconds 500",
+          "explanation": {
+            "de": "In Windows PowerShell 5.1 ist -Seconds eine ganze Zahl; 0.5 wird gerundet. Für Bruchteile nimm -Milliseconds.",
+            "en": "In Windows PowerShell 5.1 -Seconds is a whole number; 0.5 is rounded. For fractions use -Milliseconds."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Keine Ausgabe – das Skript wartet einfach. Mit Strg+C kannst du auch während Start-Sleep abbrechen.",
+        "en": "No output – the script simply waits. You can also cancel with Ctrl+C during Start-Sleep."
+      },
+      "related": [
+        "n-monitoring-loop",
+        "c-while",
+        "i-yes-function"
+      ]
+    },
+    {
+      "id": "n-monitoring-loop",
+      "title": {
+        "de": "Überwachungsschleife (Monitoring)",
+        "en": "Monitoring loop"
+      },
+      "keywords": [
+        "Monitoring",
+        "Überwachung",
+        "while",
+        "Schleife",
+        "Zähler",
+        "Strg+C",
+        "Ctrl+C",
+        "Start-Sleep",
+        "periodisch"
+      ],
+      "definition": {
+        "de": "Eine Überwachung misst in regelmäßigen Abständen einen Wert. Dafür nutzt du eine Schleife mit Start-Sleep. Sicher ist eine Schleife mit Zähler (z. B. 10 Messungen) – sie hört von selbst auf. Eine Endlosschleife while ($true) läuft, bis du Strg+C drückst (in der ISE: roter Stopp-Knopf oder Strg+Pause). Ohne Start-Sleep würde die Schleife selbst die CPU auslasten.",
+        "en": "Monitoring measures a value at regular intervals. Use a loop with Start-Sleep for that. A loop with a counter (e.g. 10 measurements) is safe – it stops by itself. An endless loop while ($true) runs until you press Ctrl+C (in ISE: red stop button or Ctrl+Break). Without Start-Sleep the loop itself would load the CPU."
+      },
+      "syntax": "$i = 0\nwhile ($i -lt <Anzahl>) {\n    <messen>\n    Start-Sleep -Seconds <Intervall>\n    $i = $i + 1\n}",
+      "example": {
+        "code": "$count = 5\nfor ($i = 1; $i -le $count; $i++) {\n    $measure = Get-CimInstance -ClassName Win32_Processor | Measure-Object -Property LoadPercentage -Average\n    $time = Get-Date -Format 'HH:mm:ss'\n    Write-Output \"$time  Messung $i von ${count}: $($measure.Average) %\"\n    Start-Sleep -Seconds 2\n}",
+        "explanation": {
+          "de": "Misst fünfmal im Abstand von 2 Sekunden die CPU-Last und gibt Uhrzeit und Wert aus. Danach endet das Skript von selbst.",
+          "en": "Measures the CPU load five times at 2-second intervals and outputs time and value. Afterwards the script ends by itself."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Write-Output 'Überwachung läuft – Abbruch mit Strg+C'\nwhile ($true) {\n    $measure = Get-CimInstance -ClassName Win32_Processor | Measure-Object -Property LoadPercentage -Average\n    Write-Output \"$(Get-Date -Format 'HH:mm:ss')  $($measure.Average) %\"\n    Start-Sleep -Seconds 5\n}",
+          "explanation": {
+            "de": "Endlos-Variante für echtes Monitoring. Sie läuft, bis du abbrichst. Der Analyzer meldet while ($true) bewusst als Hinweis (PSD7001).",
+            "en": "Endless variant for real monitoring. It runs until you cancel. The analyzer deliberately reports while ($true) as a hint (PSD7001)."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "while ($true) {\n    Get-CimInstance -ClassName Win32_Processor\n}",
+          "right": "while ($true) {\n    Get-CimInstance -ClassName Win32_Processor\n    Start-Sleep -Seconds 5\n}",
+          "explanation": {
+            "de": "Ohne Pause misst die Schleife pausenlos und belastet selbst die CPU. Und: Sie endet nur mit Strg+C.",
+            "en": "Without a pause the loop measures non-stop and loads the CPU itself. And: it only ends with Ctrl+C."
+          }
+        },
+        {
+          "wrong": "$i = 0\nwhile ($i -lt 10) {\n    Start-Sleep -Seconds 1\n}",
+          "right": "$i = 0\nwhile ($i -lt 10) {\n    Start-Sleep -Seconds 1\n    $i = $i + 1\n}",
+          "explanation": {
+            "de": "Wird der Zähler nie erhöht, läuft die Schleife endlos.",
+            "en": "If the counter is never increased, the loop runs forever."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Strg+C in der ISE kopiert Text, wenn etwas markiert ist. Zum Abbrechen dort den roten Stopp-Knopf (oder Strg+Pause) nutzen.",
+            "en": "In ISE Ctrl+C copies text if something is selected. To cancel there use the red stop button (or Ctrl+Break)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Pro Durchlauf eine Zeile mit Uhrzeit und Messwert. Die Werte hängen von der aktuellen Last ab. Die Gesamtdauer ist ungefähr Anzahl × Intervall.",
+        "en": "One line per iteration with time and value. The values depend on the current load. Total duration is roughly count × interval."
+      },
+      "schoolNote": {
+        "de": "School Mode: Zählerschleife mit fester Anzahl bevorzugen; while ($true) nur, wenn es ausdrücklich verlangt ist, und dann mit Start-Sleep und Hinweis auf Strg+C.",
+        "en": "School Mode: prefer a counter loop with a fixed count; while ($true) only if explicitly required, and then with Start-Sleep and a hint about Ctrl+C."
+      },
+      "related": [
+        "n-start-sleep",
+        "n-cpu-load",
+        "n-threshold-warning",
+        "c-while",
+        "c-for"
+      ]
+    },
+    {
+      "id": "n-event-log-concepts",
+      "title": {
+        "de": "Ereignisprotokolle: Grundlagen",
+        "en": "Event logs: basics"
+      },
+      "keywords": [
+        "Ereignisprotokoll",
+        "event log",
+        "Application",
+        "System",
+        "Security",
+        "Anwendung",
+        "Quelle",
+        "source",
+        "Ereignisanzeige"
+      ],
+      "definition": {
+        "de": "Windows schreibt wichtige Ereignisse in Ereignisprotokolle. Die klassischen Protokolle sind Application (Anwendung – Meldungen von Programmen), System (Meldungen von Windows und Treibern) und Security (Sicherheit – Anmeldungen, lesen nur mit Admin-Rechten). Jeder Eintrag hat eine Quelle (Source, wer hat ihn geschrieben), eine Ereignis-ID, einen Typ (Information, Warning, Error) und eine Meldung.",
+        "en": "Windows writes important events into event logs. The classic logs are Application (messages from programs), System (messages from Windows and drivers) and Security (sign-ins etc., readable only with admin rights). Every entry has a source (who wrote it), an event ID, a type (Information, Warning, Error) and a message."
+      },
+      "syntax": "Get-EventLog -List                 # nur 5.1\nGet-WinEvent -ListLog Application, System",
+      "example": {
+        "code": "Get-WinEvent -ListLog Application, System | Select-Object -Property LogName, RecordCount, MaximumSizeInBytes",
+        "explanation": {
+          "de": "Zeigt für die Protokolle Application und System, wie viele Einträge sie haben und wie groß sie werden dürfen. Die Zahlen hängen vom Computer ab.",
+          "en": "Shows for the Application and System logs how many entries they have and how large they may grow. The numbers depend on the computer."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-WinEvent -LogName Security -MaxEvents 5   # ohne Admin",
+          "right": "Get-WinEvent -LogName System -MaxEvents 5",
+          "explanation": {
+            "de": "Das Security-Protokoll darf nur ein Administrator lesen. Zum Üben eignen sich Application und System.",
+            "en": "Only an administrator may read the Security log. Application and System are suitable for practice."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Ein Eintrag mit Typ 'Error' heißt nicht automatisch, dass dein Computer kaputt ist – viele Fehler sind harmlos und kommen regelmäßig vor.",
+            "en": "An entry with type 'Error' doesn't automatically mean your computer is broken – many errors are harmless and occur regularly."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Tabelle mit Protokollnamen und Zahlen. Inhalt und Anzahl der Einträge sind auf jedem Computer anders.",
+        "en": "Table with log names and numbers. Content and number of entries differ on every computer."
+      },
+      "related": [
+        "n-event-viewer",
+        "n-get-eventlog",
+        "n-get-winevent",
+        "n-event-ids"
+      ]
+    },
+    {
+      "id": "n-event-viewer",
+      "title": {
+        "de": "Ereignisanzeige (eventvwr.msc)",
+        "en": "Event Viewer (eventvwr.msc)"
+      },
+      "keywords": [
+        "Ereignisanzeige",
+        "Event Viewer",
+        "eventvwr",
+        "eventvwr.msc",
+        "Windows-Protokolle"
+      ],
+      "definition": {
+        "de": "Die Ereignisanzeige ist das grafische Programm zum Lesen der Ereignisprotokolle. Du startest sie mit eventvwr.msc (oder eventvwr). Unter 'Windows-Protokolle' findest du Anwendung, Sicherheit und System. Dort siehst du auch Einträge, die dein eigenes Skript mit Write-EventLog geschrieben hat – praktisch zur Kontrolle.",
+        "en": "Event Viewer is the graphical program for reading event logs. Start it with eventvwr.msc (or eventvwr). Under 'Windows Logs' you find Application, Security and System. There you also see entries your own script wrote with Write-EventLog – handy for checking."
+      },
+      "syntax": "eventvwr.msc",
+      "example": {
+        "code": "Start-Process -FilePath eventvwr.msc",
+        "explanation": {
+          "de": "Öffnet die Ereignisanzeige. Das ist nur ein Anzeigeprogramm – es ändert nichts.",
+          "en": "Opens Event Viewer. It's only a viewer – it changes nothing."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "eventvwr.exe /clear",
+          "right": "eventvwr.msc",
+          "explanation": {
+            "de": "Protokolle zu löschen ist keine gute Idee – sie sind wichtig für die Fehlersuche und Sicherheit.",
+            "en": "Clearing logs is not a good idea – they are important for troubleshooting and security."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Die Ereignisanzeige aktualisiert sich nicht immer automatisch. Nach Write-EventLog im rechten Bereich auf 'Aktualisieren' klicken.",
+            "en": "Event Viewer doesn't always refresh automatically. After Write-EventLog click 'Refresh' in the right pane."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ein Fenster mit Baumansicht links, Ereignisliste in der Mitte und Details unten.",
+        "en": "A window with a tree on the left, the event list in the middle and details at the bottom."
+      },
+      "related": [
+        "n-event-log-concepts",
+        "n-write-eventlog",
+        "n-get-winevent"
+      ]
+    },
+    {
+      "id": "n-new-eventlog",
+      "title": {
+        "de": "Eigene Ereignisquelle registrieren (New-EventLog)",
+        "en": "Registering your own event source (New-EventLog)"
+      },
+      "keywords": [
+        "New-EventLog",
+        "Source",
+        "Quelle",
+        "registrieren",
+        "MeinSkript",
+        "SourceExists",
+        "Administrator"
+      ],
+      "definition": {
+        "de": "Bevor ein Skript mit Write-EventLog schreiben kann, muss seine Quelle (Source) bei Windows registriert sein. Das machst du einmalig mit New-EventLog -LogName Application -Source 'MeinSkript' – und dafür brauchst du Administratorrechte. Danach kann das Skript auch ohne Admin-Rechte in das Application-Protokoll schreiben. New-EventLog gibt es nur in Windows PowerShell 5.1.",
+        "en": "Before a script can write with Write-EventLog, its source must be registered with Windows. Do that once with New-EventLog -LogName Application -Source 'MeinSkript' – and you need administrator rights for that. Afterwards the script can write to the Application log even without admin rights. New-EventLog exists only in Windows PowerShell 5.1."
+      },
+      "syntax": "New-EventLog -LogName <Protokoll> -Source <Quelle> [-WhatIf]",
+      "example": {
+        "code": "New-EventLog -LogName Application -Source 'MeinSkript' -WhatIf",
+        "explanation": {
+          "de": "Zeigt nur, dass die Quelle 'MeinSkript' im Protokoll Application angelegt würde. Ohne -WhatIf nur in einer Admin-PowerShell und nur einmal nötig.",
+          "en": "Only shows that the source 'MeinSkript' would be created in the Application log. Without -WhatIf only in an admin PowerShell and needed only once."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-LogName",
+          "description": {
+            "de": "Protokoll, meist Application.",
+            "en": "Log, usually Application."
+          }
+        },
+        {
+          "name": "-Source",
+          "description": {
+            "de": "Name der neuen Quelle, z. B. 'MeinSkript'.",
+            "en": "Name of the new source, e.g. 'MeinSkript'."
+          }
+        },
+        {
+          "name": "-WhatIf",
+          "description": {
+            "de": "Simulation ohne Änderung.",
+            "en": "Simulation without change."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Write-EventLog -LogName Application -Source 'MeinSkript' -EventId 1000 -Message 'Test'   # Quelle nie registriert",
+          "right": "New-EventLog -LogName Application -Source 'MeinSkript' -WhatIf",
+          "explanation": {
+            "de": "Ohne registrierte Quelle meldet Write-EventLog 'The source name \"MeinSkript\" does not exist on computer \"localhost\"'.",
+            "en": "Without a registered source Write-EventLog reports 'The source name \"MeinSkript\" does not exist on computer \"localhost\"'."
+          }
+        },
+        {
+          "wrong": "New-EventLog -LogName Application -Source 'MeinSkript'   # jedes Mal im Skript",
+          "right": "",
+          "explanation": {
+            "de": "Die Quelle wird nur einmal angelegt. Ein zweiter Versuch meldet, dass die Quelle bereits registriert ist.",
+            "en": "The source is created only once. A second attempt reports that the source is already registered."
+          }
+        },
+        {
+          "wrong": "New-EventLog -LogName 'MeinLog' -Source 'MeinSkript'",
+          "right": "New-EventLog -LogName Application -Source 'MeinSkript' -WhatIf",
+          "explanation": {
+            "de": "Mit einem neuen LogName legst du ein ganz neues Protokoll an. Für Übungen reicht das vorhandene Application-Protokoll.",
+            "en": "A new LogName creates a whole new log. For practice the existing Application log is enough."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ohne Admin-Rechte: Fehler (Zugriff verweigert / Sicherheitsfehler). Mit Admin-Rechten keine Ausgabe – die Quelle ist danach registriert. In PowerShell 7 gibt es das Cmdlet nicht.",
+        "en": "Without admin rights: error (access denied / security error). With admin rights no output – the source is registered afterwards. The cmdlet doesn't exist in PowerShell 7."
+      },
+      "schoolNote": {
+        "de": "Am Schulrechner ohne Admin-Rechte kannst du die Quelle nicht anlegen. Bitte deine Lehrkraft, das einmalig zu tun – oder übe mit -WhatIf.",
+        "en": "On a school computer without admin rights you can't create the source. Ask your teacher to do it once – or practice with -WhatIf."
+      },
+      "related": [
+        "n-write-eventlog",
+        "n-event-log-concepts",
+        "h-admin-rights"
+      ]
+    },
+    {
+      "id": "n-write-eventlog",
+      "title": {
+        "de": "Write-EventLog",
+        "en": "Write-EventLog"
+      },
+      "keywords": [
+        "Write-EventLog",
+        "Ereignis schreiben",
+        "write event",
+        "-EntryType",
+        "-EventId",
+        "-Message",
+        "Warning",
+        "5.1"
+      ],
+      "definition": {
+        "de": "Write-EventLog schreibt einen eigenen Eintrag in ein Ereignisprotokoll, z. B. eine Warnung, wenn die CPU-Last zu hoch ist. Du brauchst eine registrierte Quelle (New-EventLog), ein Protokoll (meist Application), eine Ereignis-ID, einen Typ (-EntryType Information, Warning oder Error) und eine Meldung. Write-EventLog gibt es nur in Windows PowerShell 5.1 – nicht in PowerShell 7.",
+        "en": "Write-EventLog writes your own entry into an event log, e.g. a warning when the CPU load is too high. You need a registered source (New-EventLog), a log (usually Application), an event ID, a type (-EntryType Information, Warning or Error) and a message. Write-EventLog exists only in Windows PowerShell 5.1 – not in PowerShell 7."
+      },
+      "syntax": "Write-EventLog [-LogName] <String> [-Source] <String> [-EventId] <Int32> [[-EntryType] <EventLogEntryType>]\n               [-Message] <String> [-Category <Int16>]",
+      "example": {
+        "code": "Write-EventLog -LogName Application -Source 'MeinSkript' -EventId 1001 -EntryType Information -Message 'Das Überwachungsskript wurde gestartet.'",
+        "explanation": {
+          "de": "Schreibt einen Informations-Eintrag mit ID 1001 ins Application-Protokoll. Funktioniert nur, wenn die Quelle 'MeinSkript' registriert ist. Kontrolle in der Ereignisanzeige unter Windows-Protokolle → Anwendung.",
+          "en": "Writes an information entry with ID 1001 into the Application log. Only works if the source 'MeinSkript' is registered. Check in Event Viewer under Windows Logs → Application."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$sourceOk = $false\ntry {\n    $sourceOk = [System.Diagnostics.EventLog]::SourceExists('MeinSkript')\n}\ncatch {\n    Write-Warning 'Quelle konnte nicht geprüft werden (fehlende Rechte?).'\n}\nif ($sourceOk) {\n    Write-EventLog -LogName Application -Source 'MeinSkript' -EventId 1001 -EntryType Information -Message 'Test'\n}\nelse {\n    Write-Warning 'Quelle MeinSkript ist nicht registriert – siehe New-EventLog.'\n}",
+          "explanation": {
+            "de": "Prüft vor dem Schreiben, ob die Quelle existiert. SourceExists kann ohne Admin-Rechte einen Fehler werfen, darum try/catch.",
+            "en": "Checks before writing whether the source exists. SourceExists can throw an error without admin rights, hence try/catch."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-LogName",
+          "description": {
+            "de": "Zielprotokoll, z. B. Application.",
+            "en": "Target log, e.g. Application."
+          }
+        },
+        {
+          "name": "-Source",
+          "description": {
+            "de": "Registrierte Quelle, z. B. 'MeinSkript'.",
+            "en": "Registered source, e.g. 'MeinSkript'."
+          }
+        },
+        {
+          "name": "-EventId",
+          "description": {
+            "de": "Nummer des Ereignisses (0–65535), selbst festgelegt.",
+            "en": "Number of the event (0–65535), chosen by you."
+          }
+        },
+        {
+          "name": "-EntryType",
+          "description": {
+            "de": "Information, Warning oder Error.",
+            "en": "Information, Warning or Error."
+          }
+        },
+        {
+          "name": "-Message",
+          "description": {
+            "de": "Text der Meldung.",
+            "en": "Message text."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Write-EventLog -LogName Application -Source 'MeinSkript' -EventId 1001 -Message 'Test'   # in PowerShell 7",
+          "right": "Write-EventLog -LogName Application -Source 'MeinSkript' -EventId 1001 -EntryType Information -Message 'Test'   # in Windows PowerShell 5.1",
+          "explanation": {
+            "de": "In PowerShell 7 gibt es Write-EventLog nicht ('The term ... is not recognized'). Nutze dafür Windows PowerShell 5.1 (z. B. die ISE).",
+            "en": "Write-EventLog doesn't exist in PowerShell 7 ('The term ... is not recognized'). Use Windows PowerShell 5.1 for it (e.g. ISE)."
+          }
+        },
+        {
+          "wrong": "Write-EventLog -LogName Application -Source 'MeinSkript' -EventId 1001 -EntryType Warnung -Message 'Test'",
+          "right": "Write-EventLog -LogName Application -Source 'MeinSkript' -EventId 1001 -EntryType Warning -Message 'Test'",
+          "explanation": {
+            "de": "Die Typen heißen englisch: Information, Warning, Error (außerdem SuccessAudit, FailureAudit).",
+            "en": "The types are English: Information, Warning, Error (also SuccessAudit, FailureAudit)."
+          }
+        },
+        {
+          "wrong": "Write-EventLog -LogName Application -Source 'Application' -EventId 1 -Message 'Test'",
+          "right": "Write-EventLog -LogName Application -Source 'MeinSkript' -EventId 1001 -EntryType Information -Message 'Test'",
+          "explanation": {
+            "de": "Nutze eine eigene Quelle für dein Skript, nicht die Namen anderer Programme – sonst findest du deine Einträge nicht wieder und verwirrst andere.",
+            "en": "Use your own source for your script, not the names of other programs – otherwise you won't find your entries and you'll confuse others."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Keine Ausgabe. Der Eintrag erscheint in der Ereignisanzeige und mit Get-EventLog/Get-WinEvent. Fehlt die Quelle: Fehler 'The source name ... does not exist'.",
+        "en": "No output. The entry appears in Event Viewer and via Get-EventLog/Get-WinEvent. If the source is missing: error 'The source name ... does not exist'."
+      },
+      "schoolNote": {
+        "de": "School Mode: Write-EventLog nur in Windows PowerShell 5.1 verwenden. Der Analyzer markiert es als Ereignisprotokoll-Schreibzugriff (PSD8010) und als 5.1-only (PSD9002).",
+        "en": "School Mode: use Write-EventLog only in Windows PowerShell 5.1. The analyzer marks it as event log write (PSD8010) and as 5.1-only (PSD9002)."
+      },
+      "related": [
+        "n-new-eventlog",
+        "n-event-ids",
+        "n-threshold-warning",
+        "n-get-eventlog"
+      ]
+    },
+    {
+      "id": "n-event-ids",
+      "title": {
+        "de": "Ereignis-IDs",
+        "en": "Event IDs"
+      },
+      "keywords": [
+        "EventId",
+        "Ereignis-ID",
+        "Event ID",
+        "InstanceId",
+        "Id",
+        "Nummer"
+      ],
+      "definition": {
+        "de": "Jedes Ereignis hat eine Nummer (Event ID). Zusammen mit der Quelle beschreibt sie, WAS passiert ist – z. B. bedeutet ID 6005 der Quelle EventLog im System-Protokoll 'Ereignisprotokoll-Dienst gestartet' (also Systemstart). Für eigene Skripte legst du die IDs selbst fest, z. B. 1000 = Start, 2000 = Warnung CPU, 3000 = Fehler. Wichtig ist, sie einheitlich zu verwenden, damit du später gezielt danach filtern kannst.",
+        "en": "Every event has a number (event ID). Together with the source it describes WHAT happened – e.g. ID 6005 from source EventLog in the System log means 'event log service started' (i.e. system start). For your own scripts you choose the IDs, e.g. 1000 = start, 2000 = CPU warning, 3000 = error. It's important to use them consistently so you can filter for them later."
+      },
+      "syntax": "Get-WinEvent -FilterHashtable @{ LogName = '<Log>'; Id = <ID> }",
+      "example": {
+        "code": "Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 6005 } -MaxEvents 5 | Select-Object -Property TimeCreated, Id, ProviderName",
+        "explanation": {
+          "de": "Zeigt die letzten fünf Systemstarts (ID 6005). Die Zeitpunkte hängen von deinem Computer ab.",
+          "en": "Shows the last five system starts (ID 6005). The times depend on your computer."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-WinEvent -LogName System | Where-Object EventID -eq 6005",
+          "right": "Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 6005 }",
+          "explanation": {
+            "de": "Bei Get-WinEvent heißt die Eigenschaft Id (bei Get-EventLog: EventID). Außerdem ist -FilterHashtable viel schneller, als alle Einträge zu laden und dann zu filtern.",
+            "en": "With Get-WinEvent the property is called Id (with Get-EventLog: EventID). Also -FilterHashtable is much faster than loading all entries and filtering afterwards."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Dieselbe ID kann bei verschiedenen Quellen etwas völlig anderes bedeuten. Filtere immer nach ID UND Quelle (ProviderName bzw. Source).",
+            "en": "The same ID can mean something completely different for different sources. Always filter by ID AND source (ProviderName or Source)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Gefundene Ereignisse mit Zeit, ID und Quelle. Gibt es keine passenden, meldet Get-WinEvent 'No events were found that match the specified selection criteria'.",
+        "en": "Found events with time, ID and source. If none match, Get-WinEvent reports 'No events were found that match the specified selection criteria'."
+      },
+      "related": [
+        "n-get-winevent",
+        "n-write-eventlog",
+        "n-get-eventlog"
+      ]
+    },
+    {
+      "id": "n-threshold-warning",
+      "title": {
+        "de": "Schwellenwerte und Warnungen",
+        "en": "Thresholds and warnings"
+      },
+      "keywords": [
+        "Schwellenwert",
+        "threshold",
+        "Write-Warning",
+        "if",
+        "-gt 80",
+        "Warnung",
+        "Alarm"
+      ],
+      "definition": {
+        "de": "Beim Monitoring vergleichst du einen Messwert mit einem Schwellenwert, z. B. 80 % CPU-Last. Wird er überschritten, gibst du mit Write-Warning eine gelbe Warnung aus und schreibst – in Windows PowerShell 5.1 mit registrierter Quelle – zusätzlich einen Eintrag ins Ereignisprotokoll (-EntryType Warning). Lege den Schwellenwert als Variable am Anfang fest, damit du ihn leicht ändern kannst.",
+        "en": "In monitoring you compare a measured value with a threshold, e.g. 80 % CPU load. If it's exceeded, output a yellow warning with Write-Warning and – in Windows PowerShell 5.1 with a registered source – also write an entry into the event log (-EntryType Warning). Define the threshold as a variable at the start so you can change it easily."
+      },
+      "syntax": "if ($wert -gt $schwelle) {\n    Write-Warning '...'\n    Write-EventLog ... -EntryType Warning\n}",
+      "example": {
+        "code": "$threshold = 80\n$measure = Get-CimInstance -ClassName Win32_Processor | Measure-Object -Property LoadPercentage -Average\n$load = $measure.Average\n\nif ($load -gt $threshold) {\n    $text = \"CPU-Last zu hoch: $load % (Grenze: $threshold %)\"\n    Write-Warning $text\n    Write-EventLog -LogName Application -Source 'MeinSkript' -EventId 2001 -EntryType Warning -Message $text\n}\nelse {\n    Write-Output \"CPU-Last ok: $load %\"\n}",
+        "explanation": {
+          "de": "Misst die Last; liegt sie über 80 %, kommt eine gelbe Warnung und ein Warning-Eintrag im Application-Protokoll (nur 5.1, Quelle muss registriert sein). Sonst eine normale Meldung.",
+          "en": "Measures the load; if it's above 80 %, a yellow warning and a Warning entry in the Application log appear (5.1 only, source must be registered). Otherwise a normal message."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$threshold = 80\n$checks = 10\nfor ($i = 1; $i -le $checks; $i++) {\n    $load = (Get-CimInstance -ClassName Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average\n    if ($load -gt $threshold) {\n        Write-Warning \"Messung ${i}: $load % – über der Grenze!\"\n    }\n    else {\n        Write-Output \"Messung ${i}: $load %\"\n    }\n    Start-Sleep -Seconds 3\n}",
+          "explanation": {
+            "de": "Kombiniert Schleife, Messung und Schwellenwert: 10 Messungen im Abstand von 3 Sekunden.",
+            "en": "Combines loop, measurement and threshold: 10 measurements at 3-second intervals."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "if ($load > 80) { }",
+          "right": "if ($load -gt 80) { }",
+          "explanation": {
+            "de": "> ist eine Umleitung: Es entsteht eine Datei namens '80', und die Bedingung ist immer falsch.",
+            "en": "> is a redirection: a file named '80' is created and the condition is always false."
+          }
+        },
+        {
+          "wrong": "if ($load -gt '80') { }   # $load ist Text",
+          "right": "$load = [double]$measure.Average\nif ($load -gt 80) { }",
+          "explanation": {
+            "de": "Kommt ein Wert als Text (z. B. aus Read-Host), vergleicht PowerShell Zeichen statt Zahlen ('9' -gt '80' ist True). Wandle in eine Zahl um.",
+            "en": "If a value comes as text (e.g. from Read-Host), PowerShell compares characters instead of numbers ('9' -gt '80' is True). Convert to a number."
+          }
+        },
+        {
+          "wrong": "Write-Host 'WARNUNG: CPU hoch' -ForegroundColor Yellow",
+          "right": "Write-Warning 'CPU-Last zu hoch'",
+          "explanation": {
+            "de": "Write-Warning ist der richtige Weg für Warnungen: eigener Ausgabestrom, kann mit -WarningAction gesteuert werden.",
+            "en": "Write-Warning is the proper way for warnings: its own output stream, controllable with -WarningAction."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Je nach Last eine gelbe Zeile 'WARNING: CPU-Last zu hoch ...' (deutsch: 'WARNUNG: ...') oder 'CPU-Last ok: ... %'. Ohne registrierte Quelle schlägt nur die Write-EventLog-Zeile fehl.",
+        "en": "Depending on the load, a yellow line 'WARNING: CPU-Last zu hoch ...' or 'CPU-Last ok: ... %'. Without a registered source only the Write-EventLog line fails."
+      },
+      "schoolNote": {
+        "de": "School Mode: Schwellenwert in einer Variablen, vollständiger if/else-Block, Write-Warning statt farbigem Write-Host.",
+        "en": "School Mode: threshold in a variable, full if/else block, Write-Warning instead of coloured Write-Host."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Schreibe eine Prüfung: Warnung, wenn auf C: weniger als 15 % frei sind.",
+            "en": "Write a check: warning if less than 15 % are free on C:."
+          },
+          "solutions": [
+            {
+              "code": "$threshold = 15\n$disk = Get-CimInstance -ClassName Win32_LogicalDisk -Filter \"DeviceID='C:'\"\n$percentFree = $disk.FreeSpace / $disk.Size * 100\nif ($percentFree -lt $threshold) {\n    Write-Warning \"Nur noch $([Math]::Round($percentFree, 1)) % frei!\"\n}\nelse {\n    Write-Output \"Freier Speicher ok: $([Math]::Round($percentFree, 1)) %\"\n}",
+              "explanation": {
+                "de": "Gleiches Muster wie bei der CPU-Last, nur mit Laufwerksdaten.",
+                "en": "Same pattern as for CPU load, just with drive data."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "n-cpu-load",
+        "n-write-eventlog",
+        "n-monitoring-loop",
+        "j-win32-logicaldisk"
+      ]
+    },
+    {
+      "id": "n-get-eventlog",
+      "title": {
+        "de": "Get-EventLog",
+        "en": "Get-EventLog"
+      },
+      "keywords": [
+        "Get-EventLog",
+        "Ereignisse lesen",
+        "read events",
+        "-Newest",
+        "-EntryType",
+        "-Source",
+        "5.1"
+      ],
+      "definition": {
+        "de": "Get-EventLog liest Einträge aus den klassischen Ereignisprotokollen (Application, System, Security …). Mit -Newest begrenzt du die Anzahl, mit -EntryType (Error, Warning, Information) und -Source filterst du. Get-EventLog ist einfach zu benutzen, gibt es aber nur in Windows PowerShell 5.1. In PowerShell 7 nimmst du Get-WinEvent.",
+        "en": "Get-EventLog reads entries from the classic event logs (Application, System, Security …). -Newest limits the number, -EntryType (Error, Warning, Information) and -Source filter. Get-EventLog is easy to use but exists only in Windows PowerShell 5.1. In PowerShell 7 use Get-WinEvent."
+      },
+      "syntax": "Get-EventLog [-LogName] <String> [-Newest <Int32>] [-EntryType <String[]>] [-Source <String[]>] [-After <DateTime>] [-InstanceId <Int64[]>]\nGet-EventLog -List",
+      "example": {
+        "code": "Get-EventLog -LogName System -Newest 10 -EntryType Error",
+        "explanation": {
+          "de": "Die zehn neuesten Fehler-Einträge aus dem System-Protokoll mit Index, Zeit, Typ, Quelle, InstanceID und Meldung. Inhalt je nach Computer.",
+          "en": "The ten newest error entries from the System log with index, time, type, source, InstanceID and message. Content depends on the computer."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$since = (Get-Date).AddHours(-24)\nGet-EventLog -LogName Application -After $since -EntryType Error, Warning | Select-Object -Property TimeGenerated, EntryType, Source, EventID",
+          "explanation": {
+            "de": "Fehler und Warnungen der letzten 24 Stunden aus dem Application-Protokoll.",
+            "en": "Errors and warnings of the last 24 hours from the Application log."
+          }
+        },
+        {
+          "code": "Get-EventLog -LogName Application -Source 'MeinSkript' -Newest 5",
+          "explanation": {
+            "de": "Die letzten fünf Einträge deines eigenen Skripts (Fehler, wenn es noch keine gibt).",
+            "en": "The last five entries of your own script (error if there are none yet)."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-LogName",
+          "description": {
+            "de": "Protokoll: Application, System, Security …",
+            "en": "Log: Application, System, Security …"
+          }
+        },
+        {
+          "name": "-Newest",
+          "description": {
+            "de": "Nur die neuesten N Einträge.",
+            "en": "Only the newest N entries."
+          }
+        },
+        {
+          "name": "-EntryType",
+          "description": {
+            "de": "Error, Warning, Information (u. a.).",
+            "en": "Error, Warning, Information (among others)."
+          }
+        },
+        {
+          "name": "-Source",
+          "description": {
+            "de": "Nur Einträge dieser Quelle(n).",
+            "en": "Only entries of this source/these sources."
+          }
+        },
+        {
+          "name": "-After",
+          "description": {
+            "de": "Nur Einträge nach diesem Zeitpunkt.",
+            "en": "Only entries after this point in time."
+          }
+        },
+        {
+          "name": "-List",
+          "description": {
+            "de": "Zeigt die vorhandenen Protokolle.",
+            "en": "Shows the available logs."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-EventLog -LogName System",
+          "right": "Get-EventLog -LogName System -Newest 20",
+          "explanation": {
+            "de": "Ohne -Newest werden alle (oft zehntausende) Einträge geladen – das dauert lange.",
+            "en": "Without -Newest all (often tens of thousands of) entries are loaded – that takes a long time."
+          }
+        },
+        {
+          "wrong": "Get-EventLog -LogName Application -Source 'MeinSkript' -Newest 5   # in PowerShell 7",
+          "right": "Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'MeinSkript' } -MaxEvents 5",
+          "explanation": {
+            "de": "In PowerShell 7 gibt es Get-EventLog nicht. Get-WinEvent funktioniert in beiden Versionen.",
+            "en": "Get-EventLog doesn't exist in PowerShell 7. Get-WinEvent works in both versions."
+          }
+        },
+        {
+          "wrong": "Get-EventLog -LogName System -EntryType Fehler",
+          "right": "Get-EventLog -LogName System -EntryType Error -Newest 10",
+          "explanation": {
+            "de": "Die Typen sind englisch: Error, Warning, Information.",
+            "en": "The types are English: Error, Warning, Information."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "EventLogEntry-Objekte in einer Tabelle. Gibt es keine passenden Einträge, kommt der Fehler 'No matches found'.",
+        "en": "EventLogEntry objects in a table. If there are no matching entries, you get the error 'No matches found'."
+      },
+      "related": [
+        "n-get-winevent",
+        "n-event-log-concepts",
+        "n-write-eventlog",
+        "l-add-methods"
+      ]
+    },
+    {
+      "id": "n-get-winevent",
+      "title": {
+        "de": "Get-WinEvent",
+        "en": "Get-WinEvent"
+      },
+      "keywords": [
+        "Get-WinEvent",
+        "FilterHashtable",
+        "-MaxEvents",
+        "ProviderName",
+        "Level",
+        "Ereignisse lesen",
+        "PowerShell 7"
+      ],
+      "definition": {
+        "de": "Get-WinEvent ist der modernere Befehl zum Lesen von Ereignissen. Er funktioniert in Windows PowerShell 5.1 und PowerShell 7 und kann auch die neueren Protokolle unter 'Anwendungs- und Dienstprotokolle' lesen. Am schnellsten filterst du mit -FilterHashtable: LogName, ProviderName (Quelle), Id, Level (1 = Kritisch, 2 = Fehler, 3 = Warnung, 4 = Information) und StartTime.",
+        "en": "Get-WinEvent is the more modern command for reading events. It works in Windows PowerShell 5.1 and PowerShell 7 and can also read the newer logs under 'Applications and Services Logs'. The fastest way to filter is -FilterHashtable: LogName, ProviderName (source), Id, Level (1 = Critical, 2 = Error, 3 = Warning, 4 = Information) and StartTime."
+      },
+      "syntax": "Get-WinEvent [-LogName] <String[]> [-MaxEvents <Int64>]\nGet-WinEvent -FilterHashtable <Hashtable[]> [-MaxEvents <Int64>]\nGet-WinEvent -ListLog <String[]>",
+      "example": {
+        "code": "$filter = @{\n    LogName   = 'System'\n    Level     = 2\n    StartTime = (Get-Date).AddDays(-1)\n}\nGet-WinEvent -FilterHashtable $filter -MaxEvents 10 | Select-Object -Property TimeCreated, Id, ProviderName, Message",
+        "explanation": {
+          "de": "Bis zu zehn Fehler (Level 2) aus dem System-Protokoll der letzten 24 Stunden. Gibt es keine, meldet Get-WinEvent 'No events were found ...'.",
+          "en": "Up to ten errors (Level 2) from the System log of the last 24 hours. If there are none, Get-WinEvent reports 'No events were found ...'."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-LogName",
+          "description": {
+            "de": "Protokollname, z. B. System.",
+            "en": "Log name, e.g. System."
+          }
+        },
+        {
+          "name": "-FilterHashtable",
+          "description": {
+            "de": "Hashtable mit LogName, ProviderName, Id, Level, StartTime, EndTime.",
+            "en": "Hashtable with LogName, ProviderName, Id, Level, StartTime, EndTime."
+          }
+        },
+        {
+          "name": "-MaxEvents",
+          "description": {
+            "de": "Höchstens so viele Einträge (die neuesten zuerst).",
+            "en": "At most this many entries (newest first)."
+          }
+        },
+        {
+          "name": "-ListLog",
+          "description": {
+            "de": "Zeigt Informationen über Protokolle (Wildcards möglich).",
+            "en": "Shows information about logs (wildcards possible)."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-WinEvent -LogName Application | Where-Object { $_.ProviderName -eq 'MeinSkript' }",
+          "right": "Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'MeinSkript' } -MaxEvents 20",
+          "explanation": {
+            "de": "Erst alles laden und dann filtern ist sehr langsam. -FilterHashtable filtert direkt im Protokoll.",
+            "en": "Loading everything and filtering afterwards is very slow. -FilterHashtable filters directly in the log."
+          }
+        },
+        {
+          "wrong": "Get-WinEvent -FilterHashtable @{ LogName = 'System'; EntryType = 'Error' }",
+          "right": "Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 2 }",
+          "explanation": {
+            "de": "Get-WinEvent kennt kein EntryType. Fehler haben Level 2, Warnungen Level 3.",
+            "en": "Get-WinEvent has no EntryType. Errors have Level 2, warnings Level 3."
+          }
+        },
+        {
+          "wrong": "Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 2 }   # erwartet: keine Meldung bei 0 Treffern",
+          "right": "Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 2 } -MaxEvents 10 -ErrorAction SilentlyContinue",
+          "explanation": {
+            "de": "Bei 0 Treffern erzeugt Get-WinEvent einen Fehler. Mit -ErrorAction SilentlyContinue bleibt die Ausgabe einfach leer.",
+            "en": "With 0 matches Get-WinEvent produces an error. With -ErrorAction SilentlyContinue the output simply stays empty."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "EventLogRecord-Objekte mit TimeCreated, Id, LevelDisplayName, ProviderName und Message. Die LevelDisplayName-Texte sind sprachabhängig (z. B. 'Fehler' / 'Error').",
+        "en": "EventLogRecord objects with TimeCreated, Id, LevelDisplayName, ProviderName and Message. The LevelDisplayName texts depend on the language (e.g. 'Fehler' / 'Error')."
+      },
+      "schoolNote": {
+        "de": "School Mode: die Filter-Hashtable zuerst in $filter speichern, jede Zeile ein Schlüssel – das ist übersichtlich.",
+        "en": "School Mode: store the filter hashtable in $filter first, one key per line – that's clear."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Zeige die letzten fünf Warnungen (Level 3) aus dem Application-Protokoll.",
+            "en": "Show the last five warnings (Level 3) from the Application log."
+          },
+          "solutions": [
+            {
+              "code": "$filter = @{\n    LogName = 'Application'\n    Level   = 3\n}\nGet-WinEvent -FilterHashtable $filter -MaxEvents 5 -ErrorAction SilentlyContinue | Select-Object -Property TimeCreated, ProviderName, Id",
+              "explanation": {
+                "de": "Level 3 = Warnung. -ErrorAction SilentlyContinue verhindert einen Fehler, falls es keine gibt.",
+                "en": "Level 3 = warning. -ErrorAction SilentlyContinue prevents an error if there are none."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "n-get-eventlog",
+        "n-event-ids",
+        "n-event-log-concepts",
+        "b-variables"
+      ]
+    },
+    {
+      "id": "n-write-warning",
+      "title": {
+        "de": "Write-Warning und Ausgabeströme",
+        "en": "Write-Warning and output streams"
+      },
+      "keywords": [
+        "Write-Warning",
+        "Write-Verbose",
+        "Write-Error",
+        "Write-Host",
+        "Warnung",
+        "Stream",
+        "-WarningAction"
+      ],
+      "definition": {
+        "de": "Für Monitoring-Skripte ist wichtig, wohin Meldungen gehen: Write-Output schreibt in die Pipeline (Daten), Write-Warning gibt eine gelbe Warnung aus (eigener Warnungsstrom), Write-Error einen roten Fehler, Write-Verbose Details nur mit -Verbose, und Write-Host schreibt nur auf den Bildschirm. Warnungen landen nicht in einer Variablen, wenn du das Ergebnis zuweist – sie bleiben sichtbar.",
+        "en": "For monitoring scripts it matters where messages go: Write-Output writes into the pipeline (data), Write-Warning shows a yellow warning (its own warning stream), Write-Error a red error, Write-Verbose details only with -Verbose, and Write-Host only writes to the screen. Warnings don't end up in a variable when you assign the result – they stay visible."
+      },
+      "syntax": "Write-Warning -Message <String>",
+      "example": {
+        "code": "function Test-Load {\n    param([int]$Load)\n    if ($Load -gt 80) {\n        Write-Warning \"Last hoch: $Load %\"\n    }\n    Write-Output $Load\n}\n\n$result = Test-Load -Load 95\nWrite-Output \"Gespeichert: $result\"",
+        "explanation": {
+          "de": "Die Warnung erscheint gelb auf dem Bildschirm; in $result landet nur die Zahl 95 aus Write-Output.",
+          "en": "The warning appears in yellow on the screen; only the number 95 from Write-Output ends up in $result."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Message",
+          "description": {
+            "de": "Text der Warnung.",
+            "en": "Text of the warning."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Write-Output 'WARNUNG: Last hoch'",
+          "right": "Write-Warning 'Last hoch'",
+          "explanation": {
+            "de": "Mit Write-Output wird die Warnung Teil der Daten (z. B. in Variablen oder Dateien). Write-Warning trennt sie sauber.",
+            "en": "With Write-Output the warning becomes part of the data (e.g. in variables or files). Write-Warning separates it cleanly."
+          }
+        },
+        {
+          "wrong": "Write-Warning 'Last hoch' | Out-File log.txt",
+          "right": "Write-Warning 'Last hoch' 3>> log.txt",
+          "explanation": {
+            "de": "Warnungen gehen nicht durch die normale Pipeline. Zum Umleiten in eine Datei nutzt du den Warnungsstrom 3>>.",
+            "en": "Warnings don't go through the normal pipeline. To redirect to a file use the warning stream 3>>."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Write-Warning zeigt 'WARNING: <Text>' (deutsch: 'WARNUNG: <Text>') in Gelb. Mit -WarningAction SilentlyContinue wird sie unterdrückt.",
+        "en": "Write-Warning shows 'WARNING: <text>' in yellow. With -WarningAction SilentlyContinue it is suppressed."
+      },
+      "related": [
+        "n-threshold-warning",
+        "i-return-values"
+      ]
+    }
+  ]
+}

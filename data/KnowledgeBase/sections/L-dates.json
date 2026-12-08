@@ -1,0 +1,1022 @@
+{
+  "schemaVersion": 1,
+  "id": "L",
+  "order": 12,
+  "title": {
+    "de": "Datum und Uhrzeit",
+    "en": "Dates and times"
+  },
+  "topics": [
+    {
+      "id": "l-get-date",
+      "title": {
+        "de": "Get-Date",
+        "en": "Get-Date"
+      },
+      "keywords": [
+        "Get-Date",
+        "Datum",
+        "Uhrzeit",
+        "date",
+        "time",
+        "DateTime",
+        "jetzt",
+        "now"
+      ],
+      "definition": {
+        "de": "Get-Date liefert das aktuelle Datum mit Uhrzeit als DateTime-Objekt. Das Objekt hat Eigenschaften wie Year, Month, Day, Hour, Minute und DayOfWeek sowie Methoden wie AddDays() oder ToString(). Mit -Date kannst du auch ein bestimmtes Datum erzeugen, mit -Format bekommst du direkt einen formatierten Text.",
+        "en": "Get-Date returns the current date and time as a DateTime object. The object has properties like Year, Month, Day, Hour, Minute and DayOfWeek and methods like AddDays() or ToString(). With -Date you can also create a specific date, with -Format you directly get a formatted text."
+      },
+      "syntax": "Get-Date [[-Date] <DateTime>] [-Year <Int32>] [-Month <Int32>] [-Day <Int32>] [-Hour <Int32>] [-Minute <Int32>]\n         [-Format <String>] [-UFormat <String>] [-DisplayHint <DisplayHintType>]",
+      "example": {
+        "code": "$now = Get-Date\n$now\n$now.Year\n$now.DayOfWeek",
+        "explanation": {
+          "de": "Speichert den aktuellen Zeitpunkt, zeigt ihn an (auf deutschem Windows z. B. 'Dienstag, 8. Dezember 2026 14:05:12') und liest Jahr und Wochentag (Wochentag immer englisch, z. B. Tuesday).",
+          "en": "Stores the current moment, shows it (e.g. 'Tuesday, December 8, 2026 2:05:12 PM' on English Windows) and reads year and weekday (weekday always in English, e.g. Tuesday)."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-Date -Year 2025 -Month 12 -Day 24",
+          "explanation": {
+            "de": "Erzeugt den 24.12.2025 (mit der aktuellen Uhrzeit).",
+            "en": "Creates December 24, 2025 (with the current time)."
+          }
+        },
+        {
+          "code": "(Get-Date).Date",
+          "explanation": {
+            "de": "Heute um 00:00 Uhr – praktisch für Vergleiche ganzer Tage.",
+            "en": "Today at 00:00 – handy for comparing whole days."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Date",
+          "description": {
+            "de": "Ein bestimmtes Datum statt 'jetzt'.",
+            "en": "A specific date instead of 'now'."
+          }
+        },
+        {
+          "name": "-Format",
+          "description": {
+            "de": "Formatiert mit .NET-Formatzeichen (yyyy, MM, dd, HH, mm, ss). Ergebnis ist Text.",
+            "en": "Formats with .NET format characters (yyyy, MM, dd, HH, mm, ss). Result is text."
+          }
+        },
+        {
+          "name": "-UFormat",
+          "description": {
+            "de": "Formatiert mit Unix-Formatzeichen (%Y, %m, %d, %H, %M). Ergebnis ist Text.",
+            "en": "Formats with Unix format characters (%Y, %m, %d, %H, %M). Result is text."
+          }
+        },
+        {
+          "name": "-Year / -Month / -Day / -Hour / -Minute",
+          "description": {
+            "de": "Ersetzt einzelne Teile des Datums.",
+            "en": "Replaces single parts of the date."
+          }
+        },
+        {
+          "name": "-DisplayHint",
+          "description": {
+            "de": "Date, Time oder DateTime – zeigt nur Datum oder nur Uhrzeit an.",
+            "en": "Date, Time or DateTime – shows only date or only time."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$now = Get-Date -Format 'dd.MM.yyyy'\n$now.AddDays(1)",
+          "right": "$now = Get-Date\n$tomorrow = $now.AddDays(1)\n$tomorrow.ToString('dd.MM.yyyy')",
+          "explanation": {
+            "de": "-Format liefert einen Text (String), kein DateTime-Objekt. Rechne zuerst mit dem Objekt, formatiere erst ganz am Ende.",
+            "en": "-Format returns a text (string), not a DateTime object. Calculate with the object first, format only at the very end."
+          }
+        },
+        {
+          "wrong": "Get-Date.Year",
+          "right": "(Get-Date).Year",
+          "explanation": {
+            "de": "Um auf eine Eigenschaft des Ergebnisses zuzugreifen, muss der Befehl in runde Klammern.",
+            "en": "To access a property of the result the command must be in parentheses."
+          }
+        },
+        {
+          "wrong": "$start = Get-Date\n# ... lange Arbeit ...\n$start",
+          "right": "$start = Get-Date\n# ... lange Arbeit ...\n$now = Get-Date",
+          "explanation": {
+            "de": "Ein gespeichertes Datum bleibt stehen – es läuft nicht weiter. Für die aktuelle Zeit rufst du Get-Date erneut auf.",
+            "en": "A stored date stands still – it doesn't keep running. For the current time call Get-Date again."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ohne Parameter: Datum und Uhrzeit im langen Format deiner Spracheinstellung. Die Werte hängen natürlich vom Zeitpunkt und von der Sprache ab.",
+        "en": "Without parameters: date and time in the long format of your language settings. The values naturally depend on the moment and the language."
+      },
+      "schoolNote": {
+        "de": "School Mode: $now = Get-Date einmal am Anfang speichern und danach mit $now weiterarbeiten. So nutzt das ganze Skript denselben Zeitpunkt.",
+        "en": "School Mode: store $now = Get-Date once at the start and then work with $now. That way the whole script uses the same moment."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Gib aus, welcher Wochentag heute ist und der wievielte Tag des Jahres.",
+            "en": "Output which weekday today is and which day of the year."
+          },
+          "solutions": [
+            {
+              "code": "$now = Get-Date\nWrite-Output \"Wochentag: $($now.DayOfWeek)\"\nWrite-Output \"Tag im Jahr: $($now.DayOfYear)\"",
+              "explanation": {
+                "de": "DayOfWeek und DayOfYear sind Eigenschaften des DateTime-Objekts.",
+                "en": "DayOfWeek and DayOfYear are properties of the DateTime object."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "l-date-format",
+        "l-add-methods",
+        "l-date-parts",
+        "l-date-comparison"
+      ]
+    },
+    {
+      "id": "l-date-format",
+      "title": {
+        "de": "Datum formatieren mit -Format",
+        "en": "Formatting dates with -Format"
+      },
+      "keywords": [
+        "-Format",
+        "yyyy-MM-dd",
+        "dd.MM.yyyy",
+        "HH:mm",
+        "Formatzeichen",
+        "format string"
+      ],
+      "definition": {
+        "de": "Mit Get-Date -Format gibst du ein Datum als Text in einem bestimmten Muster aus. Wichtige Zeichen: yyyy = Jahr (2026), MM = Monat (01–12), dd = Tag (01–31), HH = Stunde (00–23), mm = Minute, ss = Sekunde, dddd = Wochentag ausgeschrieben. Andere Zeichen wie - . : _ werden einfach übernommen. Das Format 'yyyy-MM-dd' eignet sich gut für Dateinamen, weil es richtig sortiert.",
+        "en": "With Get-Date -Format you output a date as text in a specific pattern. Important characters: yyyy = year (2026), MM = month (01–12), dd = day (01–31), HH = hour (00–23), mm = minute, ss = second, dddd = full weekday name. Other characters like - . : _ are taken over as is. The format 'yyyy-MM-dd' is well suited for file names because it sorts correctly."
+      },
+      "syntax": "Get-Date -Format '<Muster>'\nGet-Date -Date <Datum> -Format '<Muster>'",
+      "example": {
+        "code": "Get-Date -Format 'yyyy-MM-dd'\nGet-Date -Format 'dd.MM.yyyy HH:mm'\n$fileName = 'Bericht_' + (Get-Date -Format 'yyyy-MM-dd_HH-mm') + '.txt'\n$fileName",
+        "explanation": {
+          "de": "Ergibt z. B. '2026-12-08', '08.12.2026 14:05' und 'Bericht_2026-12-08_14-05.txt' – je nach aktuellem Zeitpunkt.",
+          "en": "Results e.g. in '2026-12-08', '08.12.2026 14:05' and 'Bericht_2026-12-08_14-05.txt' – depending on the current moment."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Format",
+          "description": {
+            "de": "Muster mit .NET-Formatzeichen.",
+            "en": "Pattern with .NET format characters."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Date -Format 'yyyy-mm-dd'",
+          "right": "Get-Date -Format 'yyyy-MM-dd'",
+          "explanation": {
+            "de": "mm (klein) sind Minuten, MM (groß) ist der Monat! Mit 'yyyy-mm-dd' steht die Minute an der Monatsstelle.",
+            "en": "mm (lower case) are minutes, MM (upper case) is the month! With 'yyyy-mm-dd' the minute appears where the month should be."
+          }
+        },
+        {
+          "wrong": "Get-Date -Format 'dd.MM.yyyy hh:mm'",
+          "right": "Get-Date -Format 'dd.MM.yyyy HH:mm'",
+          "explanation": {
+            "de": "hh ist die 12-Stunden-Uhr (ohne AM/PM verwirrend). HH ist die 24-Stunden-Uhr.",
+            "en": "hh is the 12-hour clock (confusing without AM/PM). HH is the 24-hour clock."
+          }
+        },
+        {
+          "wrong": "Get-Date -Format 'HH:mm:ss' | Out-File \"log_$(Get-Date -Format 'HH:mm').txt\"",
+          "right": "Get-Date -Format 'HH:mm:ss' | Out-File -FilePath \"log_$(Get-Date -Format 'HH-mm').txt\"",
+          "explanation": {
+            "de": "Doppelpunkte sind in Windows-Dateinamen verboten. Nimm - oder _.",
+            "en": "Colons are not allowed in Windows file names. Use - or _."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Das Ergebnis ist immer ein String. Monats- und Wochentagsnamen (MMMM, dddd) erscheinen in der Sprache deines Windows.",
+        "en": "The result is always a string. Month and weekday names (MMMM, dddd) appear in your Windows language."
+      },
+      "related": [
+        "l-tostring-format",
+        "l-uformat",
+        "l-mm-vs-mm",
+        "l-get-date"
+      ]
+    },
+    {
+      "id": "l-tostring-format",
+      "title": {
+        "de": ".ToString('dd.MM.yyyy')",
+        "en": ".ToString('dd.MM.yyyy')"
+      },
+      "keywords": [
+        "ToString",
+        "Format",
+        "DateTime",
+        "dd.MM.yyyy",
+        "LastWriteTime.ToString"
+      ],
+      "definition": {
+        "de": "Jedes DateTime-Objekt hat die Methode ToString(). Mit einem Muster in Klammern erzeugst du denselben Text wie mit Get-Date -Format – aber für jedes beliebige Datum, z. B. für $file.LastWriteTime. Die Formatzeichen sind dieselben (yyyy, MM, dd, HH, mm, ss).",
+        "en": "Every DateTime object has the ToString() method. With a pattern in the parentheses you create the same text as with Get-Date -Format – but for any date, e.g. for $file.LastWriteTime. The format characters are the same (yyyy, MM, dd, HH, mm, ss)."
+      },
+      "syntax": "$datum.ToString('<Muster>')",
+      "example": {
+        "code": "$now = Get-Date\n$now.ToString('dd.MM.yyyy')\n$now.ToString('yyyy-MM-dd HH:mm:ss')",
+        "explanation": {
+          "de": "Gibt z. B. '08.12.2026' und '2026-12-08 14:05:12' aus – abhängig vom aktuellen Zeitpunkt.",
+          "en": "Outputs e.g. '08.12.2026' and '2026-12-08 14:05:12' – depending on the current moment."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$files = Get-ChildItem -Path $env:TEMP -File | Select-Object -First 3\nforeach ($file in $files) {\n    $date = $file.LastWriteTime.ToString('dd.MM.yyyy')\n    Write-Output \"$($file.Name) – geändert am $date\"\n}",
+          "explanation": {
+            "de": "Formatiert das Änderungsdatum von Dateien. Welche Dateien erscheinen, hängt vom Computer ab.",
+            "en": "Formats the modification date of files. Which files appear depends on the computer."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "$now.ToString(dd.MM.yyyy)",
+          "right": "$now.ToString('dd.MM.yyyy')",
+          "explanation": {
+            "de": "Das Muster ist ein Text und braucht Anführungszeichen.",
+            "en": "The pattern is a text and needs quotes."
+          }
+        },
+        {
+          "wrong": "$now.ToString 'dd.MM.yyyy'",
+          "right": "$now.ToString('dd.MM.yyyy')",
+          "explanation": {
+            "de": "Methoden brauchen runde Klammern direkt nach dem Namen.",
+            "en": "Methods need parentheses directly after the name."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ein String im gewünschten Muster. Das ursprüngliche DateTime-Objekt bleibt unverändert.",
+        "en": "A string in the wanted pattern. The original DateTime object stays unchanged."
+      },
+      "related": [
+        "l-date-format",
+        "l-lastwritetime",
+        "i-methods"
+      ]
+    },
+    {
+      "id": "l-uformat",
+      "title": {
+        "de": "-UFormat (Unix-Format)",
+        "en": "-UFormat (Unix format)"
+      },
+      "keywords": [
+        "-UFormat",
+        "%Y",
+        "%m",
+        "%d",
+        "%H",
+        "%M",
+        "%V",
+        "Kalenderwoche"
+      ],
+      "definition": {
+        "de": "-UFormat verwendet Formatzeichen im Unix-Stil mit Prozentzeichen: %Y = Jahr, %m = Monat, %d = Tag, %H = Stunde, %M = Minute, %S = Sekunde, %A = Wochentag, %V = Kalenderwoche. Das ist praktisch, wenn du Formate aus Linux-Skripten kennst. Hier ist es übrigens umgekehrt: %m ist der Monat, %M die Minute.",
+        "en": "-UFormat uses Unix-style format characters with percent signs: %Y = year, %m = month, %d = day, %H = hour, %M = minute, %S = second, %A = weekday, %V = calendar week. Handy if you know formats from Linux scripts. Note it's the other way round here: %m is the month, %M the minute."
+      },
+      "syntax": "Get-Date -UFormat '<Muster>'",
+      "example": {
+        "code": "Get-Date -UFormat '%Y-%m-%d'\nGet-Date -UFormat '%d.%m.%Y %H:%M'\nGet-Date -UFormat '%V'",
+        "explanation": {
+          "de": "Ergibt z. B. '2026-12-08', '08.12.2026 14:05' und die Kalenderwoche (z. B. 50).",
+          "en": "Results e.g. in '2026-12-08', '08.12.2026 14:05' and the calendar week (e.g. 50)."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-UFormat",
+          "description": {
+            "de": "Muster mit Unix-Formatzeichen (%Y, %m, %d …).",
+            "en": "Pattern with Unix format characters (%Y, %m, %d …)."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Date -UFormat 'yyyy-MM-dd'",
+          "right": "Get-Date -UFormat '%Y-%m-%d'",
+          "explanation": {
+            "de": "-UFormat versteht nur %-Zeichen. Für yyyy-MM-dd nimm -Format.",
+            "en": "-UFormat only understands % characters. For yyyy-MM-dd use -Format."
+          }
+        },
+        {
+          "wrong": "Get-Date -UFormat '%Y-%M-%d'",
+          "right": "Get-Date -UFormat '%Y-%m-%d'",
+          "explanation": {
+            "de": "Bei -UFormat ist %M die Minute und %m der Monat.",
+            "en": "With -UFormat %M is the minute and %m the month."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ein String. %V liefert die Kalenderwoche nach ISO 8601 erst ab PowerShell 6 zuverlässig; in 5.1 kann sie am Jahresanfang/-ende abweichen.",
+        "en": "A string. %V returns the ISO 8601 calendar week reliably only from PowerShell 6; in 5.1 it may differ at the start/end of the year."
+      },
+      "related": [
+        "l-date-format",
+        "l-mm-vs-mm"
+      ]
+    },
+    {
+      "id": "l-mm-vs-mm",
+      "title": {
+        "de": "MM oder mm? Monat oder Minute!",
+        "en": "MM or mm? Month or minute!"
+      },
+      "keywords": [
+        "MM",
+        "mm",
+        "Monat",
+        "Minute",
+        "Groß- und Kleinschreibung",
+        "case-sensitive"
+      ],
+      "definition": {
+        "de": "In Datumsformaten ist Groß-/Kleinschreibung wichtig – anders als sonst in PowerShell! Bei -Format und .ToString() gilt: MM = Monat, mm = Minute, HH = Stunde (24h), hh = Stunde (12h), dd = Tag, yyyy = Jahr. Bei -UFormat ist es genau umgekehrt: %m = Monat, %M = Minute. Ein falscher Buchstabe erzeugt keinen Fehler, sondern einfach ein falsches Datum.",
+        "en": "In date formats case matters – unlike elsewhere in PowerShell! With -Format and .ToString(): MM = month, mm = minute, HH = hour (24h), hh = hour (12h), dd = day, yyyy = year. With -UFormat it's exactly the other way round: %m = month, %M = minute. A wrong letter doesn't cause an error, just a wrong date."
+      },
+      "syntax": "'yyyy-MM-dd HH:mm'   # Jahr-Monat-Tag Stunde:Minute",
+      "example": {
+        "code": "$date = Get-Date -Year 2026 -Month 3 -Day 9 -Hour 14 -Minute 45\n$date.ToString('yyyy-MM-dd')\n$date.ToString('yyyy-mm-dd')",
+        "explanation": {
+          "de": "Die erste Zeile ergibt '2026-03-09' (richtig), die zweite '2026-45-09' – die Minute 45 steht an der Stelle des Monats.",
+          "en": "The first line gives '2026-03-09' (correct), the second '2026-45-09' – minute 45 appears where the month should be."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Date -Format 'dd.mm.yyyy'",
+          "right": "Get-Date -Format 'dd.MM.yyyy'",
+          "explanation": {
+            "de": "mm ist die Minute. Für den Monat brauchst du MM.",
+            "en": "mm is the minute. For the month you need MM."
+          }
+        },
+        {
+          "wrong": "Get-Date -Format 'HH:MM'",
+          "right": "Get-Date -Format 'HH:mm'",
+          "explanation": {
+            "de": "Für die Uhrzeit brauchst du kleine mm (Minuten), sonst steht dort der Monat.",
+            "en": "For the time you need lower-case mm (minutes), otherwise the month appears there."
+          }
+        },
+        {
+          "wrong": "Get-Date -Format 'DD.MM.YYYY'",
+          "right": "Get-Date -Format 'dd.MM.yyyy'",
+          "explanation": {
+            "de": "Tag und Jahr werden klein geschrieben: dd und yyyy.",
+            "en": "Day and year are written in lower case: dd and yyyy."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Kein Fehler, nur ein falsches Ergebnis – darum sind solche Fehler schwer zu finden. Prüfe dein Format mit einem bekannten Datum.",
+        "en": "No error, just a wrong result – that's why such mistakes are hard to find. Check your format with a known date."
+      },
+      "schoolNote": {
+        "de": "Merkhilfe: Der Monat ist 'größer' als die Minute – darum groß MM.",
+        "en": "Memory aid: the month is 'bigger' than the minute – hence upper-case MM."
+      },
+      "related": [
+        "l-date-format",
+        "l-uformat",
+        "l-tostring-format"
+      ]
+    },
+    {
+      "id": "l-add-methods",
+      "title": {
+        "de": "Rechnen mit Datum: AddHours, AddDays, AddMinutes",
+        "en": "Date arithmetic: AddHours, AddDays, AddMinutes"
+      },
+      "keywords": [
+        "AddHours",
+        "AddDays",
+        "AddMinutes",
+        "AddMonths",
+        "AddYears",
+        "AddSeconds",
+        "gestern",
+        "vor einer Stunde"
+      ],
+      "definition": {
+        "de": "DateTime-Objekte haben Methoden zum Rechnen: AddDays(), AddHours(), AddMinutes(), AddSeconds(), AddMonths() und AddYears(). Mit negativen Zahlen gehst du in die Vergangenheit: (Get-Date).AddHours(-1) ist 'vor einer Stunde'. Die Methoden geben ein NEUES Datum zurück – das Original bleibt gleich.",
+        "en": "DateTime objects have methods for calculating: AddDays(), AddHours(), AddMinutes(), AddSeconds(), AddMonths() and AddYears(). Negative numbers go into the past: (Get-Date).AddHours(-1) is 'one hour ago'. The methods return a NEW date – the original stays the same."
+      },
+      "syntax": "$datum.AddDays(<Anzahl>)\n$datum.AddHours(<Anzahl>)\n$datum.AddMinutes(<Anzahl>)",
+      "example": {
+        "code": "$now = Get-Date\n$oneHourAgo = $now.AddHours(-1)\n$tomorrow = $now.AddDays(1)\n$inThirtyMinutes = $now.AddMinutes(30)\nWrite-Output \"Vor einer Stunde: $oneHourAgo\"\nWrite-Output \"Morgen: $tomorrow\"",
+        "explanation": {
+          "de": "Berechnet drei neue Zeitpunkte relativ zu jetzt. $now selbst ändert sich nicht.",
+          "en": "Calculates three new moments relative to now. $now itself doesn't change."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$lastWeek = (Get-Date).AddDays(-7).Date\n$lastWeek",
+          "explanation": {
+            "de": "Genau vor 7 Tagen um 00:00 Uhr.",
+            "en": "Exactly 7 days ago at 00:00."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "$now = Get-Date\n$now.AddDays(1)\n$now",
+          "right": "$now = Get-Date\n$tomorrow = $now.AddDays(1)\n$tomorrow",
+          "explanation": {
+            "de": "AddDays verändert $now nicht. Speichere das Ergebnis in einer Variablen.",
+            "en": "AddDays doesn't change $now. Store the result in a variable."
+          }
+        },
+        {
+          "wrong": "$now.AddHours -1",
+          "right": "$now.AddHours(-1)",
+          "explanation": {
+            "de": "Die Zahl gehört in die Klammern direkt hinter den Methodennamen.",
+            "en": "The number belongs in the parentheses directly after the method name."
+          }
+        },
+        {
+          "wrong": "$now.SubtractHours(1)",
+          "right": "$now.AddHours(-1)",
+          "explanation": {
+            "de": "Es gibt keine SubtractHours-Methode. Nimm AddHours mit negativer Zahl.",
+            "en": "There is no SubtractHours method. Use AddHours with a negative number."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Jede Add-Methode liefert ein DateTime-Objekt. Kommazahlen sind bei AddDays/AddHours erlaubt (AddHours(1.5) = 90 Minuten), AddMonths/AddYears brauchen ganze Zahlen. In Strings eingesetzt erscheint das Datum im Format MM/dd/yyyy HH:mm:ss.",
+        "en": "Every Add method returns a DateTime object. Decimals are allowed for AddDays/AddHours (AddHours(1.5) = 90 minutes), AddMonths/AddYears need whole numbers. Inserted into strings the date appears in the format MM/dd/yyyy HH:mm:ss."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Wie lautet das Datum in 100 Tagen? Gib es im Format dd.MM.yyyy aus.",
+            "en": "What is the date in 100 days? Output it in the format dd.MM.yyyy."
+          },
+          "solutions": [
+            {
+              "code": "$now = Get-Date\n$future = $now.AddDays(100)\nWrite-Output $future.ToString('dd.MM.yyyy')",
+              "explanation": {
+                "de": "AddDays(100) rechnet, ToString formatiert.",
+                "en": "AddDays(100) calculates, ToString formats."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "l-get-date",
+        "l-date-comparison",
+        "l-recent-files",
+        "i-methods"
+      ]
+    },
+    {
+      "id": "l-date-comparison",
+      "title": {
+        "de": "Datumswerte vergleichen",
+        "en": "Comparing dates"
+      },
+      "keywords": [
+        "-gt",
+        "-lt",
+        "-ge",
+        "-le",
+        "Vergleich",
+        "compare",
+        "älter",
+        "neuer",
+        "DateTime"
+      ],
+      "definition": {
+        "de": "DateTime-Objekte kannst du mit -gt (später als), -lt (früher als), -ge, -le und -eq vergleichen. 'Größer' bedeutet 'später'. Wichtig: Vergleiche DateTime mit DateTime – nicht mit einem formatierten Text, denn dann vergleicht PowerShell Buchstaben statt Zeitpunkte.",
+        "en": "DateTime objects can be compared with -gt (later than), -lt (earlier than), -ge, -le and -eq. 'Greater' means 'later'. Important: compare DateTime with DateTime – not with a formatted text, because then PowerShell compares characters instead of moments."
+      },
+      "syntax": "$datum1 -gt $datum2   # datum1 ist später\n$datum1 -lt $datum2   # datum1 ist früher",
+      "example": {
+        "code": "$deadline = Get-Date -Year 2026 -Month 12 -Day 24 -Hour 0 -Minute 0 -Second 0\n$now = Get-Date\nif ($now -lt $deadline) {\n    Write-Output 'Die Abgabe ist noch nicht fällig.'\n}\nelse {\n    Write-Output 'Die Abgabefrist ist vorbei.'\n}",
+        "explanation": {
+          "de": "Vergleicht den aktuellen Zeitpunkt mit einem Stichtag. Welche Meldung kommt, hängt vom heutigen Datum ab.",
+          "en": "Compares the current moment with a deadline. Which message appears depends on today's date."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$date = [datetime]::ParseExact('24.12.2026', 'dd.MM.yyyy', [System.Globalization.CultureInfo]::InvariantCulture)\n$date",
+          "explanation": {
+            "de": "Wandelt einen deutschen Datumstext sicher in ein DateTime-Objekt um – unabhängig von der Spracheinstellung.",
+            "en": "Safely converts a German date text into a DateTime object – independent of language settings."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "if ((Get-Date -Format 'dd.MM.yyyy') -gt '24.12.2026') { }",
+          "right": "if ((Get-Date) -gt (Get-Date -Year 2026 -Month 12 -Day 24)) { }",
+          "explanation": {
+            "de": "Formatierte Texte werden Zeichen für Zeichen verglichen ('25.01.2027' wäre 'kleiner' als '24.12.2026'). Vergleiche DateTime-Objekte.",
+            "en": "Formatted texts are compared character by character ('25.01.2027' would be 'less' than '24.12.2026'). Compare DateTime objects."
+          }
+        },
+        {
+          "wrong": "if ($file.LastWriteTime > $limit) { }",
+          "right": "if ($file.LastWriteTime -gt $limit) { }",
+          "explanation": {
+            "de": "> ist in PowerShell eine Umleitung in eine Datei, kein Vergleich!",
+            "en": "> in PowerShell is a redirection into a file, not a comparison!"
+          }
+        },
+        {
+          "wrong": "if ($date1 -eq $date2) { }   # gleicher Tag?",
+          "right": "if ($date1.Date -eq $date2.Date) { }",
+          "explanation": {
+            "de": "-eq vergleicht auch Uhrzeit bis auf Bruchteile einer Sekunde. Für 'gleicher Tag' vergleiche die .Date-Eigenschaft.",
+            "en": "-eq also compares the time down to fractions of a second. For 'same day' compare the .Date property."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Vergleiche liefern True oder False. Steht links ein DateTime und rechts ein Text, versucht PowerShell den Text umzuwandeln – das ist sprachabhängig und fehleranfällig.",
+        "en": "Comparisons return True or False. If a DateTime is on the left and a text on the right, PowerShell tries to convert the text – that depends on the language and is error-prone."
+      },
+      "related": [
+        "l-add-methods",
+        "l-recent-files",
+        "l-timespan",
+        "l-lastwritetime"
+      ]
+    },
+    {
+      "id": "l-lastwritetime",
+      "title": {
+        "de": "LastWriteTime und andere Datei-Zeitstempel",
+        "en": "LastWriteTime and other file timestamps"
+      },
+      "keywords": [
+        "LastWriteTime",
+        "CreationTime",
+        "LastAccessTime",
+        "Änderungsdatum",
+        "Zeitstempel",
+        "timestamp"
+      ],
+      "definition": {
+        "de": "Jede Datei und jeder Ordner hat drei Zeitstempel als DateTime-Eigenschaften: CreationTime (erstellt), LastWriteTime (zuletzt geändert) und LastAccessTime (zuletzt geöffnet – unter Windows oft nicht aktuell gehalten). Meistens brauchst du LastWriteTime. Weil sie DateTime-Objekte sind, kannst du direkt vergleichen, sortieren und formatieren.",
+        "en": "Every file and folder has three timestamps as DateTime properties: CreationTime (created), LastWriteTime (last modified) and LastAccessTime (last opened – often not kept up to date on Windows). Usually you need LastWriteTime. Because they are DateTime objects you can compare, sort and format them directly."
+      },
+      "syntax": "$file.LastWriteTime\nGet-ChildItem | Sort-Object -Property LastWriteTime",
+      "example": {
+        "code": "Get-ChildItem -Path $env:TEMP -File | Sort-Object -Property LastWriteTime -Descending | Select-Object -First 5 -Property Name, LastWriteTime",
+        "explanation": {
+          "de": "Die fünf zuletzt geänderten Dateien im Temp-Ordner. Welche das sind, hängt vom Computer ab.",
+          "en": "The five most recently modified files in the temp folder. Which ones these are depends on the computer."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ChildItem | Sort-Object -Property LastWriteTime | Select-Object -First 5",
+          "right": "Get-ChildItem | Sort-Object -Property LastWriteTime -Descending | Select-Object -First 5",
+          "explanation": {
+            "de": "Ohne -Descending stehen die ältesten Dateien oben.",
+            "en": "Without -Descending the oldest files are at the top."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem | Select-Object -Property Name, LastWriteTime | Where-Object LastWriteTime -gt (Get-Date).AddDays(-1)",
+          "right": "Get-ChildItem | Where-Object -FilterScript { $_.LastWriteTime -gt (Get-Date).AddDays(-1) } | Select-Object -Property Name, LastWriteTime",
+          "explanation": {
+            "de": "Das geht zwar, aber zuerst filtern und dann auswählen ist klarer und sicherer.",
+            "en": "That works, but filtering first and then selecting is clearer and safer."
+          }
+        },
+        {
+          "wrong": "$file.LastModified",
+          "right": "$file.LastWriteTime",
+          "explanation": {
+            "de": "Die Eigenschaft heißt LastWriteTime.",
+            "en": "The property is called LastWriteTime."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "LastWriteTime erscheint in der Standardansicht von Get-ChildItem in der Spalte LastWriteTime. Werte hängen von den Dateien ab.",
+        "en": "LastWriteTime appears in Get-ChildItem's default view in the LastWriteTime column. Values depend on the files."
+      },
+      "related": [
+        "l-recent-files",
+        "l-date-comparison",
+        "f-get-childitem",
+        "d-sort-object"
+      ]
+    },
+    {
+      "id": "l-recent-files",
+      "title": {
+        "de": "Kürzlich geänderte Dateien finden",
+        "en": "Finding recently modified files"
+      },
+      "keywords": [
+        "zuletzt geändert",
+        "letzte Stunde",
+        "recent files",
+        "LastWriteTime",
+        "AddHours(-1)",
+        "Where-Object"
+      ],
+      "definition": {
+        "de": "Um Dateien zu finden, die in der letzten Stunde geändert wurden, berechnest du zuerst die Grenze ((Get-Date).AddHours(-1)) und filterst dann mit Where-Object alle Dateien, deren LastWriteTime später ist. Dasselbe Muster funktioniert für Tage (AddDays) oder Minuten (AddMinutes).",
+        "en": "To find files changed within the last hour, first calculate the limit ((Get-Date).AddHours(-1)) and then filter with Where-Object all files whose LastWriteTime is later. The same pattern works for days (AddDays) or minutes (AddMinutes)."
+      },
+      "syntax": "$limit = (Get-Date).AddHours(-1)\nGet-ChildItem -Path <Ordner> -File | Where-Object -FilterScript { $_.LastWriteTime -gt $limit }",
+      "example": {
+        "code": "$limit = (Get-Date).AddHours(-1)\n$folder = Join-Path -Path $env:USERPROFILE -ChildPath 'Documents'\n$recent = Get-ChildItem -Path $folder -File -Recurse -ErrorAction SilentlyContinue | Where-Object -FilterScript { $_.LastWriteTime -gt $limit }\n$recent | Select-Object -Property FullName, LastWriteTime",
+        "explanation": {
+          "de": "Zeigt alle Dateien im Dokumente-Ordner (mit Unterordnern), die in der letzten Stunde geändert wurden. Gibt es keine, bleibt die Ausgabe leer.",
+          "en": "Shows all files in the Documents folder (with subfolders) changed within the last hour. If there are none, the output stays empty."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ChildItem | Where-Object { $_.LastWriteTime -gt (Get-Date).AddHours(1) }",
+          "right": "Get-ChildItem | Where-Object -FilterScript { $_.LastWriteTime -gt (Get-Date).AddHours(-1) }",
+          "explanation": {
+            "de": "AddHours(1) liegt in der Zukunft – keine Datei ist neuer. Für die Vergangenheit brauchst du -1.",
+            "en": "AddHours(1) is in the future – no file is newer. For the past you need -1."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem | Where-Object { $_.LastWriteTime -lt (Get-Date).AddHours(-1) }",
+          "right": "Get-ChildItem | Where-Object -FilterScript { $_.LastWriteTime -gt (Get-Date).AddHours(-1) }",
+          "explanation": {
+            "de": "-lt findet die ÄLTEREN Dateien. 'In der letzten Stunde geändert' heißt: später als die Grenze, also -gt.",
+            "en": "-lt finds the OLDER files. 'Changed within the last hour' means: later than the limit, so -gt."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem | Where-Object { $_.LastWriteTime -gt $limit }\n$limit = (Get-Date).AddHours(-1)",
+          "right": "$limit = (Get-Date).AddHours(-1)\nGet-ChildItem | Where-Object -FilterScript { $_.LastWriteTime -gt $limit }",
+          "explanation": {
+            "de": "$limit muss berechnet sein, bevor du ihn benutzt.",
+            "en": "$limit must be calculated before you use it."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Gefilterte FileInfo-Objekte. Ob und welche Dateien erscheinen, hängt davon ab, was du zuletzt bearbeitet hast. Gibt es keine Treffer, kommt keine Meldung.",
+        "en": "Filtered FileInfo objects. Whether and which files appear depends on what you last edited. If there are no matches, there's no message."
+      },
+      "schoolNote": {
+        "de": "School Mode: Grenze einmal in $limit speichern statt (Get-Date) in jedem Durchlauf neu zu berechnen.",
+        "en": "School Mode: store the limit once in $limit instead of recalculating (Get-Date) in every iteration."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Zähle die Dateien im Temp-Ordner, die in den letzten 24 Stunden geändert wurden.",
+            "en": "Count the files in the temp folder modified in the last 24 hours."
+          },
+          "solutions": [
+            {
+              "code": "$limit = (Get-Date).AddDays(-1)\n$files = Get-ChildItem -Path $env:TEMP -File | Where-Object -FilterScript { $_.LastWriteTime -gt $limit }\n$count = @($files).Count\nWrite-Output \"Geänderte Dateien: $count\"",
+              "explanation": {
+                "de": "@(...) sorgt dafür, dass Count auch bei 0 oder 1 Treffer stimmt.",
+                "en": "@(...) makes sure Count is correct even for 0 or 1 match."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "l-lastwritetime",
+        "l-add-methods",
+        "l-date-comparison",
+        "d-where-object",
+        "f-get-childitem"
+      ]
+    },
+    {
+      "id": "l-date-parts",
+      "title": {
+        "de": "Jahr, Monat, Tag auslesen",
+        "en": "Extracting year, month, day"
+      },
+      "keywords": [
+        "Year",
+        "Month",
+        "Day",
+        "Hour",
+        "Minute",
+        "DayOfWeek",
+        "Datumsteile"
+      ],
+      "definition": {
+        "de": "Ein DateTime-Objekt hat für jeden Teil eine Eigenschaft: Year, Month, Day, Hour, Minute, Second, DayOfWeek und DayOfYear. Year, Month und Day sind Zahlen (Int32) – der März ist also 3, nicht '03'. Brauchst du zweistellige Texte (z. B. für Ordnernamen), formatierst du mit .ToString('MM') oder '{0:D2}' -f.",
+        "en": "A DateTime object has a property for every part: Year, Month, Day, Hour, Minute, Second, DayOfWeek and DayOfYear. Year, Month and Day are numbers (Int32) – so March is 3, not '03'. If you need two-digit texts (e.g. for folder names), format with .ToString('MM') or '{0:D2}' -f."
+      },
+      "syntax": "$datum.Year\n$datum.Month\n$datum.Day",
+      "example": {
+        "code": "$now = Get-Date\n$year = $now.Year\n$month = $now.Month\n$day = $now.Day\nWrite-Output \"Jahr: $year, Monat: $month, Tag: $day\"",
+        "explanation": {
+          "de": "Liest die drei Teile als Zahlen. Im März ergibt Month 3 (einstellig).",
+          "en": "Reads the three parts as numbers. In March Month returns 3 (single digit)."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "$now.Month   # erwartet '03'",
+          "right": "$now.ToString('MM')",
+          "explanation": {
+            "de": "Month ist eine Zahl ohne führende Null. Für '03' formatiere als Text.",
+            "en": "Month is a number without a leading zero. For '03' format as text."
+          }
+        },
+        {
+          "wrong": "$now.Weekday",
+          "right": "$now.DayOfWeek",
+          "explanation": {
+            "de": "Die Eigenschaft heißt DayOfWeek. Sie liefert englische Namen (Monday …).",
+            "en": "The property is called DayOfWeek. It returns English names (Monday …)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Year, Month, Day, Hour, Minute: ganze Zahlen. DayOfWeek: Aufzählungswert (Monday … Sunday). Die Werte hängen vom aktuellen Datum ab.",
+        "en": "Year, Month, Day, Hour, Minute: whole numbers. DayOfWeek: enum value (Monday … Sunday). The values depend on the current date."
+      },
+      "related": [
+        "l-zero-padding",
+        "l-date-folders",
+        "l-get-date"
+      ]
+    },
+    {
+      "id": "l-zero-padding",
+      "title": {
+        "de": "Führende Nullen: '{0:D2}' -f und ToString('MM')",
+        "en": "Leading zeros: '{0:D2}' -f and ToString('MM')"
+      },
+      "keywords": [
+        "{0:D2}",
+        "-f",
+        "Formatoperator",
+        "führende Null",
+        "leading zero",
+        "PadLeft",
+        "zweistellig"
+      ],
+      "definition": {
+        "de": "Für Dateinamen oder Ordner wie 2026\\03\\09 brauchst du zweistellige Zahlen. Es gibt drei Wege: 1) Datum direkt formatieren: $now.ToString('MM'). 2) Der Formatoperator -f: '{0:D2}' -f 3 ergibt '03' (D2 = mindestens 2 Ziffern). 3) Für Texte: '3'.PadLeft(2, '0'). Der erste Weg ist für Datumswerte am einfachsten.",
+        "en": "For file names or folders like 2026\\03\\09 you need two-digit numbers. There are three ways: 1) format the date directly: $now.ToString('MM'). 2) The format operator -f: '{0:D2}' -f 3 gives '03' (D2 = at least 2 digits). 3) For texts: '3'.PadLeft(2, '0'). The first way is easiest for dates."
+      },
+      "syntax": "'{0:D2}' -f <Zahl>\n$datum.ToString('MM')",
+      "example": {
+        "code": "$now = Get-Date\n$month1 = $now.ToString('MM')\n$month2 = '{0:D2}' -f $now.Month\n$label = '{0}-{1:D2}-{2:D2}' -f $now.Year, $now.Month, $now.Day\nWrite-Output $month1\nWrite-Output $month2\nWrite-Output $label",
+        "explanation": {
+          "de": "Beide Varianten liefern den Monat zweistellig (z. B. '03'). Die letzte Zeile baut daraus z. B. '2026-03-09'.",
+          "en": "Both variants return the month with two digits (e.g. '03'). The last line builds e.g. '2026-03-09' from it."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "'{0:D2}' -f '3'",
+          "right": "'{0:D2}' -f 3",
+          "explanation": {
+            "de": "D2 funktioniert nur mit Zahlen. Ein Text '3' bleibt '3'. Wandle ggf. mit [int] um.",
+            "en": "D2 only works with numbers. A text '3' stays '3'. Convert with [int] if necessary."
+          }
+        },
+        {
+          "wrong": "'{0:D2}' -f $now.Month, $now.Day",
+          "right": "'{0:D2}-{1:D2}' -f $now.Month, $now.Day",
+          "explanation": {
+            "de": "Für jeden Wert brauchst du einen eigenen Platzhalter {0}, {1}, …",
+            "en": "Every value needs its own placeholder {0}, {1}, …"
+          }
+        },
+        {
+          "wrong": "\"{0:D2}\" -f$now.Month",
+          "right": "'{0:D2}' -f $now.Month",
+          "explanation": {
+            "de": "Setze Leerzeichen um -f, damit der Code gut lesbar ist.",
+            "en": "Put spaces around -f so the code is readable."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ergebnis ist immer ein String mit mindestens zwei Ziffern ('03', '11'). Zahlen mit mehr Stellen werden nicht abgeschnitten.",
+        "en": "The result is always a string with at least two digits ('03', '11'). Numbers with more digits are not cut off."
+      },
+      "related": [
+        "l-date-parts",
+        "l-date-folders",
+        "l-tostring-format"
+      ]
+    },
+    {
+      "id": "l-date-folders",
+      "title": {
+        "de": "Ordnerstruktur nach Datum anlegen (Jahr\\Monat\\Tag)",
+        "en": "Creating date-based folders (year\\month\\day)"
+      },
+      "keywords": [
+        "Ordnerstruktur",
+        "Jahr\\Monat\\Tag",
+        "Join-Path",
+        "New-Item -ItemType Directory",
+        "-Force",
+        "Archiv"
+      ],
+      "definition": {
+        "de": "Ein typisches Admin-Skript legt Ordner nach Datum an, z. B. Archiv\\2026\\03\\09. Dafür holst du die Datumsteile als zweistellige Texte, baust den Pfad schrittweise mit Join-Path und erstellst ihn mit New-Item -ItemType Directory -Force. -Force legt fehlende Zwischenordner mit an und meldet keinen Fehler, wenn der Ordner schon existiert.",
+        "en": "A typical admin script creates folders by date, e.g. Archiv\\2026\\03\\09. Get the date parts as two-digit texts, build the path step by step with Join-Path and create it with New-Item -ItemType Directory -Force. -Force also creates missing intermediate folders and doesn't report an error if the folder already exists."
+      },
+      "syntax": "$path = Join-Path -Path $base -ChildPath $year\n$path = Join-Path -Path $path -ChildPath $month\nNew-Item -ItemType Directory -Path $path -Force",
+      "example": {
+        "code": "$base = Join-Path -Path $env:TEMP -ChildPath 'Archiv'\n$now = Get-Date\n$year = $now.ToString('yyyy')\n$month = $now.ToString('MM')\n$day = $now.ToString('dd')\n\n$path = Join-Path -Path $base -ChildPath $year\n$path = Join-Path -Path $path -ChildPath $month\n$path = Join-Path -Path $path -ChildPath $day\n\n$folder = New-Item -ItemType Directory -Path $path -Force\nWrite-Output \"Ordner bereit: $($folder.FullName)\"",
+        "explanation": {
+          "de": "Legt im Temp-Ordner z. B. Archiv\\2026\\12\\08 an (je nach heutigem Datum). Fehlende Zwischenordner entstehen automatisch.",
+          "en": "Creates e.g. Archiv\\2026\\12\\08 in the temp folder (depending on today's date). Missing intermediate folders are created automatically."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$base = Join-Path -Path $env:TEMP -ChildPath 'Archiv'\n$relative = (Get-Date).ToString('yyyy\\\\MM\\\\dd')\n$path = Join-Path -Path $base -ChildPath $relative\nNew-Item -ItemType Directory -Path $path -Force -WhatIf",
+          "explanation": {
+            "de": "Kürzere Variante: ToString('yyyy\\\\MM\\\\dd') erzeugt '2026\\12\\08' in einem Schritt (der Backslash muss im Format verdoppelt werden). -WhatIf zeigt nur, was passieren würde.",
+            "en": "Shorter variant: ToString('yyyy\\\\MM\\\\dd') produces '2026\\12\\08' in one step (the backslash must be doubled in the format). -WhatIf only shows what would happen."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Join-Path -Path $base -ChildPath $year $month $day",
+          "right": "$path = Join-Path -Path $base -ChildPath $year\n$path = Join-Path -Path $path -ChildPath $month\n$path = Join-Path -Path $path -ChildPath $day",
+          "explanation": {
+            "de": "In Windows PowerShell 5.1 nimmt Join-Path nur EINEN ChildPath. Mehrere Teile (AdditionalChildPath) gibt es erst in PowerShell 7.",
+            "en": "In Windows PowerShell 5.1 Join-Path accepts only ONE ChildPath. Several parts (AdditionalChildPath) exist only in PowerShell 7."
+          }
+        },
+        {
+          "wrong": "$path = $base + $year + $month",
+          "right": "$path = Join-Path -Path $base -ChildPath $year",
+          "explanation": {
+            "de": "Beim Zusammenkleben fehlen die Backslashes: aus Archiv, 2026 und 03 wird 'Archiv202603'.",
+            "en": "When concatenating, the backslashes are missing: Archiv, 2026 and 03 become 'Archiv202603'."
+          }
+        },
+        {
+          "wrong": "New-Item -ItemType Directory -Path $path",
+          "right": "New-Item -ItemType Directory -Path $path -Force",
+          "explanation": {
+            "de": "Ohne -Force gibt es einen Fehler, wenn der Ordner schon existiert.",
+            "en": "Without -Force you get an error if the folder already exists."
+          }
+        },
+        {
+          "wrong": "$month = $now.Month",
+          "right": "$month = $now.ToString('MM')",
+          "explanation": {
+            "de": "Ohne führende Null sortieren sich die Ordner falsch (1, 10, 11, 12, 2 …).",
+            "en": "Without leading zeros the folders sort incorrectly (1, 10, 11, 12, 2 …)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "New-Item gibt ein DirectoryInfo-Objekt zurück (hier in $folder gespeichert). Ein zweiter Aufruf am selben Tag ändert nichts und erzeugt keinen Fehler.",
+        "en": "New-Item returns a DirectoryInfo object (stored in $folder here). A second call on the same day changes nothing and causes no error."
+      },
+      "schoolNote": {
+        "de": "School Mode: jeden Datumsteil in eine eigene Variable, Join-Path Schritt für Schritt, Parameter ausgeschrieben. Teste mit einem Ordner unter $env:TEMP.",
+        "en": "School Mode: every date part in its own variable, Join-Path step by step, parameters written out. Test with a folder under $env:TEMP."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Lege für das gestrige Datum einen Ordner Jahr\\Monat\\Tag unter $env:TEMP\\Logs an.",
+            "en": "Create a year\\month\\day folder for yesterday's date under $env:TEMP\\Logs."
+          },
+          "solutions": [
+            {
+              "code": "$base = Join-Path -Path $env:TEMP -ChildPath 'Logs'\n$yesterday = (Get-Date).AddDays(-1)\n$path = Join-Path -Path $base -ChildPath $yesterday.ToString('yyyy')\n$path = Join-Path -Path $path -ChildPath $yesterday.ToString('MM')\n$path = Join-Path -Path $path -ChildPath $yesterday.ToString('dd')\nNew-Item -ItemType Directory -Path $path -Force",
+              "explanation": {
+                "de": "AddDays(-1) liefert gestern; der Rest ist wie im Beispiel.",
+                "en": "AddDays(-1) gives yesterday; the rest is as in the example."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "l-zero-padding",
+        "l-date-parts",
+        "f-join-path",
+        "f-new-item",
+        "f-test-path"
+      ]
+    },
+    {
+      "id": "l-timespan",
+      "title": {
+        "de": "Zeitspannen (TimeSpan, New-TimeSpan)",
+        "en": "Time spans (TimeSpan, New-TimeSpan)"
+      },
+      "keywords": [
+        "TimeSpan",
+        "New-TimeSpan",
+        "Differenz",
+        "TotalMinutes",
+        "TotalDays",
+        "Dauer",
+        "duration"
+      ],
+      "definition": {
+        "de": "Ziehst du zwei Datumswerte voneinander ab, erhältst du eine Zeitspanne (TimeSpan). Sie hat Eigenschaften wie Days, Hours, Minutes (Teile) und TotalDays, TotalHours, TotalMinutes (gesamte Dauer als Kommazahl). New-TimeSpan -Start ... -End ... macht dasselbe als Cmdlet.",
+        "en": "Subtracting two dates gives you a time span (TimeSpan). It has properties like Days, Hours, Minutes (parts) and TotalDays, TotalHours, TotalMinutes (whole duration as decimal). New-TimeSpan -Start ... -End ... does the same as a cmdlet."
+      },
+      "syntax": "$dauer = $ende - $start\nNew-TimeSpan -Start <DateTime> -End <DateTime>",
+      "example": {
+        "code": "$start = Get-Date\nStart-Sleep -Seconds 2\n$end = Get-Date\n$duration = $end - $start\nWrite-Output \"Dauer in Sekunden: $([Math]::Round($duration.TotalSeconds, 1))\"",
+        "explanation": {
+          "de": "Misst, wie lange ein Codeabschnitt gedauert hat (hier etwa 2 Sekunden).",
+          "en": "Measures how long a code section took (about 2 seconds here)."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$christmas = Get-Date -Year 2026 -Month 12 -Day 24\n$span = New-TimeSpan -Start (Get-Date) -End $christmas\nWrite-Output \"Noch $([Math]::Floor($span.TotalDays)) Tage\"",
+          "explanation": {
+            "de": "Berechnet die verbleibenden Tage bis zu einem Datum (negativ, wenn es schon vorbei ist).",
+            "en": "Calculates the remaining days until a date (negative if it has already passed)."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "$age = (Get-Date) - $file.LastWriteTime\n$age.Minutes",
+          "right": "$age = (Get-Date) - $file.LastWriteTime\n$age.TotalMinutes",
+          "explanation": {
+            "de": "Minutes ist nur der Minutenanteil (0–59). Für die gesamte Dauer in Minuten nimm TotalMinutes.",
+            "en": "Minutes is only the minute part (0–59). For the whole duration in minutes use TotalMinutes."
+          }
+        },
+        {
+          "wrong": "$duration = $start - $end",
+          "right": "$duration = $end - $start",
+          "explanation": {
+            "de": "Späteres minus früheres Datum – sonst wird die Zeitspanne negativ.",
+            "en": "Later minus earlier date – otherwise the time span is negative."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ein TimeSpan-Objekt; in der Konsole als Liste mit Days, Hours, Minutes, Seconds, Milliseconds, Ticks, TotalDays usw.",
+        "en": "A TimeSpan object; in the console shown as a list with Days, Hours, Minutes, Seconds, Milliseconds, Ticks, TotalDays etc."
+      },
+      "related": [
+        "l-date-comparison",
+        "l-add-methods",
+        "n-start-sleep"
+      ]
+    }
+  ]
+}

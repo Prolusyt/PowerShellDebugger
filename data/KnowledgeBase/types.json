@@ -1,0 +1,1899 @@
+{
+  "schemaVersion": 1,
+  "types": [
+    {
+      "name": "System.IO.FileInfo",
+      "shortName": "FileInfo",
+      "description": {
+        "de": "Eine Datei im Dateisystem. Get-ChildItem und Get-Item liefern dieses Objekt für Dateien. PowerShell ergänzt Eigenschaften wie BaseName, VersionInfo, Mode und die Provider-Eigenschaften PSPath, PSIsContainer usw.",
+        "en": "A file in the file system. Get-ChildItem and Get-Item return this object for files. PowerShell adds properties like BaseName, VersionInfo, Mode and the provider properties PSPath, PSIsContainer etc."
+      },
+      "properties": [
+        {
+          "name": "Name",
+          "type": "string",
+          "description": {
+            "de": "Dateiname mit Endung, z. B. bericht.txt.",
+            "en": "File name with extension, e.g. report.txt."
+          }
+        },
+        {
+          "name": "FullName",
+          "type": "string",
+          "description": {
+            "de": "Vollständiger Pfad, z. B. C:\\Daten\\bericht.txt.",
+            "en": "Full path, e.g. C:\\Data\\report.txt."
+          }
+        },
+        {
+          "name": "BaseName",
+          "type": "string",
+          "description": {
+            "de": "Dateiname ohne Endung (von PowerShell ergänzte ScriptProperty).",
+            "en": "File name without extension (ScriptProperty added by PowerShell)."
+          }
+        },
+        {
+          "name": "Extension",
+          "type": "string",
+          "description": {
+            "de": "Endung mit Punkt, z. B. .txt.",
+            "en": "Extension with dot, e.g. .txt."
+          }
+        },
+        {
+          "name": "Length",
+          "type": "long",
+          "description": {
+            "de": "Dateigröße in Bytes. Für MB durch 1MB teilen.",
+            "en": "File size in bytes. Divide by 1MB for MB."
+          }
+        },
+        {
+          "name": "DirectoryName",
+          "type": "string",
+          "description": {
+            "de": "Pfad des Ordners, in dem die Datei liegt.",
+            "en": "Path of the folder containing the file."
+          }
+        },
+        {
+          "name": "Directory",
+          "type": "System.IO.DirectoryInfo",
+          "description": {
+            "de": "Der übergeordnete Ordner als Objekt.",
+            "en": "The parent folder as an object."
+          }
+        },
+        {
+          "name": "CreationTime",
+          "type": "datetime",
+          "description": {
+            "de": "Erstellungszeitpunkt.",
+            "en": "Creation time."
+          }
+        },
+        {
+          "name": "LastWriteTime",
+          "type": "datetime",
+          "description": {
+            "de": "Zeitpunkt der letzten Änderung.",
+            "en": "Time of last modification."
+          }
+        },
+        {
+          "name": "LastAccessTime",
+          "type": "datetime",
+          "description": {
+            "de": "Zeitpunkt des letzten Zugriffs (unter Windows oft nicht aktuell).",
+            "en": "Time of last access (often not up to date on Windows)."
+          }
+        },
+        {
+          "name": "Attributes",
+          "type": "System.IO.FileAttributes",
+          "description": {
+            "de": "Attribute wie ReadOnly, Hidden, Archive.",
+            "en": "Attributes like ReadOnly, Hidden, Archive."
+          }
+        },
+        {
+          "name": "IsReadOnly",
+          "type": "bool",
+          "description": {
+            "de": "True, wenn die Datei schreibgeschützt ist.",
+            "en": "True if the file is read-only."
+          }
+        },
+        {
+          "name": "Exists",
+          "type": "bool",
+          "description": {
+            "de": "True, wenn die Datei (noch) existiert.",
+            "en": "True if the file (still) exists."
+          }
+        },
+        {
+          "name": "Mode",
+          "type": "string",
+          "description": {
+            "de": "Attribut-Kurzform wie -a---- (von PowerShell ergänzte CodeProperty).",
+            "en": "Attribute short form like -a---- (CodeProperty added by PowerShell)."
+          }
+        },
+        {
+          "name": "VersionInfo",
+          "type": "System.Diagnostics.FileVersionInfo",
+          "description": {
+            "de": "Versionsinformationen, v. a. bei .exe/.dll (von PowerShell ergänzte ScriptProperty).",
+            "en": "Version information, mainly for .exe/.dll (ScriptProperty added by PowerShell)."
+          }
+        },
+        {
+          "name": "PSIsContainer",
+          "type": "bool",
+          "description": {
+            "de": "Vom Provider ergänzt: False bei Dateien, True bei Ordnern.",
+            "en": "Added by the provider: False for files, True for folders."
+          }
+        },
+        {
+          "name": "PSPath",
+          "type": "string",
+          "description": {
+            "de": "Vom Provider ergänzt: vollständiger Provider-Pfad.",
+            "en": "Added by the provider: full provider path."
+          }
+        }
+      ],
+      "methods": [
+        {
+          "name": "Delete",
+          "signature": "void Delete()",
+          "description": {
+            "de": "Löscht die Datei endgültig (kein Papierkorb, kein -WhatIf!). Besser Remove-Item -WhatIf verwenden.",
+            "en": "Deletes the file permanently (no recycle bin, no -WhatIf!). Better use Remove-Item -WhatIf."
+          }
+        },
+        {
+          "name": "CopyTo",
+          "signature": "System.IO.FileInfo CopyTo(string destFileName), System.IO.FileInfo CopyTo(string destFileName, bool overwrite)",
+          "description": {
+            "de": "Kopiert die Datei an einen neuen Ort.",
+            "en": "Copies the file to a new location."
+          }
+        },
+        {
+          "name": "MoveTo",
+          "signature": "void MoveTo(string destFileName)",
+          "description": {
+            "de": "Verschiebt oder benennt die Datei um.",
+            "en": "Moves or renames the file."
+          }
+        },
+        {
+          "name": "OpenText",
+          "signature": "System.IO.StreamReader OpenText()",
+          "description": {
+            "de": "Öffnet die Datei zum Lesen als Text.",
+            "en": "Opens the file for reading as text."
+          }
+        },
+        {
+          "name": "Refresh",
+          "signature": "void Refresh()",
+          "description": {
+            "de": "Liest die Dateiinformationen neu ein.",
+            "en": "Reloads the file information."
+          }
+        },
+        {
+          "name": "ToString",
+          "signature": "string ToString()",
+          "description": {
+            "de": "Gibt den Pfad als Text zurück (in 5.1 je nach Aufruf nur den Namen oder den vollständigen Pfad – nutze lieber FullName).",
+            "en": "Returns the path as text (in 5.1 depending on how it was obtained only the name or the full path – better use FullName)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "System.IO.DirectoryInfo",
+      "shortName": "DirectoryInfo",
+      "description": {
+        "de": "Ein Ordner im Dateisystem. Get-ChildItem liefert dieses Objekt für Ordner, New-Item -ItemType Directory gibt es zurück.",
+        "en": "A folder in the file system. Get-ChildItem returns this object for folders, New-Item -ItemType Directory returns it."
+      },
+      "properties": [
+        {
+          "name": "Name",
+          "type": "string",
+          "description": {
+            "de": "Ordnername.",
+            "en": "Folder name."
+          }
+        },
+        {
+          "name": "FullName",
+          "type": "string",
+          "description": {
+            "de": "Vollständiger Pfad des Ordners.",
+            "en": "Full path of the folder."
+          }
+        },
+        {
+          "name": "Parent",
+          "type": "System.IO.DirectoryInfo",
+          "description": {
+            "de": "Übergeordneter Ordner.",
+            "en": "Parent folder."
+          }
+        },
+        {
+          "name": "Root",
+          "type": "System.IO.DirectoryInfo",
+          "description": {
+            "de": "Stammverzeichnis, z. B. C:\\.",
+            "en": "Root directory, e.g. C:\\."
+          }
+        },
+        {
+          "name": "Exists",
+          "type": "bool",
+          "description": {
+            "de": "True, wenn der Ordner existiert.",
+            "en": "True if the folder exists."
+          }
+        },
+        {
+          "name": "CreationTime",
+          "type": "datetime",
+          "description": {
+            "de": "Erstellungszeitpunkt.",
+            "en": "Creation time."
+          }
+        },
+        {
+          "name": "LastWriteTime",
+          "type": "datetime",
+          "description": {
+            "de": "Letzte Änderung (z. B. wenn Dateien hinzugefügt wurden).",
+            "en": "Last modification (e.g. when files were added)."
+          }
+        },
+        {
+          "name": "Attributes",
+          "type": "System.IO.FileAttributes",
+          "description": {
+            "de": "Attribute, enthält immer Directory.",
+            "en": "Attributes, always contains Directory."
+          }
+        },
+        {
+          "name": "Mode",
+          "type": "string",
+          "description": {
+            "de": "Attribut-Kurzform wie d----- (von PowerShell ergänzt).",
+            "en": "Attribute short form like d----- (added by PowerShell)."
+          }
+        },
+        {
+          "name": "BaseName",
+          "type": "string",
+          "description": {
+            "de": "Ordnername (von PowerShell ergänzte ScriptProperty).",
+            "en": "Folder name (ScriptProperty added by PowerShell)."
+          }
+        },
+        {
+          "name": "PSIsContainer",
+          "type": "bool",
+          "description": {
+            "de": "Vom Provider ergänzt: True bei Ordnern.",
+            "en": "Added by the provider: True for folders."
+          }
+        }
+      ],
+      "methods": [
+        {
+          "name": "GetFiles",
+          "signature": "System.IO.FileInfo[] GetFiles(), System.IO.FileInfo[] GetFiles(string searchPattern)",
+          "description": {
+            "de": "Liefert die Dateien im Ordner (ohne Unterordner).",
+            "en": "Returns the files in the folder (without subfolders)."
+          }
+        },
+        {
+          "name": "GetDirectories",
+          "signature": "System.IO.DirectoryInfo[] GetDirectories()",
+          "description": {
+            "de": "Liefert die direkten Unterordner.",
+            "en": "Returns the direct subfolders."
+          }
+        },
+        {
+          "name": "CreateSubdirectory",
+          "signature": "System.IO.DirectoryInfo CreateSubdirectory(string path)",
+          "description": {
+            "de": "Legt einen Unterordner an.",
+            "en": "Creates a subfolder."
+          }
+        },
+        {
+          "name": "Create",
+          "signature": "void Create()",
+          "description": {
+            "de": "Legt den Ordner an, falls er fehlt.",
+            "en": "Creates the folder if missing."
+          }
+        },
+        {
+          "name": "Delete",
+          "signature": "void Delete(), void Delete(bool recursive)",
+          "description": {
+            "de": "Löscht den Ordner (mit $true auch den Inhalt) – endgültig, ohne -WhatIf. Besser Remove-Item -WhatIf.",
+            "en": "Deletes the folder (with $true also its contents) – permanently, without -WhatIf. Better Remove-Item -WhatIf."
+          }
+        },
+        {
+          "name": "Refresh",
+          "signature": "void Refresh()",
+          "description": {
+            "de": "Liest die Ordnerinformationen neu ein.",
+            "en": "Reloads the folder information."
+          }
+        }
+      ]
+    },
+    {
+      "name": "System.ServiceProcess.ServiceController",
+      "shortName": "ServiceController",
+      "description": {
+        "de": "Ein Windows-Dienst. Get-Service liefert dieses Objekt. PowerShell ergänzt die Alias-Eigenschaften Name (→ ServiceName) und RequiredServices (→ ServicesDependedOn). Die Methoden Start()/Stop() umgehen -WhatIf – nutze lieber Start-Service/Stop-Service.",
+        "en": "A Windows service. Get-Service returns this object. PowerShell adds the alias properties Name (→ ServiceName) and RequiredServices (→ ServicesDependedOn). The methods Start()/Stop() bypass -WhatIf – better use Start-Service/Stop-Service."
+      },
+      "properties": [
+        {
+          "name": "Name",
+          "type": "string",
+          "description": {
+            "de": "Kurzer Dienstname, z. B. Spooler (PowerShell-Alias für ServiceName).",
+            "en": "Short service name, e.g. Spooler (PowerShell alias for ServiceName)."
+          }
+        },
+        {
+          "name": "ServiceName",
+          "type": "string",
+          "description": {
+            "de": "Kurzer Dienstname (.NET-Eigenschaft).",
+            "en": "Short service name (.NET property)."
+          }
+        },
+        {
+          "name": "DisplayName",
+          "type": "string",
+          "description": {
+            "de": "Anzeigename, sprachabhängig (z. B. Druckwarteschlange / Print Spooler).",
+            "en": "Display name, language-dependent (e.g. Print Spooler)."
+          }
+        },
+        {
+          "name": "Status",
+          "type": "System.ServiceProcess.ServiceControllerStatus",
+          "description": {
+            "de": "Zustand: Running, Stopped, Paused, StartPending, StopPending, ContinuePending, PausePending.",
+            "en": "State: Running, Stopped, Paused, StartPending, StopPending, ContinuePending, PausePending."
+          }
+        },
+        {
+          "name": "StartType",
+          "type": "System.ServiceProcess.ServiceStartMode",
+          "description": {
+            "de": "Starttyp: Automatic, Manual, Disabled (Boot/System bei Treibern). In 5.1 verfügbar.",
+            "en": "Startup type: Automatic, Manual, Disabled (Boot/System for drivers). Available in 5.1."
+          }
+        },
+        {
+          "name": "DependentServices",
+          "type": "System.ServiceProcess.ServiceController[]",
+          "description": {
+            "de": "Dienste, die von diesem Dienst abhängen.",
+            "en": "Services that depend on this service."
+          }
+        },
+        {
+          "name": "RequiredServices",
+          "type": "System.ServiceProcess.ServiceController[]",
+          "description": {
+            "de": "Dienste, die dieser Dienst braucht (PowerShell-Alias für ServicesDependedOn).",
+            "en": "Services this service needs (PowerShell alias for ServicesDependedOn)."
+          }
+        },
+        {
+          "name": "ServicesDependedOn",
+          "type": "System.ServiceProcess.ServiceController[]",
+          "description": {
+            "de": "Benötigte Dienste (.NET-Eigenschaft).",
+            "en": "Required services (.NET property)."
+          }
+        },
+        {
+          "name": "CanStop",
+          "type": "bool",
+          "description": {
+            "de": "True, wenn der Dienst gestoppt werden kann (nur bei laufenden Diensten True).",
+            "en": "True if the service can be stopped (only True for running services)."
+          }
+        },
+        {
+          "name": "CanPauseAndContinue",
+          "type": "bool",
+          "description": {
+            "de": "True, wenn der Dienst angehalten und fortgesetzt werden kann.",
+            "en": "True if the service can be paused and continued."
+          }
+        },
+        {
+          "name": "MachineName",
+          "type": "string",
+          "description": {
+            "de": "Computer, auf dem der Dienst läuft ('.' = lokal).",
+            "en": "Computer the service runs on ('.' = local)."
+          }
+        },
+        {
+          "name": "ServiceType",
+          "type": "System.ServiceProcess.ServiceType",
+          "description": {
+            "de": "Art des Dienstes, z. B. Win32OwnProcess oder Win32ShareProcess.",
+            "en": "Kind of service, e.g. Win32OwnProcess or Win32ShareProcess."
+          }
+        }
+      ],
+      "methods": [
+        {
+          "name": "Start",
+          "signature": "void Start(), void Start(string[] args)",
+          "description": {
+            "de": "Startet den Dienst (Admin-Rechte nötig, kein -WhatIf).",
+            "en": "Starts the service (admin rights needed, no -WhatIf)."
+          }
+        },
+        {
+          "name": "Stop",
+          "signature": "void Stop()",
+          "description": {
+            "de": "Stoppt den Dienst (Admin-Rechte nötig, kein -WhatIf).",
+            "en": "Stops the service (admin rights needed, no -WhatIf)."
+          }
+        },
+        {
+          "name": "Refresh",
+          "signature": "void Refresh()",
+          "description": {
+            "de": "Aktualisiert die Eigenschaften (z. B. Status) des gespeicherten Objekts.",
+            "en": "Updates the properties (e.g. Status) of the stored object."
+          }
+        },
+        {
+          "name": "WaitForStatus",
+          "signature": "void WaitForStatus(System.ServiceProcess.ServiceControllerStatus desiredStatus), void WaitForStatus(System.ServiceProcess.ServiceControllerStatus desiredStatus, timespan timeout)",
+          "description": {
+            "de": "Wartet, bis der Dienst den gewünschten Status erreicht (optional mit Zeitlimit).",
+            "en": "Waits until the service reaches the desired status (optionally with a timeout)."
+          }
+        },
+        {
+          "name": "Pause",
+          "signature": "void Pause()",
+          "description": {
+            "de": "Hält den Dienst an (falls unterstützt).",
+            "en": "Pauses the service (if supported)."
+          }
+        },
+        {
+          "name": "Continue",
+          "signature": "void Continue()",
+          "description": {
+            "de": "Setzt einen angehaltenen Dienst fort.",
+            "en": "Continues a paused service."
+          }
+        }
+      ]
+    },
+    {
+      "name": "System.Diagnostics.Process",
+      "shortName": "Process",
+      "description": {
+        "de": "Ein laufender Prozess. Get-Process liefert dieses Objekt. PowerShell ergänzt Alias-Eigenschaften wie Name (→ ProcessName), WS (→ WorkingSet64), PM (→ PagedMemorySize64), VM (→ VirtualMemorySize64), NPM (→ NonpagedSystemMemorySize64), Handles (→ HandleCount) sowie ScriptProperties wie CPU, Path und Company.",
+        "en": "A running process. Get-Process returns this object. PowerShell adds alias properties like Name (→ ProcessName), WS (→ WorkingSet64), PM (→ PagedMemorySize64), VM (→ VirtualMemorySize64), NPM (→ NonpagedSystemMemorySize64), Handles (→ HandleCount) and ScriptProperties like CPU, Path and Company."
+      },
+      "properties": [
+        {
+          "name": "Name",
+          "type": "string",
+          "description": {
+            "de": "Prozessname ohne .exe (PowerShell-Alias für ProcessName).",
+            "en": "Process name without .exe (PowerShell alias for ProcessName)."
+          }
+        },
+        {
+          "name": "ProcessName",
+          "type": "string",
+          "description": {
+            "de": "Prozessname ohne .exe (.NET-Eigenschaft).",
+            "en": "Process name without .exe (.NET property)."
+          }
+        },
+        {
+          "name": "Id",
+          "type": "int",
+          "description": {
+            "de": "Prozess-ID (PID), eindeutig solange der Prozess läuft.",
+            "en": "Process ID (PID), unique while the process runs."
+          }
+        },
+        {
+          "name": "CPU",
+          "type": "double",
+          "description": {
+            "de": "Verbrauchte Prozessorzeit in Sekunden seit dem Start (ScriptProperty) – keine Prozentangabe! Bei fremden Prozessen ohne Rechte leer.",
+            "en": "Processor time used in seconds since start (ScriptProperty) – not a percentage! Empty for other users' processes without rights."
+          }
+        },
+        {
+          "name": "WorkingSet64",
+          "type": "long",
+          "description": {
+            "de": "Aktuell genutzter Arbeitsspeicher in Bytes.",
+            "en": "Currently used working memory in bytes."
+          }
+        },
+        {
+          "name": "WS",
+          "type": "long",
+          "description": {
+            "de": "PowerShell-Alias für WorkingSet64.",
+            "en": "PowerShell alias for WorkingSet64."
+          }
+        },
+        {
+          "name": "PM",
+          "type": "long",
+          "description": {
+            "de": "PowerShell-Alias für PagedMemorySize64 (ausgelagerter Speicher in Bytes).",
+            "en": "PowerShell alias for PagedMemorySize64 (paged memory in bytes)."
+          }
+        },
+        {
+          "name": "VM",
+          "type": "long",
+          "description": {
+            "de": "PowerShell-Alias für VirtualMemorySize64.",
+            "en": "PowerShell alias for VirtualMemorySize64."
+          }
+        },
+        {
+          "name": "NPM",
+          "type": "long",
+          "description": {
+            "de": "PowerShell-Alias für NonpagedSystemMemorySize64.",
+            "en": "PowerShell alias for NonpagedSystemMemorySize64."
+          }
+        },
+        {
+          "name": "Path",
+          "type": "string",
+          "description": {
+            "de": "Pfad zur .exe-Datei (ScriptProperty; bei Systemprozessen ohne Rechte leer).",
+            "en": "Path to the .exe file (ScriptProperty; empty for system processes without rights)."
+          }
+        },
+        {
+          "name": "StartTime",
+          "type": "datetime",
+          "description": {
+            "de": "Startzeitpunkt des Prozesses (bei manchen Systemprozessen Zugriff verweigert).",
+            "en": "Start time of the process (access denied for some system processes)."
+          }
+        },
+        {
+          "name": "MainWindowTitle",
+          "type": "string",
+          "description": {
+            "de": "Titel des Hauptfensters; leer bei Prozessen ohne Fenster.",
+            "en": "Title of the main window; empty for processes without a window."
+          }
+        },
+        {
+          "name": "Company",
+          "type": "string",
+          "description": {
+            "de": "Hersteller aus den Dateiinformationen (ScriptProperty).",
+            "en": "Vendor from the file information (ScriptProperty)."
+          }
+        },
+        {
+          "name": "Description",
+          "type": "string",
+          "description": {
+            "de": "Beschreibung aus den Dateiinformationen (ScriptProperty).",
+            "en": "Description from the file information (ScriptProperty)."
+          }
+        },
+        {
+          "name": "Handles",
+          "type": "int",
+          "description": {
+            "de": "PowerShell-Alias für HandleCount (Anzahl offener Handles).",
+            "en": "PowerShell alias for HandleCount (number of open handles)."
+          }
+        },
+        {
+          "name": "SI",
+          "type": "int",
+          "description": {
+            "de": "PowerShell-Alias für SessionId (Sitzungsnummer).",
+            "en": "PowerShell alias for SessionId (session number)."
+          }
+        }
+      ],
+      "methods": [
+        {
+          "name": "Kill",
+          "signature": "void Kill()",
+          "description": {
+            "de": "Beendet den Prozess sofort, ohne Speichern und ohne -WhatIf. Besser Stop-Process -WhatIf verwenden.",
+            "en": "Ends the process immediately, without saving and without -WhatIf. Better use Stop-Process -WhatIf."
+          }
+        },
+        {
+          "name": "Refresh",
+          "signature": "void Refresh()",
+          "description": {
+            "de": "Liest die Prozesswerte (z. B. Speicher) neu ein.",
+            "en": "Reloads the process values (e.g. memory)."
+          }
+        },
+        {
+          "name": "WaitForExit",
+          "signature": "void WaitForExit(), bool WaitForExit(int milliseconds)",
+          "description": {
+            "de": "Wartet, bis der Prozess beendet ist (optional mit Zeitlimit in ms).",
+            "en": "Waits until the process has exited (optionally with a timeout in ms)."
+          }
+        },
+        {
+          "name": "CloseMainWindow",
+          "signature": "bool CloseMainWindow()",
+          "description": {
+            "de": "Bittet das Programm höflich, sein Fenster zu schließen (wie Klick auf X).",
+            "en": "Politely asks the program to close its window (like clicking X)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "System.DateTime",
+      "shortName": "DateTime",
+      "description": {
+        "de": "Ein Zeitpunkt (Datum und Uhrzeit). Get-Date liefert dieses Objekt; LastWriteTime & Co. sind ebenfalls DateTime. PowerShell ergänzt die ScriptProperty DateTime (langer Datumstext).",
+        "en": "A point in time (date and time). Get-Date returns this object; LastWriteTime etc. are DateTime too. PowerShell adds the ScriptProperty DateTime (long date text)."
+      },
+      "properties": [
+        {
+          "name": "Year",
+          "type": "int",
+          "description": {
+            "de": "Jahr, z. B. 2026.",
+            "en": "Year, e.g. 2026."
+          }
+        },
+        {
+          "name": "Month",
+          "type": "int",
+          "description": {
+            "de": "Monat 1–12 (ohne führende Null).",
+            "en": "Month 1–12 (no leading zero)."
+          }
+        },
+        {
+          "name": "Day",
+          "type": "int",
+          "description": {
+            "de": "Tag im Monat 1–31.",
+            "en": "Day of month 1–31."
+          }
+        },
+        {
+          "name": "Hour",
+          "type": "int",
+          "description": {
+            "de": "Stunde 0–23.",
+            "en": "Hour 0–23."
+          }
+        },
+        {
+          "name": "Minute",
+          "type": "int",
+          "description": {
+            "de": "Minute 0–59.",
+            "en": "Minute 0–59."
+          }
+        },
+        {
+          "name": "Second",
+          "type": "int",
+          "description": {
+            "de": "Sekunde 0–59.",
+            "en": "Second 0–59."
+          }
+        },
+        {
+          "name": "Millisecond",
+          "type": "int",
+          "description": {
+            "de": "Millisekunde 0–999.",
+            "en": "Millisecond 0–999."
+          }
+        },
+        {
+          "name": "DayOfWeek",
+          "type": "System.DayOfWeek",
+          "description": {
+            "de": "Wochentag (englisch: Monday … Sunday).",
+            "en": "Weekday (Monday … Sunday)."
+          }
+        },
+        {
+          "name": "DayOfYear",
+          "type": "int",
+          "description": {
+            "de": "Tag im Jahr 1–366.",
+            "en": "Day of year 1–366."
+          }
+        },
+        {
+          "name": "Date",
+          "type": "datetime",
+          "description": {
+            "de": "Gleicher Tag um 00:00 Uhr.",
+            "en": "Same day at 00:00."
+          }
+        },
+        {
+          "name": "TimeOfDay",
+          "type": "timespan",
+          "description": {
+            "de": "Uhrzeit als Zeitspanne seit Mitternacht.",
+            "en": "Time as a time span since midnight."
+          }
+        },
+        {
+          "name": "Ticks",
+          "type": "long",
+          "description": {
+            "de": "Anzahl 100-Nanosekunden-Schritte seit 01.01.0001.",
+            "en": "Number of 100-nanosecond steps since 01/01/0001."
+          }
+        },
+        {
+          "name": "Kind",
+          "type": "System.DateTimeKind",
+          "description": {
+            "de": "Local, Utc oder Unspecified.",
+            "en": "Local, Utc or Unspecified."
+          }
+        },
+        {
+          "name": "DateTime",
+          "type": "string",
+          "description": {
+            "de": "Langer Datumstext (von PowerShell ergänzte ScriptProperty).",
+            "en": "Long date text (ScriptProperty added by PowerShell)."
+          }
+        }
+      ],
+      "methods": [
+        {
+          "name": "AddDays",
+          "signature": "datetime AddDays(double value)",
+          "description": {
+            "de": "Neues Datum plus/minus Tage (negativ = Vergangenheit).",
+            "en": "New date plus/minus days (negative = past)."
+          }
+        },
+        {
+          "name": "AddHours",
+          "signature": "datetime AddHours(double value)",
+          "description": {
+            "de": "Neues Datum plus/minus Stunden.",
+            "en": "New date plus/minus hours."
+          }
+        },
+        {
+          "name": "AddMinutes",
+          "signature": "datetime AddMinutes(double value)",
+          "description": {
+            "de": "Neues Datum plus/minus Minuten.",
+            "en": "New date plus/minus minutes."
+          }
+        },
+        {
+          "name": "AddSeconds",
+          "signature": "datetime AddSeconds(double value)",
+          "description": {
+            "de": "Neues Datum plus/minus Sekunden.",
+            "en": "New date plus/minus seconds."
+          }
+        },
+        {
+          "name": "AddMonths",
+          "signature": "datetime AddMonths(int months)",
+          "description": {
+            "de": "Neues Datum plus/minus Monate.",
+            "en": "New date plus/minus months."
+          }
+        },
+        {
+          "name": "AddYears",
+          "signature": "datetime AddYears(int value)",
+          "description": {
+            "de": "Neues Datum plus/minus Jahre.",
+            "en": "New date plus/minus years."
+          }
+        },
+        {
+          "name": "ToString",
+          "signature": "string ToString(), string ToString(string format)",
+          "description": {
+            "de": "Datum als Text, z. B. ToString('dd.MM.yyyy'). Achtung: MM = Monat, mm = Minute.",
+            "en": "Date as text, e.g. ToString('dd.MM.yyyy'). Note: MM = month, mm = minute."
+          }
+        },
+        {
+          "name": "ToShortDateString",
+          "signature": "string ToShortDateString()",
+          "description": {
+            "de": "Kurzes Datum in der Spracheinstellung (z. B. 08.12.2026).",
+            "en": "Short date in the language setting (e.g. 12/8/2026)."
+          }
+        },
+        {
+          "name": "ToLongDateString",
+          "signature": "string ToLongDateString()",
+          "description": {
+            "de": "Langes Datum (z. B. Dienstag, 8. Dezember 2026).",
+            "en": "Long date (e.g. Tuesday, December 8, 2026)."
+          }
+        },
+        {
+          "name": "ToShortTimeString",
+          "signature": "string ToShortTimeString()",
+          "description": {
+            "de": "Kurze Uhrzeit (z. B. 14:05).",
+            "en": "Short time (e.g. 2:05 PM)."
+          }
+        },
+        {
+          "name": "Subtract",
+          "signature": "timespan Subtract(datetime value), datetime Subtract(timespan value)",
+          "description": {
+            "de": "Differenz zweier Zeitpunkte (gleich wie $a - $b).",
+            "en": "Difference of two moments (same as $a - $b)."
+          }
+        },
+        {
+          "name": "CompareTo",
+          "signature": "int CompareTo(datetime value)",
+          "description": {
+            "de": "Vergleicht: -1 früher, 0 gleich, 1 später. Einfacher: -lt / -gt.",
+            "en": "Compares: -1 earlier, 0 equal, 1 later. Simpler: -lt / -gt."
+          }
+        },
+        {
+          "name": "ParseExact",
+          "signature": "static datetime ParseExact(string s, string format, System.IFormatProvider provider)",
+          "description": {
+            "de": "Statisch: [datetime]::ParseExact('24.12.2026','dd.MM.yyyy',$null) wandelt Text mit festem Muster um.",
+            "en": "Static: [datetime]::ParseExact('24.12.2026','dd.MM.yyyy',$null) converts text with a fixed pattern."
+          }
+        },
+        {
+          "name": "Now",
+          "signature": "static datetime Now { get; }",
+          "description": {
+            "de": "Statisch: [datetime]::Now – aktueller Zeitpunkt (wie Get-Date).",
+            "en": "Static: [datetime]::Now – current moment (like Get-Date)."
+          }
+        },
+        {
+          "name": "Today",
+          "signature": "static datetime Today { get; }",
+          "description": {
+            "de": "Statisch: [datetime]::Today – heute 00:00 Uhr.",
+            "en": "Static: [datetime]::Today – today at 00:00."
+          }
+        }
+      ]
+    },
+    {
+      "name": "System.String",
+      "shortName": "String",
+      "description": {
+        "de": "Ein Text. Strings sind unveränderlich: Methoden wie ToUpper() oder Replace() liefern einen NEUEN String, das Original bleibt gleich. Achtung: .NET-Methoden wie Contains() und Replace() unterscheiden Groß-/Kleinschreibung, die PowerShell-Operatoren -like, -match, -replace nicht.",
+        "en": "A text. Strings are immutable: methods like ToUpper() or Replace() return a NEW string, the original stays the same. Note: .NET methods like Contains() and Replace() are case-sensitive, the PowerShell operators -like, -match, -replace are not."
+      },
+      "properties": [
+        {
+          "name": "Length",
+          "type": "int",
+          "description": {
+            "de": "Anzahl der Zeichen.",
+            "en": "Number of characters."
+          }
+        }
+      ],
+      "methods": [
+        {
+          "name": "ToUpper",
+          "signature": "string ToUpper()",
+          "description": {
+            "de": "Text in Großbuchstaben.",
+            "en": "Text in upper case."
+          }
+        },
+        {
+          "name": "ToLower",
+          "signature": "string ToLower()",
+          "description": {
+            "de": "Text in Kleinbuchstaben.",
+            "en": "Text in lower case."
+          }
+        },
+        {
+          "name": "Trim",
+          "signature": "string Trim(), string Trim(char[] trimChars)",
+          "description": {
+            "de": "Entfernt Leerzeichen (oder angegebene Zeichen) am Anfang und Ende.",
+            "en": "Removes spaces (or given characters) at start and end."
+          }
+        },
+        {
+          "name": "Split",
+          "signature": "string[] Split(char[] separator)",
+          "description": {
+            "de": "Zerlegt den Text an Trennzeichen in ein Array. PowerShell-Alternative: -split.",
+            "en": "Splits the text at separators into an array. PowerShell alternative: -split."
+          }
+        },
+        {
+          "name": "Replace",
+          "signature": "string Replace(string oldValue, string newValue)",
+          "description": {
+            "de": "Ersetzt Text (Groß-/Kleinschreibung beachtet). PowerShell-Alternative: -replace (Regex, ohne Beachtung).",
+            "en": "Replaces text (case-sensitive). PowerShell alternative: -replace (regex, case-insensitive)."
+          }
+        },
+        {
+          "name": "Contains",
+          "signature": "bool Contains(string value)",
+          "description": {
+            "de": "True, wenn der Teiltext vorkommt (Groß-/Kleinschreibung beachtet). Nicht verwechseln mit dem Operator -contains für Listen!",
+            "en": "True if the substring occurs (case-sensitive). Don't confuse with the -contains operator for lists!"
+          }
+        },
+        {
+          "name": "StartsWith",
+          "signature": "bool StartsWith(string value)",
+          "description": {
+            "de": "True, wenn der Text so beginnt.",
+            "en": "True if the text starts with it."
+          }
+        },
+        {
+          "name": "EndsWith",
+          "signature": "bool EndsWith(string value)",
+          "description": {
+            "de": "True, wenn der Text so endet (z. B. '.ps1').",
+            "en": "True if the text ends with it (e.g. '.ps1')."
+          }
+        },
+        {
+          "name": "IndexOf",
+          "signature": "int IndexOf(string value)",
+          "description": {
+            "de": "Position des ersten Vorkommens (0-basiert), -1 wenn nicht gefunden.",
+            "en": "Position of the first occurrence (0-based), -1 if not found."
+          }
+        },
+        {
+          "name": "Substring",
+          "signature": "string Substring(int startIndex), string Substring(int startIndex, int length)",
+          "description": {
+            "de": "Teil des Texts ab einer Position.",
+            "en": "Part of the text from a position."
+          }
+        },
+        {
+          "name": "PadLeft",
+          "signature": "string PadLeft(int totalWidth, char paddingChar)",
+          "description": {
+            "de": "Füllt links auf, z. B. '7'.PadLeft(2, '0') → '07'.",
+            "en": "Pads on the left, e.g. '7'.PadLeft(2, '0') → '07'."
+          }
+        },
+        {
+          "name": "IsNullOrEmpty",
+          "signature": "static bool IsNullOrEmpty(string value)",
+          "description": {
+            "de": "Statisch: [string]::IsNullOrEmpty($text) prüft auf $null oder ''.",
+            "en": "Static: [string]::IsNullOrEmpty($text) checks for $null or ''."
+          }
+        }
+      ]
+    },
+    {
+      "name": "System.Object[]",
+      "shortName": "Object[] (Array)",
+      "description": {
+        "de": "Ein Array – eine Liste von Objekten. Entsteht z. B. bei @(1, 2, 3) oder wenn ein Befehl mehrere Objekte liefert und du sie einer Variablen zuweist. Indizes beginnen bei 0; $array[-1] ist das letzte Element. PowerShell ergänzt Count (gleich Length) sowie die Methoden Where() und ForEach().",
+        "en": "An array – a list of objects. Created e.g. by @(1, 2, 3) or when a command returns several objects and you assign them to a variable. Indexes start at 0; $array[-1] is the last element. PowerShell adds Count (equal to Length) and the methods Where() and ForEach()."
+      },
+      "properties": [
+        {
+          "name": "Count",
+          "type": "int",
+          "description": {
+            "de": "Anzahl der Elemente (von PowerShell ergänzt, gleich Length).",
+            "en": "Number of elements (added by PowerShell, equal to Length)."
+          }
+        },
+        {
+          "name": "Length",
+          "type": "int",
+          "description": {
+            "de": "Anzahl der Elemente (.NET-Eigenschaft). Letzter gültiger Index ist Length - 1.",
+            "en": "Number of elements (.NET property). Last valid index is Length - 1."
+          }
+        },
+        {
+          "name": "[index]",
+          "type": "object",
+          "description": {
+            "de": "Zugriff auf ein Element: $array[0] ist das erste, $array[-1] das letzte. Ein zu großer Index liefert $null (kein Fehler).",
+            "en": "Access to an element: $array[0] is the first, $array[-1] the last. An index that's too large returns $null (no error)."
+          }
+        },
+        {
+          "name": "Rank",
+          "type": "int",
+          "description": {
+            "de": "Anzahl der Dimensionen (normalerweise 1).",
+            "en": "Number of dimensions (usually 1)."
+          }
+        }
+      ],
+      "methods": [
+        {
+          "name": "GetValue",
+          "signature": "object GetValue(int index)",
+          "description": {
+            "de": "Element an Position index (wie $array[index]).",
+            "en": "Element at position index (like $array[index])."
+          }
+        },
+        {
+          "name": "Clone",
+          "signature": "object Clone()",
+          "description": {
+            "de": "Flache Kopie des Arrays.",
+            "en": "Shallow copy of the array."
+          }
+        },
+        {
+          "name": "Where",
+          "signature": "Collection<psobject> Where(scriptblock expression)",
+          "description": {
+            "de": "PowerShell-Methode (ab 4.0): $array.Where({ $_ -gt 5 }) filtert wie Where-Object.",
+            "en": "PowerShell method (4.0+): $array.Where({ $_ -gt 5 }) filters like Where-Object."
+          }
+        },
+        {
+          "name": "ForEach",
+          "signature": "Collection<psobject> ForEach(scriptblock expression)",
+          "description": {
+            "de": "PowerShell-Methode (ab 4.0): führt den Block für jedes Element aus.",
+            "en": "PowerShell method (4.0+): runs the block for each element."
+          }
+        },
+        {
+          "name": "IndexOf",
+          "signature": "static int IndexOf(array array, object value)",
+          "description": {
+            "de": "Statisch: [array]::IndexOf($array, 'x') – Position oder -1.",
+            "en": "Static: [array]::IndexOf($array, 'x') – position or -1."
+          }
+        }
+      ]
+    },
+    {
+      "name": "System.Collections.Hashtable",
+      "shortName": "Hashtable",
+      "description": {
+        "de": "Eine Tabelle aus Schlüssel-Wert-Paaren, erzeugt mit @{ Name = 'Wert' }. Zugriff über $h['Name'] oder $h.Name. Schlüssel sind ohne Beachtung der Groß-/Kleinschreibung. Mit [ordered]@{} bleibt die Reihenfolge erhalten (dann ist es ein OrderedDictionary).",
+        "en": "A table of key-value pairs, created with @{ Name = 'Value' }. Access via $h['Name'] or $h.Name. Keys are case-insensitive. With [ordered]@{} the order is preserved (then it's an OrderedDictionary)."
+      },
+      "properties": [
+        {
+          "name": "Count",
+          "type": "int",
+          "description": {
+            "de": "Anzahl der Einträge.",
+            "en": "Number of entries."
+          }
+        },
+        {
+          "name": "Keys",
+          "type": "System.Collections.ICollection",
+          "description": {
+            "de": "Alle Schlüssel.",
+            "en": "All keys."
+          }
+        },
+        {
+          "name": "Values",
+          "type": "System.Collections.ICollection",
+          "description": {
+            "de": "Alle Werte.",
+            "en": "All values."
+          }
+        },
+        {
+          "name": "[key]",
+          "type": "object",
+          "description": {
+            "de": "Wert zu einem Schlüssel: $h['Name']. Fehlt der Schlüssel, kommt $null.",
+            "en": "Value for a key: $h['Name']. If the key is missing, $null is returned."
+          }
+        }
+      ],
+      "methods": [
+        {
+          "name": "Add",
+          "signature": "void Add(object key, object value)",
+          "description": {
+            "de": "Fügt einen Eintrag hinzu; Fehler, wenn der Schlüssel schon existiert. Alternative: $h['Name'] = Wert.",
+            "en": "Adds an entry; error if the key already exists. Alternative: $h['Name'] = value."
+          }
+        },
+        {
+          "name": "ContainsKey",
+          "signature": "bool ContainsKey(object key)",
+          "description": {
+            "de": "True, wenn es den Schlüssel gibt.",
+            "en": "True if the key exists."
+          }
+        },
+        {
+          "name": "ContainsValue",
+          "signature": "bool ContainsValue(object value)",
+          "description": {
+            "de": "True, wenn es den Wert gibt.",
+            "en": "True if the value exists."
+          }
+        },
+        {
+          "name": "Remove",
+          "signature": "void Remove(object key)",
+          "description": {
+            "de": "Entfernt einen Eintrag.",
+            "en": "Removes an entry."
+          }
+        },
+        {
+          "name": "Clear",
+          "signature": "void Clear()",
+          "description": {
+            "de": "Leert die Tabelle.",
+            "en": "Empties the table."
+          }
+        },
+        {
+          "name": "GetEnumerator",
+          "signature": "System.Collections.IDictionaryEnumerator GetEnumerator()",
+          "description": {
+            "de": "Liefert Name/Value-Paare, z. B. zum Sortieren: $h.GetEnumerator() | Sort-Object -Property Name.",
+            "en": "Returns Name/Value pairs, e.g. for sorting: $h.GetEnumerator() | Sort-Object -Property Name."
+          }
+        }
+      ]
+    },
+    {
+      "name": "System.Management.Automation.PSCustomObject",
+      "shortName": "PSCustomObject",
+      "description": {
+        "de": "Ein eigenes Objekt mit selbst gewählten Eigenschaften, erzeugt mit [PSCustomObject]@{ Name = 'Anna'; Alter = 17 }. Auch Select-Object und Get-ItemProperty liefern solche Objekte. Die Eigenschaften hängen davon ab, wie das Objekt erzeugt wurde.",
+        "en": "A custom object with self-chosen properties, created with [PSCustomObject]@{ Name = 'Anna'; Age = 17 }. Select-Object and Get-ItemProperty also return such objects. The properties depend on how the object was created."
+      },
+      "properties": [
+        {
+          "name": "<eigene Eigenschaften>",
+          "type": "object",
+          "description": {
+            "de": "Die bei der Erstellung angegebenen Eigenschaften, z. B. $obj.Name.",
+            "en": "The properties given at creation, e.g. $obj.Name."
+          }
+        },
+        {
+          "name": "PSObject",
+          "type": "System.Management.Automation.PSObject",
+          "description": {
+            "de": "Verstecktes Hilfsobjekt; $obj.PSObject.Properties listet alle Eigenschaften.",
+            "en": "Hidden helper object; $obj.PSObject.Properties lists all properties."
+          }
+        }
+      ],
+      "methods": [
+        {
+          "name": "ToString",
+          "signature": "string ToString()",
+          "description": {
+            "de": "Textdarstellung (meist leer bzw. @{...}-Schreibweise in Strings).",
+            "en": "Text representation (usually empty or @{...} notation in strings)."
+          }
+        },
+        {
+          "name": "GetType",
+          "signature": "type GetType()",
+          "description": {
+            "de": "Liefert den Typ (System.Management.Automation.PSCustomObject).",
+            "en": "Returns the type (System.Management.Automation.PSCustomObject)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Microsoft.Management.Infrastructure.CimInstance#root/cimv2/Win32_Processor",
+      "shortName": "Win32_Processor",
+      "description": {
+        "de": "Ein Prozessor (CPU-Sockel), geliefert von Get-CimInstance -ClassName Win32_Processor. Die meisten PCs haben genau ein Objekt.",
+        "en": "A processor (CPU socket), returned by Get-CimInstance -ClassName Win32_Processor. Most PCs have exactly one object."
+      },
+      "properties": [
+        {
+          "name": "Name",
+          "type": "string",
+          "description": {
+            "de": "Modellbezeichnung der CPU.",
+            "en": "CPU model name."
+          }
+        },
+        {
+          "name": "LoadPercentage",
+          "type": "uint16",
+          "description": {
+            "de": "Aktuelle Auslastung in Prozent (0–100); kann in manchen VMs leer sein.",
+            "en": "Current load in percent (0–100); may be empty in some VMs."
+          }
+        },
+        {
+          "name": "NumberOfCores",
+          "type": "uint32",
+          "description": {
+            "de": "Anzahl physischer Kerne.",
+            "en": "Number of physical cores."
+          }
+        },
+        {
+          "name": "NumberOfLogicalProcessors",
+          "type": "uint32",
+          "description": {
+            "de": "Anzahl logischer Prozessoren (Threads).",
+            "en": "Number of logical processors (threads)."
+          }
+        },
+        {
+          "name": "MaxClockSpeed",
+          "type": "uint32",
+          "description": {
+            "de": "Maximaler Takt in MHz.",
+            "en": "Maximum clock speed in MHz."
+          }
+        },
+        {
+          "name": "CurrentClockSpeed",
+          "type": "uint32",
+          "description": {
+            "de": "Aktueller Takt in MHz.",
+            "en": "Current clock speed in MHz."
+          }
+        },
+        {
+          "name": "Manufacturer",
+          "type": "string",
+          "description": {
+            "de": "Hersteller, z. B. GenuineIntel oder AuthenticAMD.",
+            "en": "Manufacturer, e.g. GenuineIntel or AuthenticAMD."
+          }
+        },
+        {
+          "name": "DeviceID",
+          "type": "string",
+          "description": {
+            "de": "Kennung, z. B. CPU0.",
+            "en": "Identifier, e.g. CPU0."
+          }
+        }
+      ],
+      "methods": []
+    },
+    {
+      "name": "Microsoft.Management.Infrastructure.CimInstance#ROOT/StandardCimv2/MSFT_NetIPAddress",
+      "shortName": "MSFT_NetIPAddress",
+      "description": {
+        "de": "Eine IP-Adresse einer Netzwerkschnittstelle, geliefert von Get-NetIPAddress (nur Windows).",
+        "en": "An IP address of a network interface, returned by Get-NetIPAddress (Windows only)."
+      },
+      "properties": [
+        {
+          "name": "IPAddress",
+          "type": "string",
+          "description": {
+            "de": "Die Adresse als Text, z. B. 192.168.1.20.",
+            "en": "The address as text, e.g. 192.168.1.20."
+          }
+        },
+        {
+          "name": "InterfaceAlias",
+          "type": "string",
+          "description": {
+            "de": "Name der Verbindung, z. B. Ethernet oder WLAN.",
+            "en": "Connection name, e.g. Ethernet or Wi-Fi."
+          }
+        },
+        {
+          "name": "InterfaceIndex",
+          "type": "uint32",
+          "description": {
+            "de": "Nummer der Schnittstelle (passt zu ifIndex bei Get-NetAdapter).",
+            "en": "Interface number (matches ifIndex of Get-NetAdapter)."
+          }
+        },
+        {
+          "name": "AddressFamily",
+          "type": "AddressFamily",
+          "description": {
+            "de": "IPv4 oder IPv6.",
+            "en": "IPv4 or IPv6."
+          }
+        },
+        {
+          "name": "PrefixLength",
+          "type": "byte",
+          "description": {
+            "de": "Länge der Subnetzmaske in Bits (24 = 255.255.255.0).",
+            "en": "Subnet mask length in bits (24 = 255.255.255.0)."
+          }
+        },
+        {
+          "name": "PrefixOrigin",
+          "type": "PrefixOrigin",
+          "description": {
+            "de": "Herkunft: Dhcp, Manual, WellKnown, RouterAdvertisement, Other.",
+            "en": "Origin: Dhcp, Manual, WellKnown, RouterAdvertisement, Other."
+          }
+        },
+        {
+          "name": "SuffixOrigin",
+          "type": "SuffixOrigin",
+          "description": {
+            "de": "Herkunft des Adressteils (z. B. Dhcp, Manual, Link, Random).",
+            "en": "Origin of the address suffix (e.g. Dhcp, Manual, Link, Random)."
+          }
+        },
+        {
+          "name": "AddressState",
+          "type": "AddressState",
+          "description": {
+            "de": "Zustand, z. B. Preferred.",
+            "en": "State, e.g. Preferred."
+          }
+        }
+      ],
+      "methods": []
+    },
+    {
+      "name": "Microsoft.Management.Infrastructure.CimInstance#ROOT/StandardCimv2/MSFT_DNSClientServerAddress",
+      "shortName": "MSFT_DNSClientServerAddress",
+      "description": {
+        "de": "Die DNS-Server-Einstellung einer Netzwerkschnittstelle, geliefert von Get-DnsClientServerAddress (nur Windows).",
+        "en": "The DNS server setting of a network interface, returned by Get-DnsClientServerAddress (Windows only)."
+      },
+      "properties": [
+        {
+          "name": "InterfaceAlias",
+          "type": "string",
+          "description": {
+            "de": "Name der Verbindung.",
+            "en": "Connection name."
+          }
+        },
+        {
+          "name": "InterfaceIndex",
+          "type": "uint32",
+          "description": {
+            "de": "Nummer der Schnittstelle.",
+            "en": "Interface number."
+          }
+        },
+        {
+          "name": "ServerAddresses",
+          "type": "string[]",
+          "description": {
+            "de": "Liste der DNS-Server (Array, kann leer sein).",
+            "en": "List of DNS servers (array, may be empty)."
+          }
+        },
+        {
+          "name": "AddressFamily",
+          "type": "uint16",
+          "description": {
+            "de": "Adressfamilie: 2 = IPv4, 23 = IPv6 (in der Tabelle als IPv4/IPv6 angezeigt). Zum Filtern besser den Parameter -AddressFamily IPv4 nutzen.",
+            "en": "Address family: 2 = IPv4, 23 = IPv6 (shown as IPv4/IPv6 in the table). For filtering better use the -AddressFamily IPv4 parameter."
+          }
+        }
+      ],
+      "methods": []
+    },
+    {
+      "name": "System.Management.Automation.PSDriveInfo",
+      "shortName": "PSDriveInfo",
+      "description": {
+        "de": "Ein PowerShell-Laufwerk (C:, HKCU:, Env: …), geliefert von Get-PSDrive. Used und Free sind von PowerShell ergänzt und nur bei Dateisystem-Laufwerken gefüllt.",
+        "en": "A PowerShell drive (C:, HKCU:, Env: …), returned by Get-PSDrive. Used and Free are added by PowerShell and only filled for file system drives."
+      },
+      "properties": [
+        {
+          "name": "Name",
+          "type": "string",
+          "description": {
+            "de": "Laufwerksname ohne Doppelpunkt, z. B. C.",
+            "en": "Drive name without colon, e.g. C."
+          }
+        },
+        {
+          "name": "Root",
+          "type": "string",
+          "description": {
+            "de": "Stamm des Laufwerks, z. B. C:\\ oder HKEY_CURRENT_USER.",
+            "en": "Root of the drive, e.g. C:\\ or HKEY_CURRENT_USER."
+          }
+        },
+        {
+          "name": "Used",
+          "type": "long",
+          "description": {
+            "de": "Belegter Speicher in Bytes (ScriptProperty, nur Dateisystem).",
+            "en": "Used space in bytes (ScriptProperty, file system only)."
+          }
+        },
+        {
+          "name": "Free",
+          "type": "long",
+          "description": {
+            "de": "Freier Speicher in Bytes (ScriptProperty, nur Dateisystem). Für GB durch 1GB teilen.",
+            "en": "Free space in bytes (ScriptProperty, file system only). Divide by 1GB for GB."
+          }
+        },
+        {
+          "name": "Provider",
+          "type": "System.Management.Automation.ProviderInfo",
+          "description": {
+            "de": "Zuständiger Provider, z. B. FileSystem oder Registry.",
+            "en": "Responsible provider, e.g. FileSystem or Registry."
+          }
+        },
+        {
+          "name": "CurrentLocation",
+          "type": "string",
+          "description": {
+            "de": "Aktueller Ort auf diesem Laufwerk (ohne Laufwerksnamen).",
+            "en": "Current location on this drive (without drive name)."
+          }
+        },
+        {
+          "name": "Description",
+          "type": "string",
+          "description": {
+            "de": "Beschreibung des Laufwerks.",
+            "en": "Description of the drive."
+          }
+        }
+      ],
+      "methods": []
+    },
+    {
+      "name": "Microsoft.PowerShell.Commands.GroupInfo",
+      "shortName": "GroupInfo",
+      "description": {
+        "de": "Eine Gruppe, geliefert von Group-Object. Jede Gruppe enthält die Objekte mit gleichem Wert der Gruppierungs-Eigenschaft.",
+        "en": "A group, returned by Group-Object. Each group contains the objects with the same value of the grouping property."
+      },
+      "properties": [
+        {
+          "name": "Count",
+          "type": "int",
+          "description": {
+            "de": "Anzahl der Objekte in der Gruppe.",
+            "en": "Number of objects in the group."
+          }
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "description": {
+            "de": "Gruppierungswert als Text (z. B. Running).",
+            "en": "Grouping value as text (e.g. Running)."
+          }
+        },
+        {
+          "name": "Group",
+          "type": "System.Collections.ObjectModel.Collection[psobject]",
+          "description": {
+            "de": "Die Objekte dieser Gruppe – für Weiterverarbeitung.",
+            "en": "The objects of this group – for further processing."
+          }
+        },
+        {
+          "name": "Values",
+          "type": "System.Collections.ArrayList",
+          "description": {
+            "de": "Gruppierungswerte im Originaltyp.",
+            "en": "Grouping values in their original type."
+          }
+        }
+      ],
+      "methods": []
+    },
+    {
+      "name": "Microsoft.PowerShell.Commands.GenericMeasureInfo",
+      "shortName": "GenericMeasureInfo",
+      "description": {
+        "de": "Das Ergebnis von Measure-Object (ohne -Line/-Word/-Character). Nicht angeforderte Werte bleiben leer. StandardDeviation gibt es erst ab PowerShell 6.",
+        "en": "The result of Measure-Object (without -Line/-Word/-Character). Values not requested stay empty. StandardDeviation exists only from PowerShell 6."
+      },
+      "properties": [
+        {
+          "name": "Count",
+          "type": "int",
+          "description": {
+            "de": "Anzahl der gemessenen Objekte.",
+            "en": "Number of measured objects."
+          }
+        },
+        {
+          "name": "Average",
+          "type": "Nullable[double]",
+          "description": {
+            "de": "Durchschnitt (nur mit -Average).",
+            "en": "Average (only with -Average)."
+          }
+        },
+        {
+          "name": "Sum",
+          "type": "Nullable[double]",
+          "description": {
+            "de": "Summe (nur mit -Sum).",
+            "en": "Sum (only with -Sum)."
+          }
+        },
+        {
+          "name": "Maximum",
+          "type": "Nullable[double]",
+          "description": {
+            "de": "Größter Wert (nur mit -Maximum).",
+            "en": "Largest value (only with -Maximum)."
+          }
+        },
+        {
+          "name": "Minimum",
+          "type": "Nullable[double]",
+          "description": {
+            "de": "Kleinster Wert (nur mit -Minimum).",
+            "en": "Smallest value (only with -Minimum)."
+          }
+        },
+        {
+          "name": "Property",
+          "type": "string",
+          "description": {
+            "de": "Name der gemessenen Eigenschaft.",
+            "en": "Name of the measured property."
+          }
+        }
+      ],
+      "methods": []
+    },
+    {
+      "name": "System.Management.Automation.ErrorRecord",
+      "shortName": "ErrorRecord",
+      "description": {
+        "de": "Ein Fehler in PowerShell. Steht in $Error (neuester zuerst: $Error[0]) und in $_ innerhalb eines catch-Blocks.",
+        "en": "An error in PowerShell. Stored in $Error (newest first: $Error[0]) and in $_ inside a catch block."
+      },
+      "properties": [
+        {
+          "name": "Exception",
+          "type": "System.Exception",
+          "description": {
+            "de": "Die eigentliche Ausnahme; Exception.Message ist der Fehlertext.",
+            "en": "The actual exception; Exception.Message is the error text."
+          }
+        },
+        {
+          "name": "CategoryInfo",
+          "type": "System.Management.Automation.ErrorCategoryInfo",
+          "description": {
+            "de": "Kategorie, z. B. ObjectNotFound oder PermissionDenied.",
+            "en": "Category, e.g. ObjectNotFound or PermissionDenied."
+          }
+        },
+        {
+          "name": "FullyQualifiedErrorId",
+          "type": "string",
+          "description": {
+            "de": "Eindeutige Fehlerkennung, z. B. PathNotFound,Microsoft.PowerShell.Commands.GetChildItemCommand.",
+            "en": "Unique error identifier, e.g. PathNotFound,Microsoft.PowerShell.Commands.GetChildItemCommand."
+          }
+        },
+        {
+          "name": "TargetObject",
+          "type": "object",
+          "description": {
+            "de": "Das Objekt, bei dem der Fehler auftrat (z. B. ein Pfad).",
+            "en": "The object the error occurred on (e.g. a path)."
+          }
+        },
+        {
+          "name": "InvocationInfo",
+          "type": "System.Management.Automation.InvocationInfo",
+          "description": {
+            "de": "Wo der Fehler auftrat: ScriptName, ScriptLineNumber, Line.",
+            "en": "Where the error occurred: ScriptName, ScriptLineNumber, Line."
+          }
+        },
+        {
+          "name": "ScriptStackTrace",
+          "type": "string",
+          "description": {
+            "de": "Aufrufkette im Skript.",
+            "en": "Call chain in the script."
+          }
+        },
+        {
+          "name": "ErrorDetails",
+          "type": "System.Management.Automation.ErrorDetails",
+          "description": {
+            "de": "Zusätzliche Details (oft leer).",
+            "en": "Additional details (often empty)."
+          }
+        }
+      ],
+      "methods": [
+        {
+          "name": "ToString",
+          "signature": "string ToString()",
+          "description": {
+            "de": "Fehlertext als String.",
+            "en": "Error text as string."
+          }
+        }
+      ]
+    },
+    {
+      "name": "System.Int32",
+      "shortName": "Int32 (int)",
+      "description": {
+        "de": "Eine ganze Zahl von -2147483648 bis 2147483647. Ganze Zahlen im Code (z. B. 42) sind automatisch Int32. [int] rundet Kommazahlen (Banker's Rounding: [int]2.5 ergibt 2).",
+        "en": "A whole number from -2147483648 to 2147483647. Whole numbers in code (e.g. 42) are automatically Int32. [int] rounds decimals (banker's rounding: [int]2.5 gives 2)."
+      },
+      "properties": [
+        {
+          "name": "MaxValue",
+          "type": "int (static)",
+          "description": {
+            "de": "Statisch: [int]::MaxValue = 2147483647.",
+            "en": "Static: [int]::MaxValue = 2147483647."
+          }
+        },
+        {
+          "name": "MinValue",
+          "type": "int (static)",
+          "description": {
+            "de": "Statisch: [int]::MinValue = -2147483648.",
+            "en": "Static: [int]::MinValue = -2147483648."
+          }
+        }
+      ],
+      "methods": [
+        {
+          "name": "ToString",
+          "signature": "string ToString(), string ToString(string format)",
+          "description": {
+            "de": "Zahl als Text, z. B. (7).ToString('00') → '07' oder ToString('N0') mit Tausendertrennzeichen.",
+            "en": "Number as text, e.g. (7).ToString('00') → '07' or ToString('N0') with thousands separators."
+          }
+        },
+        {
+          "name": "CompareTo",
+          "signature": "int CompareTo(int value)",
+          "description": {
+            "de": "Vergleicht: -1, 0 oder 1. Einfacher: -lt, -eq, -gt.",
+            "en": "Compares: -1, 0 or 1. Simpler: -lt, -eq, -gt."
+          }
+        },
+        {
+          "name": "Parse",
+          "signature": "static int Parse(string s)",
+          "description": {
+            "de": "Statisch: [int]::Parse('42') wandelt Text um (Fehler bei ungültigem Text).",
+            "en": "Static: [int]::Parse('42') converts text (error on invalid text)."
+          }
+        },
+        {
+          "name": "TryParse",
+          "signature": "static bool TryParse(string s, [ref] int result)",
+          "description": {
+            "de": "Statisch: prüft ohne Fehler, ob der Text eine Zahl ist.",
+            "en": "Static: checks without error whether the text is a number."
+          }
+        }
+      ]
+    },
+    {
+      "name": "System.Boolean",
+      "shortName": "Boolean (bool)",
+      "description": {
+        "de": "Ein Wahrheitswert: $true oder $false. Vergleiche (-eq, -gt …), Test-Path und Switch-Parameter liefern Boolean. Achtung: [bool]'False' ist $true, weil jeder nicht leere Text als wahr gilt.",
+        "en": "A truth value: $true or $false. Comparisons (-eq, -gt …), Test-Path and switch parameters return Boolean. Note: [bool]'False' is $true because any non-empty text counts as true."
+      },
+      "properties": [
+        {
+          "name": "TrueString",
+          "type": "string (static)",
+          "description": {
+            "de": "Statisch: [bool]::TrueString = 'True'.",
+            "en": "Static: [bool]::TrueString = 'True'."
+          }
+        },
+        {
+          "name": "FalseString",
+          "type": "string (static)",
+          "description": {
+            "de": "Statisch: [bool]::FalseString = 'False'.",
+            "en": "Static: [bool]::FalseString = 'False'."
+          }
+        }
+      ],
+      "methods": [
+        {
+          "name": "ToString",
+          "signature": "string ToString()",
+          "description": {
+            "de": "Ergibt 'True' oder 'False'.",
+            "en": "Returns 'True' or 'False'."
+          }
+        },
+        {
+          "name": "Parse",
+          "signature": "static bool Parse(string value)",
+          "description": {
+            "de": "Statisch: [bool]::Parse('false') wandelt den Text 'true'/'false' korrekt um.",
+            "en": "Static: [bool]::Parse('false') correctly converts the text 'true'/'false'."
+          }
+        },
+        {
+          "name": "CompareTo",
+          "signature": "int CompareTo(bool value)",
+          "description": {
+            "de": "Vergleicht zwei Wahrheitswerte (False < True).",
+            "en": "Compares two truth values (False < True)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Microsoft.PowerShell.Commands.MatchInfo",
+      "shortName": "MatchInfo",
+      "description": {
+        "de": "Ein Treffer von Select-String – eine gefundene Zeile mit Datei, Zeilennummer und Muster.",
+        "en": "A match from Select-String – a found line with file, line number and pattern."
+      },
+      "properties": [
+        {
+          "name": "Line",
+          "type": "string",
+          "description": {
+            "de": "Die komplette Zeile mit dem Treffer.",
+            "en": "The complete line containing the match."
+          }
+        },
+        {
+          "name": "LineNumber",
+          "type": "int",
+          "description": {
+            "de": "Zeilennummer (beginnt bei 1).",
+            "en": "Line number (starts at 1)."
+          }
+        },
+        {
+          "name": "Path",
+          "type": "string",
+          "description": {
+            "de": "Vollständiger Pfad der Datei (bei Pipeline-Text: InputStream).",
+            "en": "Full path of the file (for pipeline text: InputStream)."
+          }
+        },
+        {
+          "name": "Filename",
+          "type": "string",
+          "description": {
+            "de": "Nur der Dateiname.",
+            "en": "File name only."
+          }
+        },
+        {
+          "name": "Pattern",
+          "type": "string",
+          "description": {
+            "de": "Das gesuchte Muster.",
+            "en": "The pattern searched for."
+          }
+        },
+        {
+          "name": "Matches",
+          "type": "System.Text.RegularExpressions.Match[]",
+          "description": {
+            "de": "Die Regex-Treffer; Matches[0].Value ist der gefundene Text.",
+            "en": "The regex matches; Matches[0].Value is the found text."
+          }
+        },
+        {
+          "name": "IgnoreCase",
+          "type": "bool",
+          "description": {
+            "de": "True, wenn ohne Groß-/Kleinschreibung gesucht wurde (Standard).",
+            "en": "True if the search was case-insensitive (default)."
+          }
+        },
+        {
+          "name": "Context",
+          "type": "Microsoft.PowerShell.Commands.MatchInfoContext",
+          "description": {
+            "de": "Zeilen davor/danach (nur mit -Context).",
+            "en": "Lines before/after (only with -Context)."
+          }
+        }
+      ],
+      "methods": [
+        {
+          "name": "ToString",
+          "signature": "string ToString()",
+          "description": {
+            "de": "Ergibt 'Datei:Zeile:Text' bzw. die Zeile.",
+            "en": "Returns 'file:line:text' or the line."
+          }
+        },
+        {
+          "name": "RelativePath",
+          "signature": "string RelativePath(string directory)",
+          "description": {
+            "de": "Pfad relativ zum angegebenen Ordner.",
+            "en": "Path relative to the given folder."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1025 @@
+{
+  "schemaVersion": 1,
+  "id": "M",
+  "order": 13,
+  "title": {
+    "de": "Windows-Registry",
+    "en": "Windows registry"
+  },
+  "topics": [
+    {
+      "id": "m-registry-basics",
+      "title": {
+        "de": "Die Windows-Registry",
+        "en": "The Windows registry"
+      },
+      "keywords": [
+        "Registry",
+        "Registrierung",
+        "regedit",
+        "Schlüssel",
+        "key",
+        "Wert",
+        "value",
+        "Hive"
+      ],
+      "definition": {
+        "de": "Die Registry ist die zentrale Einstellungsdatenbank von Windows. Sie ist wie ein Baum aufgebaut: Schlüssel (Keys) sind wie Ordner, und darin liegen Werte (Values) mit Name, Typ und Daten. Die wichtigsten Hauptzweige sind HKEY_CURRENT_USER (Einstellungen des angemeldeten Benutzers) und HKEY_LOCAL_MACHINE (Einstellungen für den ganzen Computer). In PowerShell erreichst du sie als Laufwerke HKCU: und HKLM:. Das grafische Werkzeug heißt regedit.",
+        "en": "The registry is Windows' central settings database. It's structured like a tree: keys are like folders, and inside them are values with name, type and data. The most important hives are HKEY_CURRENT_USER (settings of the signed-in user) and HKEY_LOCAL_MACHINE (settings for the whole computer). In PowerShell you reach them as the drives HKCU: and HKLM:. The graphical tool is called regedit."
+      },
+      "syntax": "HKCU:\\<Schlüssel>\\<Unterschlüssel>\nHKLM:\\<Schlüssel>\\<Unterschlüssel>",
+      "example": {
+        "code": "Get-ChildItem -Path HKCU:\\Software | Select-Object -First 5 -Property PSChildName",
+        "explanation": {
+          "de": "Zeigt die ersten fünf Unterschlüssel unter HKCU:\\Software – meist Herstellernamen wie Microsoft. Nur lesend.",
+          "en": "Shows the first five subkeys under HKCU:\\Software – mostly vendor names like Microsoft. Read only."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Schlüssel und Werte verwechseln: Ein Schlüssel ist ein Container (wie ein Ordner), ein Wert ist eine einzelne Einstellung darin. Werte liest du mit Get-ItemProperty, Schlüssel listest du mit Get-ChildItem.",
+            "en": "Mixing up keys and values: a key is a container (like a folder), a value is a single setting in it. Read values with Get-ItemProperty, list keys with Get-ChildItem."
+          }
+        },
+        {
+          "wrong": "Remove-Item -Path HKCU:\\Software\\Test -Recurse",
+          "right": "Remove-Item -Path HKCU:\\Software\\Test -Recurse -WhatIf",
+          "explanation": {
+            "de": "Gelöschte Registry-Schlüssel landen in keinem Papierkorb. Ändernde Befehle immer zuerst mit -WhatIf.",
+            "en": "Deleted registry keys don't go to a recycle bin. Always run modifying commands with -WhatIf first."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Get-ChildItem auf Registry-Pfaden zeigt Schlüssel mit Name und einer Übersicht ihrer Werte (Property). Inhalte hängen von Computer und Benutzer ab.",
+        "en": "Get-ChildItem on registry paths shows keys with name and an overview of their values (Property). Contents depend on computer and user."
+      },
+      "schoolNote": {
+        "de": "Regel im Unterricht: Registry lesen ist ok. Schreiben nur, wenn du es ausdrücklich willst – erst mit -WhatIf testen.",
+        "en": "Rule in class: reading the registry is fine. Only write when you explicitly want to – test with -WhatIf first."
+      },
+      "related": [
+        "m-registry-paths",
+        "m-get-itemproperty",
+        "j-registry-provider",
+        "m-safe-inspection"
+      ]
+    },
+    {
+      "id": "m-registry-paths",
+      "title": {
+        "de": "Registry-Pfade (HKCU:\\Software\\..., HKLM:\\...)",
+        "en": "Registry paths (HKCU:\\Software\\..., HKLM:\\...)"
+      },
+      "keywords": [
+        "Registry-Pfad",
+        "HKCU:",
+        "HKLM:",
+        "HKEY_CURRENT_USER",
+        "HKEY_LOCAL_MACHINE",
+        "Registry::"
+      ],
+      "definition": {
+        "de": "Registry-Pfade schreibst du in PowerShell mit Laufwerk und Backslashes: HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion. HKCU: steht für HKEY_CURRENT_USER, HKLM: für HKEY_LOCAL_MACHINE. Andere Zweige (z. B. HKEY_CLASSES_ROOT, HKEY_USERS) erreichst du mit dem Provider-Präfix Registry::. Pfade mit Leerzeichen setzt du in Anführungszeichen.",
+        "en": "In PowerShell you write registry paths with drive and backslashes: HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion. HKCU: stands for HKEY_CURRENT_USER, HKLM: for HKEY_LOCAL_MACHINE. Other hives (e.g. HKEY_CLASSES_ROOT, HKEY_USERS) are reached with the provider prefix Registry::. Put paths with spaces in quotes."
+      },
+      "syntax": "HKCU:\\Software\\<Pfad>\nHKLM:\\SOFTWARE\\<Pfad>\nRegistry::HKEY_USERS\\<Pfad>",
+      "example": {
+        "code": "$path = 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion'\nGet-ItemProperty -Path $path | Select-Object -Property ProductName, CurrentBuild",
+        "explanation": {
+          "de": "Liest Windows-Name und Build-Nummer aus HKLM (lesen geht ohne Admin-Rechte). Der Pfad enthält ein Leerzeichen und steht deshalb in Anführungszeichen. Die Werte hängen von deiner Windows-Version ab.",
+          "en": "Reads the Windows name and build number from HKLM (reading works without admin rights). The path contains a space and is therefore in quotes. The values depend on your Windows version."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ItemProperty -Path HKEY_CURRENT_USER\\Software",
+          "right": "Get-ItemProperty -Path HKCU:\\Software",
+          "explanation": {
+            "de": "Ohne Laufwerk (HKCU:) oder Präfix (Registry::) sucht PowerShell im Dateisystem.",
+            "en": "Without a drive (HKCU:) or prefix (Registry::) PowerShell searches the file system."
+          }
+        },
+        {
+          "wrong": "Get-ItemProperty -Path HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
+          "right": "Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion'",
+          "explanation": {
+            "de": "Ohne Anführungszeichen wird der Pfad beim Leerzeichen abgeschnitten.",
+            "en": "Without quotes the path is cut off at the space."
+          }
+        },
+        {
+          "wrong": "Get-ItemProperty -Path HKCU:/Software/Microsoft",
+          "right": "Get-ItemProperty -Path HKCU:\\Software\\Microsoft",
+          "explanation": {
+            "de": "Unter Windows sind Backslashes üblich. Schreibe Registry-Pfade einheitlich mit \\.",
+            "en": "Backslashes are usual on Windows. Write registry paths consistently with \\."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Gibt es den Pfad nicht, kommt der Fehler 'Cannot find path ... because it does not exist'. Groß-/Kleinschreibung spielt keine Rolle.",
+        "en": "If the path doesn't exist, you get the error 'Cannot find path ... because it does not exist'. Case doesn't matter."
+      },
+      "related": [
+        "m-registry-basics",
+        "m-hkcu-vs-hklm",
+        "j-provider-paths",
+        "m-test-path-registry"
+      ]
+    },
+    {
+      "id": "m-get-itemproperty",
+      "title": {
+        "de": "Get-ItemProperty",
+        "en": "Get-ItemProperty"
+      },
+      "keywords": [
+        "Get-ItemProperty",
+        "gp",
+        "Registry-Wert lesen",
+        "read registry value",
+        "-Name",
+        "PSPath"
+      ],
+      "definition": {
+        "de": "Get-ItemProperty liest die Werte eines Registry-Schlüssels. Ohne -Name bekommst du ein Objekt mit allen Werten als Eigenschaften; mit -Name nur bestimmte. Zusätzlich hängt PowerShell Eigenschaften wie PSPath, PSParentPath, PSChildName, PSDrive und PSProvider an. Get-ItemProperty liest nur – es ist völlig ungefährlich.",
+        "en": "Get-ItemProperty reads the values of a registry key. Without -Name you get an object with all values as properties; with -Name only specific ones. PowerShell also adds properties like PSPath, PSParentPath, PSChildName, PSDrive and PSProvider. Get-ItemProperty only reads – it's completely harmless."
+      },
+      "syntax": "Get-ItemProperty [-Path] <String[]> [[-Name] <String[]>] [-ErrorAction <ActionPreference>]",
+      "example": {
+        "code": "$path = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced'\n$settings = Get-ItemProperty -Path $path -Name HideFileExt\n$settings.HideFileExt",
+        "explanation": {
+          "de": "Liest den Wert HideFileExt: 1 bedeutet 'Dateiendungen ausblenden', 0 'anzeigen'. Der Wert hängt von deinen Explorer-Einstellungen ab.",
+          "en": "Reads the value HideFileExt: 1 means 'hide file extensions', 0 'show'. The value depends on your Explorer settings."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-ItemPropertyValue -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name HideFileExt",
+          "explanation": {
+            "de": "Get-ItemPropertyValue (ab PowerShell 5.0) liefert direkt nur die Zahl.",
+            "en": "Get-ItemPropertyValue (PowerShell 5.0 and later) directly returns just the number."
+          }
+        },
+        {
+          "code": "Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' | Select-Object -Property WallPaper, ScreenSaveActive",
+          "explanation": {
+            "de": "Liest zwei Desktop-Einstellungen des aktuellen Benutzers.",
+            "en": "Reads two desktop settings of the current user."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Path",
+          "description": {
+            "de": "Pfad zum Registry-Schlüssel, z. B. HKCU:\\Software\\...",
+            "en": "Path to the registry key, e.g. HKCU:\\Software\\..."
+          }
+        },
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Name des Werts (oder mehrerer Werte). Ohne -Name: alle Werte.",
+            "en": "Name of the value (or several). Without -Name: all values."
+          }
+        },
+        {
+          "name": "-ErrorAction",
+          "description": {
+            "de": "SilentlyContinue unterdrückt den Fehler, wenn der Wert fehlt.",
+            "en": "SilentlyContinue suppresses the error if the value is missing."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ItemProperty -Path $path -Name HideFileExt   # gibt das ganze Objekt aus",
+          "right": "(Get-ItemProperty -Path $path -Name HideFileExt).HideFileExt",
+          "explanation": {
+            "de": "Get-ItemProperty liefert ein Objekt (mit PSPath usw.), nicht nur die Zahl. Greife auf die Eigenschaft zu oder nutze Get-ItemPropertyValue.",
+            "en": "Get-ItemProperty returns an object (with PSPath etc.), not just the number. Access the property or use Get-ItemPropertyValue."
+          }
+        },
+        {
+          "wrong": "Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\HideFileExt'",
+          "right": "Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name HideFileExt",
+          "explanation": {
+            "de": "HideFileExt ist ein Wert, kein Schlüssel. Der Pfad endet beim Schlüssel, der Wertname kommt in -Name.",
+            "en": "HideFileExt is a value, not a key. The path ends at the key, the value name goes into -Name."
+          }
+        },
+        {
+          "wrong": "Get-ItemProperty -Path $path -Name HideFileExtension",
+          "right": "Get-ItemProperty -Path $path -Name HideFileExt",
+          "explanation": {
+            "de": "Ein falscher Wertname führt zum Fehler 'Property ... does not exist at path ...'.",
+            "en": "A wrong value name leads to the error 'Property ... does not exist at path ...'."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ein PSCustomObject mit den Werten als Eigenschaften plus PS*-Eigenschaften. Fehlt der Wert, kommt ein Fehler – mit -ErrorAction SilentlyContinue bekommst du stattdessen $null.",
+        "en": "A PSCustomObject with the values as properties plus PS* properties. If the value is missing you get an error – with -ErrorAction SilentlyContinue you get $null instead."
+      },
+      "schoolNote": {
+        "de": "School Mode: Pfad zuerst in eine Variable ($path) speichern, dann -Path und -Name ausgeschrieben verwenden.",
+        "en": "School Mode: store the path in a variable ($path) first, then use -Path and -Name written out."
+      },
+      "exercises": [
+        {
+          "task": {
+            "de": "Lies den Wert HideFileExt aus und gib aus, ob Dateiendungen angezeigt werden.",
+            "en": "Read the HideFileExt value and output whether file extensions are shown."
+          },
+          "solutions": [
+            {
+              "code": "$path = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced'\n$value = (Get-ItemProperty -Path $path -Name HideFileExt).HideFileExt\nif ($value -eq 0) {\n    Write-Output 'Dateiendungen werden angezeigt.'\n}\nelse {\n    Write-Output 'Dateiendungen sind ausgeblendet.'\n}",
+              "explanation": {
+                "de": "0 = anzeigen, 1 = ausblenden.",
+                "en": "0 = show, 1 = hide."
+              }
+            }
+          ]
+        }
+      ],
+      "related": [
+        "m-set-itemproperty",
+        "m-hidefileext-read",
+        "m-registry-paths",
+        "j-registry-provider"
+      ]
+    },
+    {
+      "id": "m-set-itemproperty",
+      "title": {
+        "de": "Set-ItemProperty",
+        "en": "Set-ItemProperty"
+      },
+      "keywords": [
+        "Set-ItemProperty",
+        "sp",
+        "Registry-Wert ändern",
+        "change registry value",
+        "-WhatIf",
+        "-Value"
+      ],
+      "definition": {
+        "de": "Set-ItemProperty ändert einen vorhandenen Registry-Wert (oder legt ihn an, wenn er fehlt – dann ohne festen Typ, daher lieber New-ItemProperty). Weil du damit Windows-Einstellungen veränderst, gilt: nur mit Absicht, vorher den alten Wert notieren und zuerst mit -WhatIf testen. Für HKLM brauchst du Administratorrechte, für HKCU meistens nicht.",
+        "en": "Set-ItemProperty changes an existing registry value (or creates it if missing – then without a defined type, so better use New-ItemProperty). Because you change Windows settings with it: only deliberately, write down the old value first and test with -WhatIf first. For HKLM you need administrator rights, for HKCU usually not."
+      },
+      "syntax": "Set-ItemProperty [-Path] <String[]> [-Name] <String> [-Value] <Object> [-Type <RegistryValueKind>] [-WhatIf] [-Confirm]",
+      "example": {
+        "code": "$path = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced'\nSet-ItemProperty -Path $path -Name HideFileExt -Value 0 -WhatIf",
+        "explanation": {
+          "de": "Zeigt nur an, dass HideFileExt auf 0 (Dateiendungen anzeigen) gesetzt würde. Ohne -WhatIf wird der Wert wirklich geändert.",
+          "en": "Only shows that HideFileExt would be set to 0 (show file extensions). Without -WhatIf the value is really changed."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Path",
+          "description": {
+            "de": "Pfad zum Schlüssel.",
+            "en": "Path to the key."
+          }
+        },
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Name des Werts.",
+            "en": "Name of the value."
+          }
+        },
+        {
+          "name": "-Value",
+          "description": {
+            "de": "Neuer Wert (Zahl für DWord, Text für String).",
+            "en": "New value (number for DWord, text for String)."
+          }
+        },
+        {
+          "name": "-Type",
+          "description": {
+            "de": "Registry-Typ (z. B. DWord), falls der Wert neu angelegt wird.",
+            "en": "Registry type (e.g. DWord) if the value is newly created."
+          }
+        },
+        {
+          "name": "-WhatIf",
+          "description": {
+            "de": "Simulation ohne Änderung.",
+            "en": "Simulation without change."
+          }
+        },
+        {
+          "name": "-Confirm",
+          "description": {
+            "de": "Fragt vor dem Ändern nach.",
+            "en": "Asks before changing."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Set-ItemProperty -Path $path -Name HideFileExt -Value 0",
+          "right": "Set-ItemProperty -Path $path -Name HideFileExt -Value 0 -WhatIf",
+          "explanation": {
+            "de": "Ohne -WhatIf wird sofort geändert. Erst testen, dann bewusst ausführen.",
+            "en": "Without -WhatIf it changes immediately. Test first, then run deliberately."
+          }
+        },
+        {
+          "wrong": "Set-ItemProperty -Path $path -Name HideFileExt -Value '0'",
+          "right": "Set-ItemProperty -Path $path -Name HideFileExt -Value 0 -WhatIf",
+          "explanation": {
+            "de": "Für DWord-Werte übergibst du eine Zahl, keinen Text.",
+            "en": "For DWord values pass a number, not a text."
+          }
+        },
+        {
+          "wrong": "Set-ItemProperty -Path HKLM:\\SOFTWARE\\Test -Name Wert -Value 1",
+          "right": "Set-ItemProperty -Path HKLM:\\SOFTWARE\\Test -Name Wert -Value 1 -WhatIf",
+          "explanation": {
+            "de": "Schreiben in HKLM schlägt ohne Admin-Rechte mit 'Requested registry access is not allowed' fehl – und betrifft alle Benutzer.",
+            "en": "Writing to HKLM fails without admin rights with 'Requested registry access is not allowed' – and affects all users."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ohne -PassThru keine Ausgabe. Mit -WhatIf eine 'What if'-Zeile mit Pfad und Wertname. Viele Einstellungen wirken erst nach Neustart des Programms (z. B. Explorer) oder Abmelden.",
+        "en": "Without -PassThru no output. With -WhatIf one 'What if' line with path and value name. Many settings only take effect after restarting the program (e.g. Explorer) or signing out."
+      },
+      "schoolNote": {
+        "de": "Die App ändert die Registry niemals von selbst. Lass -WhatIf erst weg, wenn du die Änderung wirklich willst.",
+        "en": "The app never changes the registry by itself. Only remove -WhatIf when you really want the change."
+      },
+      "related": [
+        "m-get-itemproperty",
+        "m-new-itemproperty",
+        "m-hidefileext-change",
+        "m-permissions"
+      ]
+    },
+    {
+      "id": "m-value-types",
+      "title": {
+        "de": "Registry-Werttypen (DWord, String, ExpandString …)",
+        "en": "Registry value types (DWord, String, ExpandString …)"
+      },
+      "keywords": [
+        "DWord",
+        "QWord",
+        "String",
+        "ExpandString",
+        "MultiString",
+        "Binary",
+        "REG_DWORD",
+        "REG_SZ",
+        "RegistryValueKind",
+        "GetValueKind"
+      ],
+      "definition": {
+        "de": "Jeder Registry-Wert hat einen Typ. Die wichtigsten: String (REG_SZ, Text), ExpandString (REG_EXPAND_SZ, Text mit Variablen wie %SystemRoot%, die beim Lesen ersetzt werden), DWord (REG_DWORD, 32-Bit-Zahl, z. B. 0/1-Schalter), QWord (REG_QWORD, 64-Bit-Zahl), MultiString (REG_MULTI_SZ, Liste von Texten) und Binary (REG_BINARY, Bytes). Den Typ eines Werts liest du mit (Get-Item -Path ...).GetValueKind('Name').",
+        "en": "Every registry value has a type. The most important: String (REG_SZ, text), ExpandString (REG_EXPAND_SZ, text with variables like %SystemRoot% that are expanded when read), DWord (REG_DWORD, 32-bit number, e.g. 0/1 switches), QWord (REG_QWORD, 64-bit number), MultiString (REG_MULTI_SZ, list of texts) and Binary (REG_BINARY, bytes). Read the type of a value with (Get-Item -Path ...).GetValueKind('Name')."
+      },
+      "syntax": "(Get-Item -Path <Schlüssel>).GetValueKind('<Wertname>')",
+      "example": {
+        "code": "$key = Get-Item -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced'\n$key.GetValueKind('HideFileExt')",
+        "explanation": {
+          "de": "Gibt 'DWord' aus – HideFileExt ist eine 32-Bit-Zahl.",
+          "en": "Outputs 'DWord' – HideFileExt is a 32-bit number."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$key = Get-Item -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced'\n$key.Property",
+          "explanation": {
+            "de": "Get-Item zeigt den Schlüssel; .Property listet die Namen aller Werte.",
+            "en": "Get-Item shows the key; .Property lists the names of all values."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "New-ItemProperty -Path $path -Name Test -Value 1 -PropertyType REG_DWORD",
+          "right": "New-ItemProperty -Path $path -Name Test -Value 1 -PropertyType DWord -WhatIf",
+          "explanation": {
+            "de": "PowerShell verwendet die Namen String, ExpandString, Binary, DWord, MultiString, QWord – nicht REG_….",
+            "en": "PowerShell uses the names String, ExpandString, Binary, DWord, MultiString, QWord – not REG_…."
+          }
+        },
+        {
+          "wrong": "New-ItemProperty -Path $path -Name Schalter -Value 1 -PropertyType String",
+          "right": "New-ItemProperty -Path $path -Name Schalter -Value 1 -PropertyType DWord -WhatIf",
+          "explanation": {
+            "de": "Windows erwartet bei Schaltern meist DWord. Ein String '1' wird oft ignoriert.",
+            "en": "Windows usually expects DWord for switches. A String '1' is often ignored."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "GetValueKind liefert einen RegistryValueKind-Wert wie String, ExpandString, Binary, DWord, MultiString, QWord. Gibt es den Wert nicht, kommt ein Fehler.",
+        "en": "GetValueKind returns a RegistryValueKind value like String, ExpandString, Binary, DWord, MultiString, QWord. If the value doesn't exist, you get an error."
+      },
+      "related": [
+        "m-new-itemproperty",
+        "m-get-item-registry",
+        "m-set-itemproperty"
+      ]
+    },
+    {
+      "id": "m-new-itemproperty",
+      "title": {
+        "de": "New-ItemProperty",
+        "en": "New-ItemProperty"
+      },
+      "keywords": [
+        "New-ItemProperty",
+        "Wert anlegen",
+        "create value",
+        "-PropertyType",
+        "New-Item Registry",
+        "Schlüssel anlegen"
+      ],
+      "definition": {
+        "de": "New-ItemProperty legt einen neuen Registry-Wert mit festem Typ (-PropertyType) an. Einen neuen Schlüssel erstellst du vorher mit New-Item. Zum Üben eignet sich ein eigener Schlüssel unter HKCU:\\Software (z. B. HKCU:\\Software\\PSUebung) – den kannst du später gefahrlos wieder löschen. Auch hier: zuerst mit -WhatIf.",
+        "en": "New-ItemProperty creates a new registry value with a defined type (-PropertyType). Create a new key first with New-Item. For practice use your own key under HKCU:\\Software (e.g. HKCU:\\Software\\PSUebung) – you can safely delete it later. Here too: -WhatIf first."
+      },
+      "syntax": "New-Item -Path <Schlüsselpfad> [-Force]\nNew-ItemProperty -Path <Schlüssel> -Name <Name> -Value <Wert> -PropertyType <Typ> [-Force] [-WhatIf]",
+      "example": {
+        "code": "$path = 'HKCU:\\Software\\PSUebung'\nNew-Item -Path $path -WhatIf\nNew-ItemProperty -Path $path -Name 'Zaehler' -Value 1 -PropertyType DWord -WhatIf",
+        "explanation": {
+          "de": "Zeigt, dass ein Übungsschlüssel und darin ein DWord-Wert 'Zaehler' angelegt würden. Nur unter HKCU – keine Admin-Rechte nötig.",
+          "en": "Shows that a practice key and a DWord value 'Zaehler' in it would be created. Only under HKCU – no admin rights needed."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Path",
+          "description": {
+            "de": "Schlüssel, in dem der Wert entsteht.",
+            "en": "Key in which the value is created."
+          }
+        },
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Name des neuen Werts.",
+            "en": "Name of the new value."
+          }
+        },
+        {
+          "name": "-Value",
+          "description": {
+            "de": "Daten des Werts.",
+            "en": "Data of the value."
+          }
+        },
+        {
+          "name": "-PropertyType",
+          "description": {
+            "de": "String, ExpandString, Binary, DWord, MultiString, QWord.",
+            "en": "String, ExpandString, Binary, DWord, MultiString, QWord."
+          }
+        },
+        {
+          "name": "-Force",
+          "description": {
+            "de": "Überschreibt einen vorhandenen Wert.",
+            "en": "Overwrites an existing value."
+          }
+        },
+        {
+          "name": "-WhatIf",
+          "description": {
+            "de": "Simulation ohne Änderung.",
+            "en": "Simulation without change."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "New-ItemProperty -Path 'HKCU:\\Software\\GibtEsNicht' -Name X -Value 1 -PropertyType DWord",
+          "right": "New-Item -Path 'HKCU:\\Software\\GibtEsNicht' -WhatIf\nNew-ItemProperty -Path 'HKCU:\\Software\\GibtEsNicht' -Name X -Value 1 -PropertyType DWord -WhatIf",
+          "explanation": {
+            "de": "Der Schlüssel muss existieren, bevor du einen Wert darin anlegst.",
+            "en": "The key must exist before you create a value in it."
+          }
+        },
+        {
+          "wrong": "New-ItemProperty -Path $path -Name Zaehler -Value 1 -PropertyType DWord   # zweites Mal",
+          "right": "Set-ItemProperty -Path $path -Name Zaehler -Value 2 -WhatIf",
+          "explanation": {
+            "de": "Existiert der Wert schon, meldet New-ItemProperty 'The property already exists'. Zum Ändern nimm Set-ItemProperty (oder -Force zum Überschreiben).",
+            "en": "If the value already exists, New-ItemProperty reports 'The property already exists'. To change it use Set-ItemProperty (or -Force to overwrite)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "New-ItemProperty gibt ein Objekt mit dem neuen Wert und PS*-Eigenschaften aus. Mit -WhatIf nur eine Hinweiszeile.",
+        "en": "New-ItemProperty outputs an object with the new value and PS* properties. With -WhatIf only a notice line."
+      },
+      "related": [
+        "m-value-types",
+        "m-set-itemproperty",
+        "f-new-item"
+      ]
+    },
+    {
+      "id": "m-get-item-registry",
+      "title": {
+        "de": "Get-Item auf Registry-Schlüsseln",
+        "en": "Get-Item on registry keys"
+      },
+      "keywords": [
+        "Get-Item",
+        "RegistryKey",
+        "Property",
+        "ValueCount",
+        "SubKeyCount",
+        "GetValue"
+      ],
+      "definition": {
+        "de": "Get-Item liefert einen Registry-Schlüssel als Objekt (Microsoft.Win32.RegistryKey). In der Konsole zeigt es den Schlüsselnamen und eine Liste seiner Werte mit Daten. Nützlich sind .Property (Namen aller Werte), .ValueCount, .SubKeyCount und die Methoden GetValue('Name') und GetValueKind('Name').",
+        "en": "Get-Item returns a registry key as an object (Microsoft.Win32.RegistryKey). In the console it shows the key name and a list of its values with data. Useful are .Property (names of all values), .ValueCount, .SubKeyCount and the methods GetValue('Name') and GetValueKind('Name')."
+      },
+      "syntax": "Get-Item -Path <Registry-Schlüssel>",
+      "example": {
+        "code": "$key = Get-Item -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced'\n$key.ValueCount\n$key.GetValue('HideFileExt')",
+        "explanation": {
+          "de": "Zeigt, wie viele Werte der Schlüssel hat, und liest HideFileExt direkt aus (0 oder 1). Die Anzahl hängt vom Computer ab.",
+          "en": "Shows how many values the key has and reads HideFileExt directly (0 or 1). The count depends on the computer."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Item -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\HideFileExt'",
+          "right": "(Get-Item -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced').GetValue('HideFileExt')",
+          "explanation": {
+            "de": "Get-Item erwartet einen Schlüssel, keinen Wertnamen im Pfad.",
+            "en": "Get-Item expects a key, not a value name in the path."
+          }
+        },
+        {
+          "wrong": "$key.GetValue(HideFileExt)",
+          "right": "$key.GetValue('HideFileExt')",
+          "explanation": {
+            "de": "Der Wertname ist ein Text und braucht Anführungszeichen.",
+            "en": "The value name is a text and needs quotes."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ein RegistryKey-Objekt. GetValue gibt für fehlende Werte $null zurück (kein Fehler).",
+        "en": "A RegistryKey object. GetValue returns $null for missing values (no error)."
+      },
+      "related": [
+        "m-get-itemproperty",
+        "m-value-types",
+        "m-get-childitem-registry"
+      ]
+    },
+    {
+      "id": "m-get-childitem-registry",
+      "title": {
+        "de": "Get-ChildItem in der Registry",
+        "en": "Get-ChildItem in the registry"
+      },
+      "keywords": [
+        "Get-ChildItem",
+        "Unterschlüssel",
+        "subkeys",
+        "-Recurse",
+        "Registry durchsuchen"
+      ],
+      "definition": {
+        "de": "Get-ChildItem listet in der Registry die Unterschlüssel eines Schlüssels – wie Unterordner. Die Werte selbst erscheinen nicht als eigene Elemente, sondern nur in der Spalte Property. Mit -Recurse durchsuchst du auch tiefere Ebenen; das kann in großen Zweigen sehr lange dauern und Zugriffsfehler erzeugen.",
+        "en": "In the registry Get-ChildItem lists the subkeys of a key – like subfolders. The values themselves don't appear as separate items, only in the Property column. With -Recurse you also search deeper levels; in large branches this can take very long and produce access errors."
+      },
+      "syntax": "Get-ChildItem -Path <Registry-Schlüssel> [-Recurse] [-Depth <UInt32>]",
+      "example": {
+        "code": "Get-ChildItem -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer' | Select-Object -Property PSChildName, SubKeyCount, ValueCount",
+        "explanation": {
+          "de": "Listet die Unterschlüssel von Explorer mit Anzahl ihrer Unterschlüssel und Werte. Nur lesend; Inhalt je nach Computer verschieden.",
+          "en": "Lists the subkeys of Explorer with the number of their subkeys and values. Read only; content differs per computer."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ChildItem -Path HKLM:\\ -Recurse",
+          "right": "Get-ChildItem -Path HKLM:\\SOFTWARE\\Microsoft -Depth 1 -ErrorAction SilentlyContinue",
+          "explanation": {
+            "de": "HKLM komplett rekursiv dauert ewig und erzeugt viele 'Requested registry access is not allowed'-Fehler. Grenze den Bereich ein.",
+            "en": "Recursing all of HKLM takes forever and produces many 'Requested registry access is not allowed' errors. Narrow down the scope."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem -Path $path -File",
+          "right": "Get-ChildItem -Path $path",
+          "explanation": {
+            "de": "-File und -Directory gibt es nur im Dateisystem, nicht in der Registry.",
+            "en": "-File and -Directory exist only in the file system, not in the registry."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "RegistryKey-Objekte mit Name und Property. Leere Schlüssel ohne Unterschlüssel liefern keine Ausgabe.",
+        "en": "RegistryKey objects with Name and Property. Empty keys without subkeys produce no output."
+      },
+      "related": [
+        "m-get-item-registry",
+        "f-get-childitem",
+        "m-safe-inspection"
+      ]
+    },
+    {
+      "id": "m-test-path-registry",
+      "title": {
+        "de": "Test-Path in der Registry",
+        "en": "Test-Path in the registry"
+      },
+      "keywords": [
+        "Test-Path",
+        "existiert",
+        "exists",
+        "Schlüssel prüfen",
+        "Wert prüfen"
+      ],
+      "definition": {
+        "de": "Mit Test-Path prüfst du, ob ein Registry-Schlüssel existiert – Ergebnis True oder False. Test-Path prüft aber nur Schlüssel, keine Werte! Ob ein Wert existiert, prüfst du z. B. mit Get-ItemProperty -ErrorAction SilentlyContinue oder mit (Get-Item ...).Property -contains 'Name'.",
+        "en": "Test-Path checks whether a registry key exists – result True or False. But Test-Path only checks keys, not values! Check whether a value exists e.g. with Get-ItemProperty -ErrorAction SilentlyContinue or with (Get-Item ...).Property -contains 'Name'."
+      },
+      "syntax": "Test-Path -Path <Registry-Schlüssel>",
+      "example": {
+        "code": "$path = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced'\nif (Test-Path -Path $path) {\n    $key = Get-Item -Path $path\n    if ($key.Property -contains 'HideFileExt') {\n        Write-Output 'Schlüssel und Wert sind vorhanden.'\n    }\n    else {\n        Write-Output 'Schlüssel da, aber Wert HideFileExt fehlt.'\n    }\n}\nelse {\n    Write-Output 'Schlüssel nicht gefunden.'\n}",
+        "explanation": {
+          "de": "Prüft erst den Schlüssel mit Test-Path, dann den Wert über die Liste der Wertnamen.",
+          "en": "First checks the key with Test-Path, then the value via the list of value names."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Test-Path -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\HideFileExt'",
+          "right": "(Get-Item -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced').Property -contains 'HideFileExt'",
+          "explanation": {
+            "de": "Test-Path mit Wertnamen im Pfad liefert False, obwohl der Wert existiert – Test-Path sieht nur Schlüssel.",
+            "en": "Test-Path with a value name in the path returns False even though the value exists – Test-Path only sees keys."
+          }
+        },
+        {
+          "wrong": "if (Test-Path $path -eq $false) { }",
+          "right": "if (-not (Test-Path -Path $path)) { }",
+          "explanation": {
+            "de": "-eq innerhalb der Befehlsargumente wird nicht als Vergleich verstanden. Klammere den Befehl und nutze -not.",
+            "en": "-eq inside command arguments isn't understood as a comparison. Put the command in parentheses and use -not."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "True oder False, ohne Fehlermeldung.",
+        "en": "True or False, without an error message."
+      },
+      "related": [
+        "f-test-path",
+        "m-get-itemproperty",
+        "m-safe-inspection"
+      ]
+    },
+    {
+      "id": "m-hidefileext-read",
+      "title": {
+        "de": "Beispiel HideFileExt: sicher lesen",
+        "en": "HideFileExt example: reading safely"
+      },
+      "keywords": [
+        "HideFileExt",
+        "Dateiendungen",
+        "file extensions",
+        "Explorer",
+        "Advanced",
+        "Dateinamenerweiterungen"
+      ],
+      "definition": {
+        "de": "Ob der Windows-Explorer Dateiendungen (.txt, .ps1 …) ausblendet, steht im Wert HideFileExt unter HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced. 1 bedeutet 'ausblenden', 0 bedeutet 'anzeigen'. Weil der Wert unter HKCU liegt, gilt er nur für den aktuellen Benutzer. Lesen ist ungefährlich – prüfe dabei, ob der Wert existiert.",
+        "en": "Whether Windows Explorer hides file extensions (.txt, .ps1 …) is stored in the value HideFileExt under HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced. 1 means 'hide', 0 means 'show'. Because the value is under HKCU, it only applies to the current user. Reading is harmless – check whether the value exists while doing so."
+      },
+      "syntax": "Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name HideFileExt",
+      "example": {
+        "code": "$path = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced'\n$item = Get-ItemProperty -Path $path -Name HideFileExt -ErrorAction SilentlyContinue\nif ($null -eq $item) {\n    Write-Output 'HideFileExt ist nicht gesetzt (Windows-Standard: Endungen ausgeblendet).'\n}\nelseif ($item.HideFileExt -eq 1) {\n    Write-Output 'Dateiendungen sind ausgeblendet.'\n}\nelse {\n    Write-Output 'Dateiendungen werden angezeigt.'\n}",
+        "explanation": {
+          "de": "Liest den Wert sicher: Fehlt er, gibt es keinen roten Fehler, sondern eine Meldung. Das Ergebnis hängt von deinen Explorer-Einstellungen ab.",
+          "en": "Reads the value safely: if it's missing there's no red error but a message. The result depends on your Explorer settings."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "$value = Get-ItemProperty -Path $path -Name HideFileExt\nif ($value -eq 1) { }",
+          "right": "$value = (Get-ItemProperty -Path $path -Name HideFileExt).HideFileExt\nif ($value -eq 1) { }",
+          "explanation": {
+            "de": "Get-ItemProperty liefert ein Objekt. Vergleiche die Eigenschaft HideFileExt, nicht das ganze Objekt.",
+            "en": "Get-ItemProperty returns an object. Compare the HideFileExt property, not the whole object."
+          }
+        },
+        {
+          "wrong": "if ($value -eq 'true') { }",
+          "right": "if ($value -eq 1) { }",
+          "explanation": {
+            "de": "HideFileExt ist eine Zahl (DWord): 1 oder 0, nicht true/false.",
+            "en": "HideFileExt is a number (DWord): 1 or 0, not true/false."
+          }
+        },
+        {
+          "wrong": "Get-ItemProperty -Path 'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name HideFileExt",
+          "right": "Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name HideFileExt",
+          "explanation": {
+            "de": "Die Benutzereinstellung liegt unter HKCU, nicht unter HKLM.",
+            "en": "The user setting is under HKCU, not HKLM."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Textzeile je nach Einstellung. Der Explorer-Dialog 'Ansicht → Dateinamenerweiterungen' zeigt dieselbe Einstellung (Haken gesetzt = HideFileExt 0).",
+        "en": "One text line depending on the setting. The Explorer option 'View → File name extensions' shows the same setting (checked = HideFileExt 0)."
+      },
+      "schoolNote": {
+        "de": "Für Admins wichtig: Bei ausgeblendeten Endungen sieht 'rechnung.pdf.exe' wie 'rechnung.pdf' aus. Endungen anzeigen hilft, gefährliche Dateien zu erkennen.",
+        "en": "Important for admins: with hidden extensions 'invoice.pdf.exe' looks like 'invoice.pdf'. Showing extensions helps to recognize dangerous files."
+      },
+      "related": [
+        "m-get-itemproperty",
+        "m-hidefileext-change",
+        "m-hkcu-vs-hklm"
+      ]
+    },
+    {
+      "id": "m-hidefileext-change",
+      "title": {
+        "de": "Beispiel HideFileExt: bewusst ändern",
+        "en": "HideFileExt example: changing deliberately"
+      },
+      "keywords": [
+        "HideFileExt",
+        "Set-ItemProperty",
+        "Dateiendungen anzeigen",
+        "show extensions",
+        "-WhatIf",
+        "Explorer neu starten"
+      ],
+      "definition": {
+        "de": "Willst du Dateiendungen anzeigen lassen, setzt du HideFileExt auf 0 (zum Ausblenden auf 1). Mach das nur, wenn du es ausdrücklich willst: Erst den alten Wert merken, dann mit -WhatIf testen, dann ohne -WhatIf ausführen. Weil der Wert unter HKCU liegt, brauchst du keine Admin-Rechte. Damit du die Änderung siehst, muss der Explorer die Einstellung neu laden – Explorer-Fenster neu öffnen bzw. mit F5 aktualisieren, notfalls ab- und wieder anmelden.",
+        "en": "If you want file extensions to be shown, set HideFileExt to 0 (to hide: 1). Only do this if you explicitly want to: first remember the old value, then test with -WhatIf, then run without -WhatIf. Because the value is under HKCU you need no admin rights. To see the change, Explorer must reload the setting – reopen Explorer windows or refresh with F5, if necessary sign out and back in."
+      },
+      "syntax": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name HideFileExt -Value 0 -WhatIf",
+      "example": {
+        "code": "$path = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced'\n$old = (Get-ItemProperty -Path $path -Name HideFileExt).HideFileExt\nWrite-Output \"Alter Wert: $old\"\nSet-ItemProperty -Path $path -Name HideFileExt -Value 0 -WhatIf",
+        "explanation": {
+          "de": "Merkt sich den alten Wert und zeigt mit -WhatIf, was die Änderung tun würde. Erst wenn du es wirklich willst, führst du die letzte Zeile ohne -WhatIf aus.",
+          "en": "Remembers the old value and shows with -WhatIf what the change would do. Only when you really want it, run the last line without -WhatIf."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$path = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced'\n$old = 1\nSet-ItemProperty -Path $path -Name HideFileExt -Value $old -WhatIf",
+          "explanation": {
+            "de": "So stellst du den alten Wert wieder her (hier 1 = ausblenden). Auch das zuerst mit -WhatIf.",
+            "en": "This is how you restore the old value (here 1 = hide). Also with -WhatIf first."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Set-ItemProperty -Path $path -Name HideFileExt -Value 0",
+          "right": "Set-ItemProperty -Path $path -Name HideFileExt -Value 0 -WhatIf",
+          "explanation": {
+            "de": "Immer zuerst -WhatIf. Die App führt solche Änderungen nie automatisch aus.",
+            "en": "Always -WhatIf first. The app never performs such changes automatically."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "'Es hat sich nichts geändert!' – Der Explorer liest die Einstellung nicht sofort neu. Explorer-Fenster schließen und neu öffnen, F5 drücken oder ab- und anmelden.",
+            "en": "'Nothing changed!' – Explorer doesn't reread the setting immediately. Close and reopen Explorer windows, press F5 or sign out and in."
+          }
+        },
+        {
+          "wrong": "Stop-Process -Name explorer -Force",
+          "right": "Stop-Process -Name explorer -WhatIf",
+          "explanation": {
+            "de": "Den Explorer hart zu beenden lässt kurz Taskleiste und Desktop verschwinden. Wenn überhaupt, nur mit Absicht – zum Üben mit -WhatIf.",
+            "en": "Killing Explorer makes the taskbar and desktop disappear briefly. If at all, only deliberately – practice with -WhatIf."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Mit -WhatIf: eine Zeile 'What if: Performing the operation \"Set Property\" on target \"Item: ... Property: HideFileExt\"'. Ohne -WhatIf keine Ausgabe; der neue Wert ist sofort in der Registry, im Explorer erst nach Aktualisierung sichtbar.",
+        "en": "With -WhatIf: one line 'What if: Performing the operation \"Set Property\" on target \"Item: ... Property: HideFileExt\"'. Without -WhatIf no output; the new value is in the registry immediately, visible in Explorer only after a refresh."
+      },
+      "schoolNote": {
+        "de": "Schritte: 1. lesen, 2. alten Wert notieren, 3. -WhatIf, 4. bewusst ausführen, 5. Explorer aktualisieren, 6. Ergebnis prüfen.",
+        "en": "Steps: 1. read, 2. note old value, 3. -WhatIf, 4. run deliberately, 5. refresh Explorer, 6. check result."
+      },
+      "related": [
+        "m-hidefileext-read",
+        "m-set-itemproperty",
+        "m-hkcu-vs-hklm"
+      ]
+    },
+    {
+      "id": "m-hkcu-vs-hklm",
+      "title": {
+        "de": "HKCU oder HKLM? Benutzer- vs. Computereinstellungen",
+        "en": "HKCU or HKLM? User vs. computer settings"
+      },
+      "keywords": [
+        "HKCU",
+        "HKLM",
+        "HKEY_CURRENT_USER",
+        "HKEY_LOCAL_MACHINE",
+        "Benutzer",
+        "systemweit",
+        "system-wide"
+      ],
+      "definition": {
+        "de": "HKCU (HKEY_CURRENT_USER) enthält die Einstellungen des gerade angemeldeten Benutzers – jeder Benutzer hat seinen eigenen Bereich. Änderungen dort betreffen nur dich und brauchen normalerweise keine Admin-Rechte. HKLM (HKEY_LOCAL_MACHINE) enthält Einstellungen für den ganzen Computer und alle Benutzer – Lesen geht meist ohne, Schreiben nur mit Administratorrechten.",
+        "en": "HKCU (HKEY_CURRENT_USER) contains the settings of the currently signed-in user – every user has their own area. Changes there only affect you and normally need no admin rights. HKLM (HKEY_LOCAL_MACHINE) contains settings for the whole computer and all users – reading usually works without, writing only with administrator rights."
+      },
+      "syntax": "HKCU:\\Software\\...   # nur aktueller Benutzer\nHKLM:\\SOFTWARE\\...   # ganzer Computer",
+      "example": {
+        "code": "Get-ItemProperty -Path 'HKCU:\\Control Panel\\International' -Name LocaleName\nGet-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion' -Name ProductName",
+        "explanation": {
+          "de": "Die erste Zeile liest die Spracheinstellung des Benutzers (z. B. de-DE), die zweite den Windows-Namen des Computers. Beides nur lesend; Werte hängen vom Computer ab.",
+          "en": "The first line reads the user's locale setting (e.g. de-DE), the second the computer's Windows name. Both read only; values depend on the computer."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\...' ...   # ohne Admin",
+          "right": "",
+          "explanation": {
+            "de": "Schreiben in HKLM ohne Admin-Rechte ergibt 'Requested registry access is not allowed'. Überlege, ob die Einstellung nicht in HKCU gehört.",
+            "en": "Writing to HKLM without admin rights results in 'Requested registry access is not allowed'. Consider whether the setting belongs in HKCU."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Eine Änderung in HKCU gilt nicht für andere Benutzer. Wer sich anders anmeldet, hat eigene Werte.",
+            "en": "A change in HKCU doesn't apply to other users. Someone signing in differently has their own values."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Lesen in beiden Zweigen liefert Objekte mit den Werten. Manche HKLM-Schlüssel (z. B. SECURITY, SAM) sind auch zum Lesen gesperrt.",
+        "en": "Reading in both hives returns objects with the values. Some HKLM keys (e.g. SECURITY, SAM) are locked even for reading."
+      },
+      "related": [
+        "m-permissions",
+        "m-registry-paths",
+        "m-hidefileext-read"
+      ]
+    },
+    {
+      "id": "m-permissions",
+      "title": {
+        "de": "Berechtigungen in der Registry",
+        "en": "Registry permissions"
+      },
+      "keywords": [
+        "Berechtigung",
+        "permission",
+        "Administrator",
+        "Requested registry access is not allowed",
+        "Get-Acl",
+        "Zugriff verweigert"
+      ],
+      "definition": {
+        "de": "Jeder Registry-Schlüssel hat Berechtigungen wie Ordner im Dateisystem. Als normaler Benutzer darfst du in HKCU lesen und schreiben, in HKLM meist nur lesen. Schreibversuche ohne Rechte enden mit 'Requested registry access is not allowed' (deutsch sinngemäß: 'Der angeforderte Registrierungszugriff ist unzulässig'). Die Berechtigungen eines Schlüssels zeigt Get-Acl.",
+        "en": "Every registry key has permissions like folders in the file system. As a normal user you may read and write in HKCU, but usually only read in HKLM. Write attempts without rights end with 'Requested registry access is not allowed'. Get-Acl shows the permissions of a key."
+      },
+      "syntax": "Get-Acl -Path <Registry-Schlüssel>",
+      "example": {
+        "code": "Get-Acl -Path 'HKLM:\\SOFTWARE\\Microsoft' | Select-Object -ExpandProperty Access | Select-Object -First 5 -Property IdentityReference, RegistryRights, AccessControlType",
+        "explanation": {
+          "de": "Zeigt die ersten Berechtigungseinträge: wer (z. B. BUILTIN\\Users / VORDEFINIERT\\Benutzer) welche Rechte (ReadKey, FullControl) hat. Nur lesend.",
+          "en": "Shows the first permission entries: who (e.g. BUILTIN\\Users) has which rights (ReadKey, FullControl). Read only."
+        }
+      },
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Set-Acl ...   # um sich selbst Rechte zu geben",
+          "right": "",
+          "explanation": {
+            "de": "Berechtigungen zu verändern, um Schutz zu umgehen, ist keine Lösung und kann Windows beschädigen. Frag deine Lehrkraft oder den Admin.",
+            "en": "Changing permissions to get around protection is no solution and can damage Windows. Ask your teacher or the admin."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "'Requested registry access is not allowed' heißt nicht, dass der Pfad falsch ist – nur dass dir die Rechte fehlen. Prüfe mit Test-Path, ob der Schlüssel existiert.",
+            "en": "'Requested registry access is not allowed' doesn't mean the path is wrong – only that you lack rights. Check with Test-Path whether the key exists."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Get-Acl liefert ein RegistrySecurity-Objekt; Access listet die Einträge. Die Einträge hängen vom Computer ab und werden je nach Windows-Sprache mit deutschen oder englischen Gruppennamen angezeigt.",
+        "en": "Get-Acl returns a RegistrySecurity object; Access lists the entries. The entries depend on the computer and are shown with German or English group names depending on the Windows language."
+      },
+      "related": [
+        "m-hkcu-vs-hklm",
+        "h-admin-rights",
+        "m-safe-inspection"
+      ]
+    },
+    {
+      "id": "m-safe-inspection",
+      "title": {
+        "de": "Registry sicher (nur lesend) untersuchen",
+        "en": "Inspecting the registry safely (read only)"
+      },
+      "keywords": [
+        "nur lesen",
+        "read only",
+        "sicher",
+        "safe",
+        "Get-ItemProperty",
+        "Get-ChildItem",
+        "Test-Path",
+        "Export"
+      ],
+      "definition": {
+        "de": "Für das Untersuchen der Registry reichen drei lesende Befehle: Test-Path (gibt es den Schlüssel?), Get-ChildItem (welche Unterschlüssel gibt es?) und Get-ItemProperty bzw. Get-ItemPropertyValue (welche Werte stehen drin?). Diese Befehle ändern nichts. Bevor du etwas änderst, kannst du einen Schlüssel mit reg.exe export sichern.",
+        "en": "Three reading commands are enough to inspect the registry: Test-Path (does the key exist?), Get-ChildItem (which subkeys exist?) and Get-ItemProperty or Get-ItemPropertyValue (which values are inside?). These commands change nothing. Before changing anything you can back up a key with reg.exe export."
+      },
+      "syntax": "Test-Path -Path <Schlüssel>\nGet-ChildItem -Path <Schlüssel>\nGet-ItemProperty -Path <Schlüssel>",
+      "example": {
+        "code": "$path = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer'\nif (Test-Path -Path $path) {\n    $subKeys = Get-ChildItem -Path $path\n    Write-Output \"Unterschlüssel: $($subKeys.Count)\"\n    $values = Get-ItemProperty -Path $path\n    $values | Select-Object -Property * -ExcludeProperty PS*\n}",
+        "explanation": {
+          "de": "Prüft den Schlüssel, zählt die Unterschlüssel und zeigt alle Werte ohne die PS*-Zusatzeigenschaften. Alles nur lesend; Inhalte je nach Computer.",
+          "en": "Checks the key, counts the subkeys and shows all values without the PS* extra properties. All read only; contents depend on the computer."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "$backup = Join-Path -Path $env:TEMP -ChildPath 'Explorer-Advanced.reg'\nreg.exe export 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' $backup /y",
+          "explanation": {
+            "de": "Sichert den Schlüssel Advanced in eine Datei im Temp-Ordner (reg.exe nutzt HKCU ohne Doppelpunkt).",
+            "en": "Backs up the Advanced key to a file in the temp folder (reg.exe uses HKCU without a colon)."
+          }
+        }
+      ],
+      "parameters": [],
+      "commonMistakes": [
+        {
+          "wrong": "Remove-ItemProperty -Path $path -Name Test",
+          "right": "Remove-ItemProperty -Path $path -Name Test -WhatIf",
+          "explanation": {
+            "de": "Löschen ist keine Untersuchung. Wenn du doch löschen musst, dann nur mit -WhatIf zuerst.",
+            "en": "Deleting isn't inspecting. If you really must delete, only with -WhatIf first."
+          }
+        },
+        {
+          "wrong": "Get-ItemProperty -Path $path | Format-Table | Where-Object { $_.HideFileExt -eq 1 }",
+          "right": "Get-ItemProperty -Path $path | Select-Object -Property * -ExcludeProperty PS*",
+          "explanation": {
+            "de": "Format-Table gehört ans Ende – danach kannst du nicht mehr filtern.",
+            "en": "Format-Table belongs at the end – you can't filter afterwards."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Nur lesende Ausgaben, keine Änderungen. reg.exe export erstellt eine .reg-Datei als Sicherung (Doppelklick darauf würde sie wieder importieren – Vorsicht).",
+        "en": "Only reading output, no changes. reg.exe export creates a .reg file as a backup (double-clicking it would import it again – careful)."
+      },
+      "schoolNote": {
+        "de": "School Mode: Erst lesen und verstehen, dann (nur wenn gewünscht) ändern – und vorher sichern.",
+        "en": "School Mode: first read and understand, then change (only if wanted) – and back up first."
+      },
+      "related": [
+        "m-test-path-registry",
+        "m-get-childitem-registry",
+        "m-get-itemproperty",
+        "f-test-path"
+      ]
+    }
+  ]
+}
