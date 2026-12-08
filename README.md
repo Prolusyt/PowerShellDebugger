@@ -10,10 +10,10 @@ German user interface by default, English available.
   `powershell.exe` / `pwsh.exe` process with a small worker (`Worker\PSDebugger.Worker.dll`)
 
 > **Status of verification.** The analyzer, the CLI and the worker/debugger are covered by
-> automated tests that were run on Linux with PowerShell 7.4. The Windows CI job runs the same
-> tests with Windows PowerShell 5.1 and PowerShell 7 plus acceptance checks, but the
-> **WPF GUI has only been compiled, not run or looked at, by the author of this version.**
-> See [docs/TEST-REPORT.md](docs/TEST-REPORT.md) for exactly what was verified.
+> automated tests. They passed on Linux (PowerShell 7.4) and on the GitHub Actions Windows runner
+> with **Windows PowerShell 5.1** and PowerShell 7, where the packaged CLI also passed the
+> acceptance checks. The **WPF GUI has been compiled but never started or looked at**.
+> See [docs/TEST-REPORT.md](docs/TEST-REPORT.md) for exactly what was verified where.
 
 ## What it does
 

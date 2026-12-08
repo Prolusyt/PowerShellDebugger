@@ -11,6 +11,9 @@ internal static class Program
     private static async Task<int> Main(string[] args)
     {
         Ui.Init();
+        // Windows PowerShell 5.1 (and other .NET Framework callers) write a UTF-8 byte-order mark
+        // in front of piped input; without this the first answer would be "\uFEFFJürgen".
+        if (Console.IsInputRedirected) Console.SetIn(new BomSkippingReader(Console.In));
         try
         {
             var settings = AppSettings.Load();
@@ -184,4 +187,27 @@ internal static class Program
             """));
         return code;
     }
+}
+
+/// <summary>Reads redirected standard input and drops a leading byte-order mark (U+FEFF).</summary>
+internal sealed class BomSkippingReader : TextReader
+{
+    private readonly TextReader _inner;
+    private bool _checked;
+
+    public BomSkippingReader(TextReader inner) => _inner = inner;
+
+    private void SkipBom()
+    {
+        if (_checked) return;
+        _checked = true;
+        if (_inner.Peek() == '\uFEFF') _inner.Read();
+    }
+
+    public override int Peek() { SkipBom(); return _inner.Peek(); }
+    public override int Read() { SkipBom(); return _inner.Read(); }
+    public override int Read(char[] buffer, int index, int count) { SkipBom(); return _inner.Read(buffer, index, count); }
+    public override string? ReadLine() { SkipBom(); return _inner.ReadLine(); }
+    public override string ReadToEnd() { SkipBom(); return _inner.ReadToEnd(); }
+    protected override void Dispose(bool disposing) { if (disposing) _inner.Dispose(); base.Dispose(disposing); }
 }

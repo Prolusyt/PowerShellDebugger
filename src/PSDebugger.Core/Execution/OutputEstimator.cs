@@ -807,6 +807,9 @@ internal sealed class EstimatorEngine
             case PipelineAst p:
                 ExecPipeline(p, sink);
                 return Flow.Normal;
+            case CommandBaseAst cb:
+                ExecElements(new[] { cb }, sink);
+                return Flow.Normal;
             case AssignmentStatementAst a:
                 ExecAssignment(a, null);
                 return Flow.Normal;
@@ -1135,7 +1138,7 @@ internal sealed class EstimatorEngine
     private object? ExecAssignment(AssignmentStatementAst a, Action<object?>? emit)
     {
         _line = a.Extent.StartLineNumber;
-        object? rhs = a.Right is PipelineBaseAst pb ? EvalPipelineValue(pb) : Unwrap(Capture(a.Right));
+        object? rhs = EvalStatementValue(a.Right);
         switch (a.Operator)
         {
             case TokenKind.Equals: break;
@@ -1283,6 +1286,14 @@ internal sealed class EstimatorEngine
         return list;
     }
 
+    /// <summary>Value of a statement used as a value (right side of =, hashtable values).</summary>
+    private object? EvalStatementValue(StatementAst s) => s switch
+    {
+        PipelineBaseAst pb => EvalPipelineValue(pb),
+        CommandExpressionAst { Redirections.Count: 0 } ce => Eval(ce.Expression),
+        _ => Unwrap(Capture(s)),
+    };
+
     private static object? Unwrap(List<object?> list) => list.Count switch
     {
         0 => null,
@@ -1312,7 +1323,11 @@ internal sealed class EstimatorEngine
     private void ExecPipeline(PipelineAst p, Action<object?> sink)
     {
         if (p.Background) throw Unsupported(p);
-        var els = p.PipelineElements;
+        ExecElements(p.PipelineElements, sink);
+    }
+
+    private void ExecElements(IReadOnlyList<CommandBaseAst> els, Action<object?> sink)
+    {
         var pushed = new List<string>();
         try
         {
@@ -1338,7 +1353,7 @@ internal sealed class EstimatorEngine
                     else throw Unsupported(r);
                 }
             }
-            RunPipeline(p, els, sink);
+            RunPipeline(els, sink);
         }
         finally
         {
@@ -1357,7 +1372,7 @@ internal sealed class EstimatorEngine
         _ => new[] { "output", "error", "warning", "verbose", "debug", "host" },
     };
 
-    private void RunPipeline(PipelineAst p, IReadOnlyList<CommandBaseAst> els, Action<object?> sink)
+    private void RunPipeline(IReadOnlyList<CommandBaseAst> els, Action<object?> sink)
     {
         int n = els.Count;
         if (n == 1 && els[0] is CommandExpressionAst only)
@@ -1378,9 +1393,11 @@ internal sealed class EstimatorEngine
         var token = new object();
         var stages = new Stage?[n];
         var nexts = new Action<object?>[n];
-        for (int i = n - 1; i >= 0; i--)
+        // created from left to right so that the first problem in the pipeline is the one reported
+        for (int i = 0; i < n; i++)
         {
-            Action<object?> next = i == n - 1 ? sink : nexts[i + 1];
+            int ni = i + 1;
+            Action<object?> next = i == n - 1 ? sink : item => nexts[ni](item);
             if (els[i] is CommandAst cmd)
             {
                 var stage = CreateStage(cmd, i > 0, next, token, i);
@@ -1491,12 +1508,44 @@ internal sealed class EstimatorEngine
             "Get-LocalUser", "Get-LocalGroup", "Get-LocalGroupMember", "Get-ADUser", "Get-ADComputer", "Get-ADGroup", "Get-Printer",
             "Get-ScheduledTask", "Get-NetFirewallRule", "Get-Module", "Get-Command", "Get-Help", "Get-Host", "Get-Culture",
             "Get-UICulture", "Get-ExecutionPolicy", "Set-ExecutionPolicy", "Import-Module", "Get-Alias", "Get-History",
-            "Get-PSSnapin", "Get-Variable", "Get-Job", "Receive-Job", "Get-WindowsFeature", "Get-AppxPackage", "Get-Package",
+            "Get-PSSnapin", "Get-Job", "Receive-Job", "Get-WindowsFeature", "Get-AppxPackage", "Get-Package",
             "Get-InstalledModule", "Install-Module", "whoami", "hostname", "systeminfo", "Restart-Computer", "Stop-Computer",
             "Get-PhysicalDisk", "Get-SmbShare", "Get-WindowsUpdateLog");
         Add("formatting", "Format-Table", "Format-List", "Format-Wide", "Format-Custom", "Get-Member", "Group-Object",
             "Out-String", "ConvertTo-Html", "ConvertTo-Json", "ConvertTo-Csv", "ConvertTo-Xml", "Compare-Object", "Out-Printer");
         return d;
+    }
+
+    private static readonly HashSet<string> UnsupportedBuiltins = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Set-Alias", "New-Alias", "Set-Variable", "New-Variable", "Remove-Variable", "Clear-Variable", "Get-Variable",
+        "Add-Member", "Start-Job", "Wait-Job", "Remove-Job", "Stop-Job", "ConvertFrom-Json", "ConvertFrom-Csv",
+        "ConvertFrom-StringData", "Get-Unique", "Join-String", "Update-TypeData", "Set-PSDebug", "Trace-Command",
+        "Register-ObjectEvent", "Register-EngineEvent", "Wait-Event", "Export-ModuleMember", "Set-PSBreakpoint",
+        "Select-Xml", "Invoke-History", "Format-Hex", "New-Module", "Get-TypeData",
+    };
+
+    private bool UsesRegistryPath(CommandAst cmd)
+    {
+        static bool IsReg(string t) => Regex.IsMatch(t, @"^\s*(HKLM|HKCU|HKCR|HKU|HKCC):", RegexOptions.IgnoreCase) || t.TrimStart().StartsWith("Registry::", StringComparison.OrdinalIgnoreCase);
+        foreach (var e in cmd.CommandElements.Skip(1))
+        {
+            if (e is CommandParameterAst cp)
+            {
+                if (cp.Argument == null) continue;
+            }
+            if (IsReg(e.Extent.Text.Trim('"', '\''))) return true;
+            try
+            {
+                var arg = e is CommandParameterAst cpa ? cpa.Argument : e;
+                if (arg == null) continue;
+                var v = EvalArgument(arg);
+                foreach (var x in Enumerate(v, e))
+                    if (x is string s && IsReg(s)) return true;
+            }
+            catch (PredictionStop) { }
+        }
+        return false;
     }
 
     private static readonly HashSet<string> CommonSwitches = new(StringComparer.OrdinalIgnoreCase) { "Verbose", "Debug", "WhatIf", "Confirm" };
@@ -1689,16 +1738,12 @@ internal sealed class EstimatorEngine
             }
         }
 
-        // registry paths make any file command a registry access
-        foreach (var e in cmd.CommandElements.Skip(1))
-        {
-            var t = e.Extent.Text.Trim('"', '\'');
-            if (Regex.IsMatch(t, @"^(HKLM|HKCU|HKCR|HKU|HKCC):", RegexOptions.IgnoreCase) || t.StartsWith("Registry::", StringComparison.OrdinalIgnoreCase))
-                throw Dep(cmd, "registry", canon);
-        }
+        if (UnsupportedBuiltins.Contains(canon)) throw Dep(cmd, "unsupported", canon);
 
         if (ExternalKinds.TryGetValue(canon, out var kind))
         {
+            // a registry path makes a file command a registry access
+            if (kind == "files" && UsesRegistryPath(cmd)) throw Dep(cmd, "registry", canon);
             if (kind == "formatting")
                 return new Stage
                 {
@@ -2403,7 +2448,7 @@ internal sealed class EstimatorEngine
             var key = kv.Item1 is StringConstantExpressionAst sc ? sc.Value : Eval(kv.Item1);
             if (key == null) throw RuntimeError(kv.Item1, "nullkey");
             if (key is not (string or int or long or bool or char or double)) throw Unsupported(kv.Item1);
-            var value = kv.Item2 is PipelineBaseAst pb ? EvalPipelineValue(pb) : Unwrap(Capture(kv.Item2));
+            var value = EvalStatementValue(kv.Item2);
             if (d.Contains(key)) throw RuntimeError(kv.Item1, "dupkey", ToStr(key));
             d[key] = value;
         }
@@ -2514,7 +2559,7 @@ internal sealed class EstimatorEngine
                 foreach (var kv in ph.KeyValuePairs)
                 {
                     var key = kv.Item1 is StringConstantExpressionAst sc ? sc.Value : ToStr(Eval(kv.Item1));
-                    var value = kv.Item2 is PipelineBaseAst pb ? EvalPipelineValue(pb) : Unwrap(Capture(kv.Item2));
+                    var value = EvalStatementValue(kv.Item2);
                     o.Props.Add(new(key, value));
                 }
                 return o;
