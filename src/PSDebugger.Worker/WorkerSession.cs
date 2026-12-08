@@ -404,15 +404,17 @@ namespace PSDebugger.Worker
                 var col = (PSDataCollection<ErrorRecord>)s;
                 SendError(col[e.Index], false);
             };
-            ps.Streams.Warning.DataAdded += (s, e) => _out.Write("warning", DebugHostUI.WarningPrefix + ((PSDataCollection<WarningRecord>)s)[e.Index].Message + "\n");
-            ps.Streams.Verbose.DataAdded += (s, e) => _out.Write("verbose", DebugHostUI.VerbosePrefix + ((PSDataCollection<VerboseRecord>)s)[e.Index].Message + "\n");
-            ps.Streams.Debug.DataAdded += (s, e) => _out.Write("debug", DebugHostUI.DebugPrefix + ((PSDataCollection<DebugRecord>)s)[e.Index].Message + "\n");
+            // Warning, verbose and debug messages are displayed through the host UI (DebugHostUI.Write*Line),
+            // which PowerShell calls only when the matching preference says "Continue". Hooking the
+            // streams as well would show every message twice.
             ps.Streams.Information.DataAdded += (s, e) =>
             {
                 var rec = ((PSDataCollection<InformationRecord>)s)[e.Index];
                 // Write-Host records carry the PSHOST tag and are already shown through the host UI.
                 if (rec.Tags != null && rec.Tags.Contains("PSHOST")) return;
-                _out.Write("information", Convert.ToString(rec.MessageData, CultureInfo.CurrentCulture) + "\n");
+                // The host displays the record itself (WriteLine) when InformationPreference is Continue;
+                // remember the text so that line is shown in the "information" view, not twice.
+                _out.ExpectInformation(Convert.ToString(rec.MessageData, CultureInfo.CurrentCulture));
             };
             ps.Streams.Progress.DataAdded += (s, e) =>
             {

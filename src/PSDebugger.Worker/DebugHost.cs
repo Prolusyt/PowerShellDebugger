@@ -147,7 +147,7 @@ namespace PSDebugger.Worker
 
         public override void Write(string value) => _out.Write("host", value);
         public override void Write(ConsoleColor foregroundColor, ConsoleColor backgroundColor, string value) => _out.Write("host", value);
-        public override void WriteLine(string value) => _out.Write("host", value + "\n");
+        public override void WriteLine(string value) => _out.Write(_out.ConsumeInformation(value) ? "information" : "host", value + "\n");
         public override void WriteErrorLine(string value) => _out.Write("hosterror", value + "\n");
         public override void WriteDebugLine(string message) => _out.Write("debug", DebugPrefix + message + "\n");
         public override void WriteVerboseLine(string message) => _out.Write("verbose", VerbosePrefix + message + "\n");

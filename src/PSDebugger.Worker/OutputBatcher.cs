@@ -30,7 +30,7 @@ namespace PSDebugger.Worker
 
         public void Reset()
         {
-            lock (_lock) { _total = 0; _truncatedNotified = false; }
+            lock (_lock) { _total = 0; _truncatedNotified = false; _expectedInformation.Clear(); }
         }
 
         public void Write(string stream, string text)
@@ -53,6 +53,30 @@ namespace PSDebugger.Worker
                 _pendingStream = stream;
                 _pending.Append(text);
                 if (_pending.Length > 32768) FlushLocked();
+            }
+        }
+
+        private readonly Queue<string> _expectedInformation = new Queue<string>();
+
+        /// <summary>An information record was written; the host will display the same text next.</summary>
+        public void ExpectInformation(string text)
+        {
+            lock (_lock)
+            {
+                _expectedInformation.Enqueue(text ?? "");
+                while (_expectedInformation.Count > 50) _expectedInformation.Dequeue();
+            }
+        }
+
+        /// <summary>True when <paramref name="line"/> is the display of a pending information record.</summary>
+        public bool ConsumeInformation(string line)
+        {
+            lock (_lock)
+            {
+                if (_expectedInformation.Count == 0) return false;
+                if (_expectedInformation.Peek() != (line ?? "")) return false;
+                _expectedInformation.Dequeue();
+                return true;
             }
         }
 

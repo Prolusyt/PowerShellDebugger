@@ -53,8 +53,10 @@ public static class DataPaths
                 Path.Combine(Home, "src", "PSDebugger.Worker", "bin", "Release", "netstandard2.0", "PSDebugger.Worker.dll"),
                 Path.Combine(Home, "src", "PSDebugger.Worker", "bin", "Debug", "netstandard2.0", "PSDebugger.Worker.dll"),
             };
-            foreach (var c in candidates) if (File.Exists(c)) return c;
-            return candidates[0];
+            foreach (var c in candidates.Take(3)) if (File.Exists(c)) return c;
+            // source checkout: the most recently built configuration
+            var built = candidates.Skip(3).Where(File.Exists).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
+            return built ?? candidates[0];
         }
     }
 
