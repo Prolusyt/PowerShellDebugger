@@ -1,0 +1,1482 @@
+{
+  "schemaVersion": 1,
+  "errors": [
+    {
+      "id": "ParserError",
+      "errorIds": [
+        "^ParseException$",
+        "^ParserError",
+        "MissingEndCurlyBrace",
+        "UnexpectedToken"
+      ],
+      "exceptionTypes": [
+        "System.Management.Automation.ParseException",
+        "System.Management.Automation.ParentContainsErrorRecordException"
+      ],
+      "messagePatterns": [
+        "Unexpected token",
+        "Unerwartetes Token",
+        "Missing closing",
+        "Die schließende",
+        "is missing the terminator",
+        "Zeichenfolge fehlt das Abschlusszeichen"
+      ],
+      "title": {
+        "de": "Syntaxfehler – das Skript wurde gar nicht gestartet",
+        "en": "Syntax error – the script did not start at all"
+      },
+      "why": {
+        "de": "PowerShell liest das ganze Skript, bevor es etwas ausführt. Dabei wurde ein Fehler in der Schreibweise gefunden (z. B. eine fehlende Klammer oder ein fehlendes Anführungszeichen). Deshalb wurde keine einzige Zeile ausgeführt.",
+        "en": "PowerShell reads the whole script before running anything. It found a spelling error in the code (e.g. a missing bracket or quotation mark). So not a single line was executed."
+      },
+      "howToFix": {
+        "de": "Schau dir die gemeldete Zeile und die Zeilen davor an. Die statische Analyse zeigt dir die Stelle meist genauer und schlägt eine Korrektur vor.",
+        "en": "Look at the reported line and the lines before it. The static analysis usually shows the exact place and suggests a fix."
+      },
+      "example": {
+        "de": "if ($zahl -gt 5) {\n    'groß'\n# die schließende } fehlt – das Skript startet nicht",
+        "en": "if ($number -gt 5) {\n    'big'\n# the closing } is missing – the script does not start"
+      },
+      "kbTopic": "a-run-scripts",
+      "neverAutoFix": false
+    },
+    {
+      "id": "ExecutionPolicy",
+      "errorIds": [
+        "^UnauthorizedAccess$"
+      ],
+      "exceptionTypes": [
+        "System.Management.Automation.PSSecurityException"
+      ],
+      "messagePatterns": [
+        "running scripts is disabled",
+        "Ausführung von Skripts auf diesem System deaktiviert",
+        "is not digitally signed",
+        "nicht digital signiert",
+        "about_Execution_Policies"
+      ],
+      "title": {
+        "de": "Skripte dürfen auf diesem Computer nicht ausgeführt werden (Ausführungsrichtlinie)",
+        "en": "Running scripts is disabled on this computer (execution policy)"
+      },
+      "why": {
+        "de": "Die Ausführungsrichtlinie (Execution Policy) legt fest, ob PowerShell Skriptdateien (.ps1) ausführen darf. Unter Windows ist sie oft auf Restricted gestellt (gar keine Skripte) oder auf RemoteSigned (heruntergeladene Skripte brauchen eine Signatur). Das ist eine Schutzfunktion gegen versehentlich gestartete Skripte – dein Skript selbst ist nicht unbedingt fehlerhaft.",
+        "en": "The execution policy decides whether PowerShell may run script files (.ps1). On Windows it is often set to Restricted (no scripts at all) or RemoteSigned (downloaded scripts need a signature). This is a protection against accidentally started scripts – your script itself is not necessarily wrong."
+      },
+      "howToFix": {
+        "de": "Prüfe mit Get-ExecutionPolicy -List, was eingestellt ist. Sichere Möglichkeiten: Starte das Skript über den Ausführen-Knopf dieses Programms. Ist die Datei aus dem Internet heruntergeladen und vertraust du ihr, gib sie mit Unblock-File -Path .\\skript.ps1 frei. Als bewusste, eigene Entscheidung kannst du Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned setzen. Schalte den Schutz nicht mit Bypass oder Unrestricted ab – und halte dich an die Regeln deiner Schule.",
+        "en": "Check with Get-ExecutionPolicy -List what is set. Safe options: start the script with this program's run button. If the file was downloaded from the internet and you trust it, release it with Unblock-File -Path .\\script.ps1. As a deliberate decision of your own you can set Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned. Do not switch the protection off with Bypass or Unrestricted – and follow your school's rules."
+      },
+      "example": {
+        "de": "Get-ExecutionPolicy -List\nUnblock-File -Path .\\skript.ps1   # nur für eine Datei, der du vertraust",
+        "en": "Get-ExecutionPolicy -List\nUnblock-File -Path .\\script.ps1   # only for a file you trust"
+      },
+      "kbTopic": "a-execution-policy",
+      "neverAutoFix": true
+    },
+    {
+      "id": "RequiresElevation",
+      "errorIds": [
+        "ScriptRequiresElevation",
+        "RequiresElevation"
+      ],
+      "exceptionTypes": [
+        "System.Security.SecurityException"
+      ],
+      "messagePatterns": [
+        "requires elevation",
+        "erhöhte Rechte erforderlich",
+        "running as Administrator",
+        "Ausführung als Administrator",
+        "Requested registry access is not allowed",
+        "angeforderte Registrierungszugriff ist unzulässig"
+      ],
+      "title": {
+        "de": "Für diesen Befehl braucht man Administratorrechte",
+        "en": "This command needs administrator rights"
+      },
+      "why": {
+        "de": "Der Befehl (oder das Skript mit #Requires -RunAsAdministrator) verändert etwas, das den ganzen Computer betrifft, z. B. HKLM: in der Registry, Dienste oder das Ereignisprotokoll. Normale Benutzer dürfen das nicht. PowerShell läuft gerade ohne Administratorrechte.",
+        "en": "The command (or the script with #Requires -RunAsAdministrator) changes something that affects the whole computer, e.g. HKLM: in the registry, services or the event log. Normal users are not allowed to do that. PowerShell is currently running without administrator rights."
+      },
+      "howToFix": {
+        "de": "Überlege zuerst, ob die Änderung wirklich nötig ist. Wenn ja und wenn du es darfst: Starte PowerShell mit Rechtsklick → „Als Administrator ausführen“ und führe das Skript dort aus. Auf Schulrechnern hast du diese Rechte meist nicht – frage deine Lehrkraft.",
+        "en": "First consider whether the change is really necessary. If so and if you are allowed to: start PowerShell via right-click → 'Run as administrator' and run the script there. On school computers you usually do not have these rights – ask your teacher."
+      },
+      "example": {
+        "de": "# PowerShell als Administrator starten, dann:\nNew-EventLog -LogName Application -Source MeinSkript",
+        "en": "# start PowerShell as administrator, then:\nNew-EventLog -LogName Application -Source MyScript"
+      },
+      "kbTopic": "h-admin-rights",
+      "neverAutoFix": true
+    },
+    {
+      "id": "CommandNotFound",
+      "errorIds": [
+        "CommandNotFoundException"
+      ],
+      "exceptionTypes": [
+        "System.Management.Automation.CommandNotFoundException"
+      ],
+      "messagePatterns": [
+        "is not recognized as (the|a) name of a cmdlet",
+        "wurde nicht als Name eines Cmdlet"
+      ],
+      "title": {
+        "de": "Befehl nicht gefunden",
+        "en": "Command not found"
+      },
+      "why": {
+        "de": "PowerShell kennt keinen Befehl mit diesem Namen. Mögliche Gründe: ein Tippfehler, eine Funktion, die erst weiter unten im Skript definiert wird, ein Befehl aus einem Modul, das nicht installiert ist, ein Programm, das nicht im PATH liegt, oder ein Skript im aktuellen Ordner, das ohne .\\ aufgerufen wurde.",
+        "en": "PowerShell knows no command with this name. Possible reasons: a typo, a function that is only defined further down in the script, a command from a module that is not installed, a program that is not in the PATH, or a script in the current folder called without .\\."
+      },
+      "howToFix": {
+        "de": "Prüfe die Schreibweise und teste mit Get-Command Name, ob es den Befehl gibt. Definiere Funktionen vor ihrem ersten Aufruf. Skripte im aktuellen Ordner rufst du mit .\\skript.ps1 auf.",
+        "en": "Check the spelling and test with Get-Command Name whether the command exists. Define functions before their first call. Call scripts in the current folder with .\\script.ps1."
+      },
+      "example": {
+        "de": "Get-Servic -Name Spooler    # falsch: Tippfehler\nGet-Service -Name Spooler   # richtig",
+        "en": "Get-Servic -Name Spooler    # wrong: typo\nGet-Service -Name Spooler   # correct"
+      },
+      "kbTopic": "a-get-command",
+      "neverAutoFix": false
+    },
+    {
+      "id": "NamedParameterNotFound",
+      "errorIds": [
+        "^NamedParameterNotFound"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "A parameter cannot be found that matches parameter name",
+        "Es wurde kein Parameter gefunden, der dem Parameternamen"
+      ],
+      "title": {
+        "de": "Diesen Parameter gibt es bei dem Befehl nicht",
+        "en": "The command has no such parameter"
+      },
+      "why": {
+        "de": "Der Befehl hat keinen Parameter mit dem angegebenen Namen. Meist ist es ein Tippfehler (z. B. -Nam statt -Name), ein Parameter eines anderen Befehls oder ein Parameter, den es nur in PowerShell 7 gibt.",
+        "en": "The command has no parameter with the given name. Usually it is a typo (e.g. -Nam instead of -Name), a parameter of another command or a parameter that only exists in PowerShell 7."
+      },
+      "howToFix": {
+        "de": "Prüfe die Schreibweise. Alle Parameter des Befehls zeigt dir Get-Help Befehlsname -Full oder (Get-Command Befehlsname).Parameters.Keys.",
+        "en": "Check the spelling. Get-Help CommandName -Full or (Get-Command CommandName).Parameters.Keys shows all parameters of the command."
+      },
+      "example": {
+        "de": "Get-Service -Nam Spooler    # falsch\nGet-Service -Name Spooler   # richtig",
+        "en": "Get-Service -Nam Spooler    # wrong\nGet-Service -Name Spooler   # correct"
+      },
+      "kbTopic": "a-parameters",
+      "neverAutoFix": false
+    },
+    {
+      "id": "PositionalParameterNotFound",
+      "errorIds": [
+        "^PositionalParameterNotFound"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "A positional parameter cannot be found that accepts argument",
+        "Es wurde kein Positionsparameter gefunden, der das Argument"
+      ],
+      "title": {
+        "de": "Zu viele Werte ohne Parameternamen",
+        "en": "Too many values without parameter names"
+      },
+      "why": {
+        "de": "Der Befehl hat einen Wert bekommen, den er keinem Parameter zuordnen kann. Häufige Ursachen: ein Leerzeichen in einem Pfad ohne Anführungszeichen (C:\\Meine Dateien), ein vergessener Parametername, ein Komma bzw. Leerzeichen zu viel – oder Join-Path mit mehreren Teilen in Windows PowerShell 5.1.",
+        "en": "The command received a value that it cannot assign to any parameter. Common causes: a space in a path without quotation marks (C:\\My Files), a forgotten parameter name, an extra comma or space – or Join-Path with several parts in Windows PowerShell 5.1."
+      },
+      "howToFix": {
+        "de": "Setze Pfade mit Leerzeichen in Anführungszeichen und schreibe vor jeden Wert den Parameternamen (z. B. -Path, -Filter).",
+        "en": "Put paths with spaces in quotation marks and write the parameter name before each value (e.g. -Path, -Filter)."
+      },
+      "example": {
+        "de": "Get-ChildItem C:\\Meine Dateien            # falsch\nGet-ChildItem -Path 'C:\\Meine Dateien'    # richtig",
+        "en": "Get-ChildItem C:\\My Files            # wrong\nGet-ChildItem -Path 'C:\\My Files'    # correct"
+      },
+      "kbTopic": "i-positional-parameters",
+      "neverAutoFix": false
+    },
+    {
+      "id": "AmbiguousParameter",
+      "errorIds": [
+        "^AmbiguousParameter,"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "parameter name '.*' is ambiguous",
+        "nicht eindeutig"
+      ],
+      "title": {
+        "de": "Abgekürzter Parametername ist mehrdeutig",
+        "en": "Abbreviated parameter name is ambiguous"
+      },
+      "why": {
+        "de": "Du hast einen Parameternamen abgekürzt. Es gibt aber mehrere Parameter, die so beginnen, und PowerShell weiß nicht, welcher gemeint ist. Die Meldung nennt die möglichen Parameter.",
+        "en": "You abbreviated a parameter name, but several parameters start that way and PowerShell does not know which one you mean. The message lists the possible parameters."
+      },
+      "howToFix": {
+        "de": "Schreibe den Parameternamen vollständig aus.",
+        "en": "Write out the full parameter name."
+      },
+      "example": {
+        "de": "Get-Process -I 1234    # falsch: -Id oder -IncludeUserName?\nGet-Process -Id 1234   # richtig",
+        "en": "Get-Process -I 1234    # wrong: -Id or -IncludeUserName?\nGet-Process -Id 1234   # correct"
+      },
+      "kbTopic": "a-parameters",
+      "neverAutoFix": false
+    },
+    {
+      "id": "AmbiguousParameterSet",
+      "errorIds": [
+        "^AmbiguousParameterSet"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Parameter set cannot be resolved",
+        "Der Parametersatz kann mit den angegebenen benannten Parametern nicht aufgelöst werden"
+      ],
+      "title": {
+        "de": "Diese Parameter lassen sich nicht zusammen verwenden",
+        "en": "These parameters cannot be used together"
+      },
+      "why": {
+        "de": "Manche Parameter schließen sich gegenseitig aus, weil sie zu verschiedenen „Parametersätzen“ gehören – z. B. Get-Process -Name und -Id. PowerShell weiß dann nicht, welche Variante des Befehls gemeint ist.",
+        "en": "Some parameters exclude each other because they belong to different 'parameter sets' – e.g. Get-Process -Name and -Id. PowerShell then does not know which variant of the command you mean."
+      },
+      "howToFix": {
+        "de": "Verwende nur Parameter aus einem Satz. Welche zusammenpassen, zeigt Get-Help Befehlsname (jeder SYNTAX-Block ist ein Parametersatz).",
+        "en": "Only use parameters from one set. Get-Help CommandName shows which belong together (each SYNTAX block is one parameter set)."
+      },
+      "example": {
+        "de": "Get-Process -Name notepad -Id 1234   # falsch\nGet-Process -Name notepad            # richtig",
+        "en": "Get-Process -Name notepad -Id 1234   # wrong\nGet-Process -Name notepad            # correct"
+      },
+      "kbTopic": "a-get-help",
+      "neverAutoFix": false
+    },
+    {
+      "id": "MissingArgument",
+      "errorIds": [
+        "^MissingArgument,",
+        "^ParameterRequiresArgument"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Missing an argument for parameter",
+        "Ein Argument für den Parameter .* fehlt"
+      ],
+      "title": {
+        "de": "Nach dem Parameter fehlt der Wert",
+        "en": "The value after the parameter is missing"
+      },
+      "why": {
+        "de": "Der Parameter erwartet einen Wert, aber direkt danach kommt nichts oder schon der nächste Parameter. Oft ist eine Variable leer oder ein Wert wurde vergessen.",
+        "en": "The parameter expects a value, but nothing follows directly or the next parameter comes right away. Often a variable is empty or a value was forgotten."
+      },
+      "howToFix": {
+        "de": "Schreibe den Wert direkt hinter den Parameternamen. Prüfe, ob die Variable, die du übergibst, wirklich einen Wert hat.",
+        "en": "Write the value directly after the parameter name. Check whether the variable you pass really has a value."
+      },
+      "example": {
+        "de": "Get-Process -Name           # falsch: Wert fehlt\nGet-Process -Name notepad   # richtig",
+        "en": "Get-Process -Name           # wrong: value missing\nGet-Process -Name notepad   # correct"
+      },
+      "kbTopic": "a-parameters",
+      "neverAutoFix": false
+    },
+    {
+      "id": "MissingMandatoryParameter",
+      "errorIds": [
+        "^MissingMandatoryParameter"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "missing mandatory parameters",
+        "obligatorischer Parameter fehlt"
+      ],
+      "title": {
+        "de": "Ein Pflichtparameter fehlt",
+        "en": "A mandatory parameter is missing"
+      },
+      "why": {
+        "de": "Der Befehl bzw. das Skript hat einen Pflichtparameter ([Parameter(Mandatory)]), der nicht angegeben wurde. In der Konsole würde PowerShell nachfragen – beim Ausführen ohne Eingabemöglichkeit bricht es ab.",
+        "en": "The command or script has a mandatory parameter ([Parameter(Mandatory)]) that was not given. In the console PowerShell would ask for it – when running without the possibility to type, it stops."
+      },
+      "howToFix": {
+        "de": "Gib den Parameter beim Aufruf an, z. B. .\\Get-MyService.ps1 -Name spool. In diesem Programm kannst du Parameterwerte vor dem Start eintragen.",
+        "en": "Pass the parameter when calling, e.g. .\\Get-MyService.ps1 -Name spool. In this program you can enter parameter values before starting."
+      },
+      "example": {
+        "de": ".\\Get-MyService.ps1              # Pflichtparameter fehlt\n.\\Get-MyService.ps1 -Name spool  # richtig",
+        "en": ".\\Get-MyService.ps1              # mandatory parameter missing\n.\\Get-MyService.ps1 -Name spool  # correct"
+      },
+      "kbTopic": "i-param",
+      "neverAutoFix": false
+    },
+    {
+      "id": "ParameterValidation",
+      "errorIds": [
+        "^ParameterArgumentValidationError"
+      ],
+      "exceptionTypes": [
+        "System.Management.Automation.ParameterBindingValidationException",
+        "System.Management.Automation.ValidationMetadataException"
+      ],
+      "messagePatterns": [
+        "Cannot validate argument on parameter",
+        "Das Argument für den Parameter .* kann nicht überprüft werden",
+        "does not belong to the set",
+        "gehört nicht zu dem"
+      ],
+      "title": {
+        "de": "Der Wert ist für diesen Parameter nicht erlaubt",
+        "en": "The value is not allowed for this parameter"
+      },
+      "why": {
+        "de": "Der Parameter akzeptiert nur bestimmte Werte (z. B. aus einer festen Liste) oder keinen leeren Wert. Der übergebene Wert passt nicht dazu – oder die Variable, die du übergibst, ist leer ($null).",
+        "en": "The parameter only accepts certain values (e.g. from a fixed list) or no empty value. The value you passed does not fit – or the variable you passed is empty ($null)."
+      },
+      "howToFix": {
+        "de": "Lies in der Fehlermeldung, welche Werte erlaubt sind, und verwende einen davon. Prüfe bei Variablen vorher, ob sie einen Wert haben.",
+        "en": "Read in the error message which values are allowed and use one of them. For variables, check beforehand that they have a value."
+      },
+      "example": {
+        "de": "Set-ExecutionPolicy -ExecutionPolicy Remote   # falsch\nSet-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser   # gültiger Wert",
+        "en": "Set-ExecutionPolicy -ExecutionPolicy Remote   # wrong\nSet-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser   # valid value"
+      },
+      "kbTopic": "a-parameters",
+      "neverAutoFix": false
+    },
+    {
+      "id": "ParameterBindingFailed",
+      "errorIds": [
+        "^CannotConvertArgument",
+        "^ParameterArgumentTransformationError",
+        "^ParameterBindingFailed",
+        "^Argument,Microsoft\\.PowerShell\\.Commands\\.NewItemCommand"
+      ],
+      "exceptionTypes": [
+        "System.Management.Automation.ParameterBindingArgumentTransformationException"
+      ],
+      "messagePatterns": [
+        "Cannot bind parameter",
+        "kann nicht gebunden werden"
+      ],
+      "title": {
+        "de": "Der Wert hat den falschen Typ für diesen Parameter",
+        "en": "The value has the wrong type for this parameter"
+      },
+      "why": {
+        "de": "Der Parameter erwartet einen bestimmten Typ, z. B. eine Zahl (-Id), eine Farbe (-ForegroundColor) oder einen Elementtyp (-ItemType). Der übergebene Wert lässt sich nicht in diesen Typ umwandeln – oft wegen eines Tippfehlers.",
+        "en": "The parameter expects a certain type, e.g. a number (-Id), a color (-ForegroundColor) or an item type (-ItemType). The value you passed cannot be converted to that type – often because of a typo."
+      },
+      "howToFix": {
+        "de": "Prüfe, welcher Typ erwartet wird (Get-Help Befehlsname -Parameter Name), und übergib einen passenden Wert. Die Meldung nennt meist die erlaubten Werte.",
+        "en": "Check which type is expected (Get-Help CommandName -Parameter Name) and pass a suitable value. The message usually lists the allowed values."
+      },
+      "example": {
+        "de": "Write-Host 'Hallo' -ForegroundColor Rot    # falsch: Farben heißen englisch\nWrite-Host 'Hallo' -ForegroundColor Red    # richtig",
+        "en": "Write-Host 'Hello' -ForegroundColor Rd     # wrong\nWrite-Host 'Hello' -ForegroundColor Red    # correct"
+      },
+      "kbTopic": "a-parameters",
+      "neverAutoFix": false
+    },
+    {
+      "id": "InputObjectNotBound",
+      "errorIds": [
+        "^InputObjectNotBound"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "The input object cannot be bound to any parameters",
+        "Das Eingabeobjekt kann an keine Parameter des Befehls gebunden werden"
+      ],
+      "title": {
+        "de": "Der Befehl kann mit den Objekten aus der Pipeline nichts anfangen",
+        "en": "The command cannot use the objects from the pipeline"
+      },
+      "why": {
+        "de": "Der Befehl nach dem | nimmt die Objekte, die ankommen, nicht an: Entweder akzeptiert er gar keine Pipeline-Eingabe oder die Objekte haben keine passende Eigenschaft (z. B. Name oder Path). Häufig steht ein Format-*-Befehl davor oder die Pipeline verbindet zwei Befehle, die nicht zusammenpassen.",
+        "en": "The command after the | does not accept the incoming objects: either it takes no pipeline input at all or the objects have no matching property (e.g. Name or Path). Often a Format-* command comes before it or the pipeline joins two commands that do not fit together."
+      },
+      "howToFix": {
+        "de": "Prüfe mit Get-Help Befehlsname -Full, welche Parameter „Accept pipeline input“ haben. Übergib den Wert sonst ausdrücklich, z. B. mit ForEach-Object { Befehl -Name $_.Name }.",
+        "en": "Check with Get-Help CommandName -Full which parameters 'Accept pipeline input'. Otherwise pass the value explicitly, e.g. with ForEach-Object { Command -Name $_.Name }."
+      },
+      "example": {
+        "de": "Get-Date | Stop-Service    # passt nicht zusammen\nGet-Service -Name Spooler | Stop-Service -WhatIf   # passt",
+        "en": "Get-Date | Stop-Service    # does not fit together\nGet-Service -Name Spooler | Stop-Service -WhatIf   # fits"
+      },
+      "kbTopic": "d-pipeline-operator",
+      "neverAutoFix": false
+    },
+    {
+      "id": "InvalidCast",
+      "errorIds": [
+        "^InvalidCastFromStringToInteger",
+        "^InvalidCastFromStringTo",
+        "^ConvertToFinalInvalidCastException",
+        "^InvalidCastParseTargetInvocation",
+        "^InvalidCast"
+      ],
+      "exceptionTypes": [
+        "System.Management.Automation.PSInvalidCastException",
+        "System.InvalidCastException",
+        "System.FormatException"
+      ],
+      "messagePatterns": [
+        "Cannot convert value \".*\" to type",
+        "kann nicht in den Typ .* konvertiert werden",
+        "Input string was not in a correct format",
+        "Die Eingabezeichenfolge hat das falsche Format",
+        "String was not recognized as a valid DateTime",
+        "keine gültige DateTime"
+      ],
+      "title": {
+        "de": "Der Wert lässt sich nicht in den gewünschten Typ umwandeln",
+        "en": "The value cannot be converted to the requested type"
+      },
+      "why": {
+        "de": "Ein Text sollte in eine Zahl (z. B. [int]) oder ein Datum ([datetime]) umgewandelt werden, enthält aber etwas anderes – z. B. Buchstaben, ein Komma statt eines Punkts als Dezimaltrenner, Leerzeichen oder ein deutsches Datumsformat. Oft kommt der Text von Read-Host oder aus einer Datei.",
+        "en": "A text was to be converted to a number (e.g. [int]) or a date ([datetime]) but contains something else – e.g. letters, a comma instead of a dot as decimal separator, spaces or a local date format. Often the text comes from Read-Host or from a file."
+      },
+      "howToFix": {
+        "de": "Prüfe den Wert vor der Umwandlung, z. B. mit if ($eingabe -match '^\\d+$') { $zahl = [int]$eingabe } else { Write-Warning 'Bitte eine Zahl eingeben' }. Dezimalzahlen schreibst du mit Punkt (3.5).",
+        "en": "Check the value before converting, e.g. with if ($userInput -match '^\\d+$') { $number = [int]$userInput } else { Write-Warning 'Please enter a number' }. Write decimal numbers with a dot (3.5)."
+      },
+      "example": {
+        "de": "[int]'abc'   # Fehler\n[int]'42'    # ergibt die Zahl 42",
+        "en": "[int]'abc'   # error\n[int]'42'    # gives the number 42"
+      },
+      "kbTopic": "b-data-types",
+      "neverAutoFix": false
+    },
+    {
+      "id": "PathNotFound",
+      "errorIds": [
+        "^PathNotFound",
+        "^ItemNotFound",
+        "^GetContentReaderFileNotFoundError",
+        "FileNotFound"
+      ],
+      "exceptionTypes": [
+        "System.Management.Automation.ItemNotFoundException",
+        "System.IO.FileNotFoundException",
+        "System.IO.DirectoryNotFoundException"
+      ],
+      "messagePatterns": [
+        "Cannot find path",
+        "kann nicht gefunden werden, da er nicht vorhanden ist",
+        "Der Pfad .* kann nicht gefunden werden",
+        "Could not find (a part of the path|file)",
+        "Ein Teil des Pfades .* konnte nicht gefunden werden"
+      ],
+      "title": {
+        "de": "Der Pfad existiert nicht",
+        "en": "The path does not exist"
+      },
+      "why": {
+        "de": "Die Datei bzw. der Ordner wurde nicht gefunden. Häufige Ursachen: ein Tippfehler, ein relativer Pfad, der vom aktuellen Ordner aus gesucht wird (nicht vom Skriptordner), eine leere Variable im Pfad, ein fehlendes \\ zwischen Ordner und Dateiname oder ein Registry-Pfad ohne Doppelpunkt (HKCU\\ statt HKCU:\\).",
+        "en": "The file or folder was not found. Common causes: a typo, a relative path resolved from the current folder (not the script folder), an empty variable in the path, a missing \\ between folder and file name or a registry path without colon (HKCU\\ instead of HKCU:\\)."
+      },
+      "howToFix": {
+        "de": "Prüfe den Pfad mit Test-Path. Baue Pfade zu Dateien neben dem Skript mit Join-Path -Path $PSScriptRoot -ChildPath 'datei.txt'. Gib den Pfad zur Kontrolle mit Write-Host aus, bevor du ihn verwendest.",
+        "en": "Check the path with Test-Path. Build paths to files next to the script with Join-Path -Path $PSScriptRoot -ChildPath 'file.txt'. Print the path with Write-Host to check it before using it."
+      },
+      "example": {
+        "de": "$pfad = Join-Path -Path $PSScriptRoot -ChildPath 'daten.txt'\nif (Test-Path -Path $pfad) { Get-Content -Path $pfad } else { Write-Warning \"Nicht gefunden: $pfad\" }",
+        "en": "$path = Join-Path -Path $PSScriptRoot -ChildPath 'data.txt'\nif (Test-Path -Path $path) { Get-Content -Path $path } else { Write-Warning \"Not found: $path\" }"
+      },
+      "kbTopic": "f-test-path",
+      "neverAutoFix": false
+    },
+    {
+      "id": "DriveNotFound",
+      "errorIds": [
+        "^DriveNotFound"
+      ],
+      "exceptionTypes": [
+        "System.Management.Automation.DriveNotFoundException"
+      ],
+      "messagePatterns": [
+        "Cannot find drive",
+        "Das Laufwerk wurde nicht gefunden"
+      ],
+      "title": {
+        "de": "Das Laufwerk gibt es nicht",
+        "en": "The drive does not exist"
+      },
+      "why": {
+        "de": "Der Pfad beginnt mit einem Laufwerksnamen, den PowerShell nicht kennt – z. B. ein USB-Stick, der nicht eingesteckt ist, ein Netzlaufwerk, das nicht verbunden ist, oder ein Tippfehler wie HKLU: statt HKLM:.",
+        "en": "The path starts with a drive name that PowerShell does not know – e.g. a USB stick that is not plugged in, a network drive that is not connected or a typo like HKLU: instead of HKLM:."
+      },
+      "howToFix": {
+        "de": "Zeige mit Get-PSDrive alle vorhandenen Laufwerke an und korrigiere den Laufwerksnamen.",
+        "en": "Show all existing drives with Get-PSDrive and correct the drive name."
+      },
+      "example": {
+        "de": "Get-PSDrive\nGet-ChildItem -Path 'D:\\'   # nur wenn D: in der Liste steht",
+        "en": "Get-PSDrive\nGet-ChildItem -Path 'D:\\'   # only if D: is in the list"
+      },
+      "kbTopic": "j-get-psdrive",
+      "neverAutoFix": false
+    },
+    {
+      "id": "ItemExists",
+      "errorIds": [
+        "^DirectoryExist",
+        "^ItemExists",
+        "^NewItemIOError"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "already exists",
+        "ist bereits vorhanden",
+        "existiert bereits",
+        "Datei kann nicht erstellt werden, wenn sie bereits vorhanden ist"
+      ],
+      "title": {
+        "de": "Die Datei bzw. der Ordner existiert bereits",
+        "en": "The file or folder already exists"
+      },
+      "why": {
+        "de": "New-Item (oder Rename-Item, Move-Item) soll etwas anlegen, das es unter diesem Namen schon gibt. Ohne -Force überschreibt PowerShell nichts. Das passiert oft, wenn ein Skript ein zweites Mal ausgeführt wird.",
+        "en": "New-Item (or Rename-Item, Move-Item) is supposed to create something that already exists under this name. Without -Force PowerShell does not overwrite anything. This often happens when a script is run a second time."
+      },
+      "howToFix": {
+        "de": "Prüfe vorher mit Test-Path, ob das Element schon existiert, und lege es nur an, wenn nicht. -Force bei New-Item -ItemType Directory ist harmlos (der Ordner bleibt erhalten); bei Dateien überschreibt -Force den Inhalt!",
+        "en": "Check with Test-Path beforehand whether the item already exists and only create it if not. -Force with New-Item -ItemType Directory is harmless (the folder is kept); for files -Force overwrites the content!"
+      },
+      "example": {
+        "de": "if (-not (Test-Path -Path $ordner)) {\n    New-Item -ItemType Directory -Path $ordner\n}",
+        "en": "if (-not (Test-Path -Path $folder)) {\n    New-Item -ItemType Directory -Path $folder\n}"
+      },
+      "kbTopic": "f-new-item",
+      "neverAutoFix": false
+    },
+    {
+      "id": "FileInUse",
+      "errorIds": [
+        "^RemoveItemIOError",
+        "IOException",
+        "^RemoveFileSystemItemIOError"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "being used by another process",
+        "von einem anderen Prozess verwendet wird",
+        "The directory is not empty",
+        "Das Verzeichnis ist nicht leer"
+      ],
+      "title": {
+        "de": "Die Datei wird gerade von einem anderen Programm verwendet",
+        "en": "The file is in use by another program"
+      },
+      "why": {
+        "de": "Eine Datei, die ein Programm geöffnet hat (z. B. Word, Excel, der Editor oder ein laufendes Programm), ist gesperrt. Sie kann nicht gelöscht, verschoben oder überschrieben werden. Ein Ordner kann außerdem nicht gelöscht werden, solange noch Dateien darin sind und -Recurse fehlt.",
+        "en": "A file that a program has open (e.g. Word, Excel, an editor or a running program) is locked. It cannot be deleted, moved or overwritten. Also, a folder cannot be deleted while it still contains files and -Recurse is missing."
+      },
+      "howToFix": {
+        "de": "Schließe das Programm, das die Datei geöffnet hat, und versuche es erneut. Zum Löschen eines Ordners mit Inhalt brauchst du -Recurse – teste vorher mit -WhatIf.",
+        "en": "Close the program that has the file open and try again. To delete a folder with content you need -Recurse – test with -WhatIf first."
+      },
+      "example": {
+        "de": "Remove-Item -Path .\\Bericht.xlsx   # Fehler, solange Excel die Datei geöffnet hat",
+        "en": "Remove-Item -Path .\\Report.xlsx   # error while Excel has the file open"
+      },
+      "kbTopic": "f-remove-item",
+      "neverAutoFix": false
+    },
+    {
+      "id": "AccessDeniedRecursion",
+      "errorIds": [
+        "^DirUnauthorizedAccessError",
+        "^GetChildItemUnauthorizedAccess"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Access to the path .* is denied",
+        "Der Zugriff auf den Pfad .* wurde verweigert"
+      ],
+      "title": {
+        "de": "Zugriff auf einen Ordner verweigert (bei der Suche übersprungen)",
+        "en": "Access to a folder denied (skipped during the search)"
+      },
+      "why": {
+        "de": "Bei einer Suche mit -Recurse kommt Get-ChildItem an geschützte Ordner (z. B. Systemordner, Ordner anderer Benutzer oder C:\\System Volume Information). Normale Benutzer dürfen diese nicht öffnen. Die Suche läuft trotzdem weiter – nur diese Ordner werden übersprungen.",
+        "en": "During a search with -Recurse Get-ChildItem reaches protected folders (e.g. system folders, other users' folders or C:\\System Volume Information). Normal users may not open them. The search continues anyway – only these folders are skipped."
+      },
+      "howToFix": {
+        "de": "Wenn die Meldungen stören: Ergänze -ErrorAction SilentlyContinue -ErrorVariable zugriffsFehler. Danach siehst du mit $zugriffsFehler.Count bzw. $zugriffsFehler.TargetObject, welche Ordner übersprungen wurden. Durchsuche möglichst nur die Ordner, die du wirklich brauchst (z. B. $HOME statt C:\\).",
+        "en": "If the messages are annoying: add -ErrorAction SilentlyContinue -ErrorVariable accessErrors. Afterwards $accessErrors.Count or $accessErrors.TargetObject shows which folders were skipped. Preferably only search the folders you really need (e.g. $HOME instead of C:\\)."
+      },
+      "example": {
+        "de": "Get-ChildItem -Path C:\\ -Recurse -Filter *.log -ErrorAction SilentlyContinue -ErrorVariable zugriffsFehler\n\"Übersprungen: $($zugriffsFehler.Count) Ordner\"",
+        "en": "Get-ChildItem -Path C:\\ -Recurse -Filter *.log -ErrorAction SilentlyContinue -ErrorVariable accessErrors\n\"Skipped: $($accessErrors.Count) folders\""
+      },
+      "kbTopic": "f-recurse-force-file-directory",
+      "neverAutoFix": true
+    },
+    {
+      "id": "StopProcessAccessDenied",
+      "errorIds": [
+        "^CouldNotStopProcess"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Cannot stop process",
+        "Der Prozess .* kann aufgrund des folgenden Fehlers nicht beendet werden"
+      ],
+      "title": {
+        "de": "Prozess kann nicht beendet werden – Zugriff verweigert",
+        "en": "Process cannot be stopped – access denied"
+      },
+      "why": {
+        "de": "Der Prozess gehört einem anderen Benutzer oder dem System (z. B. ein Dienst oder ein Virenscanner). Ohne Administratorrechte darfst du nur deine eigenen Prozesse beenden. Manche Systemprozesse sind sogar für Administratoren geschützt.",
+        "en": "The process belongs to another user or to the system (e.g. a service or a virus scanner). Without administrator rights you may only stop your own processes. Some system processes are protected even from administrators."
+      },
+      "howToFix": {
+        "de": "Prüfe mit Get-Process -IncludeUserName (als Administrator), wem der Prozess gehört. Beende nur Prozesse, die du selbst gestartet hast. Systemprozesse solltest du nicht beenden.",
+        "en": "Check with Get-Process -IncludeUserName (as administrator) who owns the process. Only stop processes you started yourself. Do not stop system processes."
+      },
+      "example": {
+        "de": "Stop-Process -Name notepad -WhatIf   # erst prüfen, welche Prozesse betroffen wären",
+        "en": "Stop-Process -Name notepad -WhatIf   # first check which processes would be affected"
+      },
+      "kbTopic": "g-stop-process",
+      "neverAutoFix": true
+    },
+    {
+      "id": "NetworkPathNotFound",
+      "errorIds": [
+        "NetworkPathNotFound",
+        "^BadNetPath"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "The network path was not found",
+        "Der Netzwerkpfad wurde nicht gefunden",
+        "The network name cannot be found",
+        "Der Netzwerkname wurde nicht gefunden"
+      ],
+      "title": {
+        "de": "Der Netzwerkpfad wurde nicht gefunden",
+        "en": "The network path was not found"
+      },
+      "why": {
+        "de": "Der Pfad beginnt mit \\\\Server\\Freigabe, aber der Computer oder die Freigabe ist nicht erreichbar: Der Name ist falsch geschrieben, der Computer ist aus, das Netzwerk ist getrennt oder eine Firewall blockiert den Zugriff.",
+        "en": "The path starts with \\\\Server\\Share, but the computer or share is not reachable: the name is misspelled, the computer is off, the network is disconnected or a firewall blocks access."
+      },
+      "howToFix": {
+        "de": "Prüfe den Servernamen mit Test-Connection -ComputerName Server -Count 1 und öffne den Pfad testweise im Explorer. Achte auf zwei Backslashes am Anfang.",
+        "en": "Check the server name with Test-Connection -ComputerName Server -Count 1 and try opening the path in Explorer. Make sure there are two backslashes at the start."
+      },
+      "example": {
+        "de": "Test-Connection -ComputerName fileserver -Count 1\nGet-ChildItem -Path '\\\\fileserver\\klasse'",
+        "en": "Test-Connection -ComputerName fileserver -Count 1\nGet-ChildItem -Path '\\\\fileserver\\class'"
+      },
+      "kbTopic": "k-test-connection",
+      "neverAutoFix": false
+    },
+    {
+      "id": "AccessDenied",
+      "errorIds": [
+        "UnauthorizedAccess",
+        "AccessDenied",
+        "^PermissionDenied"
+      ],
+      "exceptionTypes": [
+        "System.UnauthorizedAccessException"
+      ],
+      "messagePatterns": [
+        "Access to the path .* is denied",
+        "Der Zugriff auf den Pfad .* wurde verweigert",
+        "Access is denied",
+        "Zugriff verweigert",
+        "Permission denied"
+      ],
+      "title": {
+        "de": "Zugriff verweigert",
+        "en": "Access denied"
+      },
+      "why": {
+        "de": "Du hast nicht die nötigen Rechte für diese Datei, diesen Ordner oder diese Einstellung. Typische Fälle: Systemordner (C:\\Windows, C:\\Program Files), Dateien anderer Benutzer, schreibgeschützte Dateien oder Einstellungen, die Administratorrechte brauchen (HKLM:, Dienste).",
+        "en": "You do not have the necessary rights for this file, folder or setting. Typical cases: system folders (C:\\Windows, C:\\Program Files), other users' files, read-only files or settings that need administrator rights (HKLM:, services)."
+      },
+      "howToFix": {
+        "de": "Arbeite in Ordnern, die dir gehören (z. B. $HOME\\Documents oder einem Testordner). Brauchst du wirklich Administratorrechte, starte PowerShell als Administrator – aber nur, wenn du weißt, was das Skript verändert, und wenn du es darfst.",
+        "en": "Work in folders that belong to you (e.g. $HOME\\Documents or a test folder). If you really need administrator rights, start PowerShell as administrator – but only if you know what the script changes and you are allowed to."
+      },
+      "example": {
+        "de": "Set-Content -Path 'C:\\Windows\\test.txt' -Value 'x'                      # Zugriff verweigert\nSet-Content -Path (Join-Path -Path $HOME -ChildPath 'test.txt') -Value 'x'   # funktioniert",
+        "en": "Set-Content -Path 'C:\\Windows\\test.txt' -Value 'x'                      # access denied\nSet-Content -Path (Join-Path -Path $HOME -ChildPath 'test.txt') -Value 'x'   # works"
+      },
+      "kbTopic": "h-admin-rights",
+      "neverAutoFix": true
+    },
+    {
+      "id": "InvokeMethodOnNull",
+      "errorIds": [
+        "^InvokeMethodOnNull"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "You cannot call a method on a null-valued expression",
+        "Sie können keine Methode für einen Ausdruck mit dem Wert NULL aufrufen"
+      ],
+      "title": {
+        "de": "Methode auf einem leeren Wert ($null) aufgerufen",
+        "en": "Method called on an empty value ($null)"
+      },
+      "why": {
+        "de": "Du rufst eine Methode auf (z. B. .ToUpper() oder .Replace()), aber die Variable davor ist leer ($null). Häufige Ursachen: Tippfehler im Variablennamen, eine Variable, die nie zugewiesen wurde, oder ein Befehl, der nichts gefunden hat (z. B. Get-Process ohne Treffer).",
+        "en": "You call a method (e.g. .ToUpper() or .Replace()), but the variable before it is empty ($null). Common causes: a typo in the variable name, a variable that was never assigned or a command that found nothing (e.g. Get-Process without results)."
+      },
+      "howToFix": {
+        "de": "Prüfe die Schreibweise der Variablen und ob sie vorher einen Wert bekommt. Schütze den Aufruf mit if ($null -ne $wert) { ... }.",
+        "en": "Check the spelling of the variable and whether it gets a value beforehand. Protect the call with if ($null -ne $value) { ... }."
+      },
+      "example": {
+        "de": "$name = $null\n$name.ToUpper()                         # Fehler\nif ($null -ne $name) { $name.ToUpper() }   # sicher",
+        "en": "$name = $null\n$name.ToUpper()                         # error\nif ($null -ne $name) { $name.ToUpper() }   # safe"
+      },
+      "kbTopic": "b-null",
+      "neverAutoFix": false
+    },
+    {
+      "id": "NullArray",
+      "errorIds": [
+        "^NullArray"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Cannot index into a null array",
+        "Index in ein NULL-Array nicht möglich",
+        "Indizierung in ein NULL-Array"
+      ],
+      "title": {
+        "de": "Zugriff mit [index] auf einen leeren Wert ($null)",
+        "en": "Index access [n] on an empty value ($null)"
+      },
+      "why": {
+        "de": "Du greifst mit eckigen Klammern auf ein Element zu (z. B. $liste[0]), aber die Variable ist leer ($null) und gar keine Liste. Meist hat der Befehl, der die Liste liefern sollte, nichts gefunden – oder der Variablenname ist falsch geschrieben.",
+        "en": "You access an element with square brackets (e.g. $list[0]), but the variable is empty ($null) and not a list at all. Usually the command that should have delivered the list found nothing – or the variable name is misspelled."
+      },
+      "howToFix": {
+        "de": "Prüfe, ob die Variable einen Wert hat, bevor du darauf zugreifst: if ($liste) { $liste[0] }. Kontrolliere den Befehl, der die Liste füllt.",
+        "en": "Check that the variable has a value before accessing it: if ($list) { $list[0] }. Check the command that fills the list."
+      },
+      "example": {
+        "de": "$dateien = Get-ChildItem -Path .\\leer -Filter *.txt\nif ($dateien) { $dateien[0].Name } else { 'Keine Dateien gefunden' }",
+        "en": "$files = Get-ChildItem -Path .\\empty -Filter *.txt\nif ($files) { $files[0].Name } else { 'No files found' }"
+      },
+      "kbTopic": "b-array-index",
+      "neverAutoFix": false
+    },
+    {
+      "id": "PropertyNotFoundStrict",
+      "errorIds": [
+        "^PropertyNotFoundStrict",
+        "^PropertyNotFound"
+      ],
+      "exceptionTypes": [
+        "System.Management.Automation.PropertyNotFoundException"
+      ],
+      "messagePatterns": [
+        "The property '.*' cannot be found on this object",
+        "Die Eigenschaft .* wurde für dieses Objekt nicht gefunden"
+      ],
+      "title": {
+        "de": "Diese Eigenschaft gibt es bei dem Objekt nicht",
+        "en": "The object has no such property"
+      },
+      "why": {
+        "de": "Das Objekt hat keine Eigenschaft mit diesem Namen. Normalerweise liefert PowerShell dann einfach $null – mit Set-StrictMode (oder beim Zuweisen) wird daraus ein Fehler. Häufige Ursachen: Tippfehler, eine Eigenschaft, die Select-Object vorher entfernt hat, oder ein anderer Objekttyp als erwartet.",
+        "en": "The object has no property with this name. Normally PowerShell simply returns $null – with Set-StrictMode (or when assigning) it becomes an error. Common causes: a typo, a property that Select-Object removed earlier or a different object type than expected."
+      },
+      "howToFix": {
+        "de": "Lass dir mit $objekt | Get-Member -MemberType Properties alle Eigenschaften anzeigen und verwende den richtigen Namen.",
+        "en": "Show all properties with $object | Get-Member -MemberType Properties and use the correct name."
+      },
+      "example": {
+        "de": "$datei = Get-Item -Path .\\test.txt\n$datei.Size     # gibt es nicht\n$datei.Length   # Dateigröße in Bytes",
+        "en": "$file = Get-Item -Path .\\test.txt\n$file.Size     # does not exist\n$file.Length   # file size in bytes"
+      },
+      "kbTopic": "d-get-member",
+      "neverAutoFix": false
+    },
+    {
+      "id": "VariableIsUndefined",
+      "errorIds": [
+        "^VariableIsUndefined"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "cannot be retrieved because it has not been set",
+        "kann nicht abgerufen werden, da sie nicht festgelegt wurde"
+      ],
+      "title": {
+        "de": "Variable wurde nie ein Wert zugewiesen",
+        "en": "Variable has never been assigned"
+      },
+      "why": {
+        "de": "Set-StrictMode ist eingeschaltet. Dann ist es ein Fehler, eine Variable zu lesen, die noch keinen Wert hat. Meist ist der Name falsch geschrieben, oder die Zuweisung steht weiter unten im Skript bzw. in einer anderen Funktion.",
+        "en": "Set-StrictMode is on. Then it is an error to read a variable that has no value yet. Usually the name is misspelled, or the assignment is further down in the script or in another function."
+      },
+      "howToFix": {
+        "de": "Prüfe die Schreibweise und weise der Variablen einen Wert zu, bevor du sie verwendest.",
+        "en": "Check the spelling and assign a value to the variable before using it."
+      },
+      "example": {
+        "de": "Set-StrictMode -Version Latest\n$summe = 0\n$summe = $summe + 5   # funktioniert, weil $summe vorher gesetzt wurde",
+        "en": "Set-StrictMode -Version Latest\n$sum = 0\n$sum = $sum + 5   # works because $sum was set before"
+      },
+      "kbTopic": "b-variables",
+      "neverAutoFix": false
+    },
+    {
+      "id": "VariableNotWritable",
+      "errorIds": [
+        "^VariableNotWritable"
+      ],
+      "exceptionTypes": [
+        "System.Management.Automation.SessionStateUnauthorizedAccessException"
+      ],
+      "messagePatterns": [
+        "Cannot overwrite variable .* because it is read-only or constant",
+        "kann nicht überschrieben werden, da sie schreibgeschützt oder konstant ist"
+      ],
+      "title": {
+        "de": "Diese Variable ist schreibgeschützt",
+        "en": "This variable is read-only"
+      },
+      "why": {
+        "de": "Du versuchst, einer automatischen Variablen von PowerShell (z. B. $true, $HOME, $PID, $Host) einen Wert zuzuweisen. Diese Variablen sind schreibgeschützt.",
+        "en": "You are trying to assign a value to an automatic PowerShell variable (e.g. $true, $HOME, $PID, $Host). These variables are read-only."
+      },
+      "howToFix": {
+        "de": "Verwende einen eigenen Variablennamen, z. B. $meinHost statt $Host.",
+        "en": "Use your own variable name, e.g. $myHost instead of $Host."
+      },
+      "example": {
+        "de": "$Host = 'pc01'     # Fehler\n$rechner = 'pc01'  # richtig",
+        "en": "$Host = 'pc01'     # error\n$computer = 'pc01' # correct"
+      },
+      "kbTopic": "b-variables",
+      "neverAutoFix": false
+    },
+    {
+      "id": "IndexOutOfRange",
+      "errorIds": [
+        "IndexOutOfRange",
+        "ArgumentOutOfRange"
+      ],
+      "exceptionTypes": [
+        "System.IndexOutOfRangeException",
+        "System.ArgumentOutOfRangeException"
+      ],
+      "messagePatterns": [
+        "Index was outside the bounds of the array",
+        "Der Index war außerhalb des Arraybereichs",
+        "Index and length must refer to a location within the string",
+        "Index und Länge müssen sich auf eine Position in der Zeichenfolge beziehen",
+        "Index was out of range",
+        "Der Index lag außerhalb des Bereichs"
+      ],
+      "title": {
+        "de": "Index außerhalb des gültigen Bereichs",
+        "en": "Index out of range"
+      },
+      "why": {
+        "de": "Du greifst auf eine Position zu, die es nicht gibt. Arrays beginnen bei 0 – das letzte Element hat den Index .Count - 1. Auch .Substring() bricht ab, wenn Start und Länge über das Ende des Textes hinausgehen. Häufig läuft eine Schleife mit -le statt -lt einen Durchlauf zu weit.",
+        "en": "You access a position that does not exist. Arrays start at 0 – the last element has the index .Count - 1. .Substring() also fails if start and length go beyond the end of the text. Often a loop with -le instead of -lt runs one iteration too far."
+      },
+      "howToFix": {
+        "de": "Verwende in Zählschleifen -lt $liste.Count. Prüfe bei Texten vorher die Länge ($text.Length). Am einfachsten ist oft foreach ($element in $liste), das keine Indizes braucht.",
+        "en": "Use -lt $list.Count in counting loops. For texts, check the length first ($text.Length). Often the easiest is foreach ($item in $list), which needs no indexes."
+      },
+      "example": {
+        "de": "for ($i = 0; $i -lt $liste.Count; $i++) { $liste[$i] }",
+        "en": "for ($i = 0; $i -lt $list.Count; $i++) { $list[$i] }"
+      },
+      "kbTopic": "c-loop-counter-bounds",
+      "neverAutoFix": false
+    },
+    {
+      "id": "OpAdditionNotSupported",
+      "errorIds": [],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "op_Addition",
+        "op_Subtraction",
+        "op_Multiply",
+        "op_Division"
+      ],
+      "title": {
+        "de": "Dieses Objekt kann man nicht mit + oder - verrechnen",
+        "en": "This object cannot be used with + or -"
+      },
+      "why": {
+        "de": "Rechnen mit + oder - funktioniert nur mit Zahlen, Texten, Listen und Datumswerten. Hier steht links ein anderes Objekt, z. B. ein Ergebnis von Select-Object (@{Length=...}) oder ein Dateiobjekt. PowerShell weiß nicht, wie es das addieren soll.",
+        "en": "Calculating with + or - only works with numbers, strings, lists and dates. Here the left side is another kind of object, e.g. a result of Select-Object (@{Length=...}) or a file object. PowerShell does not know how to add it."
+      },
+      "howToFix": {
+        "de": "Rechne mit der Eigenschaft statt mit dem Objekt: $datei.Length + 1 – oder hole den reinen Wert mit Select-Object -ExpandProperty.",
+        "en": "Calculate with the property instead of the object: $file.Length + 1 – or get the plain value with Select-Object -ExpandProperty."
+      },
+      "example": {
+        "de": "$groesse = Get-Item -Path .\\a.txt | Select-Object -Property Length\n$groesse + 1   # Fehler\n$groesse = Get-Item -Path .\\a.txt | Select-Object -ExpandProperty Length\n$groesse + 1   # funktioniert",
+        "en": "$size = Get-Item -Path .\\a.txt | Select-Object -Property Length\n$size + 1   # error\n$size = Get-Item -Path .\\a.txt | Select-Object -ExpandProperty Length\n$size + 1   # works"
+      },
+      "kbTopic": "d-select-expandproperty",
+      "neverAutoFix": false
+    },
+    {
+      "id": "MethodNotFound",
+      "errorIds": [
+        "^MethodNotFound"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "does not contain a method named",
+        "keine Methode mit dem Namen"
+      ],
+      "title": {
+        "de": "Diese Methode gibt es bei dem Objekt nicht",
+        "en": "The object has no such method"
+      },
+      "why": {
+        "de": "Das Objekt hat keine Methode mit diesem Namen. Häufige Ursachen: ein Tippfehler, eine Eigenschaft, die mit () wie eine Methode aufgerufen wird, oder ein anderer Objekttyp als erwartet (z. B. eine Liste statt eines einzelnen Textes).",
+        "en": "The object has no method with this name. Common causes: a typo, a property called with () like a method, or a different object type than expected (e.g. a list instead of a single string)."
+      },
+      "howToFix": {
+        "de": "Zeige mit $objekt | Get-Member -MemberType Methods alle Methoden an. Prüfe mit $objekt.GetType().FullName, welchen Typ das Objekt wirklich hat.",
+        "en": "Show all methods with $object | Get-Member -MemberType Methods. Check with $object.GetType().FullName which type the object really has."
+      },
+      "example": {
+        "de": "'hallo'.ToUpperCase()   # gibt es nicht\n'hallo'.ToUpper()       # richtig",
+        "en": "'hello'.ToUpperCase()   # does not exist\n'hello'.ToUpper()       # correct"
+      },
+      "kbTopic": "d-properties-methods",
+      "neverAutoFix": false
+    },
+    {
+      "id": "MethodArgumentCount",
+      "errorIds": [
+        "^MethodCountCouldNotFindBest",
+        "^MethodArgumentCountException"
+      ],
+      "exceptionTypes": [
+        "System.Management.Automation.MethodException"
+      ],
+      "messagePatterns": [
+        "Cannot find an overload for",
+        "Es wurde keine Überladung für"
+      ],
+      "title": {
+        "de": "Die Methode wurde mit der falschen Anzahl von Werten aufgerufen",
+        "en": "The method was called with the wrong number of arguments"
+      },
+      "why": {
+        "de": "Die Methode gibt es, aber nicht mit so vielen (oder so wenigen) Werten in den Klammern. Ein häufiger Fehler: Methodenargumente werden durch Kommas getrennt, nicht durch Leerzeichen – und Befehle (Cmdlets) ruft man ohne Klammern und Kommas auf.",
+        "en": "The method exists, but not with this many (or this few) values in the parentheses. A common mistake: method arguments are separated by commas, not spaces – and commands (cmdlets) are called without parentheses and commas."
+      },
+      "howToFix": {
+        "de": "Gib den Methodennamen ohne Klammern ein (z. B. 'text'.Substring), dann zeigt PowerShell alle erlaubten Varianten (Überladungen) an.",
+        "en": "Type the method name without parentheses (e.g. 'text'.Substring) and PowerShell shows all allowed variants (overloads)."
+      },
+      "example": {
+        "de": "'Hallo Welt'.Substring(0, 5)   # richtig: zwei Werte, mit Komma getrennt",
+        "en": "'Hello world'.Substring(0, 5)   # correct: two values separated by a comma"
+      },
+      "kbTopic": "i-methods",
+      "neverAutoFix": false
+    },
+    {
+      "id": "DivideByZero",
+      "errorIds": [
+        "DivideByZero"
+      ],
+      "exceptionTypes": [
+        "System.DivideByZeroException"
+      ],
+      "messagePatterns": [
+        "Attempted to divide by zero",
+        "Es wurde versucht, durch 0 \\(null\\) zu teilen",
+        "durch null zu teilen"
+      ],
+      "title": {
+        "de": "Division durch 0",
+        "en": "Division by zero"
+      },
+      "why": {
+        "de": "Eine Zahl wurde durch 0 geteilt. Das ist mathematisch nicht definiert. Oft ist der Teiler eine Variable, die leer ist oder 0 enthält – z. B. weil keine Dateien gefunden wurden (.Count ist 0).",
+        "en": "A number was divided by 0. That is not defined mathematically. Often the divisor is a variable that is empty or 0 – e.g. because no files were found (.Count is 0)."
+      },
+      "howToFix": {
+        "de": "Prüfe den Teiler vorher: if ($anzahl -ne 0) { $summe / $anzahl } else { 'Keine Werte' }",
+        "en": "Check the divisor first: if ($count -ne 0) { $sum / $count } else { 'No values' }"
+      },
+      "example": {
+        "de": "$anzahl = 0\nif ($anzahl -ne 0) { 100 / $anzahl } else { Write-Warning 'Keine Werte vorhanden' }",
+        "en": "$count = 0\nif ($count -ne 0) { 100 / $count } else { Write-Warning 'No values available' }"
+      },
+      "kbTopic": "b-arithmetic-operators",
+      "neverAutoFix": false
+    },
+    {
+      "id": "InvalidRegex",
+      "errorIds": [
+        "^InvalidRegularExpression",
+        "RegexParseException",
+        "^BadRegex"
+      ],
+      "exceptionTypes": [
+        "System.Text.RegularExpressions.RegexParseException"
+      ],
+      "messagePatterns": [
+        "regular expression pattern .* is not valid",
+        "Das Muster für reguläre Ausdrücke .* ist ungültig",
+        "Invalid pattern",
+        "Quantifier .* following nothing",
+        "parsing \".*\" -",
+        "Analysieren von"
+      ],
+      "title": {
+        "de": "Ungültiger regulärer Ausdruck",
+        "en": "Invalid regular expression"
+      },
+      "why": {
+        "de": "-match, -replace, -split und Select-String verwenden reguläre Ausdrücke (Regex), keine Platzhalter wie * bei der Dateisuche. Ein Muster wie '*.txt' ist als Regex ungültig, weil * ein Zeichen davor braucht. Auch Klammern ( [ und Zeichen wie + ? müssen in Regex eine Bedeutung haben oder mit \\ „entschärft“ werden.",
+        "en": "-match, -replace, -split and Select-String use regular expressions (regex), not wildcards like * in file searches. A pattern like '*.txt' is invalid regex because * needs a character before it. Brackets ( [ and characters like + ? must also have a meaning in regex or be escaped with \\."
+      },
+      "howToFix": {
+        "de": "Für Platzhalter verwende -like '*.txt'. Für Regex schreibe z. B. '\\.txt$' („endet mit .txt“). Einen beliebigen Text kannst du mit [regex]::Escape($text) sicher in ein Muster einbauen.",
+        "en": "For wildcards use -like '*.txt'. For regex write e.g. '\\.txt$' ('ends with .txt'). You can safely put any text into a pattern with [regex]::Escape($text)."
+      },
+      "example": {
+        "de": "'bericht.txt' -match '*.txt'    # Fehler\n'bericht.txt' -like '*.txt'     # True\n'bericht.txt' -match '\\.txt$'   # True",
+        "en": "'report.txt' -match '*.txt'    # error\n'report.txt' -like '*.txt'     # True\n'report.txt' -match '\\.txt$'   # True"
+      },
+      "kbTopic": "e-regex-vs-wildcards",
+      "neverAutoFix": false
+    },
+    {
+      "id": "ServiceNotFound",
+      "errorIds": [
+        "^NoServiceFoundForGivenName",
+        "^NoServiceFoundForGivenDisplayName"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Cannot find any service with service name",
+        "Es wurde kein Dienst mit dem Dienstnamen",
+        "Cannot find any service with display name",
+        "Es wurde kein Dienst mit dem Anzeigenamen"
+      ],
+      "title": {
+        "de": "Dienst nicht gefunden",
+        "en": "Service not found"
+      },
+      "why": {
+        "de": "Es gibt keinen Dienst mit diesem Namen. Achtung: Dienste haben einen kurzen Namen (Name, z. B. Spooler) und einen Anzeigenamen (DisplayName, z. B. Druckwarteschlange). -Name erwartet den kurzen Namen.",
+        "en": "There is no service with this name. Note: services have a short name (Name, e.g. Spooler) and a display name (DisplayName, e.g. Print Spooler). -Name expects the short name."
+      },
+      "howToFix": {
+        "de": "Suche mit Platzhaltern: Get-Service -Name *spool* oder Get-Service -DisplayName *Druck*. Verwende dann den Wert aus der Spalte Name.",
+        "en": "Search with wildcards: Get-Service -Name *spool* or Get-Service -DisplayName *print*. Then use the value from the Name column."
+      },
+      "example": {
+        "de": "Get-Service -Name Druckwarteschlange   # falsch: das ist der Anzeigename\nGet-Service -Name Spooler              # richtig",
+        "en": "Get-Service -Name 'Print Spooler'   # wrong: that is the display name\nGet-Service -Name Spooler           # correct"
+      },
+      "kbTopic": "h-name-displayname",
+      "neverAutoFix": false
+    },
+    {
+      "id": "ServiceHasDependentServices",
+      "errorIds": [
+        "^ServiceHasDependentServices"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "because it has dependent services",
+        "da er abhängige Dienste hat",
+        "abhängige Dienste"
+      ],
+      "title": {
+        "de": "Dienst kann nicht gestoppt werden – andere Dienste hängen von ihm ab",
+        "en": "Service cannot be stopped – other services depend on it"
+      },
+      "why": {
+        "de": "Andere laufende Dienste brauchen diesen Dienst. Damit sie nicht plötzlich ohne ihn weiterlaufen, stoppt Stop-Service ihn nur, wenn du ausdrücklich -Force angibst – dann werden die abhängigen Dienste mit gestoppt.",
+        "en": "Other running services need this service. So that they do not suddenly run without it, Stop-Service only stops it when you explicitly add -Force – then the dependent services are stopped too."
+      },
+      "howToFix": {
+        "de": "Sieh dir zuerst an, welche Dienste betroffen sind: (Get-Service -Name X).DependentServices. Wenn das in Ordnung ist, verwende Stop-Service -Name X -Force (als Administrator). Teste vorher mit -WhatIf.",
+        "en": "First look at which services are affected: (Get-Service -Name X).DependentServices. If that is fine, use Stop-Service -Name X -Force (as administrator). Test with -WhatIf first."
+      },
+      "example": {
+        "de": "(Get-Service -Name LanmanWorkstation).DependentServices\nStop-Service -Name LanmanWorkstation -Force -WhatIf",
+        "en": "(Get-Service -Name LanmanWorkstation).DependentServices\nStop-Service -Name LanmanWorkstation -Force -WhatIf"
+      },
+      "kbTopic": "h-dependencies",
+      "neverAutoFix": true
+    },
+    {
+      "id": "CouldNotStopService",
+      "errorIds": [
+        "^CouldNotStopService"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "cannot be stopped due to the following error",
+        "Der Dienst .* kann aufgrund des folgenden Fehlers nicht beendet werden",
+        "Cannot open .* service on computer"
+      ],
+      "title": {
+        "de": "Dienst kann nicht gestoppt werden",
+        "en": "Service cannot be stopped"
+      },
+      "why": {
+        "de": "Zum Stoppen eines Dienstes braucht man fast immer Administratorrechte. Ohne sie kann PowerShell den Dienst nicht einmal öffnen („Cannot open ... service“). Manche Dienste lassen sich außerdem grundsätzlich nicht stoppen.",
+        "en": "Stopping a service almost always requires administrator rights. Without them PowerShell cannot even open the service ('Cannot open ... service'). Some services cannot be stopped at all."
+      },
+      "howToFix": {
+        "de": "Prüfe mit Get-Service, ob der Dienst überhaupt läuft (Status Running) – ist er schon gestoppt, musst du nichts tun. Sonst starte PowerShell als Administrator, wenn du darfst, und teste zuerst mit -WhatIf.",
+        "en": "Check with Get-Service whether the service is running at all (status Running) – if it is already stopped, there is nothing to do. Otherwise start PowerShell as administrator if you are allowed to, and test with -WhatIf first."
+      },
+      "example": {
+        "de": "Get-Service -Name Spooler | Select-Object -Property Name, Status\nStop-Service -Name Spooler -WhatIf",
+        "en": "Get-Service -Name Spooler | Select-Object -Property Name, Status\nStop-Service -Name Spooler -WhatIf"
+      },
+      "kbTopic": "h-stop-service",
+      "neverAutoFix": true
+    },
+    {
+      "id": "CouldNotStartService",
+      "errorIds": [
+        "^CouldNotStartService"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "cannot be started due to the following error",
+        "kann aufgrund des folgenden Fehlers nicht gestartet werden",
+        "Cannot start service"
+      ],
+      "title": {
+        "de": "Dienst kann nicht gestartet werden",
+        "en": "Service cannot be started"
+      },
+      "why": {
+        "de": "Mögliche Gründe: Es fehlen Administratorrechte, der Dienst ist deaktiviert (StartType Disabled), ein Dienst, von dem er abhängt, läuft nicht, oder der Dienst selbst hat einen Fehler. Läuft der Dienst schon, ist kein Start nötig.",
+        "en": "Possible reasons: administrator rights are missing, the service is disabled (StartType Disabled), a service it depends on is not running, or the service itself has an error. If the service is already running, no start is needed."
+      },
+      "howToFix": {
+        "de": "Prüfe Status und Starttyp: Get-Service -Name X | Select-Object -Property Name, Status, StartType. Ist er deaktiviert, muss ein Administrator den Starttyp ändern (Set-Service -StartupType Manual). Welche Dienste er braucht, zeigt (Get-Service -Name X).ServicesDependedOn.",
+        "en": "Check status and start type: Get-Service -Name X | Select-Object -Property Name, Status, StartType. If it is disabled, an administrator must change the start type (Set-Service -StartupType Manual). (Get-Service -Name X).ServicesDependedOn shows which services it needs."
+      },
+      "example": {
+        "de": "Get-Service -Name Spooler | Select-Object -Property Name, Status, StartType\nStart-Service -Name Spooler -WhatIf",
+        "en": "Get-Service -Name Spooler | Select-Object -Property Name, Status, StartType\nStart-Service -Name Spooler -WhatIf"
+      },
+      "kbTopic": "h-start-service",
+      "neverAutoFix": true
+    },
+    {
+      "id": "ServiceCommandFailed",
+      "errorIds": [
+        "^CouldNotSetService",
+        "^CouldNotSuspendService",
+        "^CouldNotResumeService",
+        "^CouldNotRestartService",
+        "ServiceCommandException"
+      ],
+      "exceptionTypes": [
+        "Microsoft.PowerShell.Commands.ServiceCommandException"
+      ],
+      "messagePatterns": [
+        "cannot be configured due to the following error",
+        "kann aufgrund des folgenden Fehlers nicht konfiguriert werden"
+      ],
+      "title": {
+        "de": "Der Dienst konnte nicht geändert werden",
+        "en": "The service could not be changed"
+      },
+      "why": {
+        "de": "Dienste zu ändern (Starttyp, Neustart, Anhalten) ist eine Änderung am ganzen Computer und braucht Administratorrechte. Manche Dienste unterstützen Anhalten oder Ändern grundsätzlich nicht.",
+        "en": "Changing services (start type, restart, pause) is a change to the whole computer and needs administrator rights. Some services do not support pausing or changes at all."
+      },
+      "howToFix": {
+        "de": "Starte PowerShell als Administrator, wenn du darfst, und teste zuerst mit -WhatIf. Prüfe mit Get-Service, welchen Zustand der Dienst gerade hat.",
+        "en": "Start PowerShell as administrator if you are allowed to, and test with -WhatIf first. Check with Get-Service what state the service is in."
+      },
+      "example": {
+        "de": "Set-Service -Name Spooler -StartupType Manual -WhatIf",
+        "en": "Set-Service -Name Spooler -StartupType Manual -WhatIf"
+      },
+      "kbTopic": "h-set-service",
+      "neverAutoFix": true
+    },
+    {
+      "id": "ProcessNotFound",
+      "errorIds": [
+        "^NoProcessFoundForGivenName",
+        "^NoProcessFoundForGivenId",
+        "ProcessCommandException"
+      ],
+      "exceptionTypes": [
+        "Microsoft.PowerShell.Commands.ProcessCommandException"
+      ],
+      "messagePatterns": [
+        "Cannot find a process with the name",
+        "Es wurde kein Prozess mit dem Namen",
+        "Cannot find a process with the process identifier",
+        "Es wurde kein Prozess mit der Prozess-ID"
+      ],
+      "title": {
+        "de": "Prozess nicht gefunden",
+        "en": "Process not found"
+      },
+      "why": {
+        "de": "Es läuft kein Prozess mit diesem Namen bzw. dieser Id. Der Prozessname ist der Programmname ohne .exe (notepad statt notepad.exe). Vielleicht wurde das Programm auch schon beendet.",
+        "en": "No process with this name or Id is running. The process name is the program name without .exe (notepad instead of notepad.exe). Maybe the program has already been closed."
+      },
+      "howToFix": {
+        "de": "Schreibe den Namen ohne .exe und suche mit Platzhaltern: Get-Process -Name *note*. Wenn es normal ist, dass der Prozess fehlen kann, verwende -ErrorAction SilentlyContinue.",
+        "en": "Write the name without .exe and search with wildcards: Get-Process -Name *note*. If it is normal that the process might not be running, use -ErrorAction SilentlyContinue."
+      },
+      "example": {
+        "de": "Get-Process -Name notepad.exe   # falsch\nGet-Process -Name notepad       # richtig",
+        "en": "Get-Process -Name notepad.exe   # wrong\nGet-Process -Name notepad       # correct"
+      },
+      "kbTopic": "g-process-name-vs-id",
+      "neverAutoFix": false
+    },
+    {
+      "id": "StartProcessFailed",
+      "errorIds": [
+        "^InvalidOperationException,Microsoft\\.PowerShell\\.Commands\\.StartProcessCommand"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "This command cannot be run due to the error",
+        "Dieser Befehl kann aufgrund des folgenden Fehlers nicht ausgeführt werden",
+        "cannot find the file specified",
+        "kann die angegebene Datei nicht finden",
+        "The operation was canceled by the user",
+        "Der Vorgang wurde durch den Benutzer abgebrochen"
+      ],
+      "title": {
+        "de": "Programm konnte nicht gestartet werden",
+        "en": "The program could not be started"
+      },
+      "why": {
+        "de": "Start-Process findet die Programmdatei nicht (Tippfehler, falscher Pfad, Programm nicht installiert) – oder bei -Verb RunAs wurde die Abfrage der Benutzerkontensteuerung abgebrochen.",
+        "en": "Start-Process cannot find the program file (typo, wrong path, program not installed) – or with -Verb RunAs the User Account Control prompt was cancelled."
+      },
+      "howToFix": {
+        "de": "Prüfe den Programmnamen bzw. den vollständigen Pfad mit Test-Path oder Get-Command. Setze Pfade mit Leerzeichen in Anführungszeichen.",
+        "en": "Check the program name or full path with Test-Path or Get-Command. Put paths with spaces in quotation marks."
+      },
+      "example": {
+        "de": "Get-Command -Name notepad\nStart-Process -FilePath notepad",
+        "en": "Get-Command -Name notepad\nStart-Process -FilePath notepad"
+      },
+      "kbTopic": "g-start-process",
+      "neverAutoFix": false
+    },
+    {
+      "id": "EventLogSourceNotFound",
+      "errorIds": [
+        "WriteEventLogCommand"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "The source name .* does not exist on computer",
+        "Der Quellname .* ist auf dem Computer .* nicht vorhanden",
+        "source name .* does not exist"
+      ],
+      "title": {
+        "de": "Die Ereignisquelle ist nicht registriert",
+        "en": "The event source is not registered"
+      },
+      "why": {
+        "de": "Write-EventLog darf nur unter einer Quelle (-Source) schreiben, die vorher registriert wurde. Die Quelle aus deinem Aufruf gibt es auf diesem Computer noch nicht. Registrieren kann man sie nur einmalig als Administrator mit New-EventLog. (Write-EventLog und New-EventLog gibt es nur in Windows PowerShell 5.1.)",
+        "en": "Write-EventLog may only write under a source (-Source) that was registered beforehand. The source in your call does not exist on this computer yet. It can only be registered once, as administrator, with New-EventLog. (Write-EventLog and New-EventLog only exist in Windows PowerShell 5.1.)"
+      },
+      "howToFix": {
+        "de": "Öffne einmalig eine PowerShell als Administrator und führe aus: New-EventLog -LogName Application -Source MeinSkript. Danach funktioniert Write-EventLog mit dieser Quelle auch ohne Administratorrechte. Achte darauf, dass -LogName und -Source zusammenpassen.",
+        "en": "Once, open a PowerShell as administrator and run: New-EventLog -LogName Application -Source MyScript. Afterwards Write-EventLog works with this source even without administrator rights. Make sure -LogName and -Source match."
+      },
+      "example": {
+        "de": "# einmalig als Administrator:\nNew-EventLog -LogName Application -Source MeinSkript\n# danach im Skript:\nWrite-EventLog -LogName Application -Source MeinSkript -EventId 1000 -EntryType Warning -Message 'CPU-Last hoch'",
+        "en": "# once, as administrator:\nNew-EventLog -LogName Application -Source MyScript\n# then in the script:\nWrite-EventLog -LogName Application -Source MyScript -EventId 1000 -EntryType Warning -Message 'High CPU load'"
+      },
+      "kbTopic": "n-new-eventlog",
+      "neverAutoFix": true
+    },
+    {
+      "id": "EventLogSourceExists",
+      "errorIds": [
+        "NewEventLogCommand"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "source is already registered",
+        "ist auf dem Computer .* bereits registriert",
+        "bereits registriert"
+      ],
+      "title": {
+        "de": "Die Ereignisquelle ist bereits registriert",
+        "en": "The event source is already registered"
+      },
+      "why": {
+        "de": "New-EventLog muss nur ein einziges Mal ausgeführt werden. Die Quelle gibt es schon – vermutlich wurde das Skript vorher schon einmal ausgeführt. Das ist kein Problem: Write-EventLog kann die Quelle direkt verwenden.",
+        "en": "New-EventLog only has to be run once. The source already exists – the script was probably run before. That is not a problem: Write-EventLog can use the source directly."
+      },
+      "howToFix": {
+        "de": "Entferne New-EventLog aus dem Skript oder prüfe vorher: if (-not [System.Diagnostics.EventLog]::SourceExists('MeinSkript')) { New-EventLog -LogName Application -Source MeinSkript }",
+        "en": "Remove New-EventLog from the script or check first: if (-not [System.Diagnostics.EventLog]::SourceExists('MyScript')) { New-EventLog -LogName Application -Source MyScript }"
+      },
+      "example": {
+        "de": "if (-not [System.Diagnostics.EventLog]::SourceExists('MeinSkript')) {\n    New-EventLog -LogName Application -Source MeinSkript\n}",
+        "en": "if (-not [System.Diagnostics.EventLog]::SourceExists('MyScript')) {\n    New-EventLog -LogName Application -Source MyScript\n}"
+      },
+      "kbTopic": "n-new-eventlog",
+      "neverAutoFix": false
+    },
+    {
+      "id": "RegistryValueNotFound",
+      "errorIds": [
+        "PSArgumentException,Microsoft\\.PowerShell\\.Commands\\.GetItemPropertyCommand",
+        "^PropertyNotFound,Microsoft\\.PowerShell\\.Commands\\.\\w+ItemProperty"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Property .* does not exist at path",
+        "Die Eigenschaft .* ist im Pfad .* nicht vorhanden",
+        "Die Eigenschaft .* ist unter dem Pfad"
+      ],
+      "title": {
+        "de": "Der Registry-Wert existiert nicht",
+        "en": "The registry value does not exist"
+      },
+      "why": {
+        "de": "Der Registry-Schlüssel wurde gefunden, aber er enthält keinen Wert (keine Eigenschaft) mit diesem Namen. Prüfe die Schreibweise – oder der Wert wurde auf diesem Computer nie angelegt.",
+        "en": "The registry key was found, but it contains no value (property) with this name. Check the spelling – or the value was never created on this computer."
+      },
+      "howToFix": {
+        "de": "Zeige alle Werte des Schlüssels an: Get-ItemProperty -Path 'HKCU:\\...' und verwende den richtigen Namen. Mit -ErrorAction SilentlyContinue kannst du einen fehlenden Wert abfangen.",
+        "en": "Show all values of the key: Get-ItemProperty -Path 'HKCU:\\...' and use the correct name. With -ErrorAction SilentlyContinue you can handle a missing value."
+      },
+      "example": {
+        "de": "Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name HideFileExt",
+        "en": "Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name HideFileExt"
+      },
+      "kbTopic": "m-get-itemproperty",
+      "neverAutoFix": false
+    },
+    {
+      "id": "PropertyNotFoundInInput",
+      "errorIds": [
+        "^GenericMeasurePropertyNotFound",
+        "^ExpandPropertyNotFound",
+        "^PropertyNotFoundInInput"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "cannot be found in the input for any objects",
+        "wurde in der Eingabe für keines der Objekte gefunden",
+        "Property \".*\" cannot be found",
+        "Die Eigenschaft .* wurde nicht gefunden"
+      ],
+      "title": {
+        "de": "Die Eigenschaft gibt es bei keinem der Objekte in der Pipeline",
+        "en": "None of the pipeline objects has this property"
+      },
+      "why": {
+        "de": "Measure-Object -Property oder Select-Object -ExpandProperty sucht eine Eigenschaft, die die ankommenden Objekte nicht haben – z. B. wegen eines Tippfehlers, weil ein vorheriges Select-Object sie entfernt hat oder weil ein Format-*-Befehl davor steht.",
+        "en": "Measure-Object -Property or Select-Object -ExpandProperty looks for a property the incoming objects do not have – e.g. because of a typo, because an earlier Select-Object removed it or because a Format-* command comes before it."
+      },
+      "howToFix": {
+        "de": "Prüfe mit ... | Get-Member, welche Eigenschaften die Objekte an dieser Stelle der Pipeline haben.",
+        "en": "Check with ... | Get-Member which properties the objects have at this point of the pipeline."
+      },
+      "example": {
+        "de": "Get-ChildItem -File | Measure-Object -Property Size -Sum     # falsch\nGet-ChildItem -File | Measure-Object -Property Length -Sum   # richtig",
+        "en": "Get-ChildItem -File | Measure-Object -Property Size -Sum     # wrong\nGet-ChildItem -File | Measure-Object -Property Length -Sum   # correct"
+      },
+      "kbTopic": "d-measure-object",
+      "neverAutoFix": false
+    },
+    {
+      "id": "FormatDataInPipeline",
+      "errorIds": [
+        "^DataNotQualifiedForGridView",
+        "FormatObjectDeserializerDeserializeInvalidInstance"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "The data format is not supported by Out-GridView",
+        "Das Datenformat wird von .*Out-GridView.* nicht unterstützt",
+        "is not valid or not in the correct sequence",
+        "ist ungültig oder nicht in der richtigen Reihenfolge"
+      ],
+      "title": {
+        "de": "Format-*-Ausgabe kann nicht weiterverarbeitet werden",
+        "en": "Format-* output cannot be processed further"
+      },
+      "why": {
+        "de": "Ein Format-Befehl (Format-Table, Format-List …) steht nicht am Ende der Pipeline. Er wandelt die Objekte in reine Anzeigedaten um. Befehle danach wie Out-GridView, Export-Csv oder Sort-Object können damit nichts anfangen.",
+        "en": "A format command (Format-Table, Format-List …) is not at the end of the pipeline. It turns the objects into pure display data. Commands after it, such as Out-GridView, Export-Csv or Sort-Object, cannot work with that."
+      },
+      "howToFix": {
+        "de": "Verwende Select-Object statt Format-Table, wenn danach noch etwas folgt, oder stelle den Format-Befehl ganz ans Ende.",
+        "en": "Use Select-Object instead of Format-Table if something else follows, or put the format command at the very end."
+      },
+      "example": {
+        "de": "Get-Process | Format-Table Name, CPU | Out-GridView     # Fehler\nGet-Process | Select-Object -Property Name, CPU | Out-GridView   # richtig",
+        "en": "Get-Process | Format-Table Name, CPU | Out-GridView     # error\nGet-Process | Select-Object -Property Name, CPU | Out-GridView   # correct"
+      },
+      "kbTopic": "d-format-must-be-last",
+      "neverAutoFix": false
+    },
+    {
+      "id": "MethodInvocationFailed",
+      "errorIds": [
+        "^MethodInvocationException",
+        "^DotNetMethodException",
+        "^MethodException"
+      ],
+      "exceptionTypes": [
+        "System.Management.Automation.MethodInvocationException"
+      ],
+      "messagePatterns": [
+        "Exception calling",
+        "Ausnahme beim Aufrufen von"
+      ],
+      "title": {
+        "de": "Fehler beim Aufrufen einer .NET-Methode",
+        "en": "Error while calling a .NET method"
+      },
+      "why": {
+        "de": "Eine Methode (z. B. .Substring(), [int]::Parse() oder .AddDays()) wurde aufgerufen und hat selbst einen Fehler gemeldet. Der eigentliche Grund steht im zweiten Teil der Meldung, nach dem Doppelpunkt – oft ein ungültiger Wert oder ein Index außerhalb des Bereichs.",
+        "en": "A method (e.g. .Substring(), [int]::Parse() or .AddDays()) was called and reported an error itself. The actual reason is in the second part of the message, after the colon – often an invalid value or an index out of range."
+      },
+      "howToFix": {
+        "de": "Lies den Teil der Meldung nach „Ausnahme beim Aufrufen von ... :“ bzw. „Exception calling ... :“. Prüfe die Werte, die du der Methode übergibst, z. B. mit Write-Host vor dem Aufruf.",
+        "en": "Read the part of the message after 'Exception calling ... :'. Check the values you pass to the method, e.g. with Write-Host before the call."
+      },
+      "example": {
+        "de": "'Hallo'.Substring(2, 10)   # Fehler: so lang ist der Text nicht\n'Hallo'.Substring(2, 3)    # 'llo'",
+        "en": "'Hello'.Substring(2, 10)   # error: the text is not that long\n'Hello'.Substring(2, 3)    # 'llo'"
+      },
+      "kbTopic": "i-methods",
+      "neverAutoFix": false
+    }
+  ]
+}
