@@ -71,6 +71,15 @@ public sealed class Explainer
         return e._result;
     }
 
+    /// <summary>A condition such as "$_.Name -like '*pool*'" in plain words (for the pipeline visualizer).</summary>
+    public static string DescribeCondition(string conditionText, ExplainLevel level = ExplainLevel.Beginner)
+    {
+        var script = ParsedScript.Parse(conditionText);
+        var ctx = new AnalysisContext(script, CommandDatabase.Default, KnowledgeBase.Default, new AnalysisOptions());
+        var e = new Explainer(ctx, level);
+        return script.Ast.EndBlock?.Statements.FirstOrDefault() is PipelineBaseAst p ? e.Condition(p) : conditionText;
+    }
+
     /// <summary>Explains a single command line (CLI "explain command").</summary>
     public static ScriptExplanation ExplainCommand(string commandLine, ExplainLevel level = ExplainLevel.Beginner) => Explain(commandLine, level);
 

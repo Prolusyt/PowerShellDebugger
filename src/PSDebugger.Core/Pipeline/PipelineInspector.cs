@@ -84,6 +84,8 @@ public static class PipelineInspector
         return result;
     }
 
+    private static string cmdTextShort(CommandBaseAst el) => TextUtil.Shorten(el.Extent.Text, 60);
+
     private static bool RuleUses(ScriptBlockExpressionAst sb) =>
         sb.Find(a => a is VariableExpressionAst v && (v.VariablePath.UserPath is "_" or "PSItem"), true) != null;
 
@@ -92,6 +94,42 @@ public static class PipelineInspector
         if (el is CommandExpressionAst ce)
             return Loc.Pick("Ausdruck „" + TextUtil.Shorten(ce.Extent.Text, 40) + "“: liefert die Werte, die in die Pipeline gehen.",
                             "Expression \"" + TextUtil.Shorten(ce.Extent.Text, 40) + "\": produces the values that go into the pipeline.");
+        if (el is CommandAst wc && name is "Where-Object" or "ForEach-Object" or "Sort-Object" or "Select-Object" or "Group-Object" or "Measure-Object")
+        {
+            var sb = wc.CommandElements.OfType<ScriptBlockExpressionAst>().FirstOrDefault();
+            var dollar = Loc.Pick($"$_ steht dabei für das aktuelle Objekt ({input?.DisplayName ?? "Typ unbekannt"}).", $"$_ stands for the current object ({input?.DisplayName ?? "type unknown"}).");
+            if (name == "Where-Object" && sb?.ScriptBlock.EndBlock?.Statements.Count == 1)
+            {
+                var cond = Explain.Explainer.DescribeCondition(sb.ScriptBlock.EndBlock.Statements[0].Extent.Text);
+                return Loc.Pick($"Filter: Ein Objekt wird nur weitergegeben, wenn {cond}. ", $"Filter: an object is passed on only if {cond}. ") + dollar;
+            }
+            if (name == "Where-Object" && sb == null)
+                return Loc.Pick("Filter (Kurzschreibweise ohne { }): ", "Filter (short form without { }): ") + cmdTextShort(el) + ". " + dollar;
+            if (name == "ForEach-Object" && sb != null)
+                return Loc.Pick($"Führt den Skriptblock {TextUtil.Shorten(sb.Extent.Text, 50)} für jedes Objekt einmal aus; was er ausgibt, geht weiter. ",
+                                $"Runs the script block {TextUtil.Shorten(sb.Extent.Text, 50)} once per object; whatever it outputs goes on. ") + dollar;
+            if (name == "Select-Object")
+            {
+                var args = CommandArgs.Bind(wc, CommandDatabase.Default.Get("Select-Object"));
+                var first = args.Named("First")?.Extent.Text;
+                var parts = new List<string>();
+                var propExpr = args.Named("Property") ?? args.Positional(0);
+                if (propExpr != null && TypeInference.PropertyNames(propExpr) is { Count: > 0 } pl)
+                    parts.Add(Loc.Pick("behält nur die Eigenschaften " + string.Join(", ", pl) + " (neue, „abgespeckte“ Objekte)", "keeps only the properties " + string.Join(", ", pl) + " (new, trimmed objects)"));
+                if (args.Named("ExpandProperty") is { } xp) parts.Add(Loc.Pick($"gibt nur den WERT der Eigenschaft {xp.Extent.Text} weiter", $"passes on only the VALUE of property {xp.Extent.Text}"));
+                if (first != null) parts.Add(Loc.Pick($"nimmt nur die ersten {first} Objekte (und beendet die Pipeline danach)", $"takes only the first {first} objects (and then ends the pipeline)"));
+                if (args.Named("Last") is { } last) parts.Add(Loc.Pick($"nimmt nur die letzten {last.Extent.Text} Objekte", $"takes only the last {last.Extent.Text} objects"));
+                if (parts.Count > 0) return "Select-Object " + string.Join(Loc.Pick(" und ", " and "), parts) + ".";
+            }
+            if (name == "Sort-Object")
+            {
+                var args = CommandArgs.Bind(wc, CommandDatabase.Default.Get("Sort-Object"));
+                var by = args.Named("Property") ?? args.Positional(0);
+                bool desc = args.Has("Descending");
+                return Loc.Pick($"Sortiert alle Objekte{(by != null ? " nach " + by.Extent.Text : "")} {(desc ? "absteigend (größte zuerst)" : "aufsteigend (kleinste zuerst)")}. Dafür sammelt Sort-Object erst ALLE Objekte.",
+                                $"Sorts all objects{(by != null ? " by " + by.Extent.Text : "")} {(desc ? "descending (largest first)" : "ascending (smallest first)")}. Sort-Object first collects ALL objects.");
+            }
+        }
         var help = name != null ? KnowledgeBase.Default.GetCommand(name) : null;
         var summary = help?.Summary.Get(Loc.Language);
         var cmdText = TextUtil.Shorten(el.Extent.Text, 60);

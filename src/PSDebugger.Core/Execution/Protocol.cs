@@ -50,6 +50,11 @@ public sealed class RunOptions
     public bool StopOnEntry { get; set; }
     /// <summary>Code for <see cref="RunMode.Observe"/> (pipeline visualizer).</summary>
     public string? Code { get; set; }
+    /// <summary>
+    /// Optional time limit for the script (time spent paused or waiting for input is not counted).
+    /// When reached, the run is stopped. Not sent to the worker; enforced by <see cref="DebugSession"/>.
+    /// </summary>
+    public TimeSpan? TimeLimit { get; set; }
 
     internal Dictionary<string, object?> ToMessage() => new()
     {

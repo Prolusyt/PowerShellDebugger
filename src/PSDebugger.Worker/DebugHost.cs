@@ -75,7 +75,7 @@ namespace PSDebugger.Worker
             if (!string.IsNullOrEmpty(message)) _out.Write("host", message + "\n");
             foreach (var fd in descriptions)
             {
-                string label = string.IsNullOrEmpty(fd.Label) ? fd.Name : fd.Label;
+                string label = string.IsNullOrEmpty(fd.Label) ? fd.Name : StripHotkey(fd.Label);
                 var extra = new Dictionary<string, object> { { "field", fd.Name }, { "type", fd.ParameterTypeFullName ?? "" }, { "help", fd.HelpMessage ?? "" } };
                 string text = _input.RequestInput(label, "prompt", extra);
                 if (text == null) throw new PipelineStoppedException();
@@ -83,6 +83,22 @@ namespace PSDebugger.Worker
                 result[fd.Name] = PSObject.AsPSObject(text);
             }
             return result;
+        }
+
+        /// <summary>Removes the "&amp;" hotkey marker of host labels ("&amp;Ziel" → "Ziel", "&amp;&amp;" stays "&amp;").</summary>
+        internal static string StripHotkey(string label)
+        {
+            var sb = new System.Text.StringBuilder(label.Length);
+            for (int i = 0; i < label.Length; i++)
+            {
+                if (label[i] == '&')
+                {
+                    if (i + 1 < label.Length && label[i + 1] == '&') { sb.Append('&'); i++; }
+                    continue;
+                }
+                sb.Append(label[i]);
+            }
+            return sb.ToString();
         }
 
         public override int PromptForChoice(string caption, string message, Collection<ChoiceDescription> choices, int defaultChoice)

@@ -129,6 +129,7 @@ public sealed class DebugSession : IAsyncDisposable
             _runDone = new TaskCompletionSource<CompletedInfo>(TaskCreationOptions.RunContinuationsAsynchronously);
         }
         State = SessionState.Running;
+        if (options.TimeLimit is { } limit && limit > TimeSpan.Zero) StartTimeLimit(limit, _runDone);
         try
         {
             await _worker!.RequestAsync("run", options.ToMessage(), ct: ct).ConfigureAwait(false);
@@ -138,6 +139,33 @@ public sealed class DebugSession : IAsyncDisposable
             State = _worker is { IsAlive: true } ? SessionState.Ready : SessionState.Idle;
             throw;
         }
+    }
+
+    /// <summary>True when the last run was stopped because its time limit was reached.</summary>
+    public bool TimeLimitReached { get; private set; }
+
+    private void StartTimeLimit(TimeSpan limit, TaskCompletionSource<CompletedInfo> run)
+    {
+        TimeLimitReached = false;
+        _ = Task.Run(async () =>
+        {
+            var used = TimeSpan.Zero;
+            var tick = TimeSpan.FromMilliseconds(100);
+            while (!run.Task.IsCompleted)
+            {
+                await Task.Delay(tick).ConfigureAwait(false);
+                if (State == SessionState.Running) used += tick; // paused / waiting for input does not count
+                if (used >= limit && !run.Task.IsCompleted && ReferenceEquals(run, _runDone))
+                {
+                    TimeLimitReached = true;
+                    AddOutput(new OutputChunk { Stream = OutputStreams.HostError, Text = Localization.Loc.Pick(
+                        $"Zeitlimit von {limit.TotalSeconds:0} s erreicht – das Skript wird gestoppt.\n",
+                        $"Time limit of {limit.TotalSeconds:0} s reached – stopping the script.\n") });
+                    await StopAsync().ConfigureAwait(false);
+                    return;
+                }
+            }
+        });
     }
 
     /// <summary>Runs and waits for the end. Input requests must be answered by an event handler.</summary>

@@ -96,7 +96,7 @@ public static class TextDiff
                 {
                     result.Lines.Add(new DiffLine(DiffKind.Equal, b[ib[pre + y]], ia[pre + x] + 1, ib[pre + y] + 1)); x++; y++;
                 }
-                else if (y < m && (x == n || lcs[x, y + 1] >= lcs[x + 1, y]))
+                else if (y < m && (x == n || lcs[x, y + 1] > lcs[x + 1, y]))
                 {
                     result.Lines.Add(new DiffLine(DiffKind.Added, b[ib[pre + y]], null, ib[pre + y] + 1)); y++;
                 }
