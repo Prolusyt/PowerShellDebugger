@@ -83,6 +83,12 @@ wird nicht verraten. So gehst du vor:
 2. Führe das Skript schrittweise aus und beobachte die Variablen.
 3. Vergleiche dein Ergebnis mit der Musterlösung.
 
+**Sonderfall `_Fehler2.ps1`:** Diese Datei enthält eine Stelle, die wie ein Tippfehler aussieht, das Skript
+aber **nicht** kaputt macht. New-Item akzeptiert beim Dateisystem auch den *Anfang* eines Typnamens – das
+Skript läuft also trotzdem und legt Ordner an. Die Analyse meldet die Stelle deshalb nur als **Hinweis**
+(Information), nicht als Fehler. Die Übung: Finde die Stelle und überlege, warum man den Namen trotzdem
+vollständig ausschreiben sollte.
+
 Teste auch die Übungsdateien nur mit dem Testordner aus `Vorbereitung-Testordner.ps1` und zuerst mit `-WhatIf`.
 
 ---
@@ -96,5 +102,9 @@ calls (Windows PowerShell 5.1 compatible) inside a normal indexed `for` loop.
 
 **Run safely:** first `.\Vorbereitung-Testordner.ps1` (creates a disposable folder under
 `$env:TEMP\MoveDcimTest`), then `.\Move-Dcim.ps1 ... -WhatIf`, and only then without `-WhatIf`.
+
+**Exercises:** `_Fehler1/3/4/5.ps1` contain real bugs. `_Fehler2.ps1` is a special case: it contains a spot
+that looks like a typo but still works (New-Item accepts the beginning of a type name in the file system),
+so the analyzer reports it as Information, not as an error.
 
 **Safety:** the script really moves files without `-WhatIf` – always test on a copy.

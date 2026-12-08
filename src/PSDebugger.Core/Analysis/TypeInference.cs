@@ -28,7 +28,10 @@ public sealed class InferredType
 
     public string DisplayName => Selected != null
         ? "Selected." + (SelectedFrom?.DisplayName ?? "Object")
-        : Members?.ShortName ?? (Name.Contains('.') ? Name[(Name.LastIndexOf('.') + 1)..] : Name);
+        : Name.Contains('|') ? string.Join("/", Name.Split('|').Select(Short))
+        : Members?.ShortName ?? Short(Name);
+
+    private static string Short(string n) => n.Contains('.') ? n[(n.LastIndexOf('.') + 1)..] : n;
 
     private static readonly HashSet<string> Intrinsic = new(StringComparer.OrdinalIgnoreCase)
     { "PSObject", "PSTypeNames", "PSBase", "PSAdapted", "PSExtended", "Count", "Length" };
@@ -360,6 +363,12 @@ public sealed class TypeInference
                 }
                 else if (path != null && !hasInput && !(path is VariableExpressionAst)) { }
                 if (args.Has("File")) return Known("System.IO.FileInfo", raw + " -File");
+                // Get-Item C:\x.txt: a single, wildcard-free path with a file extension is almost certainly a file
+                if (name.Equals("Get-Item", StringComparison.OrdinalIgnoreCase) && !args.Has("Directory") && path is StringConstantExpressionAst fileConst
+                    && fileConst.Value.IndexOfAny(new[] { '*', '?', '[' }) < 0
+                    && System.Text.RegularExpressions.Regex.IsMatch(fileConst.Value, @"\.[A-Za-z0-9]{1,5}$")
+                    && !fileConst.Value.EndsWith(".", StringComparison.Ordinal))
+                    return Known("System.IO.FileInfo", raw + " " + fileConst.Value);
                 if (args.Has("Directory")) return Known("System.IO.DirectoryInfo", raw + " -Directory");
                 if (path is VariableExpressionAst pv && OfVariable(pv) is { } pt && !pt.IsString) return null;
                 return Union("System.IO.FileInfo", "System.IO.DirectoryInfo", raw);

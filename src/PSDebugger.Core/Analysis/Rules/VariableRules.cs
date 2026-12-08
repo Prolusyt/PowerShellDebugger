@@ -55,6 +55,17 @@ internal static class VariableRules
             if (v.VariablePath.IsDriveQualified && !v.VariablePath.IsVariable) continue; // $env:..., $function:...
             if (!reported.Add(name)) continue;
             var all = uses.Where(u => Unqualified(u.VariablePath.UserPath).Equals(name, StringComparison.OrdinalIgnoreCase)).ToList();
+            // $a?.Name / $a?[0]: '?' belongs to the variable name; the null-conditional operator needs ${a}?.Name
+            if (name.Length > 1 && name.EndsWith("?", StringComparison.Ordinal) && defined.Contains(name.TrimEnd('?')))
+            {
+                var baseName = name.TrimEnd('?');
+                var edits = all.Where(u => u.Extent.Text.StartsWith("$", StringComparison.Ordinal))
+                    .Select(u => new TextEdit(u.Extent.StartOffset, u.Extent.Text.Length, "${" + baseName + "}" + new string('?', name.Length - baseName.Length)))
+                    .ToList();
+                ctx.Report("PSD3002", v.Extent, A(("name", "$" + name), ("suggestion", "${" + baseName + "}?"), ("count", all.Count.ToString()),
+                    ("defLine", DefinitionLine(ctx, baseName)), ("variant", "nullConditional")), edits);
+                continue;
+            }
             var closest = name.Length >= 3 ? TextUtil.Closest(name, definedNames.Concat(new[] { "PSScriptRoot", "PSItem", "HOME", "LASTEXITCODE", "PSCommandPath" })) : null;
             if (closest != null)
             {

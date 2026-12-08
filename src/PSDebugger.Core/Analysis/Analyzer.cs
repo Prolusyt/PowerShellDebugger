@@ -65,10 +65,35 @@ public sealed class Analyzer
             if (!seen.Add((f.RuleId, f.StartOffset))) continue;
             result.Diagnostics.Add(ToDiagnostic(f, script));
         }
-        result.Diagnostics = result.Diagnostics
+        result.Diagnostics = Consolidate(result.Diagnostics)
             .OrderBy(d => d.Line).ThenBy(d => d.Severity).ThenBy(d => d.Column).ToList();
         result.Duration = sw.Elapsed;
         return result;
+    }
+
+    /// <summary>Rules whose findings are unreliable on a line the parser could not read (the AST there is a guess).</summary>
+    private static bool IsSemanticRule(string id) =>
+        id.StartsWith("PSD2", StringComparison.Ordinal) || id is "PSD3001" or "PSD3002" or "PSD3003" or "PSD3006"
+        || id.StartsWith("PSD5", StringComparison.Ordinal) || id.StartsWith("PSD7", StringComparison.Ordinal);
+
+    /// <summary>Removes follow-up noise: duplicate messages on one line, "unknown command" next to a version finding
+    /// for the same command, and semantic findings on lines that already have a parser error.</summary>
+    internal static List<Diagnostic> Consolidate(List<Diagnostic> list)
+    {
+        var parseErrorLines = list.Where(d => d.Category == DiagnosticCategory.SyntaxError && d.Severity == Severity.Error
+                                              && d.RuleId is "PSD1001" or "PSD1003" or "PSD1004")
+                                  .Select(d => d.Line).ToHashSet();
+        var versionStarts = list.Where(d => d.RuleId is "PSD9001" or "PSD9002").Select(d => d.StartOffset).ToHashSet();
+        var seen = new HashSet<(string, int, string)>();
+        var output = new List<Diagnostic>();
+        foreach (var d in list)
+        {
+            if (parseErrorLines.Contains(d.Line) && IsSemanticRule(d.RuleId)) continue;
+            if (d.RuleId == "PSD2001" && versionStarts.Contains(d.StartOffset)) continue;
+            if (!seen.Add((d.RuleId, d.Line, d.Title))) continue;
+            output.Add(d);
+        }
+        return output;
     }
 
     public Diagnostic ToDiagnostic(Finding f, ParsedScript s)

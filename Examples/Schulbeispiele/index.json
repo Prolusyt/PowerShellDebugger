@@ -407,12 +407,12 @@
           "file": "Move-Dcim_Fehler2.ps1",
           "kind": "broken",
           "title": {
-            "de": "Übung 2: Fehlersuche",
-            "en": "Exercise 2: find the bug"
+            "de": "Übung 2: Tippfehler oder nicht?",
+            "en": "Exercise 2: typo or not?"
           },
           "description": {
-            "de": "Diese Version enthält absichtlich einen oder zwei typische Anfängerfehler. Finde sie mit der Analyse und dem Debugger und vergleiche dann mit der Musterlösung.",
-            "en": "This version deliberately contains one or two typical beginner mistakes. Find them with the analyzer and the debugger, then compare with the model solution."
+            "de": "Diese Version enthält eine Stelle, die wie ein Tippfehler aussieht. Das Skript läuft trotzdem, weil New-Item beim Dateisystem auch den Anfang eines Typnamens akzeptiert – die Analyse meldet sie deshalb nur als Hinweis (Information). Finde die Stelle und überlege, warum man den Namen trotzdem ausschreiben sollte.",
+            "en": "This version contains a spot that looks like a typo. The script still works, because New-Item accepts the beginning of a type name in the file system – so the analyzer only reports it as Information. Find the spot and think about why the full name should be written anyway."
           },
           "suggestedMode": "practice",
           "parameters": {

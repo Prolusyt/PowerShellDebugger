@@ -1428,6 +1428,30 @@
       "fixExplanation": {
         "de": "Variablennamen müssen überall gleich geschrieben werden (Groß-/Kleinschreibung ist egal). Tipp: Set-StrictMode -Version Latest am Skriptanfang meldet nicht zugewiesene Variablen als Fehler.",
         "en": "Variable names must be spelled the same everywhere (case does not matter). Tip: Set-StrictMode -Version Latest at the start of a script reports unassigned variables as errors."
+      },
+      "variants": {
+        "nullConditional": {
+          "title": {
+            "de": "{name} ist ein anderer Variablenname – für ?. schreibe {suggestion}",
+            "en": "{name} is a different variable name – for ?. write {suggestion}"
+          },
+          "intent": {
+            "de": "Hier soll wohl der Null-bedingte Zugriff ?. (PowerShell 7) auf die Variable verwendet werden.",
+            "en": "The null-conditional access ?. (PowerShell 7) on the variable is probably meant here."
+          },
+          "why": {
+            "de": "In PowerShell darf ein Variablenname ein Fragezeichen enthalten. Darum liest PowerShell {name} als eigene Variable – und die bekommt nie einen Wert, ist also leer ($null). Der Operator ?. wird so gar nicht verwendet.",
+            "en": "In PowerShell a variable name may contain a question mark. So PowerShell reads {name} as a separate variable – one that is never assigned and therefore empty ($null). The ?. operator is not used at all."
+          },
+          "howToFix": {
+            "de": "Setze den Variablennamen in geschweifte Klammern: {suggestion}. Achtung: ?. gibt es nur in PowerShell 7; für 5.1 schreibe stattdessen if ($null -ne $variable) { ... }.",
+            "en": "Put the variable name in braces: {suggestion}. Note: ?. only exists in PowerShell 7; for 5.1 write if ($null -ne $variable) { ... } instead."
+          },
+          "fixExplanation": {
+            "de": "Durch die geschweiften Klammern endet der Variablenname vor dem Fragezeichen, und ?. wird als Operator erkannt.",
+            "en": "The braces end the variable name before the question mark, so ?. is recognised as the operator."
+          }
+        }
       }
     },
     "PSD3003": {

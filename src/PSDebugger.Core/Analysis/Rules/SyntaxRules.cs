@@ -83,13 +83,17 @@ internal static class SyntaxRules
                 continue;
             }
             // >= / <= : redirection operators followed by '=' (Bash/C comparison)
-            if ((t.Text == ">" || t.Text == "<") && i + 1 < tokens.Length && tokens[i + 1].Kind == TokenKind.Equals
+            // (the tokenizer reads ">=" as Redirection ">" followed by a Generic token "=" or "=3")
+            if ((t.Text == ">" || t.Text == "<") && i + 1 < tokens.Length
+                && (tokens[i + 1].Kind == TokenKind.Equals || tokens[i + 1].Text.StartsWith("=", StringComparison.Ordinal))
                 && tokens[i + 1].Extent.StartOffset == t.Extent.EndOffset)
             {
                 smartLines.Add(t.Extent.StartLineNumber);
                 var ps = t.Text == ">" ? "-ge" : "-le";
-                ctx.Report("PSD6003", t.Extent.StartOffset, tokens[i + 1].Extent.EndOffset, A(("op", t.Text + "="), ("ps", ps), ("file", ""), ("variant", "orEqual")),
-                    new[] { new TextEdit(t.Extent.StartOffset, 2, ps) });
+                int after = t.Extent.StartOffset + 2;
+                bool glued = after < s.Text.Length && !char.IsWhiteSpace(s.Text[after]);
+                ctx.Report("PSD6003", t.Extent.StartOffset, after, A(("op", t.Text + "="), ("ps", ps), ("file", ""), ("variant", "orEqual")),
+                    new[] { new TextEdit(t.Extent.StartOffset, 2, glued ? ps + " " : ps) });
                 i++;
                 continue;
             }

@@ -1,4 +1,4 @@
-﻿# ÜBUNG: Dieses Skript enthält absichtlich Fehler. Finde sie mit dem Debugger.
+﻿# ÜBUNG: Dieses Skript enthält eine Stelle, die wie ein Tippfehler aussieht. Läuft es trotzdem? Finde sie.
 # Move-Dcim_Fehler2.ps1
 #
 # Jede passende Datei aus -SourcePath wird verschoben nach
