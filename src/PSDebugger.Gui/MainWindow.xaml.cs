@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -45,6 +45,7 @@ public partial class MainWindow : Window
         DragOver += OnDragOver;
         Closing += OnClosing;
         Loc.LanguageChanged += (_, _) => Dispatcher.Invoke(OnLanguageChanged);
+        Loaded += (_, _) => LocalizeGestures();
         ThemeManager.ThemeChanged += (_, _) => RefreshThemeDependentViews();
 
         InitDebugUi();
@@ -413,8 +414,31 @@ public partial class MainWindow : Window
         SaveSettingsQuietly();
     }
 
+    private readonly Dictionary<MenuItem, string> _germanGestures = new();
+
+    /// <summary>The shortcut texts in the menus are written in German ("Strg+…"); show them in English when needed.</summary>
+    private void LocalizeGestures()
+    {
+        void Walk(ItemsControl parent)
+        {
+            foreach (var item in parent.Items.OfType<MenuItem>())
+            {
+                if (!string.IsNullOrEmpty(item.InputGestureText) || _germanGestures.ContainsKey(item))
+                {
+                    if (!_germanGestures.TryGetValue(item, out var de)) _germanGestures[item] = de = item.InputGestureText;
+                    item.InputGestureText = Loc.Language == AppLanguage.English
+                        ? de.Replace("Strg", "Ctrl").Replace("Umschalt", "Shift").Replace("Leertaste", "Space").Replace("Pause", "Break")
+                        : de;
+                }
+                Walk(item);
+            }
+        }
+        Walk(MainMenu);
+    }
+
     private void OnLanguageChanged()
     {
+        LocalizeGestures();
         SyncMenuChecks();
         FillCombos();
         // analysis texts come from the rule files in the selected language: analyse again

@@ -11,12 +11,13 @@ needs a person looking at the window (GUI, drag and drop, clipboard) is marked *
 |---|---|---|
 | Linux container (development) | .NET SDK 8.0.428, PowerShell 7.4.6 on Linux | executed – results below |
 | GitHub Actions `ubuntu-latest` | build of all projects (GUI compile-only) + all tests with PowerShell 7 | configured in `.github/workflows/build.yml`; result: see the Actions tab |
-| GitHub Actions `windows-latest` (run 48129721855) | all tests with **Windows PowerShell 5.1** and with PowerShell 7, packaging, `build/acceptance-windows.ps1` against the packaged `PowerShellDebugger-CLI.exe` | **executed**: 83/83 tests passed with 5.1 (0 skipped), 83/83 with PowerShell 7; package built; acceptance 14/16 – both failures were the same bug (see below), fixed afterwards |
+| GitHub Actions `windows-latest` (run 48129721855) | all tests with **Windows PowerShell 5.1** and with PowerShell 7, packaging, `build/acceptance-windows.ps1` against the packaged `PowerShellDebugger-CLI.exe` | **executed**: 83/83 tests passed with 5.1 (0 skipped), 83/83 with PowerShell 7; package built; acceptance 14/16 – both failures were the same bug (see below) |
+| GitHub Actions `windows-latest` (run 48134267281, after the fix) | same | **executed**: 124/124 tests with Windows PowerShell 5.1 (0 skipped), 124/124 with PowerShell 7, package built, **acceptance 16/16** |
 | A real Windows 11 PC with the GUI | manual checklist below | **not executed** |
 
 ## Windows run in detail (GitHub Actions)
 
-Acceptance script against the packaged, self-contained `PowerShellDebugger-CLI.exe`:
+Results of the first run (48129721855); the second run passed every check. Acceptance script against the packaged, self-contained `PowerShellDebugger-CLI.exe`:
 
 | Id | Check | 5.1 | 7 |
 |---|---|---|---|
@@ -24,7 +25,7 @@ Acceptance script against the packaged, self-contained `PowerShellDebugger-CLI.e
 | A02 | all 48 example scripts analysed | PASS | |
 | A03 | every `*_Fehler*` example has a finding | PASS | |
 | R-1 | run in practice mode, umlauts (`äöüß €`) in a path with spaces, exit code 7 | PASS | PASS |
-| R-2 | `Read-Host` input through standard input | **FAIL** | **FAIL** |
+| R-2 | `Read-Host` input through standard input | FAIL → PASS after fix | FAIL → PASS after fix |
 | R-3 | debugger: line breakpoint, evaluation, continue, remove breakpoint | PASS | PASS |
 | R-4 | script with syntax errors is not started | PASS | PASS |
 | R-5 | runtime error reported and explained, script continues | PASS | PASS |
@@ -35,7 +36,7 @@ Acceptance script against the packaged, self-contained `PowerShellDebugger-CLI.e
 **R-2 failure:** Windows PowerShell 5.1 writes a UTF-8 byte-order mark in front of piped input,
 so the answer arrived as `\uFEFFJürgen` (the same mark also turned the first debugger command
 `v` into an unknown command in R-3, which still passed). Fixed in the CLI (`BomSkippingReader`,
-verified on Linux with a BOM-prefixed input file). The next CI run shows whether R-2 now passes.
+verified on Linux with a BOM-prefixed input file). Run 48134267281 passed R-2 with both engines.
 
 The artifact upload failed in that run because the GitHub account's artifact storage quota was
 exhausted; uploads are now non-fatal and the acceptance report is written to the job summary.
@@ -95,7 +96,7 @@ not yet observed by the author).
 | 22 | Loops and conditional blocks | ✔ Linux | loop examples, conditional breakpoint inside a loop |
 | 23 | Pipeline explanations | ✔ Linux | `Pipeline_inspector_infers_stage_types`, explain mode in CLI |
 | 24 | Pipeline object handling | ✔ Linux | `Pipeline_observation_counts_objects_per_stage` |
-| 25 | Interactive `Read-Host` | ✔ Linux · ◐ Windows | worker input test passed on Windows 5.1/7; CLI piped input failed (BOM, fixed, re-run pending); GUI input bar **✗ unverified** |
+| 25 | Interactive `Read-Host` | ✔ Linux · ✔ Windows (CLI) | worker input test passed on Windows 5.1/7; CLI piped input passed in run 48134267281 (after the BOM fix); GUI input bar **✗ unverified** |
 | 26 | Script cancellation | ✔ Linux | `Pause_stops_a_running_script`, stop in `Stop_ends_an_endless_loop` |
 | 27 | Infinite-loop cancellation | ✔ Linux | `Stop_ends_an_endless_loop`; manual `--time-limit 3` run (stopped after 3.0 s) |
 | 28 | Output stream handling | ✔ Linux | streams test (output, error, warning, verbose, debug, information, host) |
