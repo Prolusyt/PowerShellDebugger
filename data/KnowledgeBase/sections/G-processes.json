@@ -1,0 +1,1159 @@
+{
+  "schemaVersion": 1,
+  "id": "G",
+  "order": 7,
+  "title": {
+    "de": "Windows-Prozesse",
+    "en": "Windows processes"
+  },
+  "topics": [
+    {
+      "id": "g-get-process",
+      "title": {
+        "de": "Get-Process",
+        "en": "Get-Process"
+      },
+      "keywords": [
+        "Get-Process",
+        "gps",
+        "ps",
+        "Prozesse",
+        "processes",
+        "laufende Programme",
+        "running programs",
+        "Task-Manager"
+      ],
+      "definition": {
+        "de": "Get-Process zeigt die laufenden Prozesse (Programme) auf deinem Computer – ähnlich wie der Task-Manager. Jeder Prozess ist ein Objekt vom Typ System.Diagnostics.Process mit Eigenschaften wie Name, Id, CPU, WorkingSet64, Path und StartTime. Mit -Name (Platzhalter erlaubt) oder -Id wählst du bestimmte Prozesse aus. Der Prozessname wird OHNE „.exe“ angegeben.",
+        "en": "Get-Process shows the running processes (programs) on your computer – similar to Task Manager. Each process is a System.Diagnostics.Process object with properties like Name, Id, CPU, WorkingSet64, Path and StartTime. -Name (wildcards allowed) or -Id selects certain processes. The process name is given WITHOUT '.exe'."
+      },
+      "syntax": "Get-Process [[-Name] <String[]>] [-Id <Int32[]>] [-IncludeUserName] [-FileVersionInfo] [-Module]",
+      "example": {
+        "code": "Get-Process -Name explorer, svchost",
+        "explanation": {
+          "de": "Zeigt alle Prozesse mit dem Namen explorer oder svchost. Von svchost laufen meist viele Instanzen gleichzeitig, jede mit eigener Id.",
+          "en": "Shows all processes named explorer or svchost. svchost usually has many instances at once, each with its own Id."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-Process -Name *edge*, *chrome*, *firefox* -ErrorAction SilentlyContinue",
+          "explanation": {
+            "de": "Zeigt alle laufenden Browser-Prozesse (sofern vorhanden).",
+            "en": "Shows all running browser processes (if any)."
+          }
+        },
+        {
+          "code": "Get-Process | Get-Member -MemberType Property, AliasProperty, ScriptProperty",
+          "explanation": {
+            "de": "Zeigt alle Eigenschaften eines Prozessobjekts.",
+            "en": "Shows all properties of a process object."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Prozessname(n) ohne .exe, Wildcards erlaubt (chrom*).",
+            "en": "Process name(s) without .exe, wildcards allowed (chrom*)."
+          }
+        },
+        {
+          "name": "-Id",
+          "description": {
+            "de": "Prozess-ID(s) – eindeutige Nummern.",
+            "en": "Process ID(s) – unique numbers."
+          }
+        },
+        {
+          "name": "-IncludeUserName",
+          "description": {
+            "de": "Zeigt zusätzlich den Benutzer, dem der Prozess gehört (braucht Administratorrechte).",
+            "en": "Also shows the owning user (needs administrator rights)."
+          }
+        },
+        {
+          "name": "-FileVersionInfo",
+          "description": {
+            "de": "Versionsinformationen der Programmdatei.",
+            "en": "Version information of the program file."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Process -Name notepad.exe",
+          "right": "Get-Process -Name notepad",
+          "explanation": {
+            "de": "Der Prozessname enthält kein „.exe“. Mit .exe kommt „Es kann kein Prozess mit dem Namen 'notepad.exe' gefunden werden“.",
+            "en": "The process name has no '.exe'. With .exe you get \"Cannot find a process with the name 'notepad.exe'\"."
+          }
+        },
+        {
+          "wrong": "Get-Process -Name notepad\n# Fehler, wenn Notepad nicht läuft",
+          "right": "Get-Process -Name notepad -ErrorAction SilentlyContinue",
+          "explanation": {
+            "de": "Läuft kein passender Prozess, gibt es bei exakten Namen einen Fehler. Mit -ErrorAction SilentlyContinue bekommst du stattdessen einfach nichts ($null) und kannst das prüfen.",
+            "en": "If no matching process runs, an exact name causes an error. With -ErrorAction SilentlyContinue you just get nothing ($null) and can check that."
+          }
+        },
+        {
+          "wrong": "Get-Process | Where-Object { $_.Name -eq 'notepad' }",
+          "right": "Get-Process -Name notepad",
+          "explanation": {
+            "de": "Funktioniert, aber -Name filtert direkt und ist schneller (Filter left).",
+            "en": "Works, but -Name filters directly and is faster (filter left)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Tabelle mit den Spalten Handles, NPM(K), PM(K), WS(K), CPU(s), Id, SI und ProcessName. Die Spaltenüberschriften sind nur Anzeige-Namen; die echten Eigenschaften findest du mit Get-Member. Welche Prozesse laufen und ihre Werte hängen von deinem Computer und dem Moment ab.",
+        "en": "A table with the columns Handles, NPM(K), PM(K), WS(K), CPU(s), Id, SI and ProcessName. The headings are display names only; find the real properties with Get-Member. Which processes run and their values depend on your computer and the moment."
+      },
+      "schoolNote": {
+        "de": "School Mode: Get-Process statt gps/ps, und Parameter wie -Name ausschreiben.",
+        "en": "School Mode: Get-Process instead of gps/ps, and write parameters like -Name."
+      },
+      "related": [
+        "g-process-name-vs-id",
+        "g-stop-process",
+        "g-select-properties",
+        "d-get-member",
+        "h-process-vs-service"
+      ]
+    },
+    {
+      "id": "g-start-process",
+      "title": {
+        "de": "Start-Process",
+        "en": "Start-Process"
+      },
+      "keywords": [
+        "Start-Process",
+        "start",
+        "saps",
+        "Programm starten",
+        "start program",
+        "-ArgumentList",
+        "-Wait",
+        "-PassThru",
+        "RunAs"
+      ],
+      "definition": {
+        "de": "Start-Process startet ein Programm, öffnet eine Datei mit dem zugehörigen Programm oder eine Webseite im Browser. Mit -ArgumentList übergibst du Argumente, mit -Wait wartet PowerShell, bis das Programm beendet ist, mit -PassThru bekommst du das Prozessobjekt zurück (z. B. für die Id). -Verb RunAs startet das Programm mit Administratorrechten (Windows fragt dann per UAC nach).",
+        "en": "Start-Process starts a program, opens a file with its associated program or a web page in the browser. -ArgumentList passes arguments, -Wait makes PowerShell wait until the program ends, -PassThru returns the process object (e.g. for the Id). -Verb RunAs starts the program with administrator rights (Windows asks via UAC)."
+      },
+      "syntax": "Start-Process [-FilePath] <String> [[-ArgumentList] <String[]>] [-WorkingDirectory <String>] [-Wait] [-PassThru] [-NoNewWindow] [-WindowStyle <Normal|Hidden|Minimized|Maximized>] [-Verb <String>]",
+      "example": {
+        "code": "$editor = Start-Process -FilePath notepad.exe -ArgumentList (Join-Path -Path $env:TEMP -ChildPath 'notiz.txt') -PassThru\n\"Notepad läuft mit der Id $($editor.Id)\"",
+        "explanation": {
+          "de": "Startet Notepad mit einer Datei im Temp-Ordner und speichert das Prozessobjekt in $editor. So kennst du die Prozess-ID und kannst den Prozess später gezielt ansprechen.",
+          "en": "Starts Notepad with a file in the Temp folder and stores the process object in $editor. You then know the process ID and can address exactly this process later."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Start-Process -FilePath 'https://learn.microsoft.com/powershell'",
+          "explanation": {
+            "de": "Öffnet die Webseite im Standardbrowser.",
+            "en": "Opens the web page in the default browser."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-FilePath",
+          "description": {
+            "de": "Programm, Datei oder URL.",
+            "en": "Program, file or URL."
+          }
+        },
+        {
+          "name": "-ArgumentList",
+          "description": {
+            "de": "Argumente für das Programm.",
+            "en": "Arguments for the program."
+          }
+        },
+        {
+          "name": "-Wait",
+          "description": {
+            "de": "Warten, bis das Programm beendet ist.",
+            "en": "Wait until the program ends."
+          }
+        },
+        {
+          "name": "-PassThru",
+          "description": {
+            "de": "Prozessobjekt zurückgeben.",
+            "en": "Return the process object."
+          }
+        },
+        {
+          "name": "-WorkingDirectory",
+          "description": {
+            "de": "Arbeitsordner für das Programm.",
+            "en": "Working folder for the program."
+          }
+        },
+        {
+          "name": "-Verb RunAs",
+          "description": {
+            "de": "Als Administrator starten (UAC-Abfrage).",
+            "en": "Run as administrator (UAC prompt)."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Start-Process -FilePath 'notepad.exe C:\\Temp\\a.txt'",
+          "right": "Start-Process -FilePath notepad.exe -ArgumentList 'C:\\Temp\\a.txt'",
+          "explanation": {
+            "de": "Programm und Argumente gehören in getrennte Parameter. Sonst sucht Windows ein Programm mit dem Namen „notepad.exe C:\\Temp\\a.txt“.",
+            "en": "Program and arguments belong in separate parameters. Otherwise Windows looks for a program named 'notepad.exe C:\\Temp\\a.txt'."
+          }
+        },
+        {
+          "wrong": "Start-Process -FilePath notepad.exe\nStop-Process -Name notepad",
+          "right": "$prozess = Start-Process -FilePath notepad.exe -PassThru\nStop-Process -Id $prozess.Id -WhatIf",
+          "explanation": {
+            "de": "Stop-Process -Name würde ALLE Notepad-Fenster schließen, auch andere mit ungespeicherter Arbeit. Mit -PassThru und der Id triffst du genau den gestarteten Prozess.",
+            "en": "Stop-Process -Name would close ALL Notepad windows, including others with unsaved work. With -PassThru and the Id you hit exactly the started process."
+          }
+        },
+        {
+          "wrong": "Start-Process -FilePath ping.exe -ArgumentList '-n 2 localhost'\n$LASTEXITCODE",
+          "right": "$p = Start-Process -FilePath ping.exe -ArgumentList '-n 2 localhost' -Wait -PassThru -NoNewWindow\n$p.ExitCode",
+          "explanation": {
+            "de": "Start-Process setzt $LASTEXITCODE nicht und wartet ohne -Wait nicht. Den Rückgabecode bekommst du über -Wait -PassThru und .ExitCode.",
+            "en": "Start-Process doesn't set $LASTEXITCODE and doesn't wait without -Wait. Get the exit code via -Wait -PassThru and .ExitCode."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Notepad öffnet sich (eventuell mit der Frage, ob die Datei neu erstellt werden soll). In der Konsole erscheint „Notepad läuft mit der Id …“ – die Id ist jedes Mal anders.",
+        "en": "Notepad opens (possibly asking whether to create the file). The console shows 'Notepad läuft mit der Id …' – the Id differs every time."
+      },
+      "related": [
+        "g-stop-process",
+        "g-process-name-vs-id",
+        "b-last-status"
+      ]
+    },
+    {
+      "id": "g-stop-process",
+      "title": {
+        "de": "Stop-Process",
+        "en": "Stop-Process"
+      },
+      "keywords": [
+        "Stop-Process",
+        "kill",
+        "spps",
+        "Prozess beenden",
+        "end process",
+        "-WhatIf",
+        "-Confirm",
+        "-Force",
+        "Zugriff verweigert",
+        "access denied",
+        "Administrator"
+      ],
+      "definition": {
+        "de": "Stop-Process beendet Prozesse – sofort und ohne dem Programm Zeit zum Speichern zu geben. Ungespeicherte Daten gehen verloren! Du wählst Prozesse über -Name, -Id oder über die Pipeline aus. Mit -WhatIf siehst du zuerst, welche Prozesse betroffen wären; mit -Confirm fragt PowerShell bei jedem nach. Rechte: Eigene Prozesse darfst du beenden. Prozesse anderer Benutzer und Systemprozesse (SYSTEM, Dienste) brauchen Administratorrechte – sonst kommt „Zugriff verweigert“. Das Beenden falscher Prozesse (z. B. csrss, wininit, lsass) kann Windows abstürzen lassen oder abmelden.",
+        "en": "Stop-Process ends processes – immediately, without giving the program time to save. Unsaved data is lost! Select processes with -Name, -Id or via the pipeline. -WhatIf first shows which processes would be affected; -Confirm asks for each one. Permissions: you may end your own processes. Processes of other users and system processes (SYSTEM, services) need administrator rights – otherwise 'Access denied'. Ending the wrong processes (e.g. csrss, wininit, lsass) can crash Windows or log you off."
+      },
+      "syntax": "Stop-Process [-Id] <Int32[]> [-Force] [-PassThru] [-WhatIf] [-Confirm]\nStop-Process -Name <String[]> [-Force] [-WhatIf] [-Confirm]\nGet-Process ... | Stop-Process [-WhatIf]",
+      "example": {
+        "code": "Get-Process -Name notepad -ErrorAction SilentlyContinue | Stop-Process -WhatIf",
+        "explanation": {
+          "de": "Zeigt nur an, welche Notepad-Prozesse beendet würden („WhatIf: Ausführen des Vorgangs 'Stop-Process' für das Ziel 'notepad (1234)'“). Es wird nichts beendet.",
+          "en": "Only shows which Notepad processes would be stopped ('What if: Performing the operation \"Stop-Process\" on target \"notepad (1234)\"'). Nothing is stopped."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Id",
+          "description": {
+            "de": "Genau diesen Prozess beenden (eindeutig).",
+            "en": "Stop exactly this process (unique)."
+          }
+        },
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Alle Prozesse mit diesem Namen beenden.",
+            "en": "Stop all processes with this name."
+          }
+        },
+        {
+          "name": "-WhatIf",
+          "description": {
+            "de": "Simulation – zeigt, was passieren würde.",
+            "en": "Simulation – shows what would happen."
+          }
+        },
+        {
+          "name": "-Confirm",
+          "description": {
+            "de": "Fragt vor jedem Prozess nach.",
+            "en": "Asks before each process."
+          }
+        },
+        {
+          "name": "-Force",
+          "description": {
+            "de": "Ohne Rückfrage beenden, auch fremde Prozesse (nur mit passenden Rechten).",
+            "en": "Stop without asking, also foreign processes (only with sufficient rights)."
+          }
+        },
+        {
+          "name": "-PassThru",
+          "description": {
+            "de": "Gibt die beendeten Prozessobjekte aus.",
+            "en": "Outputs the stopped process objects."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Stop-Process -Name chrome",
+          "right": "Get-Process -Name chrome | Stop-Process -Confirm",
+          "explanation": {
+            "de": "-Name beendet ALLE gleichnamigen Prozesse auf einmal, inklusive aller Tabs/Fenster. Mit -Confirm entscheidest du einzeln.",
+            "en": "-Name stops ALL processes with that name at once, including all tabs/windows. With -Confirm you decide one by one."
+          }
+        },
+        {
+          "wrong": "Get-Process | Where-Object { $_.CPU -gt 100 } | Stop-Process",
+          "right": "Get-Process | Where-Object { $_.CPU -gt 100 } | Stop-Process -WhatIf",
+          "explanation": {
+            "de": "Massenhaftes Beenden nach einer Bedingung kann wichtige Programme oder Systemprozesse treffen. Immer zuerst -WhatIf (PSD8003).",
+            "en": "Mass-stopping by a condition can hit important programs or system processes. Always -WhatIf first (PSD8003)."
+          }
+        },
+        {
+          "wrong": "Stop-Process -Id 4",
+          "right": "",
+          "explanation": {
+            "de": "Id 4 ist der Systemprozess „System“. Systemprozesse kannst du ohne Admin-Rechte nicht beenden (Zugriff verweigert) – und solltest es auch mit Admin-Rechten nicht tun.",
+            "en": "Id 4 is the 'System' process. You can't stop system processes without admin rights (access denied) – and shouldn't even with them."
+          }
+        },
+        {
+          "wrong": "Stop-Process -Id $PID",
+          "right": "Get-Process -Id $PID",
+          "explanation": {
+            "de": "$PID ist deine eigene PowerShell. Sie würde sofort geschlossen.",
+            "en": "$PID is your own PowerShell. It would be closed immediately."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Mit -WhatIf: eine „WhatIf“-Zeile pro betroffenem Prozess, oder nichts, wenn Notepad nicht läuft. Ohne -WhatIf keine Ausgabe; der Prozess verschwindet. Bei fehlenden Rechten: roter Fehler „Zugriff verweigert“ bzw. „Access is denied“.",
+        "en": "With -WhatIf: one 'What if' line per affected process, or nothing if Notepad isn't running. Without -WhatIf no output; the process disappears. Without rights: red error 'Access is denied'."
+      },
+      "schoolNote": {
+        "de": "Im Unterricht Stop-Process grundsätzlich zuerst mit -WhatIf ausprobieren und nur eigene Testprozesse (z. B. ein extra gestartetes Notepad) wirklich beenden.",
+        "en": "In class always try Stop-Process with -WhatIf first and only really stop your own test processes (e.g. a Notepad you started for this)."
+      },
+      "related": [
+        "g-process-name-vs-id",
+        "g-out-gridview-select",
+        "g-start-process",
+        "g-current-process",
+        "f-remove-item"
+      ]
+    },
+    {
+      "id": "g-process-name-vs-id",
+      "title": {
+        "de": "Prozessname vs. Prozess-ID",
+        "en": "Process name vs. process ID"
+      },
+      "keywords": [
+        "Prozessname",
+        "process name",
+        "Prozess-ID",
+        "process ID",
+        "PID",
+        "Id",
+        "ProcessName",
+        "eindeutig",
+        "unique"
+      ],
+      "definition": {
+        "de": "Jeder laufende Prozess hat einen Namen (ProcessName, z. B. notepad – ohne .exe) und eine Prozess-ID (Id, z. B. 8124). Der Name ist NICHT eindeutig: Es können viele Prozesse gleichen Namens laufen (mehrere Notepad-Fenster, viele svchost-Prozesse). Die Id ist eindeutig, solange der Prozess läuft, wird aber bei jedem Start neu vergeben – sie ist auf jedem Computer und bei jedem Start anders. Willst du genau EINEN Prozess ansprechen, nimm die Id.",
+        "en": "Every running process has a name (ProcessName, e.g. notepad – without .exe) and a process ID (Id, e.g. 8124). The name is NOT unique: many processes with the same name can run (several Notepad windows, many svchost processes). The Id is unique while the process runs, but is assigned anew at every start – it differs on every computer and every start. To address exactly ONE process use the Id."
+      },
+      "syntax": "Get-Process -Name <Name>   # 0 bis viele Treffer / 0 to many hits\nGet-Process -Id <Zahl>     # genau einer / exactly one",
+      "example": {
+        "code": "$alle = @(Get-Process -Name svchost)\n\"Anzahl svchost-Prozesse: $($alle.Count)\"\n$erster = $alle[0]\nGet-Process -Id $erster.Id | Select-Object -Property Id, ProcessName, StartTime",
+        "explanation": {
+          "de": "Zählt die svchost-Prozesse (meist viele) und holt dann über die Id genau einen davon. StartTime kann ohne Administratorrechte leer bleiben.",
+          "en": "Counts the svchost processes (usually many) and then gets exactly one of them via its Id. StartTime may stay empty without admin rights."
+        }
+      },
+      "parameters": [
+        {
+          "name": "Name / ProcessName",
+          "description": {
+            "de": "Programmname ohne .exe; mehrfach möglich.",
+            "en": "Program name without .exe; may occur multiple times."
+          }
+        },
+        {
+          "name": "Id",
+          "description": {
+            "de": "Eindeutige Nummer des laufenden Prozesses; ändert sich bei jedem Start.",
+            "en": "Unique number of the running process; changes at every start."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Stop-Process -Id 8124   # Id aus einer Anleitung abgeschrieben",
+          "right": "Get-Process -Name notepad | Select-Object -Property Id, ProcessName",
+          "explanation": {
+            "de": "Prozess-IDs sind auf jedem Computer und nach jedem Neustart anders. Feste IDs aus Anleitungen treffen bei dir einen ganz anderen (oder keinen) Prozess. Ermittle die Id immer selbst.",
+            "en": "Process IDs differ on every computer and after every restart. Fixed IDs from tutorials hit a different (or no) process on your machine. Always look up the Id yourself."
+          }
+        },
+        {
+          "wrong": "$p = Get-Process -Name svchost\n$p.Id + 1",
+          "right": "$p = Get-Process -Name svchost\n$p.Count",
+          "explanation": {
+            "de": "Bei mehreren Treffern ist $p ein Array und $p.Id eine Liste von Ids. Rechnen mit der Liste ergibt Unsinn. Prüfe zuerst .Count.",
+            "en": "With several hits $p is an array and $p.Id a list of Ids. Calculating with the list makes no sense. Check .Count first."
+          }
+        },
+        {
+          "wrong": "Get-Process -Id notepad",
+          "right": "Get-Process -Name notepad",
+          "explanation": {
+            "de": "-Id erwartet eine Zahl. Für Namen gibt es -Name.",
+            "en": "-Id expects a number. Use -Name for names."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Zeile „Anzahl svchost-Prozesse: …“ und eine Tabelle mit Id, ProcessName und StartTime. Anzahl, Id und Zeit hängen von deinem Computer ab.",
+        "en": "A line 'Anzahl svchost-Prozesse: …' and a table with Id, ProcessName and StartTime. Count, Id and time depend on your computer."
+      },
+      "related": [
+        "g-get-process",
+        "g-current-process",
+        "g-stop-process"
+      ]
+    },
+    {
+      "id": "g-current-process",
+      "title": {
+        "de": "Der eigene PowerShell-Prozess ($PID)",
+        "en": "The current PowerShell process ($PID)"
+      },
+      "keywords": [
+        "$PID",
+        "eigener Prozess",
+        "own process",
+        "Get-Process -Id $PID",
+        "powershell",
+        "powershell_ise",
+        "pwsh"
+      ],
+      "definition": {
+        "de": "Die automatische Variable $PID enthält die Prozess-ID der PowerShell, in der dein Code gerade läuft. Mit Get-Process -Id $PID bekommst du das Prozessobjekt dazu – so siehst du z. B., ob du in powershell (Konsole), powershell_ise (ISE) oder pwsh (PowerShell 7) arbeitest, wie viel Speicher deine Sitzung braucht und seit wann sie läuft.",
+        "en": "The automatic variable $PID holds the process ID of the PowerShell your code is running in. Get-Process -Id $PID returns its process object – showing e.g. whether you're in powershell (console), powershell_ise (ISE) or pwsh (PowerShell 7), how much memory your session uses and since when it runs."
+      },
+      "syntax": "$PID\nGet-Process -Id $PID",
+      "example": {
+        "code": "$ich = Get-Process -Id $PID\n\"Ich bin $($ich.ProcessName) mit Id $PID\"\n\"Gestartet: $($ich.StartTime)\"\n\"Arbeitsspeicher: $([Math]::Round($ich.WorkingSet64 / 1MB, 1)) MB\"",
+        "explanation": {
+          "de": "Holt den eigenen Prozess und gibt Name, Id, Startzeit und Speicherverbrauch aus.",
+          "en": "Gets your own process and prints name, Id, start time and memory use."
+        }
+      },
+      "parameters": [
+        {
+          "name": "$PID",
+          "description": {
+            "de": "Prozess-ID der aktuellen PowerShell (nur lesen).",
+            "en": "Process ID of the current PowerShell (read-only)."
+          }
+        },
+        {
+          "name": "ProcessName",
+          "description": {
+            "de": "powershell, powershell_ise oder pwsh.",
+            "en": "powershell, powershell_ise or pwsh."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Process -Name powershell | Stop-Process",
+          "right": "Get-Process -Name powershell | Where-Object -FilterScript { $_.Id -ne $PID } | Stop-Process -WhatIf",
+          "explanation": {
+            "de": "Damit würdest du auch deine eigene PowerShell beenden. Den eigenen Prozess mit $_.Id -ne $PID ausnehmen – und erst -WhatIf.",
+            "en": "This would also kill your own PowerShell. Exclude your own process with $_.Id -ne $PID – and -WhatIf first."
+          }
+        },
+        {
+          "wrong": "$PID = 1234",
+          "right": "$andereId = 1234",
+          "explanation": {
+            "de": "$PID ist schreibgeschützt; eine Zuweisung erzeugt einen Fehler (PSD3006).",
+            "en": "$PID is read-only; assigning it causes an error (PSD3006)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Drei Zeilen mit Prozessname (z. B. powershell_ise), Startzeit und Speicher in MB. Alle Werte hängen von deiner Sitzung ab.",
+        "en": "Three lines with process name (e.g. powershell_ise), start time and memory in MB. All values depend on your session."
+      },
+      "related": [
+        "b-home-pid",
+        "g-process-name-vs-id",
+        "g-workingset64"
+      ]
+    },
+    {
+      "id": "g-cpu",
+      "title": {
+        "de": "CPU-Auslastung (CPU = Sekunden, nicht Prozent!)",
+        "en": "CPU usage (CPU = seconds, not percent!)"
+      },
+      "keywords": [
+        "CPU",
+        "CPU(s)",
+        "Prozessorzeit",
+        "processor time",
+        "TotalProcessorTime",
+        "Prozent",
+        "percent",
+        "Auslastung",
+        "usage",
+        "Get-Counter"
+      ],
+      "definition": {
+        "de": "Die Eigenschaft CPU eines Prozesses ist die gesamte Prozessorzeit in SEKUNDEN, die der Prozess seit seinem Start verbraucht hat (über alle Kerne zusammengezählt) – KEIN Prozentwert wie im Task-Manager. Ein Programm, das seit Stunden läuft, hat daher oft einen hohen CPU-Wert, obwohl es gerade nichts tut. CPU ist eine Abkürzung für TotalProcessorTime.TotalSeconds. Bei Prozessen anderer Benutzer kann CPU ohne Administratorrechte leer sein. Die aktuelle Auslastung in Prozent liefern Leistungsindikatoren (Get-Counter) – deren Namen sind aber auf deutschem Windows übersetzt.",
+        "en": "A process's CPU property is the total processor time in SECONDS it has used since start (summed over all cores) – NOT a percentage like in Task Manager. A program running for hours therefore often has a high CPU value although it's idle right now. CPU is short for TotalProcessorTime.TotalSeconds. For other users' processes CPU may be empty without admin rights. Current usage in percent comes from performance counters (Get-Counter) – whose names are translated on German Windows."
+      },
+      "syntax": "$prozess.CPU                       # Sekunden / seconds\n$prozess.TotalProcessorTime        # als TimeSpan / as TimeSpan",
+      "example": {
+        "code": "Get-Process |\n    Sort-Object -Property CPU -Descending |\n    Select-Object -First 5 -Property Name, Id, @{Name='CPU (s)'; Expression={ [Math]::Round($_.CPU, 1) }}, StartTime",
+        "explanation": {
+          "de": "Die 5 Prozesse, die seit ihrem Start am meisten Prozessorzeit verbraucht haben. Das sind nicht unbedingt die, die JETZT am meisten Last erzeugen.",
+          "en": "The 5 processes that used the most processor time since they started. Not necessarily those causing the most load RIGHT NOW."
+        }
+      },
+      "parameters": [
+        {
+          "name": "CPU",
+          "description": {
+            "de": "Prozessorzeit in Sekunden seit Prozessstart.",
+            "en": "Processor time in seconds since process start."
+          }
+        },
+        {
+          "name": "TotalProcessorTime",
+          "description": {
+            "de": "Dieselbe Zeit als TimeSpan (Stunden:Minuten:Sekunden).",
+            "en": "The same time as a TimeSpan (hours:minutes:seconds)."
+          }
+        },
+        {
+          "name": "StartTime",
+          "description": {
+            "de": "Startzeitpunkt – hilft, CPU-Sekunden einzuordnen.",
+            "en": "Start time – helps to interpret CPU seconds."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Process | Where-Object { $_.CPU -gt 50 }   # „mehr als 50 % Last“",
+          "right": "Get-Process | Where-Object { $_.CPU -gt 50 }   # mehr als 50 Sekunden Prozessorzeit insgesamt",
+          "explanation": {
+            "de": "CPU ist kein Prozentwert. Die Bedingung findet Prozesse mit mehr als 50 Sekunden Gesamtrechenzeit – nicht mit mehr als 50 % Auslastung.",
+            "en": "CPU is not a percentage. The condition finds processes with more than 50 seconds total compute time – not more than 50 % load."
+          }
+        },
+        {
+          "wrong": "Get-Process | Sort-Object -Property 'CPU(s)'",
+          "right": "Get-Process | Sort-Object -Property CPU",
+          "explanation": {
+            "de": "„CPU(s)“ ist nur die Spaltenüberschrift der Anzeige. Die Eigenschaft heißt CPU.",
+            "en": "'CPU(s)' is just the display column header. The property is called CPU."
+          }
+        },
+        {
+          "wrong": "Get-Counter -Counter '\\Process(*)\\% Processor Time'   # auf deutschem Windows",
+          "right": "Get-Counter -Counter '\\Prozess(*)\\Prozessorzeit (%)'",
+          "explanation": {
+            "de": "Leistungsindikatoren haben auf deutschem Windows deutsche Namen. Der englische Name führt dort zu einem Fehler. Außerdem: Der Wert kann über 100 % liegen (100 % pro Kern).",
+            "en": "Performance counters have German names on German Windows; the English name errors there. Also: the value can exceed 100 % (100 % per core)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Tabelle mit fünf Prozessen, ihrer CPU-Zeit in Sekunden und Startzeit. Werte hängen von deinem Computer und der Laufzeit der Programme ab; bei manchen Systemprozessen bleiben CPU und StartTime ohne Admin-Rechte leer.",
+        "en": "A table with five processes, their CPU time in seconds and start time. Values depend on your computer and how long programs have run; for some system processes CPU and StartTime stay empty without admin rights."
+      },
+      "related": [
+        "g-get-process",
+        "g-memory",
+        "d-sort-object"
+      ]
+    },
+    {
+      "id": "g-memory",
+      "title": {
+        "de": "Speicherverbrauch von Prozessen",
+        "en": "Process memory usage"
+      },
+      "keywords": [
+        "Arbeitsspeicher",
+        "memory",
+        "RAM",
+        "WorkingSet64",
+        "WS",
+        "PM",
+        "PrivateMemorySize64",
+        "VM",
+        "Speicher",
+        "Task-Manager"
+      ],
+      "definition": {
+        "de": "Ein Prozessobjekt hat mehrere Speicher-Eigenschaften, alle in BYTES: WorkingSet64 (Alias WS) = physischer Arbeitsspeicher (RAM), den der Prozess gerade belegt – der übliche Wert für „wie viel RAM braucht das Programm“. PrivateMemorySize64 = nur für diesen Prozess reservierter Speicher. PagedMemorySize64 (Alias PM) = auslagerbarer Speicher. VirtualMemorySize64 (Alias VM) = reservierter virtueller Adressraum (oft riesig, wenig aussagekräftig). Der Task-Manager zeigt standardmäßig einen etwas anderen Wert („privater Arbeitssatz“) – kleine Abweichungen sind normal.",
+        "en": "A process object has several memory properties, all in BYTES: WorkingSet64 (alias WS) = physical memory (RAM) the process currently occupies – the usual value for 'how much RAM does the program use'. PrivateMemorySize64 = memory reserved only for this process. PagedMemorySize64 (alias PM) = pageable memory. VirtualMemorySize64 (alias VM) = reserved virtual address space (often huge, not very meaningful). Task Manager shows a slightly different value by default ('private working set') – small differences are normal."
+      },
+      "syntax": "$p.WorkingSet64            # Bytes RAM\n$p.PrivateMemorySize64\n$p.VirtualMemorySize64\n$p.WorkingSet64 / 1MB      # in MB",
+      "example": {
+        "code": "$summe = (Get-Process | Measure-Object -Property WorkingSet64 -Sum).Sum\n\"Alle Prozesse zusammen: $([Math]::Round($summe / 1GB, 2)) GB\"\nGet-Process -Id $PID | Select-Object -Property Name, WorkingSet64, PrivateMemorySize64, VirtualMemorySize64",
+        "explanation": {
+          "de": "Summiert den Arbeitsspeicher aller Prozesse und zeigt ihn in GB. Danach siehst du die drei wichtigsten Speicherwerte der eigenen PowerShell im Vergleich.",
+          "en": "Sums the working set of all processes and shows it in GB. Then you see the three main memory values of your own PowerShell side by side."
+        }
+      },
+      "parameters": [
+        {
+          "name": "WorkingSet64 (WS)",
+          "description": {
+            "de": "Aktuell belegter physischer RAM in Bytes.",
+            "en": "Currently used physical RAM in bytes."
+          }
+        },
+        {
+          "name": "PrivateMemorySize64",
+          "description": {
+            "de": "Privat reservierter Speicher in Bytes.",
+            "en": "Privately reserved memory in bytes."
+          }
+        },
+        {
+          "name": "PagedMemorySize64 (PM)",
+          "description": {
+            "de": "Auslagerbarer Speicher in Bytes.",
+            "en": "Pageable memory in bytes."
+          }
+        },
+        {
+          "name": "VirtualMemorySize64 (VM)",
+          "description": {
+            "de": "Virtueller Adressraum in Bytes.",
+            "en": "Virtual address space in bytes."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Process | Sort-Object -Property 'WS(K)'",
+          "right": "Get-Process | Sort-Object -Property WorkingSet64",
+          "explanation": {
+            "de": "„WS(K)“ ist nur die Spaltenüberschrift (in Kilobytes angezeigt). Die Eigenschaft heißt WorkingSet64 (oder Alias WS) und ist in Bytes.",
+            "en": "'WS(K)' is only the column header (shown in kilobytes). The property is WorkingSet64 (or alias WS) and is in bytes."
+          }
+        },
+        {
+          "wrong": "Get-Process | Where-Object { $_.WorkingSet -gt 100MB }",
+          "right": "Get-Process | Where-Object { $_.WorkingSet64 -gt 100MB }",
+          "explanation": {
+            "de": "WorkingSet (ohne 64) ist eine veraltete 32-Bit-Eigenschaft und kann bei großen Werten falsch sein. Immer WorkingSet64 verwenden.",
+            "en": "WorkingSet (without 64) is an outdated 32-bit property and can be wrong for large values. Always use WorkingSet64."
+          }
+        },
+        {
+          "wrong": "Get-Process | Where-Object { $_.WorkingSet64 -gt 100 }",
+          "right": "Get-Process | Where-Object { $_.WorkingSet64 -gt 100MB }",
+          "explanation": {
+            "de": "Bytes! 100 bedeutet 100 Bytes – das trifft auf jeden Prozess zu (PSD6008).",
+            "en": "Bytes! 100 means 100 bytes – true for every process (PSD6008)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Zeile mit der Gesamtsumme in GB und eine kleine Tabelle mit Bytewerten. Alle Werte hängen von deinem Computer und dem Moment ab.",
+        "en": "One line with the total in GB and a small table with byte values. All values depend on your computer and the moment."
+      },
+      "related": [
+        "g-workingset64",
+        "g-sort-by-memory",
+        "b-size-units",
+        "d-measure-object"
+      ]
+    },
+    {
+      "id": "g-workingset64",
+      "title": {
+        "de": "WorkingSet64 in MB umrechnen ([math]::Round)",
+        "en": "Converting WorkingSet64 to MB ([math]::Round)"
+      },
+      "keywords": [
+        "WorkingSet64",
+        "MB",
+        "/1MB",
+        "[math]::Round",
+        "Runden",
+        "rounding",
+        "berechnete Eigenschaft",
+        "calculated property",
+        "Bytes umrechnen"
+      ],
+      "definition": {
+        "de": "WorkingSet64 liefert Bytes – große, schwer lesbare Zahlen wie 254365696. Teilst du durch 1MB (= 1048576), erhältst du Megabyte, allerdings mit vielen Nachkommastellen. [math]::Round(Wert, Stellen) rundet auf die gewünschte Anzahl Nachkommastellen. In Tabellen erzeugst du dafür eine berechnete Eigenschaft mit Select-Object.",
+        "en": "WorkingSet64 returns bytes – large, hard-to-read numbers like 254365696. Dividing by 1MB (= 1048576) gives megabytes, but with many decimals. [math]::Round(value, digits) rounds to the desired number of decimals. In tables create a calculated property with Select-Object."
+      },
+      "syntax": "$p.WorkingSet64 / 1MB\n[math]::Round($p.WorkingSet64 / 1MB, 1)\nSelect-Object -Property Name, @{Name='RAM (MB)'; Expression={ [math]::Round($_.WorkingSet64 / 1MB, 1) }}",
+      "example": {
+        "code": "Get-Process -Name explorer |\n    Select-Object -Property Name, Id, WorkingSet64, @{Name='RAM (MB)'; Expression={ [math]::Round($_.WorkingSet64 / 1MB, 1) }}",
+        "explanation": {
+          "de": "Zeigt für den Explorer den Rohwert in Bytes und daneben eine selbst berechnete Spalte in MB mit einer Nachkommastelle.",
+          "en": "Shows the raw byte value for Explorer and next to it a calculated column in MB with one decimal."
+        }
+      },
+      "parameters": [
+        {
+          "name": "/ 1MB",
+          "description": {
+            "de": "Bytes → Megabyte (÷ 1048576).",
+            "en": "Bytes → megabytes (÷ 1048576)."
+          }
+        },
+        {
+          "name": "[math]::Round(x, n)",
+          "description": {
+            "de": "Auf n Nachkommastellen runden.",
+            "en": "Round to n decimals."
+          }
+        },
+        {
+          "name": "@{Name=…; Expression={…}}",
+          "description": {
+            "de": "Berechnete Spalte; $_ ist der aktuelle Prozess.",
+            "en": "Calculated column; $_ is the current process."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Select-Object -Property Name, WorkingSet64 / 1MB",
+          "right": "Select-Object -Property Name, @{Name='RAM (MB)'; Expression={ $_.WorkingSet64 / 1MB }}",
+          "explanation": {
+            "de": "Rechnungen sind in -Property nur über eine berechnete Eigenschaft möglich. Sonst gibt es einen Fehler.",
+            "en": "Calculations in -Property are only possible via a calculated property. Otherwise you get an error."
+          }
+        },
+        {
+          "wrong": "[math]::Round($_.WorkingSet64 / 1MB)",
+          "right": "[math]::Round($_.WorkingSet64 / 1MB, 1)",
+          "explanation": {
+            "de": "Ohne zweite Angabe wird auf eine ganze Zahl gerundet – bei kleinen Prozessen steht dann oft 0 oder 1.",
+            "en": "Without a second argument it rounds to a whole number – small processes then often show 0 or 1."
+          }
+        },
+        {
+          "wrong": "Get-Process | Select-Object -Property Name, @{Name='MB'; Expression={ [math]::Round($_.WorkingSet64 / 1MB, 1) }} | Sort-Object -Property WorkingSet64",
+          "right": "Get-Process | Sort-Object -Property WorkingSet64 -Descending | Select-Object -Property Name, @{Name='MB'; Expression={ [math]::Round($_.WorkingSet64 / 1MB, 1) }}",
+          "explanation": {
+            "de": "Nach Select-Object existiert WorkingSet64 nicht mehr. Erst sortieren, dann umrechnen (PSD5004).",
+            "en": "After Select-Object WorkingSet64 no longer exists. Sort first, then convert (PSD5004)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Tabelle mit Name, Id, WorkingSet64 (große Bytezahl) und RAM (MB) (z. B. ein Wert wie 120,5). Die Zahlen hängen von deinem Computer ab.",
+        "en": "A table with Name, Id, WorkingSet64 (large byte number) and RAM (MB) (e.g. a value like 120.5). Numbers depend on your computer."
+      },
+      "schoolNote": {
+        "de": "Rechne Bytes immer mit 1KB/1MB/1GB um, nie mit 1000 oder 1000000. Runde für Ausgaben auf 1–2 Nachkommastellen.",
+        "en": "Always convert bytes with 1KB/1MB/1GB, never with 1000 or 1000000. Round output to 1–2 decimals."
+      },
+      "related": [
+        "g-memory",
+        "b-size-units",
+        "b-math-class",
+        "d-select-object",
+        "g-sort-by-memory"
+      ]
+    },
+    {
+      "id": "g-process-path",
+      "title": {
+        "de": "Programmpfad eines Prozesses (Path)",
+        "en": "Program path of a process (Path)"
+      },
+      "keywords": [
+        "Path",
+        "Pfad",
+        "Programmpfad",
+        "MainModule",
+        "exe-Pfad",
+        "Speicherort",
+        "location"
+      ],
+      "definition": {
+        "de": "Die Eigenschaft Path zeigt, aus welcher .exe-Datei ein Prozess gestartet wurde (z. B. C:\\Windows\\explorer.exe). So erkennst du, ob ein Prozess wirklich das ist, was sein Name verspricht, oder woher ein unbekanntes Programm kommt. Bei Systemprozessen und Prozessen anderer Benutzer bleibt Path ohne Administratorrechte LEER – das ist kein Fehler deines Codes.",
+        "en": "The Path property shows which .exe file a process was started from (e.g. C:\\Windows\\explorer.exe). It tells you whether a process really is what its name claims, or where an unknown program comes from. For system processes and other users' processes Path stays EMPTY without administrator rights – that's not a bug in your code."
+      },
+      "syntax": "$prozess.Path\nGet-Process | Select-Object -Property Name, Path",
+      "example": {
+        "code": "Get-Process |\n    Where-Object -FilterScript { $_.Path } |\n    Select-Object -Property Name, Path -Unique |\n    Sort-Object -Property Path",
+        "explanation": {
+          "de": "Zeigt alle Prozesse, deren Pfad lesbar ist, mit Name und Pfad – doppelte Einträge (z. B. mehrere Chrome-Prozesse) nur einmal. Where-Object { $_.Path } lässt Prozesse mit leerem Pfad weg.",
+          "en": "Shows all processes whose path is readable, with name and path – duplicates (e.g. several Chrome processes) only once. Where-Object { $_.Path } drops processes with an empty path."
+        }
+      },
+      "parameters": [
+        {
+          "name": "Path",
+          "description": {
+            "de": "Vollständiger Pfad der .exe (leer ohne ausreichende Rechte).",
+            "en": "Full path of the .exe (empty without sufficient rights)."
+          }
+        },
+        {
+          "name": "-Unique",
+          "description": {
+            "de": "Bei Select-Object: doppelte Zeilen entfernen.",
+            "en": "With Select-Object: remove duplicate rows."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Process | ForEach-Object { Split-Path -Path $_.Path -Parent }",
+          "right": "Get-Process | Where-Object -FilterScript { $_.Path } | ForEach-Object -Process { Split-Path -Path $_.Path -Parent }",
+          "explanation": {
+            "de": "Bei Prozessen mit leerem Path meldet Split-Path einen Fehler (leere Zeichenfolge). Leere Pfade vorher herausfiltern.",
+            "en": "For processes with an empty Path Split-Path reports an error (empty string). Filter out empty paths first."
+          }
+        },
+        {
+          "wrong": "Get-Process | Select-Object -Property Name, FilePath",
+          "right": "Get-Process | Select-Object -Property Name, Path",
+          "explanation": {
+            "de": "Die Eigenschaft heißt Path, nicht FilePath. FilePath ist ein Parameter von Start-Process.",
+            "en": "The property is Path, not FilePath. FilePath is a parameter of Start-Process."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Tabelle mit Name und Path, sortiert nach Pfad, z. B. Einträge aus C:\\Program Files\\… und C:\\Windows\\…. Welche Prozesse einen lesbaren Pfad haben, hängt von deinen Rechten und deinem Computer ab.",
+        "en": "A table with Name and Path sorted by path, e.g. entries from C:\\Program Files\\… and C:\\Windows\\…. Which processes have a readable path depends on your rights and computer."
+      },
+      "related": [
+        "g-select-properties",
+        "g-get-process",
+        "f-split-path"
+      ]
+    },
+    {
+      "id": "g-sort-by-memory",
+      "title": {
+        "de": "Prozesse nach Speicher sortieren (Top 10)",
+        "en": "Sorting processes by memory (top 10)"
+      },
+      "keywords": [
+        "Top 10",
+        "Speicherfresser",
+        "memory hogs",
+        "Sort-Object WorkingSet64",
+        "-Descending",
+        "-First 10",
+        "RAM"
+      ],
+      "definition": {
+        "de": "Die klassische Aufgabe „Welche Prozesse brauchen den meisten Arbeitsspeicher?“ löst du mit drei Schritten: alle Prozesse holen, nach WorkingSet64 absteigend sortieren, die ersten 10 auswählen. Die Reihenfolge ist wichtig: erst sortieren, dann auswählen.",
+        "en": "The classic task 'Which processes use the most memory?' takes three steps: get all processes, sort by WorkingSet64 descending, select the first 10. The order matters: sort first, then select."
+      },
+      "syntax": "Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 10 Name, WorkingSet64",
+      "example": {
+        "code": "Get-Process | Sort-Object -Property WorkingSet64 -Descending | Select-Object -First 10 -Property Name, WorkingSet64",
+        "explanation": {
+          "de": "Die 10 Prozesse mit dem größten Arbeitsspeicher, größter zuerst; WorkingSet64 in Bytes.",
+          "en": "The 10 processes with the largest working set, largest first; WorkingSet64 in bytes."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-Process |\n    Sort-Object -Property WorkingSet64 -Descending |\n    Select-Object -First 10 -Property Name, Id, @{Name='RAM (MB)'; Expression={ [math]::Round($_.WorkingSet64 / 1MB, 1) }}",
+          "explanation": {
+            "de": "Gleiche Top 10, aber mit Id und lesbarer MB-Spalte.",
+            "en": "Same top 10, but with Id and a readable MB column."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "Sort-Object -Property WorkingSet64",
+          "description": {
+            "de": "Nach RAM-Verbrauch sortieren.",
+            "en": "Sort by RAM usage."
+          }
+        },
+        {
+          "name": "-Descending",
+          "description": {
+            "de": "Größter zuerst.",
+            "en": "Largest first."
+          }
+        },
+        {
+          "name": "Select-Object -First 10",
+          "description": {
+            "de": "Nur die ersten 10 Objekte.",
+            "en": "Only the first 10 objects."
+          }
+        },
+        {
+          "name": "-Property Name, WorkingSet64",
+          "description": {
+            "de": "Nur diese beiden Spalten.",
+            "en": "Only these two columns."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Process | Select-Object -First 10 -Property Name, WorkingSet64 | Sort-Object -Property WorkingSet64 -Descending",
+          "right": "Get-Process | Sort-Object -Property WorkingSet64 -Descending | Select-Object -First 10 -Property Name, WorkingSet64",
+          "explanation": {
+            "de": "Falsche Reihenfolge: Es werden 10 beliebige (alphabetisch erste) Prozesse genommen und nur diese sortiert.",
+            "en": "Wrong order: 10 arbitrary (alphabetically first) processes are taken and only those are sorted."
+          }
+        },
+        {
+          "wrong": "Get-Process | Sort-Object -Property WorkingSet64 | Select-Object -First 10",
+          "right": "Get-Process | Sort-Object -Property WorkingSet64 -Descending | Select-Object -First 10",
+          "explanation": {
+            "de": "Ohne -Descending stehen die KLEINSTEN oben – du bekommst die 10 sparsamsten Prozesse.",
+            "en": "Without -Descending the SMALLEST come first – you get the 10 most frugal processes."
+          }
+        },
+        {
+          "wrong": "Get-Process | Sort-Object -Property WorkingSet64 -Descending | Format-Table -Property Name, WorkingSet64 | Select-Object -First 10",
+          "right": "Get-Process | Sort-Object -Property WorkingSet64 -Descending | Select-Object -First 10 | Format-Table -Property Name, WorkingSet64",
+          "explanation": {
+            "de": "Format-Table gehört ans Ende (PSD5001).",
+            "en": "Format-Table belongs at the end (PSD5001)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Tabelle mit 10 Zeilen (Name, WorkingSet64) – oft stehen Browser, Antivirus oder die ISE weit oben. Die Liste hängt von deinem Computer und dem Moment ab.",
+        "en": "A table with 10 rows (Name, WorkingSet64) – browsers, antivirus or the ISE are often near the top. The list depends on your computer and the moment."
+      },
+      "schoolNote": {
+        "de": "Merke die Reihenfolge: holen → sortieren → auswählen → (formatieren). Das ist eine typische Prüfungsaufgabe.",
+        "en": "Remember the order: get → sort → select → (format). A typical exam task."
+      },
+      "related": [
+        "g-workingset64",
+        "d-sort-object",
+        "d-select-object",
+        "g-memory"
+      ]
+    },
+    {
+      "id": "g-select-properties",
+      "title": {
+        "de": "Einzelne Prozess-Eigenschaften auswählen (Name, Path …)",
+        "en": "Selecting individual process properties (Name, Path …)"
+      },
+      "keywords": [
+        "Select-Object",
+        "Name",
+        "Path",
+        "Id",
+        "Eigenschaften auswählen",
+        "select properties",
+        "Spalten",
+        "columns"
+      ],
+      "definition": {
+        "de": "Get-Process zeigt standardmäßig nur einige Spalten. Mit Select-Object -Property wählst du genau die Eigenschaften aus, die dich interessieren – auch solche, die in der Standardansicht fehlen (z. B. Path, StartTime, Company, Description). Mit -ExpandProperty bekommst du die reinen Werte einer einzigen Eigenschaft, z. B. eine Liste von Namen als Strings.",
+        "en": "Get-Process shows only some columns by default. Select-Object -Property chooses exactly the properties you're interested in – including ones missing from the default view (e.g. Path, StartTime, Company, Description). -ExpandProperty returns the plain values of one property, e.g. a list of names as strings."
+      },
+      "syntax": "Get-Process | Select-Object -Property Name, Path\nGet-Process | Select-Object -ExpandProperty Name",
+      "example": {
+        "code": "Get-Process -Name explorer | Select-Object -Property Name, Id, Path, Company, StartTime\nGet-Process | Select-Object -ExpandProperty Name -Unique | Sort-Object",
+        "explanation": {
+          "de": "1. Für den Explorer: Name, Id, Pfad, Hersteller und Startzeit. 2. Alle Prozessnamen als reine Strings, ohne Doppelte, alphabetisch.",
+          "en": "1. For Explorer: name, Id, path, company and start time. 2. All process names as plain strings, without duplicates, alphabetically."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Property",
+          "description": {
+            "de": "Gewünschte Eigenschaften als Spalten.",
+            "en": "Desired properties as columns."
+          }
+        },
+        {
+          "name": "-ExpandProperty",
+          "description": {
+            "de": "Nur die Werte EINER Eigenschaft.",
+            "en": "Only the values of ONE property."
+          }
+        },
+        {
+          "name": "-Unique",
+          "description": {
+            "de": "Doppelte Werte entfernen.",
+            "en": "Remove duplicate values."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Process | Select-Object -Property ProcessName.exe",
+          "right": "Get-Process | Select-Object -Property ProcessName",
+          "explanation": {
+            "de": "Eigenschaften heißen genau so, wie Get-Member sie zeigt. Unbekannte Namen ergeben leere Spalten.",
+            "en": "Properties are named exactly as Get-Member shows. Unknown names give empty columns."
+          }
+        },
+        {
+          "wrong": "$namen = Get-Process | Select-Object -Property Name\n\"Erster: $($namen[0])\"",
+          "right": "$namen = Get-Process | Select-Object -ExpandProperty Name\n\"Erster: $($namen[0])\"",
+          "explanation": {
+            "de": "Mit -Property steht im Text „@{Name=…}“. Für reine Strings -ExpandProperty (PSD5008).",
+            "en": "With -Property the text shows '@{Name=…}'. Use -ExpandProperty for plain strings (PSD5008)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Tabelle (bei vielen Spalten als Liste) für explorer und eine lange alphabetische Liste von Namen. Path und StartTime können bei fremden Prozessen ohne Admin-Rechte leer sein. Inhalte hängen von deinem Computer ab.",
+        "en": "A table (or list with many columns) for explorer and a long alphabetical list of names. Path and StartTime may be empty for foreign processes without admin rights. Contents depend on your computer."
+      },
+      "related": [
+        "d-select-object",
+        "d-select-expandproperty",
+        "g-process-path",
+        "d-get-member"
+      ]
+    },
+    {
+      "id": "g-out-gridview-select",
+      "title": {
+        "de": "Prozesse mit Out-GridView -PassThru auswählen",
+        "en": "Selecting processes with Out-GridView -PassThru"
+      },
+      "keywords": [
+        "Out-GridView",
+        "-PassThru",
+        "Prozess auswählen",
+        "select process",
+        "Stop-Process -WhatIf",
+        "interaktiv",
+        "interactive",
+        "ogv"
+      ],
+      "definition": {
+        "de": "Mit Out-GridView -PassThru wählst du Prozesse bequem per Maus aus: Das Fenster zeigt die Prozessliste, du markierst eine oder mehrere Zeilen (Strg + Klick) und klickst OK. Nur die gewählten Prozessobjekte gehen weiter in die Pipeline. Als sichere Übung pipest du sie an Stop-Process -WhatIf – dann siehst du, was beendet WÜRDE, ohne dass etwas passiert.",
+        "en": "Out-GridView -PassThru lets you pick processes with the mouse: the window shows the process list, you mark one or more rows (Ctrl + click) and click OK. Only the selected process objects continue down the pipeline. As a safe exercise pipe them to Stop-Process -WhatIf – you see what WOULD be stopped without anything happening."
+      },
+      "syntax": "Get-Process | Out-GridView -Title '<Anweisung>' -PassThru | Stop-Process -WhatIf",
+      "example": {
+        "code": "Get-Process |\n    Select-Object -Property Name, Id, @{Name='RAM (MB)'; Expression={ [math]::Round($_.WorkingSet64 / 1MB, 1) }} |\n    Out-GridView -Title 'Wähle Prozesse aus (nur Test mit -WhatIf)' -PassThru |\n    ForEach-Object -Process { Stop-Process -Id $_.Id -WhatIf }",
+        "explanation": {
+          "de": "Zeigt eine übersichtliche Liste (Name, Id, RAM in MB). Für die gewählten Zeilen wird Stop-Process mit -WhatIf über die Id aufgerufen – es wird nichts beendet. Weil Select-Object neue Objekte erzeugt, wird die Id explizit übergeben.",
+          "en": "Shows a clear list (name, Id, RAM in MB). For the selected rows Stop-Process is called with -WhatIf via the Id – nothing is stopped. Since Select-Object creates new objects, the Id is passed explicitly."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Title",
+          "description": {
+            "de": "Anweisung für den Benutzer im Fenstertitel.",
+            "en": "Instruction for the user in the window title."
+          }
+        },
+        {
+          "name": "-PassThru",
+          "description": {
+            "de": "Gewählte Zeilen weitergeben (mehrere möglich).",
+            "en": "Pass on selected rows (several possible)."
+          }
+        },
+        {
+          "name": "-OutputMode Single",
+          "description": {
+            "de": "Statt -PassThru: genau eine Auswahl.",
+            "en": "Instead of -PassThru: exactly one selection."
+          }
+        },
+        {
+          "name": "Stop-Process -WhatIf",
+          "description": {
+            "de": "Sichere Simulation des Beendens.",
+            "en": "Safe simulation of stopping."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Process | Out-GridView -PassThru | Stop-Process",
+          "right": "Get-Process | Out-GridView -Title 'Prozess wählen' -PassThru | Stop-Process -WhatIf",
+          "explanation": {
+            "de": "Ohne -WhatIf werden gewählte Prozesse sofort beendet – ein Fehlklick kann ungespeicherte Arbeit vernichten. Zum Üben immer -WhatIf (PSD8003).",
+            "en": "Without -WhatIf selected processes are stopped immediately – one misclick can destroy unsaved work. Always -WhatIf when practising (PSD8003)."
+          }
+        },
+        {
+          "wrong": "Get-Process | Out-GridView | Stop-Process -WhatIf",
+          "right": "Get-Process | Out-GridView -PassThru | Stop-Process -WhatIf",
+          "explanation": {
+            "de": "Ohne -PassThru gibt Out-GridView nichts weiter – Stop-Process bekommt keine Eingabe.",
+            "en": "Without -PassThru Out-GridView passes nothing on – Stop-Process gets no input."
+          }
+        },
+        {
+          "wrong": "$auswahl = Get-Process | Out-GridView -PassThru\nStop-Process -Id $auswahl.Id -WhatIf",
+          "right": "$auswahl = Get-Process | Out-GridView -Title 'Prozess wählen' -PassThru\nif ($null -eq $auswahl) {\n    'Nichts ausgewählt.'\n} else {\n    Stop-Process -Id $auswahl.Id -WhatIf\n}",
+          "explanation": {
+            "de": "Bei „Abbrechen“ ist $auswahl leer und Stop-Process meldet einen Fehler. Vorher auf $null prüfen.",
+            "en": "On Cancel $auswahl is empty and Stop-Process errors. Check for $null first."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Ein Fenster mit der Prozessliste. Nach OK erscheint pro gewähltem Prozess eine Zeile „WhatIf: Ausführen des Vorgangs 'Stop-Process' für das Ziel '<Name> (<Id>)'“. Inhalt hängt von deinem Computer und deiner Auswahl ab.",
+        "en": "A window with the process list. After OK one line per selected process appears: 'What if: Performing the operation \"Stop-Process\" on target \"<Name> (<Id>)\"'. Content depends on your computer and selection."
+      },
+      "schoolNote": {
+        "de": "Diese Kombination (Out-GridView -PassThru + -WhatIf) ist ideal, um gefahrlos zu üben, wie Pipelines mit „gefährlichen“ Cmdlets arbeiten.",
+        "en": "This combination (Out-GridView -PassThru + -WhatIf) is ideal to practise safely how pipelines work with 'dangerous' cmdlets."
+      },
+      "related": [
+        "d-out-gridview-passthru",
+        "g-stop-process",
+        "d-out-gridview",
+        "h-out-gridview-service"
+      ]
+    }
+  ]
+}

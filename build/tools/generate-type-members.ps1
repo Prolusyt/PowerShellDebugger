@@ -22,8 +22,14 @@ function Describe($typeName, $obj) {
 }
 
 $types = [System.Collections.ArrayList]::new()
-[void]$types.Add((Describe 'System.IO.FileInfo' (Get-Item $file)))
-[void]$types.Add((Describe 'System.IO.DirectoryInfo' (Get-Item $tmp)))
+# PowerShell 7 on Linux/macOS adds UnixMode/User/Group/Size to file system objects; Windows has none of them
+$unixOnly = @('UnixMode', 'User', 'Group', 'Size', 'UnixFileMode', 'UnixStat')
+$fi = Describe 'System.IO.FileInfo' (Get-Item $file)
+$fi.properties = @($fi.properties | Where-Object { $_ -notin $unixOnly })
+[void]$types.Add($fi)
+$di = Describe 'System.IO.DirectoryInfo' (Get-Item $tmp)
+$di.properties = @($di.properties | Where-Object { $_ -notin $unixOnly })
+[void]$types.Add($di)
 [void]$types.Add((Describe 'System.Diagnostics.Process' (Get-Process -Id $PID)))
 [void]$types.Add((Describe 'System.DateTime' (Get-Date)))
 [void]$types.Add((Describe 'System.TimeSpan' (New-TimeSpan -Seconds 1)))

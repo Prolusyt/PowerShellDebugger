@@ -15,7 +15,6 @@
         "Exists",
         "Extension",
         "FullName",
-        "Group",
         "IsReadOnly",
         "LastAccessTime",
         "LastAccessTimeUtc",
@@ -37,12 +36,7 @@
         "PSPath",
         "PSProvider",
         "ResolvedTarget",
-        "Size",
         "Target",
-        "UnixFileMode",
-        "UnixMode",
-        "UnixStat",
-        "User",
         "VersionInfo"
       ],
       "methods": [
@@ -82,7 +76,6 @@
         "Exists",
         "Extension",
         "FullName",
-        "Group",
         "LastAccessTime",
         "LastAccessTimeUtc",
         "LastWriteTime",
@@ -104,12 +97,7 @@
         "PSProvider",
         "ResolvedTarget",
         "Root",
-        "Size",
-        "Target",
-        "UnixFileMode",
-        "UnixMode",
-        "UnixStat",
-        "User"
+        "Target"
       ],
       "methods": [
         "Create",

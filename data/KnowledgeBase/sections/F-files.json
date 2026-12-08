@@ -1,0 +1,2270 @@
+{
+  "schemaVersion": 1,
+  "id": "F",
+  "order": 6,
+  "title": {
+    "de": "Dateien und Ordner",
+    "en": "Files and directories"
+  },
+  "topics": [
+    {
+      "id": "f-get-childitem",
+      "title": {
+        "de": "Get-ChildItem",
+        "en": "Get-ChildItem"
+      },
+      "keywords": [
+        "Get-ChildItem",
+        "gci",
+        "ls",
+        "dir",
+        "Dateien auflisten",
+        "list files",
+        "Ordnerinhalt",
+        "folder content"
+      ],
+      "definition": {
+        "de": "Get-ChildItem listet den Inhalt eines Ordners auf: Dateien (FileInfo-Objekte) und Unterordner (DirectoryInfo-Objekte). Ohne -Path wird der aktuelle Ordner verwendet. Mit -Recurse werden auch alle Unterordner durchsucht, mit -Filter, -Include und -Exclude filterst du nach Namen, mit -File bzw. -Directory nur Dateien bzw. Ordner, mit -Force auch versteckte Elemente. Die Ergebnisse sind Objekte mit Eigenschaften wie Name, Length, LastWriteTime – keine reinen Texte.",
+        "en": "Get-ChildItem lists a folder's content: files (FileInfo objects) and subfolders (DirectoryInfo objects). Without -Path the current folder is used. -Recurse searches all subfolders, -Filter, -Include and -Exclude filter by name, -File or -Directory return only files or folders, -Force includes hidden items. Results are objects with properties like Name, Length, LastWriteTime – not plain text."
+      },
+      "syntax": "Get-ChildItem [[-Path] <String[]>] [[-Filter] <String>] [-Include <String[]>] [-Exclude <String[]>] [-Recurse] [-Depth <UInt32>] [-File] [-Directory] [-Force] [-Name]",
+      "example": {
+        "code": "Get-ChildItem -Path $env:windir -Filter *.log -File",
+        "explanation": {
+          "de": "Listet alle .log-Dateien direkt im Windows-Ordner auf (ohne Unterordner). Angezeigt werden Mode, LastWriteTime, Length und Name.",
+          "en": "Lists all .log files directly in the Windows folder (no subfolders). Shown: Mode, LastWriteTime, Length and Name."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Path",
+          "description": {
+            "de": "Ordner (oder Muster), dessen Inhalt gelistet wird. Standard: aktueller Ordner.",
+            "en": "Folder (or pattern) to list. Default: current folder."
+          }
+        },
+        {
+          "name": "-Filter",
+          "description": {
+            "de": "Ein Namensmuster, wird schon vom Dateisystem ausgewertet – schnell.",
+            "en": "One name pattern, evaluated by the file system – fast."
+          }
+        },
+        {
+          "name": "-Include / -Exclude",
+          "description": {
+            "de": "Mehrere Muster ein-/ausschließen (siehe Abschnitt E).",
+            "en": "Include/exclude several patterns (see section E)."
+          }
+        },
+        {
+          "name": "-Recurse",
+          "description": {
+            "de": "Auch alle Unterordner durchsuchen.",
+            "en": "Also search all subfolders."
+          }
+        },
+        {
+          "name": "-Depth",
+          "description": {
+            "de": "Maximale Tiefe bei -Recurse (z. B. 1 = eine Ebene darunter).",
+            "en": "Maximum depth with -Recurse (e.g. 1 = one level below)."
+          }
+        },
+        {
+          "name": "-File / -Directory",
+          "description": {
+            "de": "Nur Dateien / nur Ordner.",
+            "en": "Only files / only folders."
+          }
+        },
+        {
+          "name": "-Force",
+          "description": {
+            "de": "Auch versteckte und Systemdateien zeigen.",
+            "en": "Also show hidden and system files."
+          }
+        },
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Nur die Namen als Strings ausgeben.",
+            "en": "Output only the names as strings."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ChildItem -Path C:\\Temp -Include *.txt",
+          "right": "Get-ChildItem -Path C:\\Temp -Filter *.txt",
+          "explanation": {
+            "de": "-Include ohne -Recurse und ohne * im Pfad liefert nichts. Für ein einzelnes Muster ist -Filter einfacher und schneller.",
+            "en": "-Include without -Recurse and without * in the path returns nothing. For one pattern -Filter is simpler and faster."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem -Path C:\\ -Recurse -Filter *.pdf",
+          "right": "Get-ChildItem -Path C:\\ -Recurse -Filter *.pdf -ErrorAction SilentlyContinue",
+          "explanation": {
+            "de": "Beim Durchsuchen von C:\\ stößt du auf geschützte Ordner (Zugriff verweigert). Mit -ErrorAction SilentlyContinue werden diese Fehler ausgeblendet (PSD4007).",
+            "en": "Searching C:\\ hits protected folders (access denied). -ErrorAction SilentlyContinue hides these errors (PSD4007)."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem -Path C:\\Temp -Recurse $true",
+          "right": "Get-ChildItem -Path C:\\Temp -Recurse",
+          "explanation": {
+            "de": "-Recurse ist ein Schalter und bekommt keinen Wert (PSD2007).",
+            "en": "-Recurse is a switch and takes no value (PSD2007)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Tabelle mit den Spalten Mode (z. B. -a---- für Datei, d----- für Ordner), LastWriteTime, Length (Bytes, bei Ordnern leer) und Name, gruppiert nach Verzeichnis. Welche Dateien erscheinen, hängt von deinem Computer ab.",
+        "en": "A table with Mode (e.g. -a---- for files, d----- for folders), LastWriteTime, Length (bytes, empty for folders) and Name, grouped by directory. Which files appear depends on your computer."
+      },
+      "schoolNote": {
+        "de": "School Mode: Get-ChildItem statt ls/dir und immer -Path ausschreiben.",
+        "en": "School Mode: Get-ChildItem instead of ls/dir and always write -Path."
+      },
+      "related": [
+        "f-get-item",
+        "f-recurse-force-file-directory",
+        "f-filter-extensions",
+        "f-search-files",
+        "e-include-exclude",
+        "j-get-psdrive"
+      ]
+    },
+    {
+      "id": "f-get-item",
+      "title": {
+        "de": "Get-Item",
+        "en": "Get-Item"
+      },
+      "keywords": [
+        "Get-Item",
+        "gi",
+        "einzelnes Element",
+        "single item",
+        "Datei-Objekt",
+        "file object",
+        "-LiteralPath"
+      ],
+      "definition": {
+        "de": "Get-Item holt GENAU das Element, das du angibst – eine Datei oder einen Ordner selbst, nicht dessen Inhalt. Das Ergebnis ist ein FileInfo- oder DirectoryInfo-Objekt, dessen Eigenschaften du lesen kannst (Größe, Datum, Endung …). Für den Inhalt eines Ordners nimmst du Get-ChildItem, für den Text einer Datei Get-Content.",
+        "en": "Get-Item gets EXACTLY the item you specify – a file or a folder itself, not its content. The result is a FileInfo or DirectoryInfo object whose properties you can read (size, date, extension …). For a folder's content use Get-ChildItem, for a file's text Get-Content."
+      },
+      "syntax": "Get-Item [-Path] <String[]> [-Force]\nGet-Item -LiteralPath <String[]>",
+      "example": {
+        "code": "$datei = Get-Item -Path $env:windir\\notepad.exe\n$datei.Length\n$datei.LastWriteTime\n$datei.DirectoryName",
+        "explanation": {
+          "de": "Holt das Dateiobjekt von notepad.exe und zeigt Größe in Bytes, letztes Änderungsdatum und den Ordner, in dem die Datei liegt.",
+          "en": "Gets the file object of notepad.exe and shows size in bytes, last write time and the folder containing it."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Path",
+          "description": {
+            "de": "Pfad zum Element; Wildcards erlaubt.",
+            "en": "Path to the item; wildcards allowed."
+          }
+        },
+        {
+          "name": "-LiteralPath",
+          "description": {
+            "de": "Pfad wörtlich (für Namen mit [ ]).",
+            "en": "Literal path (for names with [ ])."
+          }
+        },
+        {
+          "name": "-Force",
+          "description": {
+            "de": "Auch versteckte Elemente holen.",
+            "en": "Also get hidden items."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-Item -Path C:\\Windows",
+          "right": "Get-ChildItem -Path C:\\Windows",
+          "explanation": {
+            "de": "Get-Item C:\\Windows liefert nur den Ordner selbst (eine Zeile). Für den Inhalt Get-ChildItem verwenden.",
+            "en": "Get-Item C:\\Windows returns only the folder itself (one row). Use Get-ChildItem for its content."
+          }
+        },
+        {
+          "wrong": "(Get-Item -Path .\\brief.txt).Content",
+          "right": "Get-Content -Path .\\brief.txt",
+          "explanation": {
+            "de": "Ein Dateiobjekt hat keine Eigenschaft Content. Den Text liest du mit Get-Content.",
+            "en": "A file object has no Content property. Read the text with Get-Content."
+          }
+        },
+        {
+          "wrong": "Get-Item -Path C:\\gibtsnicht.txt",
+          "right": "if (Test-Path -Path C:\\gibtsnicht.txt) { Get-Item -Path C:\\gibtsnicht.txt }",
+          "explanation": {
+            "de": "Existiert das Element nicht, gibt es den Fehler „Der Pfad ... kann nicht gefunden werden, da er nicht vorhanden ist“. Vorher mit Test-Path prüfen.",
+            "en": "If the item doesn't exist you get 'Cannot find path ... because it does not exist'. Check with Test-Path first."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Drei Werte: eine Zahl (Bytes), ein Datum und C:\\Windows. Größe und Datum hängen von deiner Windows-Version ab.",
+        "en": "Three values: a number (bytes), a date and C:\\Windows. Size and date depend on your Windows version."
+      },
+      "related": [
+        "f-get-childitem",
+        "f-file-properties",
+        "f-test-path",
+        "f-get-content"
+      ]
+    },
+    {
+      "id": "f-set-location",
+      "title": {
+        "de": "Set-Location",
+        "en": "Set-Location"
+      },
+      "keywords": [
+        "Set-Location",
+        "cd",
+        "sl",
+        "chdir",
+        "Ordner wechseln",
+        "change directory",
+        "Push-Location",
+        "Pop-Location"
+      ],
+      "definition": {
+        "de": "Set-Location wechselt den aktuellen Arbeitsordner (wie cd). Danach beziehen sich relative Pfade auf den neuen Ordner und $PWD ändert sich. Du kannst auch zu anderen PowerShell-Laufwerken wechseln, z. B. Set-Location -Path HKCU:\\ (Registry) oder Env:. Mit Push-Location merkst du dir den aktuellen Ordner und kehrst später mit Pop-Location dorthin zurück.",
+        "en": "Set-Location changes the current working folder (like cd). Relative paths then refer to the new folder and $PWD changes. You can also switch to other PowerShell drives, e.g. Set-Location -Path HKCU:\\ (registry) or Env:. Push-Location remembers the current folder and Pop-Location returns to it later."
+      },
+      "syntax": "Set-Location [[-Path] <String>] [-PassThru]\nSet-Location -LiteralPath <String>\nPush-Location -Path <String>\nPop-Location",
+      "example": {
+        "code": "Set-Location -Path $HOME\nSet-Location -Path .\\Documents\nGet-Location\nSet-Location -Path ..",
+        "explanation": {
+          "de": "Wechselt in den Benutzerordner, dann in dessen Unterordner Documents, zeigt den aktuellen Ort an und geht eine Ebene zurück.",
+          "en": "Changes to the home folder, then into its Documents subfolder, shows the current location and goes back one level."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Path",
+          "description": {
+            "de": "Zielordner (absolut oder relativ).",
+            "en": "Target folder (absolute or relative)."
+          }
+        },
+        {
+          "name": "-LiteralPath",
+          "description": {
+            "de": "Pfad wörtlich, ohne Wildcards.",
+            "en": "Literal path, no wildcards."
+          }
+        },
+        {
+          "name": "-PassThru",
+          "description": {
+            "de": "Gibt den neuen Ort als Objekt aus.",
+            "en": "Outputs the new location as an object."
+          }
+        },
+        {
+          "name": "..",
+          "description": {
+            "de": "Übergeordneter Ordner.",
+            "en": "Parent folder."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "cd..",
+          "right": "Set-Location -Path ..",
+          "explanation": {
+            "de": "In Windows PowerShell 5.1 gibt es für cd.. eine eingebaute Funktion, aber in Skripten ist das schwer lesbar. Schreibe Set-Location -Path .. mit Leerzeichen.",
+            "en": "Windows PowerShell 5.1 has a built-in cd.. function, but it's hard to read in scripts. Write Set-Location -Path .. with a space."
+          }
+        },
+        {
+          "wrong": "Set-Location C:\\Program Files",
+          "right": "Set-Location -Path 'C:\\Program Files'",
+          "explanation": {
+            "de": "Pfade mit Leerzeichen müssen in Anführungszeichen stehen, sonst gibt es einen Fehler wegen eines zusätzlichen Arguments.",
+            "en": "Paths with spaces must be quoted, otherwise you get an error about an extra argument."
+          }
+        },
+        {
+          "wrong": "Set-Location -Path C:\\Skripte\n.\\auswertung.ps1   # in einem Skript",
+          "right": "& (Join-Path -Path $PSScriptRoot -ChildPath 'auswertung.ps1')",
+          "explanation": {
+            "de": "Ein Skript, das mit Set-Location den Ordner wechselt, verändert auch den Ordner des Aufrufers und hängt von festen Pfaden ab. Besser mit $PSScriptRoot arbeiten (oder Push-/Pop-Location verwenden).",
+            "en": "A script that changes folders with Set-Location also changes the caller's folder and depends on fixed paths. Better use $PSScriptRoot (or Push-/Pop-Location)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Set-Location selbst gibt nichts aus. Der Prompt ändert sich (z. B. PS C:\\Users\\Max\\Documents>). Get-Location zeigt den aktuellen Pfad. Existiert der Ordner nicht, kommt ein Fehler „... kann nicht gefunden werden“.",
+        "en": "Set-Location prints nothing. The prompt changes (e.g. PS C:\\Users\\Max\\Documents>). Get-Location shows the current path. If the folder doesn't exist you get a 'cannot find path' error."
+      },
+      "related": [
+        "f-get-location",
+        "b-pwd",
+        "a-paths",
+        "j-get-psdrive"
+      ]
+    },
+    {
+      "id": "f-get-location",
+      "title": {
+        "de": "Get-Location",
+        "en": "Get-Location"
+      },
+      "keywords": [
+        "Get-Location",
+        "pwd",
+        "gl",
+        "aktueller Ordner",
+        "current location",
+        "$PWD"
+      ],
+      "definition": {
+        "de": "Get-Location gibt den aktuellen Arbeitsordner als PathInfo-Objekt zurück – dasselbe wie die Variable $PWD. Den reinen Pfad-String bekommst du mit (Get-Location).Path. Aliase: pwd, gl.",
+        "en": "Get-Location returns the current working folder as a PathInfo object – the same as the $PWD variable. Get the plain path string with (Get-Location).Path. Aliases: pwd, gl."
+      },
+      "syntax": "Get-Location [-PSDrive <String[]>] [-Stack]",
+      "example": {
+        "code": "$start = (Get-Location).Path\nSet-Location -Path $env:TEMP\n\"Jetzt: $((Get-Location).Path)\"\nSet-Location -Path $start\n\"Zurück in: $start\"",
+        "explanation": {
+          "de": "Merkt sich den Startordner als String, wechselt in den Temp-Ordner und kehrt anschließend zurück.",
+          "en": "Stores the starting folder as a string, changes to the Temp folder and returns afterwards."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Stack",
+          "description": {
+            "de": "Zeigt die mit Push-Location gemerkten Orte.",
+            "en": "Shows locations saved with Push-Location."
+          }
+        },
+        {
+          "name": ".Path",
+          "description": {
+            "de": "Eigenschaft mit dem Pfad als String.",
+            "en": "Property holding the path as a string."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "$ort = Get-Location\n$datei = $ort + '\\liste.txt'",
+          "right": "$ort = (Get-Location).Path\n$datei = Join-Path -Path $ort -ChildPath 'liste.txt'",
+          "explanation": {
+            "de": "Get-Location liefert ein Objekt, kein String. Mit .Path und Join-Path wird der Pfad korrekt gebaut.",
+            "en": "Get-Location returns an object, not a string. Use .Path and Join-Path to build the path correctly."
+          }
+        },
+        {
+          "wrong": "$skriptOrdner = Get-Location   # im Skript",
+          "right": "$skriptOrdner = $PSScriptRoot",
+          "explanation": {
+            "de": "Get-Location ist der Ordner, aus dem gestartet wurde – nicht unbedingt der Skriptordner (PSD4002).",
+            "en": "Get-Location is the folder you started from – not necessarily the script folder (PSD4002)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Zwei Zeilen mit dem Temp-Pfad und deinem Startordner. Die Pfade hängen von deinem Benutzerkonto ab.",
+        "en": "Two lines with the Temp path and your starting folder. Paths depend on your user account."
+      },
+      "related": [
+        "b-pwd",
+        "f-set-location",
+        "b-psscriptroot"
+      ]
+    },
+    {
+      "id": "f-test-path",
+      "title": {
+        "de": "Test-Path",
+        "en": "Test-Path"
+      },
+      "keywords": [
+        "Test-Path",
+        "existiert",
+        "exists",
+        "-PathType",
+        "Container",
+        "Leaf",
+        "prüfen",
+        "check"
+      ],
+      "definition": {
+        "de": "Test-Path prüft, ob ein Pfad existiert, und liefert $true oder $false. Mit -PathType Container prüfst du, ob es ein ORDNER ist, mit -PathType Leaf, ob es eine DATEI ist. Test-Path wirft keinen Fehler, wenn etwas fehlt – ideal für if-Abfragen vor dem Lesen, Anlegen oder Löschen.",
+        "en": "Test-Path checks whether a path exists and returns $true or $false. -PathType Container checks for a FOLDER, -PathType Leaf for a FILE. Test-Path throws no error when something is missing – ideal for if checks before reading, creating or deleting."
+      },
+      "syntax": "Test-Path [-Path] <String[]> [-PathType <Any|Container|Leaf>]\nTest-Path -LiteralPath <String[]>",
+      "example": {
+        "code": "$ordner = Join-Path -Path $HOME -ChildPath 'Documents'\nTest-Path -Path $ordner\nTest-Path -Path $ordner -PathType Container\nTest-Path -Path $ordner -PathType Leaf",
+        "explanation": {
+          "de": "1. True – der Pfad existiert. 2. True – es ist ein Ordner. 3. False – es ist keine Datei.",
+          "en": "1. True – the path exists. 2. True – it's a folder. 3. False – it's not a file."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Path",
+          "description": {
+            "de": "Zu prüfender Pfad.",
+            "en": "Path to check."
+          }
+        },
+        {
+          "name": "-PathType Container",
+          "description": {
+            "de": "True nur bei Ordnern.",
+            "en": "True only for folders."
+          }
+        },
+        {
+          "name": "-PathType Leaf",
+          "description": {
+            "de": "True nur bei Dateien.",
+            "en": "True only for files."
+          }
+        },
+        {
+          "name": "-PathType Any",
+          "description": {
+            "de": "Standard: egal ob Datei oder Ordner.",
+            "en": "Default: file or folder."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "if (Test-Path -Path $datei -eq $false) { 'fehlt' }",
+          "right": "if (-not (Test-Path -Path $datei)) { 'fehlt' }",
+          "explanation": {
+            "de": "-eq $false wird als Argument an Test-Path übergeben statt verglichen. Richtig: Test-Path in Klammern und mit -not umkehren (PSD2006).",
+            "en": "-eq $false is passed as an argument to Test-Path instead of being compared. Correct: Test-Path in parentheses negated with -not (PSD2006)."
+          }
+        },
+        {
+          "wrong": "if (-not Test-Path -Path $datei) { 'fehlt' }",
+          "right": "if (-not (Test-Path -Path $datei)) { 'fehlt' }",
+          "explanation": {
+            "de": "Hinter -not muss der Befehl in Klammern stehen (PSD1009).",
+            "en": "After -not the command must be in parentheses (PSD1009)."
+          }
+        },
+        {
+          "wrong": "Test-Path -Path $ordner -PathType Folder",
+          "right": "Test-Path -Path $ordner -PathType Container",
+          "explanation": {
+            "de": "Die erlaubten Werte heißen Container, Leaf und Any – nicht Folder oder File.",
+            "en": "The allowed values are Container, Leaf and Any – not Folder or File."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Drei Zeilen: True, True, False (auf einem normalen Windows-Konto, das einen Dokumente-Ordner hat).",
+        "en": "Three lines: True, True, False (on a normal Windows account that has a Documents folder)."
+      },
+      "schoolNote": {
+        "de": "Vor Remove-Item, New-Item und Get-Content immer mit Test-Path prüfen – und im else-Zweig eine verständliche Meldung ausgeben.",
+        "en": "Always check with Test-Path before Remove-Item, New-Item and Get-Content – and print a clear message in the else branch."
+      },
+      "related": [
+        "e-not",
+        "c-if",
+        "f-new-item",
+        "f-remove-item"
+      ]
+    },
+    {
+      "id": "f-new-item",
+      "title": {
+        "de": "New-Item",
+        "en": "New-Item"
+      },
+      "keywords": [
+        "New-Item",
+        "ni",
+        "mkdir",
+        "md",
+        "Datei anlegen",
+        "create file",
+        "Ordner anlegen",
+        "create folder",
+        "-ItemType",
+        "Directory",
+        "File",
+        "Director",
+        "-Force"
+      ],
+      "definition": {
+        "de": "New-Item legt neue Dateien oder Ordner an. Mit -ItemType File entsteht eine Datei, mit -ItemType Directory ein Ordner. -Value schreibt gleich einen Inhalt in die neue Datei. Gibt es das Element schon, meldet New-Item einen Fehler. Mit -Force wird eine bestehende DATEI überschrieben (geleert!) bzw. ein bestehender Ordner einfach zurückgegeben; außerdem werden fehlende übergeordnete Ordner für Dateien angelegt. Ordner werden auch ohne -Force inklusive aller Zwischenordner erstellt.",
+        "en": "New-Item creates new files or folders. -ItemType File creates a file, -ItemType Directory a folder. -Value writes content into the new file right away. If the item already exists, New-Item reports an error. -Force overwrites (empties!) an existing FILE or simply returns an existing folder; it also creates missing parent folders for files. Folders are created including all intermediate folders even without -Force."
+      },
+      "syntax": "New-Item [-Path] <String[]> [-Name <String>] -ItemType <File|Directory> [-Value <Object>] [-Force]",
+      "example": {
+        "code": "$ordner = Join-Path -Path $env:TEMP -ChildPath 'PSUebung'\nNew-Item -Path $ordner -ItemType Directory -Force | Out-Null\n$datei = Join-Path -Path $ordner -ChildPath 'notiz.txt'\nNew-Item -Path $datei -ItemType File -Value 'Erste Zeile'",
+        "explanation": {
+          "de": "Legt (falls nötig) den Ordner PSUebung im Temp-Ordner an und darin die Datei notiz.txt mit dem Text „Erste Zeile“. Out-Null blendet die Ausgabe des Ordner-Objekts aus.",
+          "en": "Creates the PSUebung folder in Temp (if needed) and inside it notiz.txt containing 'Erste Zeile'. Out-Null hides the folder object output."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Path",
+          "description": {
+            "de": "Pfad des neuen Elements (oder Ordner, wenn -Name angegeben ist).",
+            "en": "Path of the new item (or parent folder when -Name is used)."
+          }
+        },
+        {
+          "name": "-Name",
+          "description": {
+            "de": "Name des neuen Elements im Ordner -Path.",
+            "en": "Name of the new item inside the -Path folder."
+          }
+        },
+        {
+          "name": "-ItemType",
+          "description": {
+            "de": "File (Datei) oder Directory (Ordner).",
+            "en": "File or Directory."
+          }
+        },
+        {
+          "name": "-Value",
+          "description": {
+            "de": "Inhalt für eine neue Datei.",
+            "en": "Content for a new file."
+          }
+        },
+        {
+          "name": "-Force",
+          "description": {
+            "de": "Datei überschreiben / bestehenden Ordner akzeptieren / fehlende Elternordner anlegen.",
+            "en": "Overwrite file / accept existing folder / create missing parents."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "New-Item -Path C:\\Temp\\Neu -ItemType Folder",
+          "right": "New-Item -Path C:\\Temp\\Neu -ItemType Directory",
+          "explanation": {
+            "de": "„Folder“ ist kein gültiger Typ – Fehler „Der Typ ist kein bekannter Typ für das Dateisystem. Nur file, directory oder symboliclink“. Richtig: Directory (PSD2004).",
+            "en": "'Folder' is not a valid type – error 'The type is not a known type for the file system. Only file, directory or symboliclink'. Correct: Directory (PSD2004)."
+          }
+        },
+        {
+          "wrong": "New-Item -Path C:\\Temp\\Neu -ItemType Director",
+          "right": "New-Item -Path C:\\Temp\\Neu -ItemType Directory",
+          "explanation": {
+            "de": "„Director“ ist ein typischer Tippfehler. Das Dateisystem akzeptiert zwar Anfänge des Wortes (d, dir, Director werden als Directory verstanden), aber Tippfehler wie „Directroy“ scheitern. Schreib das Wort immer vollständig: Directory.",
+            "en": "'Director' is a typical typo. The file system accepts the beginning of the word (d, dir, Director are read as Directory), but typos like 'Directroy' fail. Always write the full word: Directory."
+          }
+        },
+        {
+          "wrong": "New-Item -Path .\\bericht.txt -ItemType File -Force",
+          "right": "if (-not (Test-Path -Path .\\bericht.txt)) {\n    New-Item -Path .\\bericht.txt -ItemType File\n}",
+          "explanation": {
+            "de": "-Force überschreibt eine vorhandene Datei OHNE Rückfrage mit einer leeren Datei – der alte Inhalt ist weg. Vorher mit Test-Path prüfen.",
+            "en": "-Force overwrites an existing file WITHOUT asking with an empty file – the old content is gone. Check with Test-Path first."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "New-Item gibt das neue Objekt aus (Mode, LastWriteTime, Length, Name). Existiert die Datei schon (ohne -Force), erscheint „Ein Element mit dem angegebenen Namen ... ist bereits vorhanden“. Die Pfade hängen von deinem Benutzerkonto ab.",
+        "en": "New-Item outputs the new object (Mode, LastWriteTime, Length, Name). If the file already exists (without -Force) you get 'An item with the specified name ... already exists'. Paths depend on your account."
+      },
+      "schoolNote": {
+        "de": "Schreibe -ItemType immer aus (File oder Directory) und prüfe mit Test-Path, bevor du -Force verwendest.",
+        "en": "Always write -ItemType out (File or Directory) and check with Test-Path before using -Force."
+      },
+      "related": [
+        "f-test-path",
+        "f-set-content",
+        "f-join-path",
+        "f-remove-item"
+      ]
+    },
+    {
+      "id": "f-copy-item",
+      "title": {
+        "de": "Copy-Item",
+        "en": "Copy-Item"
+      },
+      "keywords": [
+        "Copy-Item",
+        "copy",
+        "cp",
+        "cpi",
+        "kopieren",
+        "copy file",
+        "-Destination",
+        "-Recurse"
+      ],
+      "definition": {
+        "de": "Copy-Item kopiert Dateien oder Ordner. -Path ist die Quelle, -Destination das Ziel. Einen Ordner MIT Inhalt kopierst du nur mit -Recurse – ohne -Recurse entsteht nur ein leerer Ordner. Vorsicht: Existiert eine Zieldatei schon, wird sie ohne Rückfrage überschrieben. Mit -WhatIf siehst du vorher, was passieren würde.",
+        "en": "Copy-Item copies files or folders. -Path is the source, -Destination the target. A folder WITH content is only copied with -Recurse – without it you only get an empty folder. Careful: an existing target file is overwritten without asking. -WhatIf shows what would happen first."
+      },
+      "syntax": "Copy-Item [-Path] <String[]> [[-Destination] <String>] [-Recurse] [-Force] [-Filter <String>] [-Include/-Exclude <String[]>] [-WhatIf] [-PassThru]",
+      "example": {
+        "code": "$quelle = Join-Path -Path $HOME -ChildPath 'Documents\\Schule'\n$ziel = Join-Path -Path $env:TEMP -ChildPath 'Schule-Backup'\nCopy-Item -Path $quelle -Destination $ziel -Recurse -WhatIf",
+        "explanation": {
+          "de": "Zeigt mit -WhatIf, dass der Ordner Schule samt Inhalt nach Schule-Backup im Temp-Ordner kopiert würde. Ohne -WhatIf wird wirklich kopiert.",
+          "en": "With -WhatIf shows that the Schule folder with its content would be copied to Schule-Backup in Temp. Without -WhatIf it really copies."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Path",
+          "description": {
+            "de": "Quelle (Datei, Ordner oder Muster).",
+            "en": "Source (file, folder or pattern)."
+          }
+        },
+        {
+          "name": "-Destination",
+          "description": {
+            "de": "Ziel (Ordner oder neuer Dateiname).",
+            "en": "Target (folder or new file name)."
+          }
+        },
+        {
+          "name": "-Recurse",
+          "description": {
+            "de": "Ordnerinhalt mitkopieren.",
+            "en": "Copy folder content too."
+          }
+        },
+        {
+          "name": "-Force",
+          "description": {
+            "de": "Auch schreibgeschützte/versteckte Dateien überschreiben.",
+            "en": "Overwrite read-only/hidden files too."
+          }
+        },
+        {
+          "name": "-WhatIf",
+          "description": {
+            "de": "Nur anzeigen, nichts tun.",
+            "en": "Only show, do nothing."
+          }
+        },
+        {
+          "name": "-PassThru",
+          "description": {
+            "de": "Gibt die kopierten Elemente aus.",
+            "en": "Outputs the copied items."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Copy-Item -Path C:\\Projekt -Destination D:\\Backup",
+          "right": "Copy-Item -Path C:\\Projekt -Destination D:\\Backup -Recurse",
+          "explanation": {
+            "de": "Ohne -Recurse wird nur der leere Ordner kopiert – die Dateien fehlen.",
+            "en": "Without -Recurse only the empty folder is copied – the files are missing."
+          }
+        },
+        {
+          "wrong": "Copy-Item -Path *.txt -Destination C:\\Archiv",
+          "right": "if (-not (Test-Path -Path C:\\Archiv)) {\n    New-Item -Path C:\\Archiv -ItemType Directory | Out-Null\n}\nCopy-Item -Path *.txt -Destination C:\\Archiv",
+          "explanation": {
+            "de": "Existiert der Zielordner nicht, werden mehrere Dateien nacheinander in eine DATEI namens „Archiv“ kopiert – am Ende bleibt nur die letzte. Zielordner vorher anlegen.",
+            "en": "If the target folder doesn't exist, several files are copied one after another into a FILE named 'Archiv' – only the last remains. Create the target folder first."
+          }
+        },
+        {
+          "wrong": "",
+          "right": "",
+          "explanation": {
+            "de": "Wird ein Ordner zweimal mit -Recurse in dasselbe Ziel kopiert, landet die zweite Kopie IN dem ersten Zielordner (Ziel\\Projekt\\Projekt), weil das Ziel dann schon existiert.",
+            "en": "Copying a folder twice with -Recurse to the same target puts the second copy INSIDE the first (Target\\Projekt\\Projekt) because the target already exists."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Mit -WhatIf: Zeilen wie „WhatIf: Ausführen des Vorgangs 'Verzeichnis kopieren' für das Ziel …“. Ohne -WhatIf keine Ausgabe (außer mit -PassThru). Ob der Quellordner existiert, hängt von deinem Computer ab.",
+        "en": "With -WhatIf: lines like 'What if: Performing the operation \"Copy Directory\" on target …'. Without -WhatIf no output (unless -PassThru). Whether the source exists depends on your computer."
+      },
+      "related": [
+        "f-move-item",
+        "f-remove-item",
+        "f-new-item",
+        "f-recurse-force-file-directory"
+      ]
+    },
+    {
+      "id": "f-move-item",
+      "title": {
+        "de": "Move-Item",
+        "en": "Move-Item"
+      },
+      "keywords": [
+        "Move-Item",
+        "move",
+        "mv",
+        "mi",
+        "verschieben",
+        "move file"
+      ],
+      "definition": {
+        "de": "Move-Item verschiebt Dateien oder Ordner an einen anderen Ort. Gibst du als Ziel einen neuen Namen an, wird gleichzeitig umbenannt. Ordner werden immer mit ihrem ganzen Inhalt verschoben (kein -Recurse nötig). Existiert am Ziel schon eine Datei mit dem Namen, gibt es einen Fehler – mit -Force wird sie überschrieben.",
+        "en": "Move-Item moves files or folders to another place. If the destination is a new name, it renames at the same time. Folders are always moved with all their content (no -Recurse needed). If a file with that name already exists at the destination you get an error – -Force overwrites it."
+      },
+      "syntax": "Move-Item [-Path] <String[]> [[-Destination] <String>] [-Force] [-WhatIf] [-PassThru]",
+      "example": {
+        "code": "$downloads = Join-Path -Path $HOME -ChildPath 'Downloads'\n$bilder = Join-Path -Path $HOME -ChildPath 'Pictures'\nGet-ChildItem -Path $downloads -Filter *.jpg | Move-Item -Destination $bilder -WhatIf",
+        "explanation": {
+          "de": "Zeigt, welche .jpg-Dateien aus Downloads nach Bilder verschoben würden. Erst wenn die Liste stimmt, -WhatIf weglassen.",
+          "en": "Shows which .jpg files would be moved from Downloads to Pictures. Remove -WhatIf only when the list is right."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Path",
+          "description": {
+            "de": "Quelle.",
+            "en": "Source."
+          }
+        },
+        {
+          "name": "-Destination",
+          "description": {
+            "de": "Zielordner oder neuer Pfad/Name.",
+            "en": "Target folder or new path/name."
+          }
+        },
+        {
+          "name": "-Force",
+          "description": {
+            "de": "Vorhandene Zieldatei überschreiben.",
+            "en": "Overwrite an existing target file."
+          }
+        },
+        {
+          "name": "-WhatIf",
+          "description": {
+            "de": "Nur anzeigen.",
+            "en": "Only show."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Move-Item -Path .\\a.txt -Destination .\\Archiv\\a.txt",
+          "right": "Move-Item -Path .\\a.txt -Destination .\\Archiv\\a.txt -Force",
+          "explanation": {
+            "de": "Liegt im Ziel schon eine a.txt, bricht Move-Item mit „Eine Datei kann nicht erstellt werden, wenn sie bereits vorhanden ist“ ab. Mit -Force wird überschrieben – nur wenn du das wirklich willst.",
+            "en": "If a.txt already exists at the target, Move-Item fails with 'Cannot create a file when that file already exists'. -Force overwrites – only if you really want that."
+          }
+        },
+        {
+          "wrong": "Move-Item -Path C:\\Temp\\*.log -Destination C:\\Logs",
+          "right": "Move-Item -Path C:\\Temp\\*.log -Destination C:\\Logs -WhatIf",
+          "explanation": {
+            "de": "Verschieben mit Wildcards kann viele Dateien betreffen. Erst mit -WhatIf prüfen, ob die richtigen Dateien gemeint sind.",
+            "en": "Moving with wildcards can affect many files. Check with -WhatIf first."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Mit -WhatIf je eine „WhatIf: …“-Zeile pro Datei; ohne -WhatIf keine Ausgabe. Welche Dateien es sind, hängt von deinem Downloads-Ordner ab.",
+        "en": "With -WhatIf one 'What if: …' line per file; without -WhatIf no output. Which files depends on your Downloads folder."
+      },
+      "related": [
+        "f-copy-item",
+        "f-rename-item",
+        "f-remove-item"
+      ]
+    },
+    {
+      "id": "f-remove-item",
+      "title": {
+        "de": "Remove-Item",
+        "en": "Remove-Item"
+      },
+      "keywords": [
+        "Remove-Item",
+        "del",
+        "rm",
+        "rmdir",
+        "rd",
+        "erase",
+        "ri",
+        "löschen",
+        "delete",
+        "-Recurse",
+        "-Force",
+        "-WhatIf",
+        "-Confirm"
+      ],
+      "definition": {
+        "de": "Remove-Item löscht Dateien und Ordner. ACHTUNG: Gelöschte Elemente landen NICHT im Papierkorb – sie sind sofort weg. Ein Ordner mit Inhalt wird nur mit -Recurse gelöscht (sonst fragt PowerShell nach). -Force löscht auch schreibgeschützte und versteckte Dateien. Teste Löschbefehle IMMER zuerst mit -WhatIf; mit -Confirm fragt PowerShell bei jedem Element nach.",
+        "en": "Remove-Item deletes files and folders. WARNING: deleted items do NOT go to the recycle bin – they're gone immediately. A folder with content is only deleted with -Recurse (otherwise PowerShell asks). -Force also deletes read-only and hidden files. ALWAYS test delete commands with -WhatIf first; -Confirm asks for every item."
+      },
+      "syntax": "Remove-Item [-Path] <String[]> [-Recurse] [-Force] [-Include/-Exclude <String[]>] [-WhatIf] [-Confirm]",
+      "example": {
+        "code": "$ordner = Join-Path -Path $env:TEMP -ChildPath 'PSUebung'\nRemove-Item -Path $ordner -Recurse -WhatIf",
+        "explanation": {
+          "de": "Zeigt nur an, dass der Ordner PSUebung mit Inhalt gelöscht würde. Erst nach Kontrolle -WhatIf entfernen.",
+          "en": "Only shows that the PSUebung folder with its content would be deleted. Remove -WhatIf only after checking."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Path",
+          "description": {
+            "de": "Was gelöscht wird (Wildcards erlaubt – Vorsicht!).",
+            "en": "What is deleted (wildcards allowed – careful!)."
+          }
+        },
+        {
+          "name": "-Recurse",
+          "description": {
+            "de": "Ordner mit allem Inhalt löschen.",
+            "en": "Delete folder with all content."
+          }
+        },
+        {
+          "name": "-Force",
+          "description": {
+            "de": "Auch schreibgeschützte/versteckte Elemente.",
+            "en": "Also read-only/hidden items."
+          }
+        },
+        {
+          "name": "-WhatIf",
+          "description": {
+            "de": "Simulation: zeigt, was gelöscht würde.",
+            "en": "Simulation: shows what would be deleted."
+          }
+        },
+        {
+          "name": "-Confirm",
+          "description": {
+            "de": "Fragt bei jedem Element nach.",
+            "en": "Asks for each item."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Remove-Item -Path $ordner\\*",
+          "right": "if ($ordner -and (Test-Path -Path $ordner)) {\n    Remove-Item -Path (Join-Path -Path $ordner -ChildPath '*') -WhatIf\n}",
+          "explanation": {
+            "de": "Ist $ordner leer ($null), wird aus „$ordner\\*“ einfach „\\*“ – das zeigt auf das Hauptverzeichnis des Laufwerks! Variable prüfen, Join-Path verwenden und zuerst -WhatIf (PSD8001).",
+            "en": "If $ordner is empty ($null), '$ordner\\*' becomes '\\*' – pointing at the root of the drive! Check the variable, use Join-Path and -WhatIf first (PSD8001)."
+          }
+        },
+        {
+          "wrong": "Remove-Item -Path C:\\Temp\\Alt",
+          "right": "Remove-Item -Path C:\\Temp\\Alt -Recurse -WhatIf",
+          "explanation": {
+            "de": "Ein nicht leerer Ordner ohne -Recurse führt zu einer Rückfrage („… hat untergeordnete Elemente …“), in Skripten ohne Benutzer zu einem Fehler.",
+            "en": "A non-empty folder without -Recurse triggers a prompt ('… has children …'), and an error in unattended scripts."
+          }
+        },
+        {
+          "wrong": "Remove-Item -Path C:\\Temp\\*.txt -Recurse",
+          "right": "Get-ChildItem -Path C:\\Temp -Filter *.txt -Recurse | Remove-Item -WhatIf",
+          "explanation": {
+            "de": "-Recurse zusammen mit einem Wildcard-Pfad tut nicht, was man erwartet: .txt-Dateien in Unterordnern werden in 5.1 nicht zuverlässig gefunden. Sicherer: Dateien mit Get-ChildItem suchen, ansehen und dann an Remove-Item pipen.",
+            "en": "-Recurse with a wildcard path doesn't do what you expect: .txt files in subfolders are not reliably found in 5.1. Safer: find files with Get-ChildItem, look at them, then pipe to Remove-Item."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Mit -WhatIf: „WhatIf: Ausführen des Vorgangs 'Verzeichnis entfernen' für das Ziel …“. Ohne -WhatIf keine Ausgabe – die Elemente sind dann endgültig gelöscht.",
+        "en": "With -WhatIf: 'What if: Performing the operation \"Remove Directory\" on target …'. Without -WhatIf no output – the items are then permanently deleted."
+      },
+      "schoolNote": {
+        "de": "Die App markiert Löschbefehle als Sicherheitsrisiko (PSD8001). Regel für dich: erst anzeigen (Get-ChildItem), dann -WhatIf, dann wirklich löschen.",
+        "en": "The app flags delete commands as a security risk (PSD8001). Your rule: first list (Get-ChildItem), then -WhatIf, then really delete."
+      },
+      "related": [
+        "f-test-path",
+        "f-get-childitem",
+        "f-copy-item",
+        "g-stop-process"
+      ]
+    },
+    {
+      "id": "f-rename-item",
+      "title": {
+        "de": "Rename-Item",
+        "en": "Rename-Item"
+      },
+      "keywords": [
+        "Rename-Item",
+        "ren",
+        "rni",
+        "umbenennen",
+        "rename",
+        "-NewName",
+        "BaseName",
+        "Endung ändern"
+      ],
+      "definition": {
+        "de": "Rename-Item gibt einer Datei oder einem Ordner einen neuen Namen. Der neue Name (-NewName) ist NUR der Name, kein Pfad – das Element bleibt im selben Ordner. Zum Verschieben nimmst du Move-Item. Über die Pipeline kannst du viele Dateien auf einmal umbenennen; -NewName darf dann ein Skriptblock sein, in dem $_ die aktuelle Datei ist.",
+        "en": "Rename-Item gives a file or folder a new name. The new name (-NewName) is ONLY the name, not a path – the item stays in the same folder. To move use Move-Item. Via the pipeline you can rename many files at once; -NewName can then be a script block in which $_ is the current file."
+      },
+      "syntax": "Rename-Item [-Path] <String> [-NewName] <String> [-Force] [-WhatIf] [-PassThru]\nBefehl | Rename-Item -NewName { Ausdruck mit $_ }",
+      "example": {
+        "code": "$ordner = Join-Path -Path $env:TEMP -ChildPath 'PSUebung'\nGet-ChildItem -Path $ordner -Filter *.txt |\n    Rename-Item -NewName { $_.BaseName + '_alt' + $_.Extension } -WhatIf",
+        "explanation": {
+          "de": "Würde jede .txt-Datei umbenennen, z. B. notiz.txt → notiz_alt.txt. BaseName ist der Name ohne Endung, Extension die Endung mit Punkt.",
+          "en": "Would rename every .txt file, e.g. notiz.txt → notiz_alt.txt. BaseName is the name without extension, Extension the extension with dot."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Path",
+          "description": {
+            "de": "Das umzubenennende Element.",
+            "en": "The item to rename."
+          }
+        },
+        {
+          "name": "-NewName",
+          "description": {
+            "de": "Neuer Name (ohne Ordner) oder Skriptblock.",
+            "en": "New name (no folder) or script block."
+          }
+        },
+        {
+          "name": "-WhatIf",
+          "description": {
+            "de": "Nur anzeigen.",
+            "en": "Only show."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Rename-Item -Path C:\\Temp\\a.txt -NewName C:\\Archiv\\a.txt",
+          "right": "Move-Item -Path C:\\Temp\\a.txt -Destination C:\\Archiv\\a.txt",
+          "explanation": {
+            "de": "-NewName darf keinen anderen Ordner enthalten – Fehler „... da es einen Pfad oder einen Gerätenamen darstellt“. Zum Verschieben Move-Item.",
+            "en": "-NewName must not contain another folder – error '... because it represents a path or device name'. Use Move-Item to move."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem -Filter *.txt | Rename-Item -NewName '$_.BaseName.bak'",
+          "right": "Get-ChildItem -Filter *.txt | Rename-Item -NewName { $_.BaseName + '.bak' }",
+          "explanation": {
+            "de": "In Anführungszeichen ist das nur fester Text. Für einen berechneten Namen pro Datei brauchst du einen Skriptblock { }.",
+            "en": "In quotes it's just fixed text. For a computed name per file you need a script block { }."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Mit -WhatIf eine Zeile pro Datei („WhatIf: Ausführen des Vorgangs 'Datei umbenennen' …“). Welche Dateien, hängt von deinem Ordner ab.",
+        "en": "With -WhatIf one line per file ('What if: Performing the operation \"Rename File\" …'). Which files depends on your folder."
+      },
+      "related": [
+        "f-move-item",
+        "f-file-properties",
+        "b-dollar-underscore"
+      ]
+    },
+    {
+      "id": "f-join-path",
+      "title": {
+        "de": "Join-Path (in 5.1 nur EIN Unterpfad)",
+        "en": "Join-Path (only ONE child path in 5.1)"
+      },
+      "keywords": [
+        "Join-Path",
+        "Pfad zusammensetzen",
+        "combine path",
+        "-ChildPath",
+        "-AdditionalChildPath",
+        "Backslash",
+        "Trennzeichen",
+        "separator"
+      ],
+      "definition": {
+        "de": "Join-Path setzt einen Pfad aus einem Elternteil (-Path) und einem Unterpfad (-ChildPath) zusammen und fügt das Trennzeichen \\ automatisch korrekt ein (nie doppelt, nie fehlend). In Windows PowerShell 5.1 kann Join-Path nur EINEN Unterpfad verbinden. Mehrere Unterpfade auf einmal (Join-Path a b c bzw. -AdditionalChildPath) gibt es erst ab PowerShell 6/7. In 5.1 verschachtelst du stattdessen Join-Path oder gibst den Unterpfad mit \\ an. Mit -Resolve prüft Join-Path zusätzlich, ob der Pfad existiert.",
+        "en": "Join-Path builds a path from a parent (-Path) and a child (-ChildPath) and inserts the \\ separator correctly (never doubled, never missing). In Windows PowerShell 5.1 Join-Path can only join ONE child path. Several child paths at once (Join-Path a b c or -AdditionalChildPath) only exist from PowerShell 6/7. In 5.1 nest Join-Path instead or give the child path with \\. -Resolve also checks that the path exists."
+      },
+      "syntax": "Join-Path [-Path] <String[]> [-ChildPath] <String> [-Resolve]\n# PowerShell 7: Join-Path -Path a -ChildPath b -AdditionalChildPath c",
+      "example": {
+        "code": "$basis = $PSScriptRoot\n$csv = Join-Path -Path $basis -ChildPath 'daten.csv'\n$log = Join-Path -Path (Join-Path -Path $basis -ChildPath 'logs') -ChildPath 'heute.txt'\n$auchOk = Join-Path -Path $basis -ChildPath 'logs\\heute.txt'",
+        "explanation": {
+          "de": "Baut den Pfad zur CSV-Datei neben dem Skript. Für zwei Ebenen (logs\\heute.txt) wird Join-Path verschachtelt – oder der Unterpfad enthält schon den Backslash. Beides funktioniert in 5.1.",
+          "en": "Builds the path to the CSV next to the script. For two levels (logs\\heute.txt) Join-Path is nested – or the child path already contains the backslash. Both work in 5.1."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "[System.IO.Path]::Combine($HOME, 'Documents', 'Schule', 'note.txt')",
+          "explanation": {
+            "de": "Alternative in 5.1: Die .NET-Methode Combine kann mehrere Teile auf einmal verbinden.",
+            "en": "Alternative in 5.1: the .NET Combine method joins several parts at once."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Path",
+          "description": {
+            "de": "Elternpfad (z. B. $PSScriptRoot, $HOME).",
+            "en": "Parent path (e.g. $PSScriptRoot, $HOME)."
+          }
+        },
+        {
+          "name": "-ChildPath",
+          "description": {
+            "de": "Ein Unterpfad (Datei oder Ordner).",
+            "en": "One child path (file or folder)."
+          }
+        },
+        {
+          "name": "-Resolve",
+          "description": {
+            "de": "Gibt den aufgelösten Pfad zurück und meldet einen Fehler, wenn er nicht existiert.",
+            "en": "Returns the resolved path and errors if it doesn't exist."
+          }
+        },
+        {
+          "name": "-AdditionalChildPath",
+          "description": {
+            "de": "NUR PowerShell 6/7: weitere Unterpfade.",
+            "en": "ONLY PowerShell 6/7: further child paths."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Join-Path -Path $HOME -ChildPath 'Documents' 'Schule'",
+          "right": "Join-Path -Path (Join-Path -Path $HOME -ChildPath 'Documents') -ChildPath 'Schule'",
+          "explanation": {
+            "de": "In Windows PowerShell 5.1 gibt es den Fehler „Es wurde kein Positionsparameter gefunden, der das Argument 'Schule' akzeptiert“. Mehrere Unterpfade erst ab PowerShell 7 – in 5.1 verschachteln (PSD4006).",
+            "en": "Windows PowerShell 5.1 reports 'A positional parameter cannot be found that accepts argument Schule'. Multiple child paths only from PowerShell 7 – nest in 5.1 (PSD4006)."
+          }
+        },
+        {
+          "wrong": "$pfad = $HOME + 'Documents'",
+          "right": "$pfad = Join-Path -Path $HOME -ChildPath 'Documents'",
+          "explanation": {
+            "de": "Beim Verketten mit + fehlt der Backslash (C:\\Users\\MaxDocuments) (PSD4003).",
+            "en": "Concatenating with + misses the backslash (C:\\Users\\MaxDocuments) (PSD4003)."
+          }
+        },
+        {
+          "wrong": "Join-Path -Path $PSScriptRoot -ChildPath 'daten.csv'   # mit F8 ausgeführt",
+          "right": "Join-Path -Path $PSScriptRoot -ChildPath 'daten.csv'   # Skript speichern und mit F5 starten",
+          "explanation": {
+            "de": "Mit F8 oder in der Konsole ist $PSScriptRoot leer, Join-Path meldet dann „Das Argument kann nicht an den Parameter 'Path' gebunden werden, da es eine leere Zeichenfolge ist“.",
+            "en": "With F8 or in the console $PSScriptRoot is empty and Join-Path reports 'Cannot bind argument to parameter Path because it is an empty string'."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Join-Path gibt nur einen Text (Pfad) zurück und prüft ohne -Resolve NICHT, ob es den Pfad gibt. Der Pfad hängt davon ab, wo dein Skript liegt.",
+        "en": "Join-Path only returns text (a path) and does NOT check whether it exists (unless -Resolve). The path depends on where your script is saved."
+      },
+      "schoolNote": {
+        "de": "Pfade in Skripten immer mit Join-Path bauen. Für mehrere Ebenen in 5.1: verschachteln oder 'ordner\\datei.txt' als ChildPath.",
+        "en": "Always build paths in scripts with Join-Path. For several levels in 5.1: nest or use 'folder\\file.txt' as ChildPath."
+      },
+      "related": [
+        "f-split-path",
+        "b-psscriptroot",
+        "a-paths",
+        "b-home-pid"
+      ]
+    },
+    {
+      "id": "f-split-path",
+      "title": {
+        "de": "Split-Path",
+        "en": "Split-Path"
+      },
+      "keywords": [
+        "Split-Path",
+        "-Parent",
+        "-Leaf",
+        "Ordnername",
+        "Dateiname",
+        "folder part",
+        "file name part",
+        "-Qualifier"
+      ],
+      "definition": {
+        "de": "Split-Path zerlegt einen Pfad. -Parent (Standard) liefert den Ordnerteil, -Leaf den letzten Teil (meist den Dateinamen), -Qualifier das Laufwerk (C:), -NoQualifier den Pfad ohne Laufwerk. Split-Path arbeitet nur mit dem Text des Pfads – die Datei muss nicht existieren. -LeafBase (Name ohne Endung) und -Extension gibt es erst in PowerShell 6/7; in 5.1 nimmst du dafür Get-Item(...).BaseName / .Extension oder [System.IO.Path]::GetFileNameWithoutExtension().",
+        "en": "Split-Path splits a path. -Parent (default) returns the folder part, -Leaf the last part (usually the file name), -Qualifier the drive (C:), -NoQualifier the path without drive. Split-Path works only on the path text – the file doesn't need to exist. -LeafBase (name without extension) and -Extension only exist in PowerShell 6/7; in 5.1 use Get-Item(...).BaseName / .Extension or [System.IO.Path]::GetFileNameWithoutExtension()."
+      },
+      "syntax": "Split-Path [-Path] <String[]> [-Parent | -Leaf | -Qualifier | -NoQualifier | -IsAbsolute]",
+      "example": {
+        "code": "$pfad = 'C:\\Schule\\PowerShell\\Uebung3.ps1'\nSplit-Path -Path $pfad -Parent\nSplit-Path -Path $pfad -Leaf\nSplit-Path -Path $pfad -Qualifier\n[System.IO.Path]::GetFileNameWithoutExtension($pfad)",
+        "explanation": {
+          "de": "Ergibt C:\\Schule\\PowerShell, Uebung3.ps1, C: und Uebung3. Funktioniert auch, wenn die Datei nicht existiert.",
+          "en": "Gives C:\\Schule\\PowerShell, Uebung3.ps1, C: and Uebung3. Works even if the file doesn't exist."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Parent",
+          "description": {
+            "de": "Übergeordneter Ordner (Standard).",
+            "en": "Parent folder (default)."
+          }
+        },
+        {
+          "name": "-Leaf",
+          "description": {
+            "de": "Letztes Element des Pfads.",
+            "en": "Last element of the path."
+          }
+        },
+        {
+          "name": "-Qualifier",
+          "description": {
+            "de": "Laufwerk, z. B. C:.",
+            "en": "Drive, e.g. C:."
+          }
+        },
+        {
+          "name": "-NoQualifier",
+          "description": {
+            "de": "Pfad ohne Laufwerk.",
+            "en": "Path without drive."
+          }
+        },
+        {
+          "name": "-IsAbsolute",
+          "description": {
+            "de": "True, wenn der Pfad absolut ist.",
+            "en": "True if the path is absolute."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Split-Path -Path $pfad -LeafBase",
+          "right": "[System.IO.Path]::GetFileNameWithoutExtension($pfad)",
+          "explanation": {
+            "de": "-LeafBase gibt es in Windows PowerShell 5.1 nicht (erst ab 6.0) (PSD9001).",
+            "en": "-LeafBase doesn't exist in Windows PowerShell 5.1 (only from 6.0) (PSD9001)."
+          }
+        },
+        {
+          "wrong": "Split-Path -Path $pfad -Extension",
+          "right": "[System.IO.Path]::GetExtension($pfad)",
+          "explanation": {
+            "de": "-Extension gibt es ebenfalls erst ab PowerShell 6.0.",
+            "en": "-Extension also only exists from PowerShell 6.0."
+          }
+        },
+        {
+          "wrong": "$ordner = Split-Path -Path $PSCommandPath -Leaf",
+          "right": "$ordner = Split-Path -Path $PSCommandPath -Parent",
+          "explanation": {
+            "de": "Verwechselt: -Leaf liefert den Dateinamen des Skripts, -Parent den Ordner. (Für den Skriptordner gibt es auch direkt $PSScriptRoot.)",
+            "en": "Mixed up: -Leaf gives the script's file name, -Parent the folder. (For the script folder there's also $PSScriptRoot.)"
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Vier Textzeilen: C:\\Schule\\PowerShell, Uebung3.ps1, C:, Uebung3.",
+        "en": "Four lines: C:\\Schule\\PowerShell, Uebung3.ps1, C:, Uebung3."
+      },
+      "related": [
+        "f-join-path",
+        "f-file-properties",
+        "b-psscriptroot"
+      ]
+    },
+    {
+      "id": "f-get-content",
+      "title": {
+        "de": "Get-Content",
+        "en": "Get-Content"
+      },
+      "keywords": [
+        "Get-Content",
+        "gc",
+        "cat",
+        "type",
+        "Datei lesen",
+        "read file",
+        "-Raw",
+        "-Tail",
+        "-TotalCount",
+        "Zeilen",
+        "lines"
+      ],
+      "definition": {
+        "de": "Get-Content liest den Inhalt einer Textdatei. Standardmäßig bekommst du ein ARRAY mit einer Zeile pro Element – du kannst also mit [0] die erste Zeile holen und mit .Count die Zeilen zählen. Mit -Raw bekommst du den ganzen Inhalt als EINEN String. -TotalCount n liest nur die ersten n Zeilen, -Tail n die letzten n. -Encoding legt fest, wie die Bytes in Zeichen übersetzt werden (wichtig für Umlaute).",
+        "en": "Get-Content reads a text file. By default you get an ARRAY with one line per element – so [0] is the first line and .Count the number of lines. -Raw returns the whole content as ONE string. -TotalCount n reads only the first n lines, -Tail n the last n. -Encoding defines how bytes are turned into characters (important for umlauts)."
+      },
+      "syntax": "Get-Content [-Path] <String[]> [-TotalCount <Int64>] [-Tail <Int32>] [-Raw] [-Encoding <Encoding>]",
+      "example": {
+        "code": "$pfad = Join-Path -Path $env:windir -ChildPath 'win.ini'\n$zeilen = Get-Content -Path $pfad\n$zeilen.Count\n$zeilen[0]\nGet-Content -Path $pfad -TotalCount 3\n(Get-Content -Path $pfad -Raw).Length",
+        "explanation": {
+          "de": "Liest win.ini als Zeilen-Array, zeigt die Zeilenanzahl, die erste Zeile, die ersten drei Zeilen und die Gesamtzahl der Zeichen (mit -Raw).",
+          "en": "Reads win.ini as a line array, shows the line count, the first line, the first three lines and the total number of characters (with -Raw)."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Path",
+          "description": {
+            "de": "Zu lesende Datei.",
+            "en": "File to read."
+          }
+        },
+        {
+          "name": "-TotalCount",
+          "description": {
+            "de": "Nur die ersten n Zeilen (Alias -First/-Head).",
+            "en": "Only the first n lines (alias -First/-Head)."
+          }
+        },
+        {
+          "name": "-Tail",
+          "description": {
+            "de": "Nur die letzten n Zeilen (Alias -Last).",
+            "en": "Only the last n lines (alias -Last)."
+          }
+        },
+        {
+          "name": "-Raw",
+          "description": {
+            "de": "Ganzer Inhalt als ein String (inkl. Zeilenumbrüche).",
+            "en": "Whole content as one string (incl. line breaks)."
+          }
+        },
+        {
+          "name": "-Encoding",
+          "description": {
+            "de": "Kodierung, z. B. UTF8, Unicode, Default (siehe Thema Encoding).",
+            "en": "Encoding, e.g. UTF8, Unicode, Default (see encoding topic)."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "(Get-Content -Path .\\daten.txt).Length",
+          "right": "(Get-Item -Path .\\daten.txt).Length",
+          "explanation": {
+            "de": "Get-Content liefert Zeilen. .Length ist dann die ZEILENZAHL, nicht die Dateigröße. Für Bytes Get-Item verwenden.",
+            "en": "Get-Content returns lines. .Length is then the LINE COUNT, not the file size. Use Get-Item for bytes."
+          }
+        },
+        {
+          "wrong": "$text = Get-Content -Path .\\brief.txt\n$text.Replace('alt', 'neu')",
+          "right": "$text = Get-Content -Path .\\brief.txt -Raw\n$text.Replace('alt', 'neu')",
+          "explanation": {
+            "de": "Ohne -Raw ist $text ein Array – String-Methoden wirken dann pro Zeile bzw. verhalten sich unerwartet. Mit -Raw bekommst du einen einzigen String.",
+            "en": "Without -Raw $text is an array – string methods then act per line or behave unexpectedly. -Raw gives a single string."
+          }
+        },
+        {
+          "wrong": "Get-Content -Path .\\umlaute.txt",
+          "right": "Get-Content -Path .\\umlaute.txt -Encoding UTF8",
+          "explanation": {
+            "de": "Eine UTF-8-Datei OHNE BOM liest Windows PowerShell 5.1 als ANSI – aus „ä“ wird „Ã¤“. -Encoding UTF8 angeben (PSD9003).",
+            "en": "Windows PowerShell 5.1 reads a UTF-8 file WITHOUT BOM as ANSI – 'ä' becomes 'Ã¤'. Specify -Encoding UTF8 (PSD9003)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Zahl (Zeilen), die erste Zeile (meist ein Kommentar), drei Zeilen und eine Zeichenzahl. Inhalt und Anzahl hängen von deinem Windows ab.",
+        "en": "A number (lines), the first line (usually a comment), three lines and a character count. Content and numbers depend on your Windows."
+      },
+      "related": [
+        "f-set-content",
+        "f-add-content",
+        "f-encoding",
+        "b-length-vs-bytes"
+      ]
+    },
+    {
+      "id": "f-set-content",
+      "title": {
+        "de": "Set-Content",
+        "en": "Set-Content"
+      },
+      "keywords": [
+        "Set-Content",
+        "sc",
+        "Datei schreiben",
+        "write file",
+        "überschreiben",
+        "overwrite",
+        "-Value",
+        "-Encoding"
+      ],
+      "definition": {
+        "de": "Set-Content schreibt Text in eine Datei und ERSETZT den bisherigen Inhalt komplett. Existiert die Datei nicht, wird sie angelegt (der Ordner muss aber existieren). Jedes Element von -Value wird eine Zeile. Set-Content schreibt die Textform (.ToString()) der Objekte – für Tabellen-Ausgabe wie auf dem Bildschirm nimmst du Out-File. Standardkodierung in Windows PowerShell 5.1: ANSI („Default“, z. B. Windows-1252), in PowerShell 7: UTF-8 ohne BOM.",
+        "en": "Set-Content writes text to a file and REPLACES the previous content completely. If the file doesn't exist it's created (the folder must exist). Each element of -Value becomes a line. Set-Content writes the text form (.ToString()) of objects – for table output like on screen use Out-File. Default encoding in Windows PowerShell 5.1: ANSI ('Default', e.g. Windows-1252); in PowerShell 7: UTF-8 without BOM."
+      },
+      "syntax": "Set-Content [-Path] <String[]> [-Value] <Object[]> [-Encoding <Encoding>] [-NoNewline] [-Force] [-WhatIf]",
+      "example": {
+        "code": "$datei = Join-Path -Path $env:TEMP -ChildPath 'einkauf.txt'\nSet-Content -Path $datei -Value 'Äpfel', 'Brot', 'Käse' -Encoding UTF8\nGet-Content -Path $datei -Encoding UTF8",
+        "explanation": {
+          "de": "Schreibt drei Zeilen in einkauf.txt (vorheriger Inhalt wird ersetzt). -Encoding UTF8 sorgt dafür, dass die Umlaute auch in anderen Programmen korrekt erscheinen. Danach wird die Datei wieder gelesen.",
+          "en": "Writes three lines to einkauf.txt (previous content replaced). -Encoding UTF8 ensures umlauts appear correctly in other programs too. Then the file is read back."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Path",
+          "description": {
+            "de": "Zieldatei.",
+            "en": "Target file."
+          }
+        },
+        {
+          "name": "-Value",
+          "description": {
+            "de": "Inhalt; ein Array ergibt mehrere Zeilen.",
+            "en": "Content; an array produces several lines."
+          }
+        },
+        {
+          "name": "-Encoding",
+          "description": {
+            "de": "Kodierung (5.1: UTF8 = mit BOM, Unicode = UTF-16, Default = ANSI).",
+            "en": "Encoding (5.1: UTF8 = with BOM, Unicode = UTF-16, Default = ANSI)."
+          }
+        },
+        {
+          "name": "-NoNewline",
+          "description": {
+            "de": "Kein Zeilenumbruch am Ende.",
+            "en": "No line break at the end."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Set-Content -Path .\\log.txt -Value 'Neuer Eintrag'",
+          "right": "Add-Content -Path .\\log.txt -Value 'Neuer Eintrag'",
+          "explanation": {
+            "de": "Set-Content ÜBERSCHREIBT die Datei. Zum Anhängen Add-Content verwenden.",
+            "en": "Set-Content OVERWRITES the file. Use Add-Content to append."
+          }
+        },
+        {
+          "wrong": "Get-Process | Set-Content -Path .\\prozesse.txt",
+          "right": "Get-Process | Out-File -FilePath .\\prozesse.txt",
+          "explanation": {
+            "de": "Set-Content schreibt nur die Textform jedes Objekts, z. B. „System.Diagnostics.Process (svchost)“. Für die Tabellenansicht Out-File, für Daten Export-Csv verwenden.",
+            "en": "Set-Content only writes each object's text form, e.g. 'System.Diagnostics.Process (svchost)'. Use Out-File for the table view, Export-Csv for data."
+          }
+        },
+        {
+          "wrong": "Set-Content -Path C:\\GibtsNicht\\a.txt -Value 'x'",
+          "right": "New-Item -Path C:\\GibtsNicht -ItemType Directory -Force | Out-Null\nSet-Content -Path C:\\GibtsNicht\\a.txt -Value 'x'",
+          "explanation": {
+            "de": "Der Zielordner muss existieren, sonst gibt es den Fehler „Ein Teil des Pfades konnte nicht gefunden werden“.",
+            "en": "The target folder must exist, otherwise you get 'Could not find a part of the path'."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Set-Content gibt nichts aus. Get-Content zeigt danach die drei Zeilen Äpfel, Brot, Käse. Der Pfad zur Datei hängt von deinem Benutzerkonto ab.",
+        "en": "Set-Content prints nothing. Get-Content then shows the three lines Äpfel, Brot, Käse. The file path depends on your account."
+      },
+      "related": [
+        "f-add-content",
+        "f-out-file",
+        "f-encoding",
+        "f-get-content"
+      ]
+    },
+    {
+      "id": "f-add-content",
+      "title": {
+        "de": "Add-Content",
+        "en": "Add-Content"
+      },
+      "keywords": [
+        "Add-Content",
+        "ac",
+        "anhängen",
+        "append",
+        "Logdatei",
+        "log file"
+      ],
+      "definition": {
+        "de": "Add-Content hängt Text am ENDE einer Datei an, ohne den bisherigen Inhalt zu löschen. Existiert die Datei nicht, wird sie angelegt. Typisch für Logdateien. Achte darauf, dieselbe Kodierung zu verwenden wie beim Erstellen der Datei – sonst entsteht eine Datei mit gemischter Kodierung (kaputte Umlaute).",
+        "en": "Add-Content appends text to the END of a file without deleting the existing content. If the file doesn't exist it's created. Typical for log files. Use the same encoding as when the file was created – otherwise you get mixed encodings (broken umlauts)."
+      },
+      "syntax": "Add-Content [-Path] <String[]> [-Value] <Object[]> [-Encoding <Encoding>] [-NoNewline] [-WhatIf]",
+      "example": {
+        "code": "$log = Join-Path -Path $env:TEMP -ChildPath 'uebung.log'\n$zeit = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'\nAdd-Content -Path $log -Value \"$zeit Skript gestartet\" -Encoding UTF8\nGet-Content -Path $log -Tail 5 -Encoding UTF8",
+        "explanation": {
+          "de": "Hängt bei jedem Lauf eine Zeile mit Zeitstempel an die Logdatei an und zeigt die letzten fünf Einträge.",
+          "en": "Appends a timestamped line to the log file on each run and shows the last five entries."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Path",
+          "description": {
+            "de": "Datei, an die angehängt wird.",
+            "en": "File to append to."
+          }
+        },
+        {
+          "name": "-Value",
+          "description": {
+            "de": "Anzuhängender Text (Array = mehrere Zeilen).",
+            "en": "Text to append (array = several lines)."
+          }
+        },
+        {
+          "name": "-Encoding",
+          "description": {
+            "de": "Kodierung – dieselbe wie bei der bestehenden Datei verwenden.",
+            "en": "Encoding – use the same as the existing file."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Out-File -FilePath .\\log.txt -InputObject 'Start'\nAdd-Content -Path .\\log.txt -Value 'Ende'",
+          "right": "Set-Content -Path .\\log.txt -Value 'Start' -Encoding UTF8\nAdd-Content -Path .\\log.txt -Value 'Ende' -Encoding UTF8",
+          "explanation": {
+            "de": "In 5.1 schreibt Out-File UTF-16, Add-Content ohne -Encoding aber ANSI. Die Datei enthält dann gemischte Kodierungen und zeigt seltsame Zeichen. Einheitlich eine Kodierung verwenden (PSD9003).",
+            "en": "In 5.1 Out-File writes UTF-16 but Add-Content without -Encoding writes ANSI. The file then mixes encodings and shows strange characters. Use one encoding consistently (PSD9003)."
+          }
+        },
+        {
+          "wrong": "Add-Content -Path .\\log.txt -Value 'Zeile1' -NoNewline\nAdd-Content -Path .\\log.txt -Value 'Zeile2' -NoNewline",
+          "right": "Add-Content -Path .\\log.txt -Value 'Zeile1'\nAdd-Content -Path .\\log.txt -Value 'Zeile2'",
+          "explanation": {
+            "de": "Mit -NoNewline landen alle Einträge in einer einzigen Zeile („Zeile1Zeile2“).",
+            "en": "With -NoNewline all entries end up on one line ('Zeile1Zeile2')."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Bis zu fünf Logzeilen mit Datum und Uhrzeit. Bei jedem Start kommt eine neue Zeile dazu; die Zeitstempel hängen vom aktuellen Zeitpunkt ab.",
+        "en": "Up to five log lines with date and time. Each run adds a new line; timestamps depend on the current time."
+      },
+      "related": [
+        "f-set-content",
+        "f-out-file",
+        "f-encoding",
+        "l-get-date"
+      ]
+    },
+    {
+      "id": "f-out-file",
+      "title": {
+        "de": "Out-File und Umleitung > / >>",
+        "en": "Out-File and redirection > / >>"
+      },
+      "keywords": [
+        "Out-File",
+        ">",
+        ">>",
+        "Umleitung",
+        "redirection",
+        "-Append",
+        "-Width",
+        "-NoClobber",
+        "in Datei speichern",
+        "save to file"
+      ],
+      "definition": {
+        "de": "Out-File speichert die Ausgabe GENAU SO in eine Datei, wie sie am Bildschirm erscheinen würde (also auch Tabellen). Der Operator > ist eine Kurzform für Out-File, >> für Out-File -Append (anhängen). Breite Tabellen werden auf die Konsolenbreite abgeschnitten – mit -Width vergrößerst du sie. Standardkodierung in Windows PowerShell 5.1: UTF-16LE („Unicode“) – die Dateien sind doppelt so groß und manche Programme kommen damit nicht klar. Für Daten zur Weiterverarbeitung ist Export-Csv besser.",
+        "en": "Out-File saves output to a file EXACTLY as it would appear on screen (tables included). The > operator is short for Out-File, >> for Out-File -Append. Wide tables are cut to the console width – -Width increases it. Default encoding in Windows PowerShell 5.1: UTF-16LE ('Unicode') – files are twice as large and some programs can't handle them. For data to be processed later Export-Csv is better."
+      },
+      "syntax": "Befehl | Out-File [-FilePath] <String> [-Append] [-Encoding <Encoding>] [-Width <Int32>] [-NoClobber]\nBefehl > datei.txt\nBefehl >> datei.txt",
+      "example": {
+        "code": "$bericht = Join-Path -Path $env:TEMP -ChildPath 'prozesse.txt'\nGet-Process | Sort-Object -Property CPU -Descending | Select-Object -First 10 | Out-File -FilePath $bericht -Encoding UTF8 -Width 200\nGet-Content -Path $bericht -Encoding UTF8",
+        "explanation": {
+          "de": "Speichert die Tabelle der 10 Prozesse mit der meisten CPU-Zeit als UTF-8-Textdatei (breit genug, damit nichts abgeschnitten wird) und zeigt sie danach an.",
+          "en": "Saves the table of the 10 processes with the most CPU time as a UTF-8 text file (wide enough so nothing is cut) and shows it afterwards."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-FilePath",
+          "description": {
+            "de": "Zieldatei.",
+            "en": "Target file."
+          }
+        },
+        {
+          "name": "-Append",
+          "description": {
+            "de": "Anhängen statt überschreiben (wie >>).",
+            "en": "Append instead of overwrite (like >>)."
+          }
+        },
+        {
+          "name": "-Encoding",
+          "description": {
+            "de": "5.1-Standard: Unicode (UTF-16LE). Oft besser: UTF8.",
+            "en": "5.1 default: Unicode (UTF-16LE). Often better: UTF8."
+          }
+        },
+        {
+          "name": "-Width",
+          "description": {
+            "de": "Maximale Zeilenbreite.",
+            "en": "Maximum line width."
+          }
+        },
+        {
+          "name": "-NoClobber",
+          "description": {
+            "de": "Vorhandene Datei nicht überschreiben (Fehler stattdessen).",
+            "en": "Don't overwrite an existing file (error instead)."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "if ($zahl > 10) { 'groß' }",
+          "right": "if ($zahl -gt 10) { 'groß' }",
+          "explanation": {
+            "de": "> ist Umleitung in eine Datei, kein Vergleich! Es entsteht eine Datei „10“ (PSD6003).",
+            "en": "> is redirection to a file, not a comparison! A file named '10' is created (PSD6003)."
+          }
+        },
+        {
+          "wrong": "Get-Process > prozesse.csv",
+          "right": "Get-Process | Select-Object -Property Name, Id, CPU | Export-Csv -Path prozesse.csv -NoTypeInformation",
+          "explanation": {
+            "de": "> erzeugt eine Textdatei mit der Bildschirmtabelle, keine echte CSV. Für Excel oder Import-Csv Export-Csv verwenden.",
+            "en": "> creates a text file with the screen table, not a real CSV. Use Export-Csv for Excel or Import-Csv."
+          }
+        },
+        {
+          "wrong": "Get-Service > dienste.txt   # und dann im Programm XY öffnen",
+          "right": "Get-Service | Out-File -FilePath dienste.txt -Encoding UTF8",
+          "explanation": {
+            "de": "In 5.1 schreibt > UTF-16. Manche Programme (oder Git, Webseiten) zeigen dann Leerzeichen zwischen allen Buchstaben oder Fehler. -Encoding UTF8 angeben.",
+            "en": "In 5.1 > writes UTF-16. Some programs (or Git, websites) then show spaces between all letters or errors. Specify -Encoding UTF8."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Out-File gibt nichts aus; Get-Content zeigt danach die Tabelle mit Überschriften wie Handles, NPM(K), PM(K), WS(K), CPU(s), Id, ProcessName. Die Prozesse hängen von deinem Computer ab.",
+        "en": "Out-File prints nothing; Get-Content then shows the table with headings like Handles, NPM(K), PM(K), WS(K), CPU(s), Id, ProcessName. Processes depend on your computer."
+      },
+      "related": [
+        "f-set-content",
+        "f-encoding",
+        "f-add-content",
+        "d-format-must-be-last"
+      ]
+    },
+    {
+      "id": "f-encoding",
+      "title": {
+        "de": "Kodierung (-Encoding) in 5.1 und 7",
+        "en": "Encoding (-Encoding) in 5.1 and 7"
+      },
+      "keywords": [
+        "Encoding",
+        "Kodierung",
+        "UTF-8",
+        "UTF8",
+        "BOM",
+        "UTF-16",
+        "Unicode",
+        "ANSI",
+        "Default",
+        "Umlaute",
+        "Ã¤",
+        "utf8NoBOM"
+      ],
+      "definition": {
+        "de": "Die Kodierung legt fest, wie Zeichen als Bytes gespeichert werden. Windows PowerShell 5.1 hat leider unterschiedliche Standards: Out-File und > / >> schreiben UTF-16LE („Unicode“, mit BOM), Set-Content und Add-Content schreiben ANSI („Default“, die Windows-Codepage, z. B. Windows-1252). -Encoding UTF8 erzeugt in 5.1 UTF-8 MIT BOM. Get-Content erkennt einen BOM; Dateien OHNE BOM liest 5.1 als ANSI – UTF-8-Umlaute erscheinen dann als „Ã¤“. PowerShell 7 verwendet überall UTF-8 ohne BOM (utf8NoBOM). Für deutsche Texte in 5.1: immer -Encoding UTF8 angeben. Skriptdateien (.ps1) mit Umlauten solltest du für 5.1 als „UTF-8 mit BOM“ speichern.",
+        "en": "The encoding defines how characters are stored as bytes. Unfortunately Windows PowerShell 5.1 has different defaults: Out-File and > / >> write UTF-16LE ('Unicode', with BOM), Set-Content and Add-Content write ANSI ('Default', the Windows code page, e.g. Windows-1252). -Encoding UTF8 in 5.1 writes UTF-8 WITH BOM. Get-Content detects a BOM; files WITHOUT a BOM are read as ANSI in 5.1 – UTF-8 umlauts then show as 'Ã¤'. PowerShell 7 uses UTF-8 without BOM (utf8NoBOM) everywhere. For German text in 5.1: always specify -Encoding UTF8. Save .ps1 scripts containing umlauts as 'UTF-8 with BOM' for 5.1."
+      },
+      "syntax": "Set-Content -Path <Datei> -Value <Text> -Encoding UTF8\nOut-File -FilePath <Datei> -Encoding UTF8\nGet-Content -Path <Datei> -Encoding UTF8\n# 5.1-Werte: ASCII, BigEndianUnicode, Default, OEM, String, Unicode, UTF7, UTF8, UTF32\n# PS 7 zusätzlich: utf8BOM, utf8NoBOM (Standard)",
+      "example": {
+        "code": "$a = Join-Path -Path $env:TEMP -ChildPath 'out.txt'\n$b = Join-Path -Path $env:TEMP -ChildPath 'set.txt'\n'Grüße' | Out-File -FilePath $a\nSet-Content -Path $b -Value 'Grüße'\n(Get-Item -Path $a).Length\n(Get-Item -Path $b).Length",
+        "explanation": {
+          "de": "Gleicher Text, verschiedene Dateigrößen in Windows PowerShell 5.1: Out-File (UTF-16 mit BOM) = 2 + 10 + 4 = 16 Bytes, Set-Content (ANSI) = 5 + 2 = 7 Bytes. In PowerShell 7 sind beide 9 Bytes (UTF-8 ohne BOM: 7 + 2).",
+          "en": "Same text, different file sizes in Windows PowerShell 5.1: Out-File (UTF-16 with BOM) = 2 + 10 + 4 = 16 bytes, Set-Content (ANSI) = 5 + 2 = 7 bytes. In PowerShell 7 both are 9 bytes (UTF-8 without BOM: 7 + 2)."
+        }
+      },
+      "parameters": [
+        {
+          "name": "UTF8",
+          "description": {
+            "de": "5.1: UTF-8 mit BOM. 7: UTF-8 ohne BOM.",
+            "en": "5.1: UTF-8 with BOM. 7: UTF-8 without BOM."
+          }
+        },
+        {
+          "name": "Unicode",
+          "description": {
+            "de": "UTF-16LE (2 Bytes pro normalem Zeichen). Standard von Out-File/> in 5.1.",
+            "en": "UTF-16LE (2 bytes per normal character). Default of Out-File/> in 5.1."
+          }
+        },
+        {
+          "name": "Default",
+          "description": {
+            "de": "5.1: ANSI-Codepage des Systems. Standard von Set-/Add-Content in 5.1.",
+            "en": "5.1: system ANSI code page. Default of Set-/Add-Content in 5.1."
+          }
+        },
+        {
+          "name": "ASCII",
+          "description": {
+            "de": "Nur englische Zeichen – Umlaute werden zu ?.",
+            "en": "English characters only – umlauts become ?."
+          }
+        },
+        {
+          "name": "BOM",
+          "description": {
+            "de": "Byte Order Mark: unsichtbare Kennung am Dateianfang (UTF-8: 3 Bytes, UTF-16: 2 Bytes).",
+            "en": "Byte Order Mark: invisible marker at the file start (UTF-8: 3 bytes, UTF-16: 2 bytes)."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Set-Content -Path .\\namen.txt -Value 'Jürgen'   # 5.1, später in PowerShell 7 gelesen",
+          "right": "Set-Content -Path .\\namen.txt -Value 'Jürgen' -Encoding UTF8",
+          "explanation": {
+            "de": "Ohne -Encoding schreibt 5.1 ANSI. PowerShell 7 und viele Programme erwarten UTF-8 und zeigen dann „J�rgen“. Kodierung immer angeben (PSD9003).",
+            "en": "Without -Encoding 5.1 writes ANSI. PowerShell 7 and many programs expect UTF-8 and show 'J�rgen'. Always specify the encoding (PSD9003)."
+          }
+        },
+        {
+          "wrong": "Get-Content -Path .\\utf8-ohne-bom.txt",
+          "right": "Get-Content -Path .\\utf8-ohne-bom.txt -Encoding UTF8",
+          "explanation": {
+            "de": "5.1 liest Dateien ohne BOM als ANSI: „Ã¤“ statt „ä“. Mit -Encoding UTF8 wird korrekt gelesen.",
+            "en": "5.1 reads files without BOM as ANSI: 'Ã¤' instead of 'ä'. -Encoding UTF8 reads correctly."
+          }
+        },
+        {
+          "wrong": "Out-File -FilePath .\\x.txt -Encoding utf8NoBOM",
+          "right": "Out-File -FilePath .\\x.txt -Encoding UTF8",
+          "explanation": {
+            "de": "utf8NoBOM gibt es erst in PowerShell 7 – in 5.1 ist das ein ungültiger Wert. In 5.1 bleibt nur UTF8 (mit BOM) oder der Umweg über .NET ([System.IO.File]::WriteAllText).",
+            "en": "utf8NoBOM only exists in PowerShell 7 – invalid in 5.1. In 5.1 use UTF8 (with BOM) or .NET ([System.IO.File]::WriteAllText)."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Zwei Zahlen: in Windows PowerShell 5.1 16 und 7, in PowerShell 7 jeweils 9. Diese Werte hängen nicht vom Computer ab, nur von der PowerShell-Version (und bei ANSI von der Codepage).",
+        "en": "Two numbers: 16 and 7 in Windows PowerShell 5.1, 9 each in PowerShell 7. These values don't depend on the computer, only on the PowerShell version (and for ANSI on the code page)."
+      },
+      "schoolNote": {
+        "de": "Faustregel für die Schule (5.1): Beim Schreiben UND Lesen von Textdateien mit Umlauten immer -Encoding UTF8 angeben.",
+        "en": "Rule of thumb for school (5.1): always specify -Encoding UTF8 when writing AND reading text files with umlauts."
+      },
+      "related": [
+        "b-length-vs-bytes",
+        "f-out-file",
+        "f-set-content",
+        "f-get-content"
+      ]
+    },
+    {
+      "id": "f-recurse-force-file-directory",
+      "title": {
+        "de": "Schalter -Recurse, -Force, -File, -Directory",
+        "en": "Switches -Recurse, -Force, -File, -Directory"
+      },
+      "keywords": [
+        "-Recurse",
+        "-Force",
+        "-File",
+        "-Directory",
+        "-Depth",
+        "Unterordner",
+        "subfolders",
+        "versteckt",
+        "hidden",
+        "Schalter",
+        "switch"
+      ],
+      "definition": {
+        "de": "Diese Schalter steuern Get-ChildItem (und teilweise andere Cmdlets): -Recurse durchsucht alle Unterordner (mit -Depth begrenzt du die Tiefe). -Force zeigt auch versteckte und Systemelemente (bei Remove-Item/Copy-Item: auch schreibgeschützte bearbeiten). -File liefert nur Dateien, -Directory nur Ordner. Schalter bekommen keinen Wert – ihre bloße Anwesenheit schaltet sie ein.",
+        "en": "These switches control Get-ChildItem (and partly other cmdlets): -Recurse searches all subfolders (-Depth limits the depth). -Force also shows hidden and system items (with Remove-Item/Copy-Item: also handle read-only ones). -File returns only files, -Directory only folders. Switches take no value – being present turns them on."
+      },
+      "syntax": "Get-ChildItem -Path <Ordner> -Recurse [-Depth <n>] [-Force] [-File | -Directory]",
+      "example": {
+        "code": "Get-ChildItem -Path $HOME -Directory\nGet-ChildItem -Path $HOME -File -Force\nGet-ChildItem -Path $HOME -File -Recurse -Depth 1 -ErrorAction SilentlyContinue | Measure-Object",
+        "explanation": {
+          "de": "1. Nur die Ordner im Benutzerordner. 2. Alle Dateien dort inklusive versteckter (z. B. NTUSER.DAT). 3. Zählt alle Dateien im Benutzerordner und eine Ebene darunter.",
+          "en": "1. Only the folders in the home folder. 2. All files there including hidden ones (e.g. NTUSER.DAT). 3. Counts all files in the home folder and one level below."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Recurse",
+          "description": {
+            "de": "Alle Unterordner durchsuchen.",
+            "en": "Search all subfolders."
+          }
+        },
+        {
+          "name": "-Depth",
+          "description": {
+            "de": "Maximale Tiefe für -Recurse (0 = nur der Ordner selbst).",
+            "en": "Maximum depth for -Recurse (0 = folder itself only)."
+          }
+        },
+        {
+          "name": "-Force",
+          "description": {
+            "de": "Versteckte/System-Elemente einbeziehen.",
+            "en": "Include hidden/system items."
+          }
+        },
+        {
+          "name": "-File / -Directory",
+          "description": {
+            "de": "Nur Dateien / nur Ordner.",
+            "en": "Files only / folders only."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ChildItem -Path $HOME -Recurse $true",
+          "right": "Get-ChildItem -Path $HOME -Recurse",
+          "explanation": {
+            "de": "Schalter bekommen keinen Wert (PSD2007). Wenn überhaupt, dann -Recurse:$true mit Doppelpunkt.",
+            "en": "Switches take no value (PSD2007). If at all, use -Recurse:$true with a colon."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem -Path C:\\Windows -Recurse",
+          "right": "Get-ChildItem -Path C:\\Windows -Recurse -Depth 2 -ErrorAction SilentlyContinue",
+          "explanation": {
+            "de": "Rekursiv durch C:\\Windows dauert lange und erzeugt viele „Zugriff verweigert“-Fehler (PSD4007). Tiefe begrenzen und Fehler bewusst ausblenden.",
+            "en": "Recursing C:\\Windows takes long and produces many 'access denied' errors (PSD4007). Limit depth and hide errors deliberately."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem -Path $HOME | Where-Object -FilterScript { $_.PSIsContainer -eq $false }",
+          "right": "Get-ChildItem -Path $HOME -File",
+          "explanation": {
+            "de": "Funktioniert, ist aber umständlich. -File ist kürzer und schneller.",
+            "en": "Works but is cumbersome. -File is shorter and faster."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Zwei Listen und ein Measure-Object-Ergebnis mit Count. Inhalte und Anzahl hängen von deinem Benutzerordner ab.",
+        "en": "Two lists and a Measure-Object result with Count. Contents and count depend on your home folder."
+      },
+      "related": [
+        "f-get-childitem",
+        "f-search-files",
+        "f-remove-item",
+        "a-parameters"
+      ]
+    },
+    {
+      "id": "f-file-properties",
+      "title": {
+        "de": "Eigenschaften von Datei-Objekten",
+        "en": "File object properties"
+      },
+      "keywords": [
+        "Name",
+        "FullName",
+        "DirectoryName",
+        "Extension",
+        "Length",
+        "CreationTime",
+        "LastWriteTime",
+        "BaseName",
+        "FileInfo",
+        "DirectoryInfo",
+        "Mode",
+        "Attributes"
+      ],
+      "definition": {
+        "de": "Get-ChildItem und Get-Item liefern für Dateien FileInfo-Objekte. Die wichtigsten Eigenschaften: Name (Dateiname mit Endung, z. B. foto.jpg), BaseName (ohne Endung: foto), Extension (Endung MIT Punkt: .jpg), FullName (vollständiger Pfad), DirectoryName (Ordnerpfad als Text), Directory (Ordner als Objekt), Length (Größe in BYTES), CreationTime (erstellt), LastWriteTime (zuletzt geändert), LastAccessTime, Attributes/Mode (z. B. ReadOnly, Hidden). Ordner (DirectoryInfo) haben kein sinnvolles Length und kein DirectoryName, dafür Parent.",
+        "en": "Get-ChildItem and Get-Item return FileInfo objects for files. Key properties: Name (file name with extension, e.g. photo.jpg), BaseName (without extension: photo), Extension (extension WITH dot: .jpg), FullName (full path), DirectoryName (folder path as text), Directory (folder as object), Length (size in BYTES), CreationTime, LastWriteTime, LastAccessTime, Attributes/Mode (e.g. ReadOnly, Hidden). Folders (DirectoryInfo) have no meaningful Length and no DirectoryName but have Parent."
+      },
+      "syntax": "$datei.Name\n$datei.BaseName\n$datei.Extension\n$datei.FullName\n$datei.DirectoryName\n$datei.Length\n$datei.CreationTime\n$datei.LastWriteTime",
+      "example": {
+        "code": "Get-ChildItem -Path $env:windir -File |\n    Select-Object -First 5 -Property Name, BaseName, Extension, Length, LastWriteTime, DirectoryName, FullName |\n    Format-List",
+        "explanation": {
+          "de": "Zeigt für fünf Dateien im Windows-Ordner die wichtigsten Eigenschaften untereinander. Du siehst z. B., dass Extension mit Punkt beginnt und Length eine Bytezahl ist.",
+          "en": "Shows the key properties of five files in the Windows folder. You see e.g. that Extension starts with a dot and Length is a byte count."
+        }
+      },
+      "parameters": [
+        {
+          "name": "Name / BaseName",
+          "description": {
+            "de": "Dateiname mit / ohne Endung.",
+            "en": "File name with / without extension."
+          }
+        },
+        {
+          "name": "Extension",
+          "description": {
+            "de": "Endung inkl. Punkt (\".jpg\"), leer bei Dateien ohne Endung.",
+            "en": "Extension incl. dot (\".jpg\"), empty for files without one."
+          }
+        },
+        {
+          "name": "FullName",
+          "description": {
+            "de": "Vollständiger Pfad inkl. Name.",
+            "en": "Full path including name."
+          }
+        },
+        {
+          "name": "DirectoryName",
+          "description": {
+            "de": "Pfad des Ordners, in dem die Datei liegt.",
+            "en": "Path of the folder containing the file."
+          }
+        },
+        {
+          "name": "Length",
+          "description": {
+            "de": "Größe in Bytes (mit /1KB, /1MB umrechnen).",
+            "en": "Size in bytes (convert with /1KB, /1MB)."
+          }
+        },
+        {
+          "name": "CreationTime / LastWriteTime",
+          "description": {
+            "de": "Erstellt / zuletzt geändert (DateTime).",
+            "en": "Created / last modified (DateTime)."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Where-Object { $_.Extension -eq 'jpg' }",
+          "right": "Where-Object { $_.Extension -eq '.jpg' }",
+          "explanation": {
+            "de": "Extension enthält den Punkt. 'jpg' ohne Punkt passt nie.",
+            "en": "Extension includes the dot. 'jpg' without a dot never matches."
+          }
+        },
+        {
+          "wrong": "Where-Object { $_.Size -gt 1MB }",
+          "right": "Where-Object { $_.Length -gt 1MB }",
+          "explanation": {
+            "de": "Die Größe heißt Length, nicht Size. Unbekannte Eigenschaften sind einfach $null – der Filter findet dann nichts (PSD5005).",
+            "en": "The size property is Length, not Size. Unknown properties are just $null – the filter finds nothing (PSD5005)."
+          }
+        },
+        {
+          "wrong": "$datei.Directory + '\\kopie.txt'",
+          "right": "Join-Path -Path $datei.DirectoryName -ChildPath 'kopie.txt'",
+          "explanation": {
+            "de": "Directory ist ein Objekt; für den Pfad als Text DirectoryName verwenden und mit Join-Path verbinden.",
+            "en": "Directory is an object; use DirectoryName for the path as text and combine with Join-Path."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Fünf Blöcke mit „Name : …“, „Extension : .exe“ usw. Welche Dateien und Werte, hängt von deiner Windows-Installation ab.",
+        "en": "Five blocks with 'Name : …', 'Extension : .exe' etc. Which files and values depends on your Windows installation."
+      },
+      "related": [
+        "f-get-item",
+        "b-length-vs-bytes",
+        "f-filter-extensions",
+        "d-get-member",
+        "f-sort-by-size"
+      ]
+    },
+    {
+      "id": "f-search-files",
+      "title": {
+        "de": "Dateien suchen",
+        "en": "Searching for files"
+      },
+      "keywords": [
+        "Dateien suchen",
+        "find files",
+        "suchen",
+        "search",
+        "-Recurse",
+        "-Filter",
+        "Select-String",
+        "Inhalt durchsuchen",
+        "search content"
+      ],
+      "definition": {
+        "de": "Zum Suchen nach Dateinamen kombinierst du Get-ChildItem mit -Recurse (alle Unterordner) und -Filter (Namensmuster). Fehler wegen fehlender Rechte blendest du mit -ErrorAction SilentlyContinue aus. Für weitere Bedingungen (Größe, Datum) hängst du Where-Object an. Willst du im INHALT von Textdateien suchen, nutzt du Select-String – es liefert Datei, Zeilennummer und die gefundene Zeile.",
+        "en": "To search by file name combine Get-ChildItem with -Recurse (all subfolders) and -Filter (name pattern). Hide permission errors with -ErrorAction SilentlyContinue. For further conditions (size, date) add Where-Object. To search INSIDE text files use Select-String – it returns file, line number and the matching line."
+      },
+      "syntax": "Get-ChildItem -Path <Start> -Filter <Muster> -Recurse -File -ErrorAction SilentlyContinue\nSelect-String -Path <Dateien> -Pattern <Suchtext>",
+      "example": {
+        "code": "$start = Join-Path -Path $HOME -ChildPath 'Documents'\nGet-ChildItem -Path $start -Filter *.ps1 -Recurse -File -ErrorAction SilentlyContinue |\n    Select-Object -Property Name, DirectoryName, LastWriteTime",
+        "explanation": {
+          "de": "Findet alle PowerShell-Skripte in deinen Dokumenten (mit allen Unterordnern) und zeigt Name, Ordner und Änderungsdatum.",
+          "en": "Finds all PowerShell scripts in your Documents (incl. subfolders) and shows name, folder and last write time."
+        }
+      },
+      "moreExamples": [
+        {
+          "code": "Get-ChildItem -Path $HOME\\Documents -Filter *.txt -Recurse -File -ErrorAction SilentlyContinue | Select-String -Pattern 'PowerShell' | Select-Object -Property Filename, LineNumber, Line",
+          "explanation": {
+            "de": "Sucht in allen .txt-Dateien nach dem Wort PowerShell und zeigt Datei, Zeilennummer und Zeile.",
+            "en": "Searches all .txt files for the word PowerShell and shows file, line number and line."
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "name": "-Recurse",
+          "description": {
+            "de": "Alle Unterordner einbeziehen.",
+            "en": "Include all subfolders."
+          }
+        },
+        {
+          "name": "-Filter",
+          "description": {
+            "de": "Namensmuster, z. B. *bericht*.",
+            "en": "Name pattern, e.g. *report*."
+          }
+        },
+        {
+          "name": "-ErrorAction SilentlyContinue",
+          "description": {
+            "de": "Zugriffsfehler ausblenden.",
+            "en": "Hide access errors."
+          }
+        },
+        {
+          "name": "Select-String -Pattern",
+          "description": {
+            "de": "Sucht Text (Regex) in Dateiinhalten.",
+            "en": "Searches text (regex) inside files."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ChildItem -Path C:\\ -Recurse | Where-Object { $_.Name -like '*bericht*' }",
+          "right": "Get-ChildItem -Path C:\\ -Filter *bericht* -Recurse -File -ErrorAction SilentlyContinue",
+          "explanation": {
+            "de": "Ohne -Filter werden erst alle Dateien von C:\\ als Objekte erzeugt – sehr langsam. Filtere so früh wie möglich.",
+            "en": "Without -Filter all files on C:\\ are created as objects first – very slow. Filter as early as possible."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem -Path . -Recurse | Select-String 'Passwort'",
+          "right": "Get-ChildItem -Path . -Filter *.txt -Recurse -File | Select-String -Pattern 'Passwort'",
+          "explanation": {
+            "de": "Ohne -File und Filter versucht Select-String auch Ordner und Binärdateien (z. B. .exe) zu lesen – Fehler und Datenmüll. Auf Textdateien einschränken.",
+            "en": "Without -File and a filter Select-String also tries folders and binary files (e.g. .exe) – errors and garbage. Restrict to text files."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Tabelle mit Name, DirectoryName und LastWriteTime – oder keine Ausgabe, wenn es keine .ps1-Dateien gibt. Das hängt von deinem Computer ab.",
+        "en": "A table with Name, DirectoryName and LastWriteTime – or no output if there are no .ps1 files. Depends on your computer."
+      },
+      "related": [
+        "f-get-childitem",
+        "f-filter-extensions",
+        "f-large-files",
+        "d-filter-left"
+      ]
+    },
+    {
+      "id": "f-sort-by-size",
+      "title": {
+        "de": "Dateien nach Größe sortieren",
+        "en": "Sorting files by size"
+      },
+      "keywords": [
+        "sortieren",
+        "sort",
+        "Größe",
+        "size",
+        "Length",
+        "größte Dateien",
+        "largest files",
+        "Sort-Object Length"
+      ],
+      "definition": {
+        "de": "Um Dateien nach Größe zu sortieren, sortierst du nach der Eigenschaft Length (Bytes). Mit -Descending stehen die größten oben, mit Select-Object -First n begrenzt du die Anzahl. Verwende -File, damit keine Ordner (ohne Length) dazwischen stehen. Für lesbare Ausgaben rechnest du die Größe mit einer berechneten Eigenschaft in MB um.",
+        "en": "To sort files by size sort by the Length property (bytes). -Descending puts the largest first, Select-Object -First n limits the count. Use -File so no folders (without Length) get mixed in. For readable output convert the size to MB with a calculated property."
+      },
+      "syntax": "Get-ChildItem -Path <Ordner> -File | Sort-Object -Property Length -Descending | Select-Object -First <n> -Property Name, Length",
+      "example": {
+        "code": "Get-ChildItem -Path $HOME\\Downloads -File |\n    Sort-Object -Property Length -Descending |\n    Select-Object -First 10 -Property Name, @{Name='Größe (MB)'; Expression={ [Math]::Round($_.Length / 1MB, 2) }}",
+        "explanation": {
+          "de": "Die 10 größten Dateien im Downloads-Ordner, größte zuerst, mit Größe in MB (2 Nachkommastellen).",
+          "en": "The 10 largest files in Downloads, largest first, with size in MB (2 decimals)."
+        }
+      },
+      "parameters": [
+        {
+          "name": "Sort-Object -Property Length",
+          "description": {
+            "de": "Nach Größe sortieren (aufsteigend).",
+            "en": "Sort by size (ascending)."
+          }
+        },
+        {
+          "name": "-Descending",
+          "description": {
+            "de": "Größte zuerst.",
+            "en": "Largest first."
+          }
+        },
+        {
+          "name": "Select-Object -First",
+          "description": {
+            "de": "Nur die ersten n.",
+            "en": "Only the first n."
+          }
+        },
+        {
+          "name": "@{Name=…; Expression=…}",
+          "description": {
+            "de": "Berechnete Spalte, z. B. MB.",
+            "en": "Calculated column, e.g. MB."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ChildItem | Sort-Object -Property Size -Descending",
+          "right": "Get-ChildItem -File | Sort-Object -Property Length -Descending",
+          "explanation": {
+            "de": "Die Eigenschaft heißt Length. Mit „Size“ wird nach $null sortiert – die Reihenfolge bleibt zufällig.",
+            "en": "The property is Length. With 'Size' everything sorts by $null – order stays random."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem -File | Select-Object -Property Name, @{Name='MB'; Expression={ $_.Length / 1MB }} | Sort-Object -Property Length",
+          "right": "Get-ChildItem -File | Sort-Object -Property Length | Select-Object -Property Name, @{Name='MB'; Expression={ $_.Length / 1MB }}",
+          "explanation": {
+            "de": "Nach Select-Object gibt es Length nicht mehr (nur Name und MB). Erst sortieren, dann auswählen (PSD5004).",
+            "en": "After Select-Object Length no longer exists (only Name and MB). Sort first, then select (PSD5004)."
+          }
+        },
+        {
+          "wrong": "... | Sort-Object -Property 'Größe (MB)'",
+          "right": "... | Sort-Object -Property Length -Descending",
+          "explanation": {
+            "de": "Nach einer gerundeten Spalte zu sortieren ist ungenauer. Sortiere nach der echten Bytezahl.",
+            "en": "Sorting by a rounded column is less precise. Sort by the real byte count."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Tabelle mit bis zu 10 Zeilen: Name und Größe (MB). Die Dateien hängen von deinem Downloads-Ordner ab.",
+        "en": "A table with up to 10 rows: name and size (MB). The files depend on your Downloads folder."
+      },
+      "related": [
+        "f-large-files",
+        "d-sort-object",
+        "b-size-units",
+        "f-file-properties"
+      ]
+    },
+    {
+      "id": "f-large-files",
+      "title": {
+        "de": "Große Dateien finden (-gt 10MB)",
+        "en": "Finding large files (-gt 10MB)"
+      },
+      "keywords": [
+        "große Dateien",
+        "large files",
+        "-gt 10MB",
+        "Speicherplatz",
+        "disk space",
+        "Length -gt",
+        "Platzfresser"
+      ],
+      "definition": {
+        "de": "Große Dateien findest du, indem du mit Where-Object die Eigenschaft Length mit einer Größe vergleichst. Dank der Einheiten-Suffixe schreibst du direkt -gt 10MB statt 10485760. Mit -Recurse durchsuchst du ganze Ordnerbäume, mit Sort-Object sortierst du die Treffer.",
+        "en": "Find large files by comparing the Length property with a size in Where-Object. Thanks to unit suffixes you write -gt 10MB instead of 10485760. -Recurse searches whole folder trees, Sort-Object sorts the hits."
+      },
+      "syntax": "Get-ChildItem -Path <Ordner> -File -Recurse | Where-Object { $_.Length -gt 10MB }",
+      "example": {
+        "code": "Get-ChildItem -Path $HOME -File -Recurse -ErrorAction SilentlyContinue |\n    Where-Object -FilterScript { $_.Length -gt 10MB } |\n    Sort-Object -Property Length -Descending |\n    Select-Object -First 20 -Property FullName, @{Name='MB'; Expression={ [Math]::Round($_.Length / 1MB, 1) }}",
+        "explanation": {
+          "de": "Sucht im ganzen Benutzerordner Dateien über 10 MB, sortiert sie absteigend und zeigt die 20 größten mit Pfad und Größe in MB.",
+          "en": "Searches the whole home folder for files over 10 MB, sorts them descending and shows the 20 largest with path and size in MB."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-gt 10MB",
+          "description": {
+            "de": "Größer als 10 MB (10 × 1048576 Bytes).",
+            "en": "Larger than 10 MB (10 × 1048576 bytes)."
+          }
+        },
+        {
+          "name": "-Recurse",
+          "description": {
+            "de": "Auch Unterordner.",
+            "en": "Include subfolders."
+          }
+        },
+        {
+          "name": "-ErrorAction SilentlyContinue",
+          "description": {
+            "de": "Zugriffsfehler ausblenden.",
+            "en": "Hide access errors."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Where-Object { $_.Length -gt 10 }",
+          "right": "Where-Object { $_.Length -gt 10MB }",
+          "explanation": {
+            "de": "Ohne Einheit vergleichst du mit 10 BYTES – fast jede Datei ist größer (PSD6008).",
+            "en": "Without a unit you compare with 10 BYTES – almost every file is larger (PSD6008)."
+          }
+        },
+        {
+          "wrong": "Where-Object { $_.Length -gt '10MB' }",
+          "right": "Where-Object { $_.Length -gt 10MB }",
+          "explanation": {
+            "de": "In Anführungszeichen ist '10MB' ein Text. Er wird zwar umgewandelt, aber verlass dich nicht darauf – schreib die Zahl ohne Anführungszeichen.",
+            "en": "In quotes '10MB' is text. It may be converted, but don't rely on it – write the number without quotes."
+          }
+        },
+        {
+          "wrong": "Where-Object { $_.Length / 1MB -gt 10 } | Sort-Object -Property MB",
+          "right": "Where-Object { $_.Length -gt 10MB } | Sort-Object -Property Length",
+          "explanation": {
+            "de": "Es gibt keine Eigenschaft MB, solange du sie nicht mit Select-Object erzeugst. Nach Length sortieren.",
+            "en": "There is no MB property unless you create it with Select-Object. Sort by Length."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Eine Tabelle mit vollständigen Pfaden und MB-Werten – oder nichts, wenn es keine Datei über 10 MB gibt. Das Ergebnis hängt stark von deinem Computer ab; die Suche kann einige Sekunden dauern.",
+        "en": "A table with full paths and MB values – or nothing if there's no file above 10 MB. The result depends heavily on your computer; the search can take a few seconds."
+      },
+      "related": [
+        "f-sort-by-size",
+        "b-size-units",
+        "e-gt-ge-lt-le",
+        "f-search-files"
+      ]
+    },
+    {
+      "id": "f-filter-extensions",
+      "title": {
+        "de": "Bestimmte Dateiendungen filtern (-Filter vs. -Include vs. Where-Object)",
+        "en": "Filtering specific extensions (-Filter vs. -Include vs. Where-Object)"
+      },
+      "keywords": [
+        "Dateiendung",
+        "extension",
+        "*.txt",
+        "-Filter",
+        "-Include",
+        "Where-Object Extension",
+        ".jpg",
+        "mehrere Endungen",
+        "multiple extensions"
+      ],
+      "definition": {
+        "de": "Es gibt drei Wege, Dateien nach Endung zu filtern: 1. -Filter *.txt – am schnellsten, aber nur EIN Muster. 2. -Include *.jpg, *.png – mehrere Muster, braucht aber -Recurse oder einen Pfad mit \\* am Ende. 3. Where-Object { $_.Extension -in '.jpg', '.png' } – am flexibelsten, aber langsamer, weil erst alle Dateien geholt werden. Denke daran: Extension enthält den Punkt.",
+        "en": "Three ways to filter files by extension: 1. -Filter *.txt – fastest, but only ONE pattern. 2. -Include *.jpg, *.png – several patterns, but needs -Recurse or a path ending in \\*. 3. Where-Object { $_.Extension -in '.jpg', '.png' } – most flexible, but slower because all files are fetched first. Remember: Extension includes the dot."
+      },
+      "syntax": "Get-ChildItem -Path <Ordner> -Filter *.txt\nGet-ChildItem -Path <Ordner>\\* -Include *.jpg, *.png\nGet-ChildItem -Path <Ordner> -File | Where-Object { $_.Extension -in '.jpg', '.png' }",
+      "example": {
+        "code": "$bilder = Join-Path -Path $HOME -ChildPath 'Pictures'\nGet-ChildItem -Path $bilder -Filter *.jpg -Recurse\nGet-ChildItem -Path $bilder -Include *.jpg, *.png -Recurse\nGet-ChildItem -Path $bilder -File -Recurse | Where-Object -FilterScript { $_.Extension -in '.jpg', '.png' }",
+        "explanation": {
+          "de": "1. Nur .jpg-Dateien (ein Muster, schnell). 2. .jpg und .png über -Include (mit -Recurse wirksam). 3. Dasselbe mit Where-Object und der Eigenschaft Extension.",
+          "en": "1. Only .jpg files (one pattern, fast). 2. .jpg and .png via -Include (works with -Recurse). 3. The same with Where-Object and the Extension property."
+        }
+      },
+      "parameters": [
+        {
+          "name": "-Filter",
+          "description": {
+            "de": "Ein Muster, vom Dateisystem ausgewertet – schnell.",
+            "en": "One pattern, evaluated by the file system – fast."
+          }
+        },
+        {
+          "name": "-Include",
+          "description": {
+            "de": "Mehrere Muster; nur mit -Recurse oder Pfad\\* wirksam.",
+            "en": "Several patterns; only effective with -Recurse or path\\*."
+          }
+        },
+        {
+          "name": "Where-Object Extension",
+          "description": {
+            "de": "Beliebige Bedingungen, Extension mit Punkt vergleichen.",
+            "en": "Any condition; compare Extension including the dot."
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "wrong": "Get-ChildItem -Path $bilder -Include *.jpg, *.png",
+          "right": "Get-ChildItem -Path \"$bilder\\*\" -Include *.jpg, *.png",
+          "explanation": {
+            "de": "-Include ohne -Recurse und ohne \\* im Pfad liefert nichts – ganz ohne Fehlermeldung.",
+            "en": "-Include without -Recurse and without \\* in the path returns nothing – with no error message."
+          }
+        },
+        {
+          "wrong": "Get-ChildItem -Path $bilder -Filter *.jpg, *.png",
+          "right": "Get-ChildItem -Path \"$bilder\\*\" -Include *.jpg, *.png",
+          "explanation": {
+            "de": "-Filter akzeptiert nur EIN Muster; mit zwei Mustern gibt es einen Fehler.",
+            "en": "-Filter accepts only ONE pattern; two patterns cause an error."
+          }
+        },
+        {
+          "wrong": "Where-Object { $_.Extension -eq 'jpg' -or 'png' }",
+          "right": "Where-Object { $_.Extension -eq '.jpg' -or $_.Extension -eq '.png' }",
+          "explanation": {
+            "de": "Zwei Fehler: Der Punkt fehlt, und 'png' allein ist immer wahr. Jede Seite braucht einen vollständigen Vergleich (oder -in '.jpg', '.png').",
+            "en": "Two mistakes: the dot is missing, and 'png' alone is always true. Each side needs a full comparison (or -in '.jpg', '.png')."
+          }
+        }
+      ],
+      "expectedBehavior": {
+        "de": "Drei Dateilisten. Die zweite und dritte sind gleich; die erste enthält nur .jpg. Was erscheint, hängt von deinem Bilder-Ordner ab.",
+        "en": "Three file lists. The second and third are the same; the first contains only .jpg. What appears depends on your Pictures folder."
+      },
+      "schoolNote": {
+        "de": "Für EINE Endung: -Filter. Für mehrere: -Include mit \\* oder -Recurse, oder Where-Object mit -in. Kenne alle drei Wege.",
+        "en": "For ONE extension: -Filter. For several: -Include with \\* or -Recurse, or Where-Object with -in. Know all three ways."
+      },
+      "related": [
+        "e-include-exclude",
+        "d-filter-left",
+        "f-file-properties",
+        "e-in-notin"
+      ]
+    }
+  ]
+}

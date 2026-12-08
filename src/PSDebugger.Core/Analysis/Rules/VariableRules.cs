@@ -1,0 +1,169 @@
+using System.Management.Automation.Language;
+using System.Text.RegularExpressions;
+using PSDebugger.Core.Model;
+using static PSDebugger.Core.Analysis.Rules.RuleHelpers;
+
+namespace PSDebugger.Core.Analysis.Rules;
+
+/// <summary>PSD3001–PSD3006: variables.</summary>
+internal static class VariableRules
+{
+    public static readonly HashSet<string> Automatic = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "_", "PSItem", "args", "input", "this", "true", "false", "null", "Error", "Host", "HOME", "PID", "PWD", "PSScriptRoot", "PSCommandPath",
+        "MyInvocation", "PSBoundParameters", "PSCmdlet", "PSVersionTable", "PSHOME", "PROFILE", "Matches", "LASTEXITCODE", "?", "^", "$",
+        "ExecutionContext", "NestedPromptLevel", "ShellId", "StackTrace", "PSCulture", "PSUICulture", "PSDebugContext", "foreach", "switch",
+        "Event", "EventArgs", "EventSubscriber", "Sender", "SourceArgs", "SourceEventArgs", "IsLinux", "IsMacOS", "IsWindows", "IsCoreCLR",
+        "PSEdition", "PSStyle", "EnabledExperimentalFeatures", "ConsoleFileName", "ErrorActionPreference", "WarningPreference",
+        "VerbosePreference", "DebugPreference", "InformationPreference", "ProgressPreference", "ConfirmPreference", "WhatIfPreference",
+        "OFS", "PSDefaultParameterValues", "PSEmailServer", "PSModuleAutoLoadingPreference", "PSNativeCommandArgumentPassing",
+        "PSNativeCommandUseErrorActionPreference", "PSSessionConfigurationName", "PSSessionOption", "MaximumHistoryCount",
+        "FormatEnumerationLimit", "OutputEncoding", "PSSenderInfo", "Transcript", "ErrorView", "LogCommandHealthEvent",
+        "MaximumAliasCount", "MaximumDriveCount", "MaximumErrorCount", "MaximumFunctionCount", "MaximumVariableCount", "PSStyle",
+        "PSGetPath", "PSCommandPath",
+    };
+
+    private static readonly HashSet<string> ReadOnlyAutomatic = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "_", "PSItem", "args", "input", "this", "true", "false", "Host", "PID", "PWD", "HOME", "Error", "PSScriptRoot", "PSCommandPath",
+        "MyInvocation", "PSBoundParameters", "PSVersionTable", "PSHOME", "ShellId", "ExecutionContext", "IsWindows", "IsLinux", "IsMacOS",
+        "PSCulture", "PSUICulture", "PSEdition", "StackTrace", "NestedPromptLevel", "PSCmdlet", "Matches", "foreach", "switch",
+    };
+
+    public static void Run(AnalysisContext ctx)
+    {
+        var root = ctx.Script.Ast;
+        var defined = AssignedVariables(root);
+        foreach (var p in root.FindAll(a => a is ParameterAst, true).Cast<ParameterAst>()) defined.Add(p.Name.VariablePath.UserPath);
+        foreach (var fe in root.FindAll(a => a is ForEachStatementAst, true).Cast<ForEachStatementAst>()) defined.Add(fe.Variable.VariablePath.UserPath);
+        foreach (var d in defined.ToList()) defined.Add(Unqualified(d));
+
+        bool externalSources = Commands(ctx).Any(c => c.InvocationOperator == TokenKind.Dot || Is(c.GetCommandName(), "Import-Module", "ipmo"));
+
+        // PSD3001 / PSD3002: variables that are read but never assigned
+        var uses = root.FindAll(a => a is VariableExpressionAst, true).Cast<VariableExpressionAst>()
+            .Where(v => !v.VariablePath.IsDriveQualified || v.VariablePath.IsVariable)
+            .Where(v => !IsAssignmentTarget(v) && !(v.Parent is ParameterAst) && !(v.Parent is ForEachStatementAst fe && fe.Variable == v))
+            .Where(v => !v.VariablePath.UserPath.StartsWith("using:", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        var reported = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var definedNames = defined.Where(n => !n.Contains(':')).ToList();
+        foreach (var v in uses)
+        {
+            var name = Unqualified(v.VariablePath.UserPath);
+            if (name.Length == 0 || Automatic.Contains(name) || defined.Contains(name)) continue;
+            if (v.VariablePath.IsDriveQualified && !v.VariablePath.IsVariable) continue; // $env:..., $function:...
+            if (!reported.Add(name)) continue;
+            var all = uses.Where(u => Unqualified(u.VariablePath.UserPath).Equals(name, StringComparison.OrdinalIgnoreCase)).ToList();
+            var closest = name.Length >= 3 ? TextUtil.Closest(name, definedNames.Concat(new[] { "PSScriptRoot", "PSItem", "HOME", "LASTEXITCODE", "PSCommandPath" })) : null;
+            if (closest != null)
+            {
+                // fix every occurrence of the misspelled name (it is never assigned, so every use is wrong)
+                var edits = all.Select(u => NameEdit(u, closest)).Where(e => e != null).Select(e => e!).ToList();
+                ctx.Report("PSD3002", v.Extent, A(("name", "$" + name), ("suggestion", "$" + closest), ("count", all.Count.ToString()),
+                    ("defLine", DefinitionLine(ctx, closest))), edits);
+            }
+            else
+            {
+                ctx.Report("PSD3001", v.Extent, A(("name", "$" + name), ("variant", externalSources ? "external" : "")),
+                    severity: externalSources ? Severity.Information : null);
+            }
+        }
+
+        // PSD3003: suspiciously similar names that are both assigned
+        var names = definedNames.Where(n => n.Length >= 5 && !Automatic.Contains(n)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
+        for (int i = 0; i < names.Count; i++)
+            for (int j = i + 1; j < names.Count; j++)
+            {
+                var a = names[i]; var b = names[j];
+                if (Math.Abs(a.Length - b.Length) > 1 || TextUtil.Distance(a, b) != 1) continue;
+                if (Regex.Replace(a, @"\d", "").Equals(Regex.Replace(b, @"\d", ""), StringComparison.OrdinalIgnoreCase)) continue; // $messung1 / $messung2
+                if (a.TrimEnd('s', 'n').Equals(b.TrimEnd('s', 'n'), StringComparison.OrdinalIgnoreCase)) continue; // plural forms
+                var first = root.Find(x => x is VariableExpressionAst ve && Unqualified(ve.VariablePath.UserPath).Equals(b, StringComparison.OrdinalIgnoreCase), true);
+                if (first != null) ctx.Report("PSD3003", first.Extent, A(("a", "$" + a), ("b", "$" + b)));
+            }
+
+        // PSD3004: stray characters glued to a variable: 0$dateien
+        foreach (var cmd in Commands(ctx))
+        {
+            var es = cmd.CommandElements[0];
+            if (es is not (ExpandableStringExpressionAst { StringConstantType: StringConstantType.BareWord } or StringConstantExpressionAst { StringConstantType: StringConstantType.BareWord })) continue;
+            var m = Regex.Match(es.Extent.Text, @"^([^\s$""'(){}]{1,3})\$(\w+)$");
+            if (!m.Success) continue;
+            var varName = m.Groups[2].Value;
+            ctx.Report("PSD3004", es.Extent, A(("text", es.Extent.Text), ("stray", m.Groups[1].Value), ("name", "$" + varName),
+                    ("variant", defined.Contains(varName) ? "" : "undefined")),
+                new[] { new TextEdit(es.Extent.StartOffset, m.Groups[1].Length, "") });
+        }
+
+        // PSD3005: assignment in a condition
+        foreach (var cond in Conditions(root))
+        {
+            if (cond is not AssignmentStatementAst asg || asg.Operator != TokenKind.Equals) continue;
+            var op = asg.ErrorPosition;
+            bool constant = asg.Right is CommandExpressionAst { Expression: ConstantExpressionAst or StringConstantExpressionAst or ExpandableStringExpressionAst }
+                || asg.Right is CommandExpressionAst { Expression: VariableExpressionAst } ;
+            ctx.Report("PSD3005", asg.Extent, A(("left", asg.Left.Extent.Text), ("right", TextUtil.Shorten(asg.Right.Extent.Text, 40)), ("variant", constant ? "" : "assignTest")),
+                new[] { new TextEdit(op.StartOffset, op.EndOffset - op.StartOffset, "-eq") },
+                severity: constant ? null : Severity.Information, category: constant ? null : DiagnosticCategory.PotentialProblem);
+        }
+
+        // PSD3006: assigning to automatic variables
+        foreach (var asg in root.FindAll(a => a is AssignmentStatementAst, true).Cast<AssignmentStatementAst>())
+        {
+            var n = TypeInference.AssignedName(asg.Left);
+            if (n != null && ReadOnlyAutomatic.Contains(Unqualified(n)))
+                ctx.Report("PSD3006", asg.Left.Extent, A(("name", "$" + n)));
+        }
+        foreach (var p in root.FindAll(a => a is ParameterAst, true).Cast<ParameterAst>())
+            if (ReadOnlyAutomatic.Contains(p.Name.VariablePath.UserPath))
+                ctx.Report("PSD3006", p.Name.Extent, A(("name", "$" + p.Name.VariablePath.UserPath)));
+        foreach (var fe in root.FindAll(a => a is ForEachStatementAst, true).Cast<ForEachStatementAst>())
+            if (ReadOnlyAutomatic.Contains(fe.Variable.VariablePath.UserPath))
+                ctx.Report("PSD3006", fe.Variable.Extent, A(("name", "$" + fe.Variable.VariablePath.UserPath)));
+    }
+
+    public static string Unqualified(string name)
+    {
+        int c = name.IndexOf(':');
+        if (c > 0 && Regex.IsMatch(name[..c], "^(script|global|local|private|variable)$", RegexOptions.IgnoreCase)) return name[(c + 1)..];
+        return name;
+    }
+
+    private static TextEdit? NameEdit(VariableExpressionAst v, string newName)
+    {
+        var text = v.Extent.Text;
+        var old = Unqualified(v.VariablePath.UserPath);
+        int idx = text.LastIndexOf(old, StringComparison.OrdinalIgnoreCase);
+        if (idx < 0) return null;
+        return new TextEdit(v.Extent.StartOffset + idx, old.Length, newName);
+    }
+
+    private static string DefinitionLine(AnalysisContext ctx, string name)
+    {
+        var p = ctx.Script.Ast.Find(a => a is ParameterAst pa && pa.Name.VariablePath.UserPath.Equals(name, StringComparison.OrdinalIgnoreCase), true);
+        if (p != null) return p.Extent.StartLineNumber.ToString();
+        var asg = ctx.Script.Ast.Find(a => a is AssignmentStatementAst x && TypeInference.AssignedName(x.Left) is { } n && Unqualified(n).Equals(name, StringComparison.OrdinalIgnoreCase), true);
+        return asg?.Extent.StartLineNumber.ToString() ?? "?";
+    }
+
+    public static bool IsAssignmentTarget(VariableExpressionAst v)
+    {
+        Ast node = v;
+        if (node.Parent is ConvertExpressionAst or AttributedExpressionAst) node = node.Parent;
+        if (node.Parent is ArrayLiteralAst al && al.Parent is AssignmentStatementAst a2 && a2.Left == al) return true;
+        return node.Parent is AssignmentStatementAst asg && asg.Left == node && asg.Operator == TokenKind.Equals;
+    }
+
+    /// <summary>Conditions of if/elseif, while, do-while, do-until and for.</summary>
+    public static IEnumerable<PipelineBaseAst> Conditions(Ast root)
+    {
+        foreach (var a in root.FindAll(x => x is IfStatementAst or LoopStatementAst, true))
+        {
+            if (a is IfStatementAst ifs)
+                foreach (var c in ifs.Clauses) yield return c.Item1;
+            else if (a is LoopStatementAst loop && loop.Condition != null && a is not ForEachStatementAst)
+                yield return loop.Condition;
+        }
+    }
+}

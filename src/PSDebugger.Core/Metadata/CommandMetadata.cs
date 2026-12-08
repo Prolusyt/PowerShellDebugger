@@ -106,6 +106,14 @@ public sealed class CommandDatabase
                 var c = el.Deserialize<CommandMeta>(Knowledge.KnowledgeBase.JsonOptions);
                 if (c == null || string.IsNullOrEmpty(c.Name)) continue;
                 c.Source = source;
+                // the docs sometimes list placeholders such as "[]" as aliases
+                if (c.Parameters != null)
+                    foreach (var pm in c.Parameters)
+                    {
+                        pm.Aliases ??= new(); pm.Values ??= new(); pm.Positions ??= new(); pm.Sets ??= new();
+                        pm.Aliases.RemoveAll(a => !System.Text.RegularExpressions.Regex.IsMatch(a, @"^[A-Za-z][\w-]*$"));
+                    }
+                c.Syntax ??= new();
                 if (c.Type == "Alias")
                 {
                     if (!string.IsNullOrEmpty(c.AliasOf)) aliases[c.Name] = c.AliasOf!;

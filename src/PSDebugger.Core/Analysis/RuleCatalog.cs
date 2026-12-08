@@ -14,7 +14,22 @@ public sealed class RuleDefinition
     public LocText Why { get; set; } = LocText.Empty;
     public LocText HowToFix { get; set; } = LocText.Empty;
     public LocText FixExplanation { get; set; } = LocText.Empty;
+    /// <summary>What the affected code is attempting to do (template with {placeholders}).</summary>
+    public LocText Intent { get; set; } = LocText.Empty;
     public string? KbTopic { get; set; }
+    /// <summary>Text variants selected by the finding argument "variant"; empty texts fall back to the rule's texts.</summary>
+    public Dictionary<string, RuleVariant> Variants { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+}
+
+public sealed class RuleVariant
+{
+    public Severity? Severity { get; set; }
+    public DiagnosticCategory? Category { get; set; }
+    public LocText Title { get; set; } = LocText.Empty;
+    public LocText Why { get; set; } = LocText.Empty;
+    public LocText HowToFix { get; set; } = LocText.Empty;
+    public LocText FixExplanation { get; set; } = LocText.Empty;
+    public LocText Intent { get; set; } = LocText.Empty;
 }
 
 /// <summary>Loads rule definitions (versioned JSON). Rule logic lives in code, texts in data.</summary>
