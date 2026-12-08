@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<SyntaxDefinition name="PowerShell" extensions=".ps1;.psm1;.psd1" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <!-- colours are replaced at runtime by the active theme (EditorHighlighting.ApplyTheme) -->
+  <Color name="Comment" foreground="#6A8759" />
+  <Color name="String" foreground="#0A7A2F" />
+  <Color name="Keyword" foreground="#0033B3" fontWeight="bold" />
+  <Color name="Variable" foreground="#871094" />
+  <Color name="Command" foreground="#00627A" />
+  <Color name="Parameter" foreground="#8A5A00" />
+  <Color name="Number" foreground="#1750EB" />
+  <Color name="Operator" foreground="#6A1B9A" />
+  <Color name="Type" foreground="#00796B" />
+  <Color name="Member" foreground="#7A3E00" />
+
+  <RuleSet ignoreCase="true">
+    <Span color="Comment" multiline="true">
+      <Begin>&lt;\#</Begin>
+      <End>\#&gt;</End>
+    </Span>
+    <Span color="Comment">
+      <Begin>\#</Begin>
+    </Span>
+    <!-- here-strings -->
+    <Span color="String" multiline="true" ruleSet="Expandable">
+      <Begin>@"\s*$</Begin>
+      <End>^\s*"@</End>
+    </Span>
+    <Span color="String" multiline="true">
+      <Begin>@'\s*$</Begin>
+      <End>^\s*'@</End>
+    </Span>
+    <Span color="String" ruleSet="Expandable" multiline="true">
+      <Begin>"</Begin>
+      <End>"</End>
+      <RuleSet>
+        <Span begin="`" end="." />
+      </RuleSet>
+    </Span>
+    <Span color="String" multiline="true">
+      <Begin>'</Begin>
+      <End>'</End>
+    </Span>
+
+    <Rule color="Variable">\$\{[^}]*\}</Rule>
+    <Rule color="Variable">[\$@](?:global:|script:|local:|private:|using:|env:)?[\w?]+</Rule>
+    <Rule color="Variable">\$[_$^?]</Rule>
+
+    <Keywords color="Keyword">
+      <Word>begin</Word><Word>break</Word><Word>catch</Word><Word>class</Word><Word>continue</Word><Word>data</Word>
+      <Word>do</Word><Word>dynamicparam</Word><Word>else</Word><Word>elseif</Word><Word>end</Word><Word>enum</Word>
+      <Word>exit</Word><Word>filter</Word><Word>finally</Word><Word>for</Word><Word>foreach</Word><Word>function</Word>
+      <Word>if</Word><Word>in</Word><Word>param</Word><Word>process</Word><Word>return</Word><Word>switch</Word>
+      <Word>throw</Word><Word>trap</Word><Word>try</Word><Word>until</Word><Word>while</Word><Word>workflow</Word>
+      <Word>using</Word><Word>hidden</Word><Word>static</Word>
+    </Keywords>
+
+    <!-- comparison / logical operators: -eq, -like, -and … -->
+    <Rule color="Operator">(?&lt;![\w-])-(?:c|i)?(?:eq|ne|gt|ge|lt|le|like|notlike|match|notmatch|contains|notcontains|in|notin|replace|split|join|is|isnot|as|and|or|xor|not|band|bor|bxor|bnot|shl|shr|f)\b</Rule>
+    <!-- parameters: -Path, -Recurse -->
+    <Rule color="Parameter">(?&lt;![\w\]\)}])-[A-Za-z_][\w]*:?</Rule>
+    <!-- type literals [string], [System.IO.FileInfo] -->
+    <Rule color="Type">\[[A-Za-z_][\w.`,\[\] ]*\](?=[^\]]|$)</Rule>
+    <!-- Verb-Noun commands -->
+    <Rule color="Command">\b[A-Za-z]+-[A-Za-z][\w]*\b</Rule>
+    <!-- .Member access -->
+    <Rule color="Member">(?&lt;=[\w\)\]\}])\.[A-Za-z_]\w*</Rule>
+    <Rule color="Number">\b0x[0-9a-fA-F]+\b|\b\d+(\.\d+)?([eE][+-]?\d+)?(kb|mb|gb|tb|pb)?\b</Rule>
+  </RuleSet>
+
+  <RuleSet name="Expandable" ignoreCase="true">
+    <Span color="Variable">
+      <Begin>\$\(</Begin>
+      <End>\)</End>
+    </Span>
+    <Rule color="Variable">\$\{[^}]*\}</Rule>
+    <Rule color="Variable">\$(?:global:|script:|env:)?\w+</Rule>
+    <Rule color="Operator">`.</Rule>
+  </RuleSet>
+</SyntaxDefinition>

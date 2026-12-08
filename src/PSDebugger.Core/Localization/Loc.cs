@@ -80,9 +80,34 @@ public static class Loc
             if (_loaded) return;
             _de = LoadFile("de.json");
             _en = LoadFile("en.json");
+            // *.loc.json: {"key": {"de": "...", "en": "..."}} – one file per area (gui.loc.json, tools.loc.json, …)
+            if (Directory.Exists(DataPaths.LocalizationDirectory))
+                foreach (var file in Directory.GetFiles(DataPaths.LocalizationDirectory, "*.loc.json").OrderBy(f => f, StringComparer.Ordinal))
+                    LoadPairs(file);
             _loaded = true;
         }
     }
+
+    private static void LoadPairs(string path)
+    {
+        try
+        {
+            var dict = JsonSerializer.Deserialize<Dictionary<string, LocText>>(File.ReadAllText(path));
+            if (dict == null) return;
+            foreach (var kv in dict)
+            {
+                if (!string.IsNullOrEmpty(kv.Value.De)) _de[kv.Key] = kv.Value.De;
+                if (!string.IsNullOrEmpty(kv.Value.En)) _en[kv.Key] = kv.Value.En;
+            }
+        }
+        catch { /* a broken language file must never stop the program; keys are shown instead */ }
+    }
+
+    /// <summary>true if a text exists for the key (in any language).</summary>
+    public static bool Has(string key) { EnsureLoaded(); return _de.ContainsKey(key) || _en.ContainsKey(key); }
+
+    /// <summary>All keys (for completeness tests).</summary>
+    public static IReadOnlyCollection<string> Keys(AppLanguage lang) { EnsureLoaded(); return (lang == AppLanguage.English ? _en : _de).Keys; }
 
     private static Dictionary<string, string> LoadFile(string name)
     {
