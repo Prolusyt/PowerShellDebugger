@@ -1,0 +1,204 @@
+# PowerShell Debugger – Benutzerhandbuch
+
+Ein Werkzeug zum **Verstehen, Prüfen und Debuggen** von PowerShell-Skripten. Es arbeitet
+vollständig offline und lädt nichts hoch. Hauptziel ist **Windows PowerShell 5.1**;
+PowerShell 7 wird verwendet, wenn es installiert ist.
+
+> **Hinweis zum Prüfstand dieser Version:** Die grafische Oberfläche wurde kompiliert, aber vom
+> Autor dieser Version nicht auf einem Windows-PC gestartet. Analyse, Konsolenprogramm und
+> Debugger sind automatisch getestet (siehe [TEST-REPORT.md](TEST-REPORT.md)). Wenn dir in der
+> Oberfläche etwas auffällt, notiere bitte, was du getan hast und was passiert ist.
+
+## 1. Start
+
+1. ZIP-Datei vollständig entpacken (nicht aus dem ZIP heraus starten).
+2. `PowerShellDebugger.exe` starten – oder `PowerShellDebugger-CLI.exe` für die Konsole.
+3. Es ist keine Installation nötig. Einstellungen liegen in `%LOCALAPPDATA%\PowerShellDebugger`
+   oder – im portablen Modus – im Ordner `UserData` neben dem Programm.
+
+Falls Windows SmartScreen beim ersten Start warnt: Das Programm ist nicht signiert.
+„Weitere Informationen“ → „Trotzdem ausführen“ – nur, wenn du der Quelle vertraust.
+
+## 2. Die Oberfläche
+
+```
+┌ Menü ───────────────────────────────────────────────────────────────┐
+├ Werkzeugleiste: Modus · PowerShell · Debuggen ▶ · Schritte · Schulmodus ┤
+├──────────────────────────────┬──────────────────────────────────────┤
+│ Editor (Tabs)                │ Analyse · Erklärung · Korrekturen ·  │
+│  Haltepunkt-Rand, Zeilen-    │ Pipeline · Hilfe                     │
+│  nummern, Fehlermarkierungen │                                      │
+├──────────────────────────────┴──────────────────────────────────────┤
+│ Ausgabe · Fehler · Variablen · Aufrufliste · Überwachung ·           │
+│ Haltepunkte · Erwartet vs. tatsächlich · Laufstatus                  │
+├─────────────────────────────────────────────────────────────────────┤
+│ Statusleiste: Zustand · Meldung · Befunde · Zeile/Spalte · Kodierung │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+* **Sprache**: Schaltfläche „DE/EN“ in der Werkzeugleiste (sofort, ohne Neustart).
+* **Design**: Ansicht → Hell / Dunkel / Wie Windows.
+* Die Trennlinien zwischen den Bereichen lassen sich mit der Maus verschieben.
+
+## 3. Modi – wann wird etwas ausgeführt?
+
+| Modus | Was passiert |
+|---|---|
+| **Nur Analyse** (Standard) | Es wird **nichts** ausgeführt. Analyse, Erklärung, Korrekturen, Pipeline-Ansicht und geschätzte Ausgabe funktionieren ohne Ausführung. |
+| **Übung** | Das Skript läuft wirklich, aber in einem eigenen Übungsordner mit Beispieldateien (z. B. `DCIM` mit Fotos). Relative Pfade zeigen dorthin. **Keine Sandbox**: absolute Pfade, Registry, Dienste und Netzwerk bleiben erreichbar. |
+| **Echt** | Das Skript läuft im gewählten Arbeitsverzeichnis mit deinen Rechten – wie in einer PowerShell-Konsole. |
+
+Ein Skript wird **nie** ausgeführt, nur weil du es öffnest, hineinziehst oder einfügst.
+Vor jedem Start erscheint ein Bestätigungsfenster mit:
+
+* der PowerShell-Version, die das Skript ausführt,
+* der Wahl Übung / Echt, dem Arbeitsverzeichnis und einem Zeitlimit,
+* allen **Sicherheitshinweisen** der Analyse und dem Satz:
+  *Ein Warnungs-Scanner kann nicht garantieren, dass ein Skript sicher ist.*
+
+Skripte mit Syntaxfehlern werden nicht gestartet.
+
+## 4. Analyse
+
+Die Analyse läuft beim Tippen automatisch (abschaltbar: Analyse → Beim Tippen analysieren) oder mit **F7**.
+
+* Rote Wellenlinie = Fehler, gelb = Warnung, blau = Hinweis. Farbige Striche am linken Rand
+  zeigen betroffene Zeilen.
+* Die Liste rechts lässt sich nach Art filtern (Syntaxfehler, Laufzeitfehler, Logikfehler,
+  mögliche Probleme, Stil, Sicherheit, Kompatibilität).
+* Ein Klick auf einen Befund springt zur Stelle und zeigt die **Erklärung in sieben Teilen**:
+  1. Wo (Zeile, Spalte, betroffener Ausschnitt)
+  2. Ursprünglicher Code
+  3. Was der Code tun soll
+  4. Warum es falsch ist
+  5. So korrigierst du es
+  6. Korrigierter Code
+  7. Warum die Korrektur funktioniert
+* **Mögliche Probleme** sind als solche gekennzeichnet – sie hängen von Daten und Umgebung ab.
+* **Schulmodus** (Standard: an) zeigt zusätzliche Stil- und Lernhinweise, z. B. ausgeschriebene
+  Befehlsnamen statt Aliasse.
+* **Ziel-PowerShell** (Analyse → Ziel-PowerShell): 5.1, 7 oder beide. Bei „5.1“ werden
+  7-only-Sprachmittel wie `??`, `?.`, `&&` oder `ForEach-Object -Parallel` gemeldet.
+
+## 5. Korrekturen
+
+Im Tab **Korrekturen** stehen alle Befunde mit automatischer Korrektur.
+
+* Die **Vorschau** zeigt einen Vorher/Nachher-Vergleich (Diff).
+* **Diese Korrektur übernehmen** oder mehrere ankreuzen und **Ausgewählte übernehmen** –
+  alle Änderungen sind **ein** Rückgängig-Schritt (Strg+Z).
+* **Korrigierte Zeile kopieren** legt nur die Zeile in die Zwischenablage.
+* **Als korrigierte Kopie speichern** schreibt eine neue Datei (`Name_korrigiert.ps1`).
+  Die Originaldatei wird dabei nie überschrieben.
+
+Der Code wird nie ohne deine Aktion verändert. **Formatieren** (Strg+Alt+L) übernimmt das
+Ergebnis nur, wenn sich dadurch nachweislich nur Leerraum und Einrückung ändern.
+
+## 6. Debuggen
+
+| Aktion | Taste |
+|---|---|
+| Debuggen starten / Fortsetzen | F5 |
+| Ohne Debugger ausführen | Strg+F5 |
+| Einzelschritt (in Funktionen hinein) | F11 |
+| Prozedurschritt (Funktion als Ganzes) | F10 |
+| Rücksprung (aus der Funktion heraus) | Umschalt+F11 |
+| Anhalten | Strg+Pause |
+| Beenden | Umschalt+F5 |
+| Neu starten | Strg+Umschalt+F5 |
+| Haltepunkt ein/aus | F9 oder Klick auf den linken Rand |
+| Bis zum Cursor ausführen | Strg+F10 |
+
+* Ohne Haltepunkte hält der Debugger in der **ersten Zeile** an.
+* Die aktuelle Anweisung ist gelb hinterlegt, ein Pfeil im Rand zeigt die Zeile.
+* **Haltepunkt-Arten**: Zeile; **bedingt** (Rechtsklick auf den Haltepunkt → Bedingung, z. B.
+  `$i -eq 5`); **Befehl** (Debuggen → Befehls-Haltepunkt, z. B. `Remove-Item`);
+  **Variable** (hält an, wenn die Variable geschrieben wird). Haltepunkte können während des
+  Laufs geändert werden.
+* **Variablen**: Name | Wert | Typ | Bereich. Bereich Lokal / Skript / Global umschaltbar.
+  Objekte, Listen und Hashtables lassen sich aufklappen. Seit dem letzten Halt geänderte
+  Variablen werden genannt. Automatische Variablen (`$_`, `$PSItem`, `$args` …) sind ein-/ausblendbar.
+* Mit der Maus über einer Variable im Editor siehst du ihren aktuellen Wert.
+* **Aufrufliste**: Funktion, Ort und Argumente. Doppelklick springt zur Stelle.
+* **Überwachung**: Ausdrücke wie `$liste.Count` werden bei jedem Halt neu berechnet –
+  aber nur, wenn sie keine Befehle mit Nebenwirkungen enthalten.
+* **Eingaben**: Fragt das Skript mit `Read-Host`, `Get-Credential` oder einer Auswahl
+  (`PromptForChoice`) nach etwas, erscheint unten eine Eingabezeile.
+* **Parameter**: Hat das Skript einen `param()`-Block, fragt ein Fenster die Werte ab
+  (Pflichtparameter markiert, Schalter als Häkchen). Die Werte werden pro Tab gemerkt.
+* **Arbeitsverzeichnis**: Debuggen → Arbeitsverzeichnis, oder im Startdialog.
+* Das Skript läuft in einem eigenen `powershell.exe`-Prozess. Ein hängendes Skript beendest du
+  mit **Beenden**; das Zeitlimit beendet es automatisch.
+
+## 7. Ausgabe
+
+* **Ausgabe**: alle Ströme, einzeln ein-/ausblendbar (Ausgabe, Fehler, Warnungen, Ausführlich,
+  Debug, Information). Ausführlich/Debug/Information werden nur erfasst, wenn sie unter
+  Debuggen → Zusätzliche Ausgabeströme eingeschaltet sind.
+* **Fehler**: jeder Laufzeitfehler mit Zeile, Art (abbrechend / nicht abbrechend) und einer
+  Erklärung, was er bedeutet und was zu tun ist. Doppelklick springt zur Zeile.
+* **Laufstatus**: Ergebnis, Dauer, Exitcode, Anzahl der Fehler, PowerShell-Version, Modus,
+  Arbeitsverzeichnis, Startzeit.
+* **Erwartet vs. tatsächlich**: „Schätzen“ zeigt eine **geschätzte** Ausgabe ohne Ausführung
+  (mit den Annahmen, von denen sie abhängt). Schreibe deine erwartete Ausgabe ins Feld und
+  vergleiche sie nach dem Lauf mit der tatsächlichen.
+
+## 8. Lernen
+
+* **Erklären** (F8): das ganze Skript Schritt für Schritt in drei Stufen
+  (Einsteiger / Fortgeschritten / Technisch). „Auswahl erklären“ im Kontextmenü.
+* **Pipeline**: Zeigt für die Pipeline am Cursor jede Stufe mit Eingabe- und Ausgabetyp
+  („Statisch“ = aus dem Code abgeleitet). **Beobachten** führt nur diese Pipeline aus
+  (nach Bestätigung) und zeigt, welche Objekte wirklich durch jede Stufe geflossen sind.
+* **Hilfe** (F1): Erklärung zum Befehl oder Begriff am Cursor, offline.
+* **Befehlsreferenz** (Umschalt+F1): Befehle mit Beschreibung, Parametern, Beispielen;
+  Beispiele lassen sich in den Editor einfügen.
+* **Beispiele**: Schulbeispiele mit absichtlich fehlerhaften Varianten
+  (`*_Fehler1.ps1` …) – öffnen, analysieren, Fehler finden, korrigieren.
+
+## 9. Extras
+
+| Werkzeug | Zweck |
+|---|---|
+| Wildcard-/Regex-Tester | `-like` und `-match` an eigenen Beispielen ausprobieren, mit Erklärung des Musters |
+| Sicherer Ausdrucks-Rechner | Ausdrücke wie `5 / 2` oder `'abc'.ToUpper()` auswerten. Befehle mit Nebenwirkungen werden blockiert. Im angehaltenen Debugger wird im Kontext des Skripts gerechnet. |
+| Pipeline-Baukasten | Pipelines aus Bausteinen zusammenstellen und den Code übernehmen |
+| Objekt-Inspektor | Eigenschaften und Methoden typischer Objekte (Datei, Prozess, Dienst …) nachschlagen |
+| Pfad-Helfer | absolute/relative Pfade, Platzhalter, `Join-Path`, `-LiteralPath` verstehen |
+| Skripte vergleichen | zwei Fassungen nebeneinander, z. B. Editor gegen gespeicherte Datei |
+| Export | Analyse (Text/HTML), Erklärung (Text), Ausführungsprotokoll (Text/HTML) |
+
+## 10. Konsolenprogramm (CLI)
+
+Ohne Argumente startet ein Menü. Beispiele:
+
+```
+PowerShellDebugger-CLI analyze Skript.ps1
+PowerShellDebugger-CLI explain Skript.ps1 --level beginner
+PowerShellDebugger-CLI fix Skript.ps1 --out Skript_korrigiert.ps1
+PowerShellDebugger-CLI debug Skript.ps1 --break 12 --practice
+PowerShellDebugger-CLI run Skript.ps1 --engine 5.1 -- -Name Wert -Schalter
+PowerShellDebugger-CLI help Get-ChildItem
+PowerShellDebugger-CLI regex '^\d{4}$' 2024 24
+PowerShellDebugger-CLI engines
+```
+
+`--json` liefert maschinenlesbare Ausgabe; `--en` schaltet auf Englisch. Exitcodes:
+0 = ok, 1 = Befunde / Syntaxfehler, 2 = Bedienfehler, 3 = Ausführung fehlgeschlagen.
+Ohne Konsole (umgeleitete Eingabe) braucht eine echte Ausführung `--yes` oder `--practice`.
+
+## 11. Probleme lösen
+
+| Meldung | Bedeutung |
+|---|---|
+| „PowerShell konnte nicht gestartet werden“ | Mögliche Ursachen: AppLocker, WDAC (Anwendungssteuerung) oder der eingeschränkte Sprachmodus blockieren PowerShell oder die Datei `Worker\PSDebugger.Worker.dll`. Das Programm ändert keine Sicherheitseinstellungen. Analyse und Erklärungen funktionieren weiter. |
+| „Die Ausführung wurde blockiert“ / Ausführungsrichtlinie | Die Execution Policy verbietet das Skript. Das Programm umgeht sie nicht (kein `-ExecutionPolicy Bypass`). Kläre mit deiner Lehrkraft oder Administration, welche Richtlinie gilt. |
+| Umlaute falsch dargestellt | Die Datei ist UTF-8 ohne BOM. Der gelbe Hinweis bietet „Mit BOM speichern“ an. |
+| Debugger hält nicht an | Ist die Zeile ausführbar (keine Leer- oder Kommentarzeile)? Ist der Haltepunkt aktiviert (gefüllter Kreis)? |
+
+Weitere Grenzen: [LIMITATIONS.md](LIMITATIONS.md).
+
+## 12. Datenschutz
+
+Es werden keine Daten gesendet – weder Code noch Telemetrie noch Fehlerberichte. Absturzprotokolle
+liegen lokal im Ordner `Logs` der Benutzerdaten.

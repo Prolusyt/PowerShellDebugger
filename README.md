@@ -1,0 +1,73 @@
+# PowerShell Debugger & Learning Toolkit
+
+An offline debugger, analyzer and learning tool for PowerShell scripts on Windows 11.
+Primary target: **Windows PowerShell 5.1**. PowerShell 7 is supported when installed.
+German user interface by default, English available.
+
+* `PowerShellDebugger.exe` – WPF application with a code editor (AvalonEdit)
+* `PowerShellDebugger-CLI.exe` – console application with a menu and scriptable commands
+* both share the same engine (`PSDebugger.Core`); scripts run in a separate
+  `powershell.exe` / `pwsh.exe` process with a small worker (`Worker\PSDebugger.Worker.dll`)
+
+> **Status of verification.** The analyzer, the CLI and the worker/debugger are covered by
+> automated tests that were run on Linux with PowerShell 7.4. The Windows CI job runs the same
+> tests with Windows PowerShell 5.1 and PowerShell 7 plus acceptance checks, but the
+> **WPF GUI has only been compiled, not run or looked at, by the author of this version.**
+> See [docs/TEST-REPORT.md](docs/TEST-REPORT.md) for exactly what was verified.
+
+## What it does
+
+| Area | Features |
+|---|---|
+| Analysis (never runs code) | syntax errors from the PowerShell parser, 70 rules with German/English explanations in 7 parts (where, what was intended, why it is wrong, how to fix, corrected code, why it works), 5.1-vs-7 compatibility, security warnings, School Mode style hints, unknown commands/parameters/properties from offline metadata |
+| Corrections | diff preview, apply one or several fixes as one undo step, copy the corrected line, save as a separate `_korrigiert.ps1` copy. The original is never replaced silently. Formatter (Ctrl+Alt+L) only applies its result if the token stream is unchanged |
+| Debugger | start, pause, continue, step into/over/out, stop, restart; line, conditional, command and variable breakpoints; call stack with arguments; variables (Name / Value / Type / Scope, expandable); watches evaluated with a side-effect filter; `Read-Host`, `$Host.UI.PromptForChoice`, script parameters dialog; run time limit |
+| Output | separate views for output, errors (with explanations), warnings, verbose, debug, information, run status and duration; estimated output (without running) and expected-vs-actual comparison |
+| Learning | explain mode in three levels, pipeline visualizer (static AST view vs. observed objects from a real run), command reference, one-click examples with exercises |
+| Tools | wildcard/regex tester, safe expression evaluator, pipeline builder, object inspector, path helper, working-directory selector, script compare, exports (text/HTML), run log export |
+
+## Safety principles
+
+* Opening, dropping or pasting a script **never executes it**. The default mode is *Analysis only*.
+* Every run needs an explicit confirmation that lists the security findings and states that a
+  **warning scanner cannot guarantee that a script is safe**.
+* *Practice mode* runs the script in a separate folder with sample files – it is **not a sandbox**.
+* The program never changes the execution policy, never uses `-ExecutionPolicy Bypass`, never
+  touches Defender or other security settings, and uploads nothing (no telemetry).
+* The Print Spooler example is for reading and analysis; the program never starts, stops or restarts it.
+
+## Download / build
+
+Portable ZIP: built by the `windows` job of the GitHub Actions workflow (artifact
+`PowerShellDebugger-portable`), or locally:
+
+```powershell
+# needs the .NET 8 SDK
+.\build\package.ps1            # tests, publish win-x64 self-contained, ZIP in .\dist
+.\build\acceptance-windows.ps1 # automated acceptance checks against the package
+```
+
+The GUI project can be compiled (not run) on Linux/macOS thanks to `EnableWindowsTargeting`.
+
+## Documentation
+
+* [Benutzerhandbuch (Deutsch)](docs/Benutzerhandbuch-de.md)
+* [User guide (English)](docs/UserGuide-en.md)
+* [Architecture](docs/ARCHITECTURE.md)
+* [Limitations](docs/LIMITATIONS.md)
+* [Test report](docs/TEST-REPORT.md)
+* [Data schemas](docs/DATA-SCHEMAS.md)
+* [Third-party notices](THIRD-PARTY-NOTICES.md)
+
+## Repository layout
+
+```
+src/PSDebugger.Core     analyzer, rules, knowledge base, formatter, debug session client, exports
+src/PSDebugger.Worker   netstandard2.0 worker loaded into powershell.exe / pwsh.exe
+src/PSDebugger.Cli      PowerShellDebugger-CLI.exe
+src/PSDebugger.Gui      PowerShellDebugger.exe (WPF, AvalonEdit)
+tests/PSDebugger.Tests  xUnit tests (analyzer, tools, examples, worker integration)
+data/                   rules, runtime error texts, knowledge base, metadata, UI texts
+Examples/               school examples with deliberately broken variants
+build/                  packaging, acceptance script, data generators
+```

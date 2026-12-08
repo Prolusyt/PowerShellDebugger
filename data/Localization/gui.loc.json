@@ -1,0 +1,1606 @@
+{
+ "gui.analysis.cannotRun": {
+  "de": "Das Skript enthält Syntaxfehler und kann so nicht ausgeführt werden. Behebe zuerst die rot markierten Fehler.",
+  "en": "The script contains syntax errors and cannot run as it is. Fix the errors marked in red first."
+ },
+ "gui.analysis.clean": {
+  "de": "Keine Befunde. Das heißt nicht, dass das Skript fehlerfrei oder sicher ist – nur, dass die Prüfregeln nichts gefunden haben.",
+  "en": "No findings. This does not mean the script is correct or safe – only that the rules found nothing."
+ },
+ "gui.analysis.filtered": {
+  "de": "Alle Befunde sind durch die Filter ausgeblendet.",
+  "en": "All findings are hidden by the filters."
+ },
+ "gui.analysis.scannerLimit": {
+  "de": "Hinweis: Die Analyse ist statisch. Sie kann nicht garantieren, dass ein Skript sicher ist oder fehlerfrei läuft.",
+  "en": "Note: the analysis is static. It cannot guarantee that a script is safe or runs without errors."
+ },
+ "gui.analysis.selectHint": {
+  "de": "Wähle links einen Befund aus, um die ausführliche Erklärung zu sehen.",
+  "en": "Select a finding to see the detailed explanation."
+ },
+ "gui.app.title": {
+  "de": "PowerShell Debugger",
+  "en": "PowerShell Debugger"
+ },
+ "gui.banner.encodingChanged": {
+  "de": "Die Datei war als {0} gespeichert und wird beim Speichern als {1} geschrieben.",
+  "en": "The file was stored as {0} and will be saved as {1}."
+ },
+ "gui.banner.notPs1": {
+  "de": "„{0}“ ist keine .ps1-Datei. Sie wird nur zum Lesen und Analysieren geöffnet – nichts wird ausgeführt.",
+  "en": "“{0}” is not a .ps1 file. It is opened for reading and analysis only – nothing is executed."
+ },
+ "gui.banner.saveWithBom": {
+  "de": "Mit BOM speichern",
+  "en": "Save with BOM"
+ },
+ "gui.banner.utf8NoBom": {
+  "de": "Diese Datei ist UTF-8 ohne BOM. Windows PowerShell 5.1 liest solche Dateien als ANSI – Umlaute wie ä, ö, ü werden dann falsch dargestellt.",
+  "en": "This file is UTF-8 without BOM. Windows PowerShell 5.1 reads such files as ANSI – characters like ä, ö, ü are then shown incorrectly."
+ },
+ "gui.bp.add": {
+  "de": "Haltepunkt setzen",
+  "en": "Add breakpoint"
+ },
+ "gui.bp.addConditional": {
+  "de": "Bedingten Haltepunkt setzen …",
+  "en": "Add conditional breakpoint …"
+ },
+ "gui.bp.commandItem": {
+  "de": "Befehl: {0}",
+  "en": "Command: {0}"
+ },
+ "gui.bp.commandPrompt": {
+  "de": "Bei welchem Befehl soll angehalten werden? (z. B. Remove-Item oder Get-*)",
+  "en": "Which command should pause the script? (e.g. Remove-Item or Get-*)"
+ },
+ "gui.bp.conditionInvalid": {
+  "de": "Die Bedingung ist kein gültiger PowerShell-Ausdruck: {0}",
+  "en": "The condition is not a valid PowerShell expression: {0}"
+ },
+ "gui.bp.conditionPrompt": {
+  "de": "Bedingung für Zeile {0} (PowerShell-Ausdruck, z. B. $i -eq 5). Leer lassen = immer anhalten.",
+  "en": "Condition for line {0} (PowerShell expression, e.g. $i -eq 5). Leave empty to always pause."
+ },
+ "gui.bp.conditionTitle": {
+  "de": "Bedingung",
+  "en": "Condition"
+ },
+ "gui.bp.disable": {
+  "de": "Deaktivieren",
+  "en": "Disable"
+ },
+ "gui.bp.disabledMark": {
+  "de": "(deaktiviert)",
+  "en": "(disabled)"
+ },
+ "gui.bp.editCondition": {
+  "de": "Bedingung bearbeiten …",
+  "en": "Edit condition …"
+ },
+ "gui.bp.enable": {
+  "de": "Aktivieren",
+  "en": "Enable"
+ },
+ "gui.bp.ifCondition": {
+  "de": "wenn {0}",
+  "en": "if {0}"
+ },
+ "gui.bp.intro": {
+  "de": "Klick auf den linken Rand setzt einen Haltepunkt. Rechtsklick für Bedingungen. Doppelklick in der Liste springt zur Zeile.",
+  "en": "Click the left margin to set a breakpoint. Right-click for conditions. Double-click an entry to jump to its line."
+ },
+ "gui.bp.lineItem": {
+  "de": "Zeile {0}: {1}",
+  "en": "Line {0}: {1}"
+ },
+ "gui.bp.remove": {
+  "de": "Haltepunkt entfernen",
+  "en": "Remove breakpoint"
+ },
+ "gui.bp.tooltip.add": {
+  "de": "Klicken, um hier einen Haltepunkt zu setzen",
+  "en": "Click to set a breakpoint here"
+ },
+ "gui.bp.tooltip.existing": {
+  "de": "Haltepunkt in Zeile {0}{1} – klicken zum Entfernen, Rechtsklick für Optionen",
+  "en": "Breakpoint on line {0}{1} – click to remove, right-click for options"
+ },
+ "gui.bp.variableItem": {
+  "de": "Variable: ${0} (beim Schreiben)",
+  "en": "Variable: ${0} (on write)"
+ },
+ "gui.bp.variablePrompt": {
+  "de": "Bei welcher Variable soll angehalten werden, wenn sie verändert wird?",
+  "en": "Which variable should pause the script when it is changed?"
+ },
+ "gui.cmd.about": {
+  "de": "Über PowerShell Debugger",
+  "en": "About PowerShell Debugger"
+ },
+ "gui.cmd.addWatch": {
+  "de": "Zur Überwachung hinzufügen",
+  "en": "Add to watch"
+ },
+ "gui.cmd.analyze": {
+  "de": "Jetzt analysieren",
+  "en": "Analyze now"
+ },
+ "gui.cmd.analyzeLive": {
+  "de": "Beim Tippen analysieren",
+  "en": "Analyze while typing"
+ },
+ "gui.cmd.clearBreakpoints": {
+  "de": "Alle Haltepunkte entfernen",
+  "en": "Remove all breakpoints"
+ },
+ "gui.cmd.closeTab": {
+  "de": "Tab schließen",
+  "en": "Close tab"
+ },
+ "gui.cmd.commandBreakpoint": {
+  "de": "Befehls-Haltepunkt …",
+  "en": "Command breakpoint …"
+ },
+ "gui.cmd.compare": {
+  "de": "Skripte vergleichen …",
+  "en": "Compare scripts …"
+ },
+ "gui.cmd.complete": {
+  "de": "Vervollständigen",
+  "en": "Complete"
+ },
+ "gui.cmd.confirmRun": {
+  "de": "Vor jeder Ausführung bestätigen lassen",
+  "en": "Always confirm before running"
+ },
+ "gui.cmd.continue": {
+  "de": "Fortsetzen",
+  "en": "Continue"
+ },
+ "gui.cmd.copy": {
+  "de": "Kopieren",
+  "en": "Copy"
+ },
+ "gui.cmd.cut": {
+  "de": "Ausschneiden",
+  "en": "Cut"
+ },
+ "gui.cmd.debugStart": {
+  "de": "Debuggen starten",
+  "en": "Start debugging"
+ },
+ "gui.cmd.encoding": {
+  "de": "Kodierung",
+  "en": "Encoding"
+ },
+ "gui.cmd.engines": {
+  "de": "Installierte PowerShell-Versionen …",
+  "en": "Installed PowerShell versions …"
+ },
+ "gui.cmd.estimateOutput": {
+  "de": "Ausgabe schätzen",
+  "en": "Estimate output"
+ },
+ "gui.cmd.evaluator": {
+  "de": "Sicherer Ausdrucks-Rechner …",
+  "en": "Safe expression evaluator …"
+ },
+ "gui.cmd.examples": {
+  "de": "Beispiele …",
+  "en": "Examples …"
+ },
+ "gui.cmd.exit": {
+  "de": "Beenden",
+  "en": "Exit"
+ },
+ "gui.cmd.explain": {
+  "de": "Skript erklären",
+  "en": "Explain script"
+ },
+ "gui.cmd.explainSelection": {
+  "de": "Auswahl erklären",
+  "en": "Explain selection"
+ },
+ "gui.cmd.export": {
+  "de": "Exportieren",
+  "en": "Export"
+ },
+ "gui.cmd.exportAnalysisHtml": {
+  "de": "Analyse als HTML …",
+  "en": "Analysis as HTML …"
+ },
+ "gui.cmd.exportAnalysisText": {
+  "de": "Analyse als Text …",
+  "en": "Analysis as text …"
+ },
+ "gui.cmd.exportExplanation": {
+  "de": "Erklärung als Text …",
+  "en": "Explanation as text …"
+ },
+ "gui.cmd.exportRunHtml": {
+  "de": "Ausführungsprotokoll als HTML …",
+  "en": "Run log as HTML …"
+ },
+ "gui.cmd.exportRunText": {
+  "de": "Ausführungsprotokoll als Text …",
+  "en": "Run log as text …"
+ },
+ "gui.cmd.find": {
+  "de": "Suchen …",
+  "en": "Find …"
+ },
+ "gui.cmd.format": {
+  "de": "Formatieren",
+  "en": "Format"
+ },
+ "gui.cmd.goToLine": {
+  "de": "Gehe zu Zeile …",
+  "en": "Go to line …"
+ },
+ "gui.cmd.helpAtCaret": {
+  "de": "Hilfe zum Wort am Cursor",
+  "en": "Help for word at cursor"
+ },
+ "gui.cmd.justMyCode": {
+  "de": "Nur eigenen Code debuggen",
+  "en": "Debug my code only"
+ },
+ "gui.cmd.limitations": {
+  "de": "Grenzen des Programms",
+  "en": "Limitations"
+ },
+ "gui.cmd.lineNumbers": {
+  "de": "Zeilennummern",
+  "en": "Line numbers"
+ },
+ "gui.cmd.new": {
+  "de": "Neu",
+  "en": "New"
+ },
+ "gui.cmd.objectInspector": {
+  "de": "Objekt-Inspektor …",
+  "en": "Object inspector …"
+ },
+ "gui.cmd.observePipeline": {
+  "de": "Pipeline beobachten (ausführen)",
+  "en": "Observe pipeline (runs it)"
+ },
+ "gui.cmd.open": {
+  "de": "Öffnen …",
+  "en": "Open …"
+ },
+ "gui.cmd.openDataFolder": {
+  "de": "Datenordner öffnen",
+  "en": "Open data folder"
+ },
+ "gui.cmd.parameters": {
+  "de": "Skriptparameter …",
+  "en": "Script parameters …"
+ },
+ "gui.cmd.paste": {
+  "de": "Einfügen",
+  "en": "Paste"
+ },
+ "gui.cmd.pasteAsNew": {
+  "de": "Als neues Skript einfügen",
+  "en": "Paste as new script"
+ },
+ "gui.cmd.pathHelper": {
+  "de": "Pfad-Helfer …",
+  "en": "Path helper …"
+ },
+ "gui.cmd.patternTester": {
+  "de": "Wildcard-/Regex-Tester …",
+  "en": "Wildcard/regex tester …"
+ },
+ "gui.cmd.pause": {
+  "de": "Anhalten",
+  "en": "Pause"
+ },
+ "gui.cmd.pipelineAtCaret": {
+  "de": "Pipeline am Cursor anzeigen",
+  "en": "Show pipeline at cursor"
+ },
+ "gui.cmd.pipelineBuilder": {
+  "de": "Pipeline-Baukasten …",
+  "en": "Pipeline builder …"
+ },
+ "gui.cmd.recent": {
+  "de": "Zuletzt geöffnet",
+  "en": "Recent files"
+ },
+ "gui.cmd.redo": {
+  "de": "Wiederholen",
+  "en": "Redo"
+ },
+ "gui.cmd.reference": {
+  "de": "Befehlsreferenz …",
+  "en": "Command reference …"
+ },
+ "gui.cmd.reload": {
+  "de": "Neu laden",
+  "en": "Reload"
+ },
+ "gui.cmd.replace": {
+  "de": "Ersetzen …",
+  "en": "Replace …"
+ },
+ "gui.cmd.resetPractice": {
+  "de": "Übungsordner zurücksetzen",
+  "en": "Reset practice folder"
+ },
+ "gui.cmd.restart": {
+  "de": "Neu starten",
+  "en": "Restart"
+ },
+ "gui.cmd.runNoDebug": {
+  "de": "Ohne Debugger ausführen",
+  "en": "Run without debugging"
+ },
+ "gui.cmd.runToCursor": {
+  "de": "Bis zum Cursor ausführen",
+  "en": "Run to cursor"
+ },
+ "gui.cmd.save": {
+  "de": "Speichern",
+  "en": "Save"
+ },
+ "gui.cmd.saveAs": {
+  "de": "Speichern unter …",
+  "en": "Save as …"
+ },
+ "gui.cmd.schoolMode": {
+  "de": "Schulmodus",
+  "en": "School Mode"
+ },
+ "gui.cmd.selectAll": {
+  "de": "Alles auswählen",
+  "en": "Select all"
+ },
+ "gui.cmd.shortcuts": {
+  "de": "Tastenkürzel",
+  "en": "Keyboard shortcuts"
+ },
+ "gui.cmd.stepInto": {
+  "de": "Einzelschritt",
+  "en": "Step into"
+ },
+ "gui.cmd.stepOut": {
+  "de": "Rücksprung",
+  "en": "Step out"
+ },
+ "gui.cmd.stepOver": {
+  "de": "Prozedurschritt",
+  "en": "Step over"
+ },
+ "gui.cmd.stop": {
+  "de": "Beenden",
+  "en": "Stop"
+ },
+ "gui.cmd.streams": {
+  "de": "Zusätzliche Ausgabeströme",
+  "en": "Additional output streams"
+ },
+ "gui.cmd.target": {
+  "de": "Ziel-PowerShell",
+  "en": "Target PowerShell"
+ },
+ "gui.cmd.targetBoth": {
+  "de": "Beide (5.1 und 7)",
+  "en": "Both (5.1 and 7)"
+ },
+ "gui.cmd.themeDark": {
+  "de": "Dunkles Design",
+  "en": "Dark theme"
+ },
+ "gui.cmd.themeLight": {
+  "de": "Helles Design",
+  "en": "Light theme"
+ },
+ "gui.cmd.themeSystem": {
+  "de": "Wie Windows",
+  "en": "Follow Windows"
+ },
+ "gui.cmd.timeLimit": {
+  "de": "Zeitlimit …",
+  "en": "Time limit …"
+ },
+ "gui.cmd.toggleBreakpoint": {
+  "de": "Haltepunkt ein/aus",
+  "en": "Toggle breakpoint"
+ },
+ "gui.cmd.toggleComment": {
+  "de": "Kommentar ein/aus",
+  "en": "Toggle comment"
+ },
+ "gui.cmd.undo": {
+  "de": "Rückgängig",
+  "en": "Undo"
+ },
+ "gui.cmd.userGuide": {
+  "de": "Benutzerhandbuch",
+  "en": "User guide"
+ },
+ "gui.cmd.variableBreakpoint": {
+  "de": "Variablen-Haltepunkt …",
+  "en": "Variable breakpoint …"
+ },
+ "gui.cmd.wordWrap": {
+  "de": "Zeilenumbruch",
+  "en": "Word wrap"
+ },
+ "gui.cmd.workingDirectory": {
+  "de": "Arbeitsverzeichnis …",
+  "en": "Working directory …"
+ },
+ "gui.cmd.zoomIn": {
+  "de": "Vergrößern",
+  "en": "Zoom in"
+ },
+ "gui.cmd.zoomOut": {
+  "de": "Verkleinern",
+  "en": "Zoom out"
+ },
+ "gui.cmd.zoomReset": {
+  "de": "Normale Größe",
+  "en": "Reset zoom"
+ },
+ "gui.common.browse": {
+  "de": "Durchsuchen …",
+  "en": "Browse …"
+ },
+ "gui.common.cancel": {
+  "de": "Abbrechen",
+  "en": "Cancel"
+ },
+ "gui.common.close": {
+  "de": "Schließen",
+  "en": "Close"
+ },
+ "gui.common.lineN": {
+  "de": "Zeile {0}",
+  "en": "Line {0}"
+ },
+ "gui.common.no": {
+  "de": "Nein",
+  "en": "No"
+ },
+ "gui.common.ok": {
+  "de": "OK",
+  "en": "OK"
+ },
+ "gui.common.yes": {
+  "de": "Ja",
+  "en": "Yes"
+ },
+ "gui.compare.editor": {
+  "de": "{0} (Editor)",
+  "en": "{0} (editor)"
+ },
+ "gui.compare.saved": {
+  "de": "{0} (gespeichert)",
+  "en": "{0} (saved)"
+ },
+ "gui.crash.message": {
+  "de": "Ein unerwarteter Fehler ist aufgetreten:\n\n{0}\n\nDetails stehen im Protokollordner. Dein Code wurde nicht verändert.",
+  "en": "An unexpected error occurred:\n\n{0}\n\nDetails are in the log folder. Your code was not changed."
+ },
+ "gui.crash.title": {
+  "de": "Unerwarteter Fehler",
+  "en": "Unexpected error"
+ },
+ "gui.detail.copyAll": {
+  "de": "Alles kopieren",
+  "en": "Copy all"
+ },
+ "gui.detail.corrected": {
+  "de": "Korrigierter Code",
+  "en": "Corrected code"
+ },
+ "gui.detail.fixWorks": {
+  "de": "Warum die Korrektur funktioniert",
+  "en": "Why the correction works"
+ },
+ "gui.detail.goTo": {
+  "de": "Zur Stelle springen",
+  "en": "Go to location"
+ },
+ "gui.detail.how": {
+  "de": "So korrigierst du es",
+  "en": "How to fix it"
+ },
+ "gui.detail.intent": {
+  "de": "Was der Code tun soll",
+  "en": "What the code is trying to do"
+ },
+ "gui.detail.learnMore": {
+  "de": "Mehr dazu",
+  "en": "Learn more"
+ },
+ "gui.detail.original": {
+  "de": "Ursprünglicher Code",
+  "en": "Original code"
+ },
+ "gui.detail.possibleNotCertain": {
+  "de": "Dies ist ein möglicher Fehler, kein sicherer. Ob er wirklich auftritt, hängt von Daten und Umgebung ab.",
+  "en": "This is a possible problem, not a certain one. Whether it occurs depends on data and environment."
+ },
+ "gui.detail.showFix": {
+  "de": "Korrektur ansehen",
+  "en": "Review correction"
+ },
+ "gui.detail.where": {
+  "de": "Wo",
+  "en": "Where"
+ },
+ "gui.detail.whereText": {
+  "de": "Zeile {0}, Spalte {1}: {2}",
+  "en": "Line {0}, column {1}: {2}"
+ },
+ "gui.detail.why": {
+  "de": "Warum es falsch ist",
+  "en": "Why it is wrong"
+ },
+ "gui.dialog.closeRunning": {
+  "de": "Ein Skript läuft noch. Soll es beendet und das Programm geschlossen werden?",
+  "en": "A script is still running. Stop it and close the program?"
+ },
+ "gui.dialog.filterHtml": {
+  "de": "HTML-Datei (*.html)|*.html",
+  "en": "HTML file (*.html)|*.html"
+ },
+ "gui.dialog.filterOpen": {
+  "de": "PowerShell-Skripte (*.ps1;*.psm1;*.psd1)|*.ps1;*.psm1;*.psd1|Textdateien (*.txt)|*.txt|Alle Dateien (*.*)|*.*",
+  "en": "PowerShell scripts (*.ps1;*.psm1;*.psd1)|*.ps1;*.psm1;*.psd1|Text files (*.txt)|*.txt|All files (*.*)|*.*"
+ },
+ "gui.dialog.filterPs1": {
+  "de": "PowerShell-Skript (*.ps1)|*.ps1|Alle Dateien (*.*)|*.*",
+  "en": "PowerShell script (*.ps1)|*.ps1|All files (*.*)|*.*"
+ },
+ "gui.dialog.filterTxt": {
+  "de": "Textdatei (*.txt)|*.txt",
+  "en": "Text file (*.txt)|*.txt"
+ },
+ "gui.dialog.goToLine": {
+  "de": "Zeilennummer (1–{0}):",
+  "en": "Line number (1–{0}):"
+ },
+ "gui.dialog.reload": {
+  "de": "„{0}“ wurde außerhalb des Programms geändert. Neu laden? Nicht gespeicherte Änderungen gehen dabei verloren.",
+  "en": "“{0}” was changed outside the program. Reload it? Unsaved changes will be lost."
+ },
+ "gui.dialog.unsaved": {
+  "de": "„{0}“ hat ungespeicherte Änderungen. Jetzt speichern?",
+  "en": "“{0}” has unsaved changes. Save now?"
+ },
+ "gui.doc.notSaved": {
+  "de": "Nicht gespeichert",
+  "en": "Not saved"
+ },
+ "gui.doc.untitled": {
+  "de": "Unbenannt{0}.ps1",
+  "en": "Untitled{0}.ps1"
+ },
+ "gui.empty.text": {
+  "de": "Neues Skript (Strg+N), Datei öffnen (Strg+O), Datei hierher ziehen oder Code einfügen (Strg+Umschalt+V).\nGeöffnete oder eingefügte Skripte werden nie automatisch ausgeführt.",
+  "en": "New script (Ctrl+N), open a file (Ctrl+O), drop a file here or paste code (Ctrl+Shift+V).\nOpened or pasted scripts are never run automatically."
+ },
+ "gui.empty.title": {
+  "de": "Kein Skript geöffnet",
+  "en": "No script open"
+ },
+ "gui.engines.no7": {
+  "de": "PowerShell 7 wurde nicht gefunden. Das ist kein Problem – Windows PowerShell 5.1 ist das Hauptziel. PowerShell 7 kann optional von Microsoft installiert werden.",
+  "en": "PowerShell 7 was not found. That is fine – Windows PowerShell 5.1 is the primary target. PowerShell 7 can optionally be installed from Microsoft."
+ },
+ "gui.engines.none": {
+  "de": "Keine PowerShell gefunden. Analyse und Erklärungen funktionieren trotzdem; Ausführen und Debuggen nicht.",
+  "en": "No PowerShell found. Analysis and explanations still work; running and debugging do not."
+ },
+ "gui.error.accessDenied": {
+  "de": "Kein Zugriff auf „{0}“. Die Datei ist schreibgeschützt oder du hast keine Berechtigung.",
+  "en": "Access to “{0}” was denied. The file is read-only or you lack permission."
+ },
+ "gui.error.analysis": {
+  "de": "Die Analyse ist fehlgeschlagen: {0}",
+  "en": "Analysis failed: {0}"
+ },
+ "gui.error.explain": {
+  "de": "Die Erklärung konnte nicht erstellt werden: {0}",
+  "en": "The explanation could not be created: {0}"
+ },
+ "gui.error.notFound": {
+  "de": "Die Datei „{0}“ wurde nicht gefunden.",
+  "en": "The file “{0}” was not found."
+ },
+ "gui.error.open": {
+  "de": "„{0}“ konnte nicht geöffnet werden: {1}",
+  "en": "“{0}” could not be opened: {1}"
+ },
+ "gui.error.save": {
+  "de": "„{0}“ konnte nicht gespeichert werden: {1}",
+  "en": "“{0}” could not be saved: {1}"
+ },
+ "gui.errors.nonTerminating": {
+  "de": "nicht abbrechend",
+  "en": "non-terminating"
+ },
+ "gui.errors.terminating": {
+  "de": "abbrechend",
+  "en": "terminating"
+ },
+ "gui.eval.busy": {
+  "de": "Ein Skript läuft gerade. Halte es an (Haltepunkt), um Ausdrücke im laufenden Skript auszuwerten.",
+  "en": "A script is running. Pause it (breakpoint) to evaluate expressions inside the running script."
+ },
+ "gui.expected.compare": {
+  "de": "Vergleichen",
+  "en": "Compare"
+ },
+ "gui.expected.enterFirst": {
+  "de": "Gib zuerst ein, welche Ausgabe du erwartest.",
+  "en": "Enter the output you expect first."
+ },
+ "gui.expected.estimate": {
+  "de": "Schätzen",
+  "en": "Estimate"
+ },
+ "gui.expected.estimated": {
+  "de": "Geschätzte Ausgabe (ohne Ausführung)",
+  "en": "Estimated output (without running)"
+ },
+ "gui.expected.legend": {
+  "de": "− fehlt in der echten Ausgabe   + zusätzlich in der echten Ausgabe",
+  "en": "− missing from the actual output   + additional in the actual output"
+ },
+ "gui.expected.match": {
+  "de": "Die tatsächliche Ausgabe entspricht deiner Erwartung.",
+  "en": "The actual output matches your expectation."
+ },
+ "gui.expected.mine": {
+  "de": "Meine erwartete Ausgabe",
+  "en": "My expected output"
+ },
+ "gui.expected.mineTip": {
+  "de": "Schreibe hier die Ausgabe, die du erwartest, und vergleiche sie nach dem Ausführen.",
+  "en": "Write the output you expect here and compare it after running."
+ },
+ "gui.expected.mismatch": {
+  "de": "Unterschiede: {0} Zeile(n) fehlen, {1} Zeile(n) zusätzlich.",
+  "en": "Differences: {0} line(s) missing, {1} line(s) additional."
+ },
+ "gui.expected.result": {
+  "de": "Ergebnis des Vergleichs",
+  "en": "Comparison result"
+ },
+ "gui.expected.runFirst": {
+  "de": "Führe das Skript zuerst aus, damit es eine tatsächliche Ausgabe gibt.",
+  "en": "Run the script first so that there is actual output."
+ },
+ "gui.explain.level": {
+  "de": "Erklärungsstufe:",
+  "en": "Explanation level:"
+ },
+ "gui.explain.refresh": {
+  "de": "Aktualisieren",
+  "en": "Refresh"
+ },
+ "gui.export.analysisSuffix": {
+  "de": "_Analyse",
+  "en": "_analysis"
+ },
+ "gui.export.explainFirst": {
+  "de": "Erstelle zuerst eine Erklärung (Erklären).",
+  "en": "Create an explanation first (Explain)."
+ },
+ "gui.export.explainSuffix": {
+  "de": "_Erklaerung",
+  "en": "_explanation"
+ },
+ "gui.export.runFirst": {
+  "de": "Es gibt noch kein Ausführungsprotokoll. Führe das Skript zuerst aus.",
+  "en": "There is no run log yet. Run the script first."
+ },
+ "gui.export.runSuffix": {
+  "de": "_Protokoll",
+  "en": "_runlog"
+ },
+ "gui.find.badRegex": {
+  "de": "Ungültiger regulärer Ausdruck: {0}",
+  "en": "Invalid regular expression: {0}"
+ },
+ "gui.find.find": {
+  "de": "Suchen:",
+  "en": "Find:"
+ },
+ "gui.find.inSelection": {
+  "de": "Nur in Auswahl",
+  "en": "In selection"
+ },
+ "gui.find.matchCase": {
+  "de": "Groß-/Kleinschreibung",
+  "en": "Match case"
+ },
+ "gui.find.next": {
+  "de": "Weitersuchen",
+  "en": "Find next"
+ },
+ "gui.find.notFound": {
+  "de": "„{0}“ wurde nicht gefunden.",
+  "en": "“{0}” was not found."
+ },
+ "gui.find.previous": {
+  "de": "Rückwärts suchen",
+  "en": "Find previous"
+ },
+ "gui.find.regex": {
+  "de": "Regulärer Ausdruck",
+  "en": "Regular expression"
+ },
+ "gui.find.replace": {
+  "de": "Ersetzen",
+  "en": "Replace"
+ },
+ "gui.find.replaceAll": {
+  "de": "Alle ersetzen",
+  "en": "Replace all"
+ },
+ "gui.find.replaceWith": {
+  "de": "Ersetzen durch:",
+  "en": "Replace with:"
+ },
+ "gui.find.replacedCount": {
+  "de": "{0} Stelle(n) ersetzt (ein Schritt Rückgängig).",
+  "en": "{0} occurrence(s) replaced (one undo step)."
+ },
+ "gui.find.timeout": {
+  "de": "Die Suche hat zu lange gedauert und wurde abgebrochen.",
+  "en": "The search took too long and was cancelled."
+ },
+ "gui.find.title": {
+  "de": "Suchen und Ersetzen",
+  "en": "Find and replace"
+ },
+ "gui.find.wholeWord": {
+  "de": "Ganzes Wort",
+  "en": "Whole word"
+ },
+ "gui.fix.applied": {
+  "de": "{0} Korrektur(en) übernommen. Mit Strg+Z rückgängig machen.",
+  "en": "{0} correction(s) applied. Undo with Ctrl+Z."
+ },
+ "gui.fix.applyOne": {
+  "de": "Diese Korrektur übernehmen",
+  "en": "Apply this correction"
+ },
+ "gui.fix.applySelected": {
+  "de": "Ausgewählte übernehmen",
+  "en": "Apply selected"
+ },
+ "gui.fix.copyLine": {
+  "de": "Korrigierte Zeile kopieren",
+  "en": "Copy corrected line"
+ },
+ "gui.fix.intro": {
+  "de": "Korrekturvorschläge. Nichts wird ohne deine Zustimmung geändert. Prüfe die Vorschau, bevor du etwas übernimmst.",
+  "en": "Suggested corrections. Nothing is changed without your consent. Review the preview before applying anything."
+ },
+ "gui.fix.none": {
+  "de": "Für die aktuellen Befunde gibt es keine automatischen Korrekturen.",
+  "en": "There are no automatic corrections for the current findings."
+ },
+ "gui.fix.noneChecked": {
+  "de": "Keine Korrektur ausgewählt.",
+  "en": "No correction selected."
+ },
+ "gui.fix.notOriginal": {
+  "de": "Die korrigierte Kopie darf die Originaldatei nicht überschreiben. Wähle einen anderen Dateinamen.",
+  "en": "The corrected copy must not overwrite the original file. Choose a different file name."
+ },
+ "gui.fix.openCopy": {
+  "de": "Korrigierte Kopie gespeichert:\n{0}\n\nJetzt öffnen?",
+  "en": "Corrected copy saved:\n{0}\n\nOpen it now?"
+ },
+ "gui.fix.outdated": {
+  "de": "Der Code hat sich seit der Analyse geändert. Bitte erneut analysieren.",
+  "en": "The code changed since the analysis. Please analyze again."
+ },
+ "gui.fix.saveAsCopy": {
+  "de": "Als korrigierte Kopie speichern …",
+  "en": "Save as corrected copy …"
+ },
+ "gui.fix.savedCopy": {
+  "de": "{0} Korrektur(en) in „{1}“ gespeichert. Das Original ist unverändert.",
+  "en": "{0} correction(s) saved to “{1}”. The original is unchanged."
+ },
+ "gui.fix.selectFirst": {
+  "de": "Wähle zuerst eine Korrektur aus.",
+  "en": "Select a correction first."
+ },
+ "gui.fix.suffix": {
+  "de": "_korrigiert",
+  "en": "_corrected"
+ },
+ "gui.fix.undo": {
+  "de": "Rückgängig",
+  "en": "Undo"
+ },
+ "gui.format.done": {
+  "de": "Code formatiert. Mit Strg+Z rückgängig machen.",
+  "en": "Code formatted. Undo with Ctrl+Z."
+ },
+ "gui.format.failed": {
+  "de": "Formatieren nicht möglich: {0}",
+  "en": "Cannot format: {0}"
+ },
+ "gui.format.notVerified": {
+  "de": "Das Ergebnis konnte nicht als gleichwertig bestätigt werden. Der Code wurde nicht verändert.",
+  "en": "The result could not be verified as equivalent. The code was not changed."
+ },
+ "gui.format.unchanged": {
+  "de": "Der Code ist bereits formatiert.",
+  "en": "The code is already formatted."
+ },
+ "gui.help.about": {
+  "de": "PowerShell Debugger & Lern-Toolkit\nVersion {0}\n\nProgrammordner: {1}\nBenutzerdaten: {2}\n\nArbeitet vollständig offline. Es werden weder Code noch Telemetrie oder Diagnosedaten hochgeladen.\nEditor: AvalonEdit (MIT-Lizenz).",
+  "en": "PowerShell Debugger & Learning Toolkit\nVersion {0}\n\nProgram folder: {1}\nUser data: {2}\n\nWorks completely offline. No code, telemetry or diagnostic data is uploaded.\nEditor: AvalonEdit (MIT license)."
+ },
+ "gui.help.limitations": {
+  "de": "Grenzen dieses Programms:\n\n• Die statische Analyse kann nicht garantieren, dass ein Skript sicher ist oder fehlerfrei läuft.\n• Der Übungsmodus ist keine Sandbox: Das Skript läuft wirklich, nur das Arbeitsverzeichnis ist ein Übungsordner. Absolute Pfade (z. B. C:\\Windows) werden trotzdem erreicht.\n• -WhatIf hilft nur bei Befehlen, die es unterstützen. Es macht ein beliebiges Skript nicht sicher.\n• Geschätzte Ausgaben sind Schätzungen – sie hängen von Daten und Umgebung ab.\n• Die Ausführungsrichtlinie (Execution Policy) und andere Sicherheitseinstellungen werden nie automatisch geändert.\n• AppLocker, WDAC oder der eingeschränkte Sprachmodus können das Ausführen verhindern.",
+  "en": "Limitations of this program:\n\n• Static analysis cannot guarantee that a script is safe or runs without errors.\n• Practice mode is not a sandbox: the script really runs, only the working directory is a practice folder. Absolute paths (e.g. C:\\Windows) are still reachable.\n• -WhatIf only helps with commands that support it. It does not make an arbitrary script safe.\n• Estimated output is an estimate – it depends on data and environment.\n• The execution policy and other security settings are never changed automatically.\n• AppLocker, WDAC or constrained language mode can prevent running scripts."
+ },
+ "gui.help.nothing": {
+  "de": "Keine Hilfe zu „{0}“ gefunden.",
+  "en": "No help found for “{0}”."
+ },
+ "gui.help.openReference": {
+  "de": "In der Befehlsreferenz öffnen",
+  "en": "Open in command reference"
+ },
+ "gui.help.searchTip": {
+  "de": "Befehl oder Begriff eingeben und Enter drücken",
+  "en": "Type a command or term and press Enter"
+ },
+ "gui.help.shortcuts": {
+  "de": "F5  Debuggen starten / Fortsetzen\nStrg+F5  Ohne Debugger ausführen\nUmschalt+F5  Beenden\nStrg+Umschalt+F5  Neu starten\nStrg+Pause  Anhalten\nF9  Haltepunkt ein/aus\nF10  Prozedurschritt\nF11  Einzelschritt\nUmschalt+F11  Rücksprung\nStrg+F10  Bis zum Cursor ausführen\nF7  Analysieren\nF8  Erklären\nF1  Hilfe zum Wort am Cursor\nUmschalt+F1  Befehlsreferenz\n\nStrg+N / O / S  Neu / Öffnen / Speichern\nStrg+Umschalt+S  Speichern unter\nStrg+W  Tab schließen\nStrg+Tab  Nächster Tab\nStrg+Umschalt+V  Als neues Skript einfügen\nStrg+F / H  Suchen / Ersetzen\nStrg+G  Gehe zu Zeile\nStrg+Leertaste  Vervollständigen\nStrg+K  Kommentar ein/aus\nStrg+Alt+L  Formatieren\nStrg+Plus / Minus / 0  Zoom\nStrg+Z / Y  Rückgängig / Wiederholen",
+  "en": "F5  Start debugging / continue\nCtrl+F5  Run without debugging\nShift+F5  Stop\nCtrl+Shift+F5  Restart\nCtrl+Pause  Pause\nF9  Toggle breakpoint\nF10  Step over\nF11  Step into\nShift+F11  Step out\nCtrl+F10  Run to cursor\nF7  Analyze\nF8  Explain\nF1  Help for word at cursor\nShift+F1  Command reference\n\nCtrl+N / O / S  New / Open / Save\nCtrl+Shift+S  Save as\nCtrl+W  Close tab\nCtrl+Tab  Next tab\nCtrl+Shift+V  Paste as new script\nCtrl+F / H  Find / Replace\nCtrl+G  Go to line\nCtrl+Space  Complete\nCtrl+K  Toggle comment\nCtrl+Alt+L  Format\nCtrl+Plus / Minus / 0  Zoom\nCtrl+Z / Y  Undo / Redo"
+ },
+ "gui.input.cancel": {
+  "de": "Abbrechen",
+  "en": "Cancel"
+ },
+ "gui.input.prompt": {
+  "de": "Eingabe:",
+  "en": "Input:"
+ },
+ "gui.input.send": {
+  "de": "Senden",
+  "en": "Send"
+ },
+ "gui.input.waiting": {
+  "de": "Das Skript wartet auf eine Eingabe (unten).",
+  "en": "The script is waiting for input (below)."
+ },
+ "gui.level.beginner": {
+  "de": "Einsteiger",
+  "en": "Beginner"
+ },
+ "gui.level.intermediate": {
+  "de": "Fortgeschritten",
+  "en": "Intermediate"
+ },
+ "gui.level.technical": {
+  "de": "Technisch",
+  "en": "Technical"
+ },
+ "gui.menu.analyze": {
+  "de": "_Analyse",
+  "en": "_Analyze"
+ },
+ "gui.menu.debug": {
+  "de": "_Debuggen",
+  "en": "_Debug"
+ },
+ "gui.menu.edit": {
+  "de": "_Bearbeiten",
+  "en": "_Edit"
+ },
+ "gui.menu.file": {
+  "de": "_Datei",
+  "en": "_File"
+ },
+ "gui.menu.help": {
+  "de": "_Hilfe",
+  "en": "_Help"
+ },
+ "gui.menu.tools": {
+  "de": "E_xtras",
+  "en": "_Tools"
+ },
+ "gui.menu.view": {
+  "de": "_Ansicht",
+  "en": "_View"
+ },
+ "gui.mode.practice": {
+  "de": "Übung",
+  "en": "Practice"
+ },
+ "gui.mode.practiceInfo": {
+  "de": "Übungsmodus: Skripte laufen in einem eigenen Übungsordner mit Beispieldateien. Das ist keine Sandbox.",
+  "en": "Practice mode: scripts run in a separate practice folder with sample files. This is not a sandbox."
+ },
+ "gui.mode.real": {
+  "de": "Echt",
+  "en": "Real"
+ },
+ "gui.mode.realInfo": {
+  "de": "Echte Ausführung: Das Skript wirkt auf dein System. Vor dem Start wird immer nachgefragt.",
+  "en": "Real execution: the script affects your system. You are always asked before it starts."
+ },
+ "gui.mode.static": {
+  "de": "Nur Analyse",
+  "en": "Analysis only"
+ },
+ "gui.mode.staticInfo": {
+  "de": "Nur Analyse: Es wird nichts ausgeführt, solange du nicht ausdrücklich startest.",
+  "en": "Analysis only: nothing is executed unless you explicitly start it."
+ },
+ "gui.out.clear": {
+  "de": "Leeren",
+  "en": "Clear"
+ },
+ "gui.out.copy": {
+  "de": "Kopieren",
+  "en": "Copy"
+ },
+ "gui.out.errors": {
+  "de": "Fehler",
+  "en": "Errors"
+ },
+ "gui.out.output": {
+  "de": "Ausgabe",
+  "en": "Output"
+ },
+ "gui.out.prefixDebug": {
+  "de": "DEBUG: ",
+  "en": "DEBUG: "
+ },
+ "gui.out.prefixVerbose": {
+  "de": "AUSFÜHRLICH: ",
+  "en": "VERBOSE: "
+ },
+ "gui.out.prefixWarning": {
+  "de": "WARNUNG: ",
+  "en": "WARNING: "
+ },
+ "gui.out.warnings": {
+  "de": "Warnungen",
+  "en": "Warnings"
+ },
+ "gui.params.none": {
+  "de": "Dieses Skript hat keinen param()-Block.",
+  "en": "This script has no param() block."
+ },
+ "gui.params.saved": {
+  "de": "Parameterwerte gespeichert. Sie werden beim nächsten Start vorgeschlagen.",
+  "en": "Parameter values saved. They will be suggested at the next start."
+ },
+ "gui.pipe.atCaret": {
+  "de": "Pipeline am Cursor",
+  "en": "Pipeline at cursor"
+ },
+ "gui.pipe.builder": {
+  "de": "Baukasten öffnen",
+  "en": "Open builder"
+ },
+ "gui.pipe.intro": {
+  "de": "Zeigt, welche Objekte durch eine Pipeline fließen. „Statisch“ = aus dem Code abgeleitet. „Beobachtet“ = bei einer echten Ausführung gemessen.",
+  "en": "Shows which objects flow through a pipeline. “Static” = derived from the code. “Observed” = measured during a real run."
+ },
+ "gui.pipe.noObservation": {
+  "de": "Noch nicht beobachtet. „Beobachten“ führt die Pipeline wirklich aus (nach Bestätigung).",
+  "en": "Not observed yet. “Observe” really runs the pipeline (after confirmation)."
+ },
+ "gui.pipe.none": {
+  "de": "An dieser Stelle gibt es keine Pipeline.",
+  "en": "There is no pipeline at this location."
+ },
+ "gui.pipe.observe": {
+  "de": "Beobachten",
+  "en": "Observe"
+ },
+ "gui.pipe.observeTip": {
+  "de": "Führt nur diese Pipeline aus und zeichnet die Objekte jeder Stufe auf. Vorher wird nachgefragt.",
+  "en": "Runs only this pipeline and records the objects of every stage. You are asked first."
+ },
+ "gui.pipe.observed": {
+  "de": "Beobachtet",
+  "en": "Observed"
+ },
+ "gui.pipe.observedCount": {
+  "de": "{0} Objekt(e) beobachtet, Typen: {1}",
+  "en": "{0} object(s) observed, types: {1}"
+ },
+ "gui.pipe.previewLimited": {
+  "de": "Vorschau zeigt {0} von {1} Objekten.",
+  "en": "Preview shows {0} of {1} objects."
+ },
+ "gui.pipe.properties": {
+  "de": "Eigenschaften: {0}",
+  "en": "Properties: {0}"
+ },
+ "gui.pipe.stage": {
+  "de": "Stufe {0}: {1}",
+  "en": "Stage {0}: {1}"
+ },
+ "gui.pipe.static": {
+  "de": "Statisch",
+  "en": "Static"
+ },
+ "gui.pipe.title": {
+  "de": "Pipeline in Zeile {0}",
+  "en": "Pipeline on line {0}"
+ },
+ "gui.pipe.types": {
+  "de": "Eingabe: {0} → Ausgabe: {1}",
+  "en": "Input: {0} → output: {1}"
+ },
+ "gui.run.alreadyRunning": {
+  "de": "Es läuft bereits ein Skript.",
+  "en": "A script is already running."
+ },
+ "gui.run.cancelled": {
+  "de": "Abgebrochen – es wurde nichts ausgeführt.",
+  "en": "Cancelled – nothing was executed."
+ },
+ "gui.run.finished": {
+  "de": "Beendet: {0} ({1})",
+  "en": "Finished: {0} ({1})"
+ },
+ "gui.run.noEngine": {
+  "de": "Keine PowerShell gefunden. Ausführen ist nicht möglich.",
+  "en": "No PowerShell found. Running is not possible."
+ },
+ "gui.run.parseErrors": {
+  "de": "Das Skript enthält Syntaxfehler und wird deshalb nicht gestartet. Die Fehler stehen im Analyse-Bereich.",
+  "en": "The script contains syntax errors and is therefore not started. The errors are listed in the analysis panel."
+ },
+ "gui.run.practiceKept": {
+  "de": "Der Übungsordner bleibt bis zum nächsten Lauf erhalten: {0}",
+  "en": "The practice folder is kept until the next run: {0}"
+ },
+ "gui.run.practiceNew": {
+  "de": "Beim nächsten Übungslauf wird ein frischer Übungsordner angelegt.",
+  "en": "A fresh practice folder is created at the next practice run."
+ },
+ "gui.run.practiceNotSandbox": {
+  "de": "Übungsordner: {0} – keine Sandbox: absolute Pfade außerhalb dieses Ordners werden trotzdem erreicht.",
+  "en": "Practice folder: {0} – not a sandbox: absolute paths outside this folder are still reachable."
+ },
+ "gui.run.practiceReset": {
+  "de": "Übungsordner zurückgesetzt: {0}",
+  "en": "Practice folder reset: {0}"
+ },
+ "gui.run.prepareFailed": {
+  "de": "Der Start konnte nicht vorbereitet werden: {0}",
+  "en": "The run could not be prepared: {0}"
+ },
+ "gui.run.restartSavedVersion": {
+  "de": "Hinweis: Es wird die gespeicherte Fassung neu gestartet, nicht die ungespeicherten Änderungen.",
+  "en": "Note: the saved version is restarted, not the unsaved changes."
+ },
+ "gui.run.restarted": {
+  "de": "Neu gestartet.",
+  "en": "Restarted."
+ },
+ "gui.run.startFailed": {
+  "de": "PowerShell konnte nicht gestartet werden: {0}",
+  "en": "PowerShell could not be started: {0}"
+ },
+ "gui.run.startFailedHint": {
+  "de": "Mögliche Ursachen: AppLocker, WDAC (Anwendungssteuerung) oder der eingeschränkte Sprachmodus blockieren PowerShell oder die Hilfskomponente im Ordner „Worker“. Die Sicherheitseinstellungen werden nicht automatisch geändert. Analyse und Erklärungen funktionieren weiterhin.",
+  "en": "Possible causes: AppLocker, WDAC (application control) or constrained language mode block PowerShell or the helper component in the “Worker” folder. Security settings are not changed automatically. Analysis and explanations keep working."
+ },
+ "gui.run.startPractice": {
+  "de": "Start im Übungsmodus mit {0}",
+  "en": "Starting in practice mode with {0}"
+ },
+ "gui.run.startReal": {
+  "de": "Start (echte Ausführung) mit {0}",
+  "en": "Starting (real execution) with {0}"
+ },
+ "gui.run.stopOnEntry": {
+  "de": "Keine Haltepunkte gesetzt – der Debugger hält in der ersten Zeile an.",
+  "en": "No breakpoints set – the debugger pauses at the first line."
+ },
+ "gui.run.stoppedAt": {
+  "de": "Angehalten in Zeile {0}",
+  "en": "Paused at line {0}"
+ },
+ "gui.run.stoppedAtBreakpoint": {
+  "de": "Haltepunkt in Zeile {0} erreicht ({1}. Mal)",
+  "en": "Breakpoint on line {0} hit (time {1})"
+ },
+ "gui.run.stoppedElsewhere": {
+  "de": "Angehalten in {0}, Zeile {1}",
+  "en": "Paused in {0}, line {1}"
+ },
+ "gui.run.stopping": {
+  "de": "Wird beendet …",
+  "en": "Stopping …"
+ },
+ "gui.run.tempCopy": {
+  "de": "Ungespeicherte Änderungen: Es wird eine temporäre Kopie ausgeführt. Die Zeilennummern entsprechen dem Editor.",
+  "en": "Unsaved changes: a temporary copy is run. Line numbers match the editor."
+ },
+ "gui.run.timeLimitHit": {
+  "de": "Das Zeitlimit von {0} Sekunden wurde erreicht; das Skript wurde beendet.",
+  "en": "The time limit of {0} seconds was reached; the script was stopped."
+ },
+ "gui.run.timeLimitOff": {
+  "de": "Kein Zeitlimit.",
+  "en": "No time limit."
+ },
+ "gui.run.timeLimitPrompt": {
+  "de": "Maximale Laufzeit in Sekunden (0 = kein Limit):",
+  "en": "Maximum run time in seconds (0 = no limit):"
+ },
+ "gui.run.timeLimitSet": {
+  "de": "Zeitlimit: {0} Sekunden.",
+  "en": "Time limit: {0} seconds."
+ },
+ "gui.run.truncated": {
+  "de": "Die Ausgabe war sehr lang und wurde gekürzt.",
+  "en": "The output was very long and was truncated."
+ },
+ "gui.run.workingDir": {
+  "de": "Arbeitsverzeichnis: {0}",
+  "en": "Working directory: {0}"
+ },
+ "gui.rundlg.ack": {
+  "de": "Ich verstehe, dass das Skript wirklich ausgeführt wird.",
+  "en": "I understand that the script will really be executed."
+ },
+ "gui.rundlg.ackSecurity": {
+  "de": "Ich habe die Sicherheitshinweise gelesen und verstehe, dass das Skript wirklich ausgeführt wird und mein System verändern kann.",
+  "en": "I have read the security notes and understand that the script will really run and can change my system."
+ },
+ "gui.rundlg.dirMissing": {
+  "de": "Das Arbeitsverzeichnis „{0}“ existiert nicht.",
+  "en": "The working directory “{0}” does not exist."
+ },
+ "gui.rundlg.engine": {
+  "de": "PowerShell: {0} – {1}",
+  "en": "PowerShell: {0} – {1}"
+ },
+ "gui.rundlg.intro": {
+  "de": "Das Skript wird nur gestartet, wenn du hier bestätigst. Wähle, wie es laufen soll:",
+  "en": "The script only starts when you confirm here. Choose how it should run:"
+ },
+ "gui.rundlg.more": {
+  "de": "… und {0} weitere",
+  "en": "… and {0} more"
+ },
+ "gui.rundlg.noSecurity": {
+  "de": "Die Prüfregeln haben keine Sicherheitshinweise gefunden.",
+  "en": "The rules found no security notes."
+ },
+ "gui.rundlg.practice": {
+  "de": "Übungsmodus (empfohlen)",
+  "en": "Practice mode (recommended)"
+ },
+ "gui.rundlg.practiceText": {
+  "de": "Läuft in einem eigenen Übungsordner mit Beispieldateien. Relative Pfade zeigen dorthin. Keine Sandbox: absolute Pfade, Registry, Dienste und Netzwerk sind weiterhin erreichbar.",
+  "en": "Runs in a separate practice folder with sample files. Relative paths point there. Not a sandbox: absolute paths, registry, services and network remain reachable."
+ },
+ "gui.rundlg.real": {
+  "de": "Echte Ausführung",
+  "en": "Real execution"
+ },
+ "gui.rundlg.realText": {
+  "de": "Läuft im gewählten Arbeitsverzeichnis mit deinen Rechten – genau wie in einer PowerShell-Konsole.",
+  "en": "Runs in the chosen working directory with your permissions – just like in a PowerShell console."
+ },
+ "gui.rundlg.scannerLimit": {
+  "de": "Wichtig: Ein Warnungs-Scanner kann nicht garantieren, dass ein Skript sicher ist. Führe nur Skripte aus, deren Herkunft und Wirkung du kennst.",
+  "en": "Important: a warning scanner cannot guarantee that a script is safe. Only run scripts whose origin and effect you know."
+ },
+ "gui.rundlg.securityFound": {
+  "de": "{0} Sicherheitshinweis(e) gefunden:",
+  "en": "{0} security note(s) found:"
+ },
+ "gui.rundlg.start": {
+  "de": "Ausführen",
+  "en": "Run"
+ },
+ "gui.rundlg.startDebug": {
+  "de": "Debuggen",
+  "en": "Debug"
+ },
+ "gui.rundlg.timeLimit": {
+  "de": "Zeitlimit:",
+  "en": "Time limit:"
+ },
+ "gui.rundlg.timeLimitUnit": {
+  "de": "Sekunden (0 = kein Limit)",
+  "en": "seconds (0 = no limit)"
+ },
+ "gui.rundlg.titleDebug": {
+  "de": "„{0}“ debuggen",
+  "en": "Debug “{0}”"
+ },
+ "gui.rundlg.titleObserve": {
+  "de": "Pipeline aus „{0}“ beobachten",
+  "en": "Observe pipeline from “{0}”"
+ },
+ "gui.rundlg.titleRun": {
+  "de": "„{0}“ ausführen",
+  "en": "Run “{0}”"
+ },
+ "gui.rundlg.workingDir": {
+  "de": "Arbeitsverzeichnis (nur bei echter Ausführung)",
+  "en": "Working directory (real execution only)"
+ },
+ "gui.rundlg.workingDirHint": {
+  "de": "Relative Pfade im Skript (z. B. .\\daten.txt) beziehen sich auf diesen Ordner.",
+  "en": "Relative paths in the script (e.g. .\\data.txt) refer to this folder."
+ },
+ "gui.stack.arguments": {
+  "de": "Argumente",
+  "en": "Arguments"
+ },
+ "gui.stack.function": {
+  "de": "Funktion",
+  "en": "Function"
+ },
+ "gui.stack.location": {
+  "de": "Ort",
+  "en": "Location"
+ },
+ "gui.state.debugging": {
+  "de": "Debuggen läuft",
+  "en": "Debugging"
+ },
+ "gui.state.input": {
+  "de": "Wartet auf Eingabe",
+  "en": "Waiting for input"
+ },
+ "gui.state.paused": {
+  "de": "Angehalten",
+  "en": "Paused"
+ },
+ "gui.state.ready": {
+  "de": "Bereit",
+  "en": "Ready"
+ },
+ "gui.state.running": {
+  "de": "Läuft",
+  "en": "Running"
+ },
+ "gui.state.starting": {
+  "de": "Startet …",
+  "en": "Starting …"
+ },
+ "gui.state.static": {
+  "de": "Nur Analyse",
+  "en": "Analysis only"
+ },
+ "gui.state.stopping": {
+  "de": "Wird beendet …",
+  "en": "Stopping …"
+ },
+ "gui.status.analysis": {
+  "de": "{0} Fehler · {1} Warnungen · {2} Hinweise",
+  "en": "{0} errors · {1} warnings · {2} hints"
+ },
+ "gui.status.blockedHint": {
+  "de": "Die Ausführung wurde blockiert. Mögliche Ursachen: Ausführungsrichtlinie, AppLocker, WDAC oder eingeschränkter Sprachmodus. Das Programm ändert diese Einstellungen nicht. Wende dich bei Bedarf an deine Administration.",
+  "en": "Execution was blocked. Possible causes: execution policy, AppLocker, WDAC or constrained language mode. This program does not change these settings. Contact your administrator if needed."
+ },
+ "gui.status.clipboardEmpty": {
+  "de": "Die Zwischenablage enthält keinen Text.",
+  "en": "The clipboard contains no text."
+ },
+ "gui.status.copied": {
+  "de": "In die Zwischenablage kopiert.",
+  "en": "Copied to the clipboard."
+ },
+ "gui.status.dropFolder": {
+  "de": "Ordner können nicht geöffnet werden – ziehe einzelne Dateien hierher.",
+  "en": "Folders cannot be opened – drop individual files."
+ },
+ "gui.status.duration": {
+  "de": "Dauer",
+  "en": "Duration"
+ },
+ "gui.status.encodingSet": {
+  "de": "Kodierung beim Speichern: {0}",
+  "en": "Encoding on save: {0}"
+ },
+ "gui.status.engine": {
+  "de": "PowerShell",
+  "en": "PowerShell"
+ },
+ "gui.status.errorCount": {
+  "de": "Laufzeitfehler",
+  "en": "Runtime errors"
+ },
+ "gui.status.exitCode": {
+  "de": "Exitcode",
+  "en": "Exit code"
+ },
+ "gui.status.exitNone": {
+  "de": "keiner gesetzt",
+  "en": "none set"
+ },
+ "gui.status.explained": {
+  "de": "{0} Erklärungsschritte erstellt.",
+  "en": "{0} explanation steps created."
+ },
+ "gui.status.exported": {
+  "de": "Exportiert: {0}",
+  "en": "Exported: {0}"
+ },
+ "gui.status.hadErrors": {
+  "de": "Fehler aufgetreten",
+  "en": "Errors occurred"
+ },
+ "gui.status.message": {
+  "de": "Meldung",
+  "en": "Message"
+ },
+ "gui.status.mode": {
+  "de": "Modus",
+  "en": "Mode"
+ },
+ "gui.status.noEngine": {
+  "de": "Keine PowerShell gefunden",
+  "en": "No PowerShell found"
+ },
+ "gui.status.opened": {
+  "de": "Geöffnet: {0} – wird nicht ausgeführt.",
+  "en": "Opened: {0} – not executed."
+ },
+ "gui.status.pasted": {
+  "de": "Code eingefügt – er wird nicht ausgeführt.",
+  "en": "Code pasted – it is not executed."
+ },
+ "gui.status.position": {
+  "de": "Zeile {0}, Spalte {1}",
+  "en": "Line {0}, column {1}"
+ },
+ "gui.status.reloadNoFile": {
+  "de": "Diese Datei wurde noch nie gespeichert.",
+  "en": "This file has never been saved."
+ },
+ "gui.status.reloaded": {
+  "de": "Neu geladen: {0}",
+  "en": "Reloaded: {0}"
+ },
+ "gui.status.saved": {
+  "de": "Gespeichert: {0}",
+  "en": "Saved: {0}"
+ },
+ "gui.status.schoolOff": {
+  "de": "Schulmodus aus: nur Fehler und wichtige Warnungen.",
+  "en": "School Mode off: only errors and important warnings."
+ },
+ "gui.status.schoolOn": {
+  "de": "Schulmodus an: zusätzliche Stil- und Lernhinweise.",
+  "en": "School Mode on: additional style and learning hints."
+ },
+ "gui.status.script": {
+  "de": "Skript",
+  "en": "Script"
+ },
+ "gui.status.started": {
+  "de": "Gestartet",
+  "en": "Started"
+ },
+ "gui.status.timeLimit": {
+  "de": "Zeitlimit",
+  "en": "Time limit"
+ },
+ "gui.status.workingDir": {
+  "de": "Arbeitsverzeichnis",
+  "en": "Working directory"
+ },
+ "gui.tab.analysis": {
+  "de": "Analyse",
+  "en": "Analysis"
+ },
+ "gui.tab.breakpoints": {
+  "de": "Haltepunkte",
+  "en": "Breakpoints"
+ },
+ "gui.tab.callstack": {
+  "de": "Aufrufliste",
+  "en": "Call stack"
+ },
+ "gui.tab.errors": {
+  "de": "Fehler",
+  "en": "Errors"
+ },
+ "gui.tab.expected": {
+  "de": "Erwartet vs. tatsächlich",
+  "en": "Expected vs. actual"
+ },
+ "gui.tab.explain": {
+  "de": "Erklärung",
+  "en": "Explanation"
+ },
+ "gui.tab.fixes": {
+  "de": "Korrekturen",
+  "en": "Corrections"
+ },
+ "gui.tab.help": {
+  "de": "Hilfe",
+  "en": "Help"
+ },
+ "gui.tab.output": {
+  "de": "Ausgabe",
+  "en": "Output"
+ },
+ "gui.tab.pipeline": {
+  "de": "Pipeline",
+  "en": "Pipeline"
+ },
+ "gui.tab.status": {
+  "de": "Laufstatus",
+  "en": "Run status"
+ },
+ "gui.tab.variables": {
+  "de": "Variablen",
+  "en": "Variables"
+ },
+ "gui.tab.watch": {
+  "de": "Überwachung",
+  "en": "Watch"
+ },
+ "gui.tb.analyze": {
+  "de": "Analysieren",
+  "en": "Analyze"
+ },
+ "gui.tb.debug": {
+  "de": "Debuggen",
+  "en": "Debug"
+ },
+ "gui.tb.engineTip": {
+  "de": "Welche PowerShell das Skript ausführt",
+  "en": "Which PowerShell runs the script"
+ },
+ "gui.tb.explain": {
+  "de": "Erklären",
+  "en": "Explain"
+ },
+ "gui.tb.format": {
+  "de": "Formatieren",
+  "en": "Format"
+ },
+ "gui.tb.languageTip": {
+  "de": "Sprache umschalten (Deutsch/Englisch)",
+  "en": "Switch language (German/English)"
+ },
+ "gui.tb.mode": {
+  "de": "Modus:",
+  "en": "Mode:"
+ },
+ "gui.tb.modeTip": {
+  "de": "Nur Analyse führt nie etwas aus. Übung und Echt starten erst nach Bestätigung.",
+  "en": "Analysis only never runs anything. Practice and Real only start after confirmation."
+ },
+ "gui.tb.run": {
+  "de": "Ausführen",
+  "en": "Run"
+ },
+ "gui.tb.school": {
+  "de": "Schulmodus",
+  "en": "School Mode"
+ },
+ "gui.tb.stepInto": {
+  "de": "Einzelschritt (F11)",
+  "en": "Step into (F11)"
+ },
+ "gui.tb.stepOut": {
+  "de": "Rücksprung (Umschalt+F11)",
+  "en": "Step out (Shift+F11)"
+ },
+ "gui.tb.stepOver": {
+  "de": "Prozedurschritt (F10)",
+  "en": "Step over (F10)"
+ },
+ "gui.tb.themeTip": {
+  "de": "Helles/dunkles Design",
+  "en": "Light/dark theme"
+ },
+ "gui.vars.automatic": {
+  "de": "Automatische Variablen",
+  "en": "Automatic variables"
+ },
+ "gui.vars.blocked": {
+  "de": "(nicht ausgewertet)",
+  "en": "(not evaluated)"
+ },
+ "gui.vars.changed": {
+  "de": "Geändert seit dem letzten Halt: {0}",
+  "en": "Changed since last pause: {0}"
+ },
+ "gui.vars.count": {
+  "de": "{0} Variable(n)",
+  "en": "{0} variable(s)"
+ },
+ "gui.vars.empty": {
+  "de": "(leer)",
+  "en": "(empty)"
+ },
+ "gui.vars.name": {
+  "de": "Name",
+  "en": "Name"
+ },
+ "gui.vars.notRunning": {
+  "de": "Variablen sind sichtbar, wenn das Skript an einem Haltepunkt angehalten ist.",
+  "en": "Variables are visible while the script is paused at a breakpoint."
+ },
+ "gui.vars.refresh": {
+  "de": "Aktualisieren",
+  "en": "Refresh"
+ },
+ "gui.vars.scope": {
+  "de": "Bereich:",
+  "en": "Scope:"
+ },
+ "gui.vars.scopeCol": {
+  "de": "Bereich",
+  "en": "Scope"
+ },
+ "gui.vars.scopeGlobal": {
+  "de": "Global",
+  "en": "Global"
+ },
+ "gui.vars.scopeLocal": {
+  "de": "Lokal",
+  "en": "Local"
+ },
+ "gui.vars.scopeScript": {
+  "de": "Skript",
+  "en": "Script"
+ },
+ "gui.vars.type": {
+  "de": "Typ",
+  "en": "Type"
+ },
+ "gui.vars.value": {
+  "de": "Wert",
+  "en": "Value"
+ },
+ "gui.watch.add": {
+  "de": "Hinzufügen",
+  "en": "Add"
+ },
+ "gui.watch.blocked": {
+  "de": "Nicht ausgewertet: {0}",
+  "en": "Not evaluated: {0}"
+ },
+ "gui.watch.expression": {
+  "de": "Ausdruck",
+  "en": "Expression"
+ },
+ "gui.watch.inputTip": {
+  "de": "Variable oder Ausdruck, z. B. $i oder $liste.Count",
+  "en": "Variable or expression, e.g. $i or $list.Count"
+ },
+ "gui.watch.onlyPaused": {
+  "de": "(nur im angehaltenen Zustand)",
+  "en": "(only while paused)"
+ },
+ "gui.watch.remove": {
+  "de": "Entfernen",
+  "en": "Remove"
+ },
+ "gui.watch.safety": {
+  "de": "Überwachungsausdrücke werden nur ausgewertet, wenn sie keine Befehle mit Nebenwirkungen enthalten.",
+  "en": "Watch expressions are only evaluated when they contain no commands with side effects."
+ }
+}

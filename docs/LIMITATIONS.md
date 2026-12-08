@@ -1,0 +1,54 @@
+# Limitations / Grenzen
+
+This page lists what the program does **not** do or cannot guarantee. The same points are shown
+in the program (Help → Limitations) and in the run confirmation dialog.
+
+## Analysis
+
+* The analysis is **static**. It cannot prove that a script is correct or that it is safe.
+  Values that only exist at run time (file contents, user input, the state of services,
+  the registry or the network) are unknown to it.
+* **A warning scanner cannot guarantee script safety.** A script without security findings
+  can still delete files, change settings or download something. Obfuscated code
+  (`Invoke-Expression` with built strings, encoded commands) is flagged but not decoded.
+* "Possible problem" findings are hints, not facts. The detail view says so.
+* Unknown commands are only recognised against the offline metadata of the built-in modules
+  of Windows PowerShell 5.1 and PowerShell 7.4 plus a curated list of common Windows modules.
+  Commands from other modules may be reported as unknown; functions defined in the script are known.
+* Type inference (for property-name checks) covers common beginner pipelines
+  (`Get-ChildItem`, `Get-Process`, `Get-Service`, `Get-Item`, CIM classes, …), not every type.
+* The **estimated output** is an estimate. It is marked as such and lists what it depends on.
+
+## Running and debugging
+
+* **Practice mode is not a sandbox.** The script runs for real with your permissions; only the
+  working directory is a disposable practice folder with sample files. Absolute paths
+  (`C:\Windows`, `$env:USERPROFILE`), the registry, services, processes and the network are reachable.
+* `-WhatIf` only has an effect on commands that support it. Adding it does not make an
+  arbitrary script safe, and the program only suggests it for commands that support it.
+* The **execution policy** is respected and never changed. If a policy, **AppLocker**, **WDAC**
+  or **constrained language mode** blocks PowerShell or the worker, the program explains this
+  and keeps working for analysis; it does not try to work around it.
+* Watches and hover values are only evaluated when the expression contains no commands with
+  possible side effects. Property getters of .NET objects can still run code.
+* Breakpoints in dot-sourced or imported files work when those files are opened from disk;
+  "Just my code" skips into modules.
+* Native console programs that read directly from the console (not from standard input) cannot
+  receive input through the input bar.
+* Interactive host features beyond `Read-Host`, `Get-Credential`, `PromptForChoice` and
+  `Write-Progress` (for example `$Host.UI.RawUI` cursor positioning) are not emulated.
+* The time limit stops the worker process; `finally` blocks in the script may not run.
+
+## Platforms
+
+* Windows 11 with Windows PowerShell 5.1 is the primary target; PowerShell 7 is optional.
+* The GUI only runs on Windows. The CLI and the worker also run on Linux/macOS with
+  PowerShell 7 (that is how the automated tests run in CI).
+* **Unverified by the author:** the WPF GUI has been compiled but not executed in this version.
+  Behaviour on Windows PowerShell 5.1 is covered by the Windows CI job and the acceptance script,
+  not by manual testing. See [TEST-REPORT.md](TEST-REPORT.md).
+
+## Privacy
+
+* Nothing is uploaded: no code, no telemetry, no crash reports. Crash logs are written locally to
+  the `Logs` folder in the user data directory.

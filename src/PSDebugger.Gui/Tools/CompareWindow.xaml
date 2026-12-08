@@ -1,0 +1,133 @@
+<t:ToolWindow x:Class="PSDebugger.Gui.Tools.CompareWindow"
+              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:t="clr-namespace:PSDebugger.Gui.Tools"
+              xmlns:l="clr-namespace:PSDebugger.Gui.Localization"
+              Title="{l:T tools.cmp.title}" Width="1140" Height="780"
+              FocusManager.FocusedElement="{Binding ElementName=LeftBox}">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" MinHeight="120" />
+            <RowDefinition Height="6" />
+            <RowDefinition Height="*" MinHeight="120" />
+        </Grid.RowDefinitions>
+
+        <!-- options -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="{l:T tools.cmp.swap}" Click="OnSwap" Margin="0,0,6,0" />
+                <Button Style="{StaticResource AccentButton}" Content="{l:T tools.cmp.copyUnified}" ToolTip="{l:T tools.cmp.copyUnifiedTip}" Click="OnCopyUnified" />
+            </StackPanel>
+            <WrapPanel VerticalAlignment="Center">
+                <CheckBox x:Name="IgnoreCase" Content="{l:T tools.cmp.ignoreCase}" Margin="0,0,14,0" Checked="OnOptionChanged" Unchecked="OnOptionChanged" />
+                <CheckBox x:Name="IgnoreWhitespace" Content="{l:T tools.cmp.ignoreWhitespace}" Margin="0,0,14,0" Checked="OnOptionChanged" Unchecked="OnOptionChanged" />
+                <CheckBox x:Name="IgnoreEmptyLines" Content="{l:T tools.cmp.ignoreEmptyLines}" Margin="0,0,14,0" Checked="OnOptionChanged" Unchecked="OnOptionChanged" />
+                <CheckBox x:Name="OnlyChanges" Content="{l:T tools.cmp.onlyChanges}" Checked="OnOptionChanged" Unchecked="OnOptionChanged" />
+            </WrapPanel>
+        </DockPanel>
+
+        <!-- the two texts -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <DockPanel Grid.Column="0">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="{l:T tools.cmp.open}" Tag="left" Click="OnOpen" Margin="0,0,4,0" />
+                        <Button Content="{l:T tools.cmp.paste}" Tag="left" Click="OnPaste" Margin="0,0,4,0" />
+                        <Button Content="{l:T tools.cmp.clear}" Tag="left" Click="OnClearText" />
+                    </StackPanel>
+                    <TextBlock x:Name="LeftNameText" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+                <TextBox x:Name="LeftBox" Style="{StaticResource CodeBox}" VerticalContentAlignment="Top" TextChanged="OnTextChanged" AllowDrop="True"
+                         PreviewDragOver="OnDragOver" PreviewDrop="OnDrop" Tag="left" AutomationProperties.Name="{l:T tools.cmp.left}" />
+            </DockPanel>
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Width="8" Background="Transparent" Focusable="False" />
+            <DockPanel Grid.Column="2">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="{l:T tools.cmp.open}" Tag="right" Click="OnOpen" Margin="0,0,4,0" />
+                        <Button Content="{l:T tools.cmp.paste}" Tag="right" Click="OnPaste" Margin="0,0,4,0" />
+                        <Button Content="{l:T tools.cmp.clear}" Tag="right" Click="OnClearText" />
+                    </StackPanel>
+                    <TextBlock x:Name="RightNameText" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+                <TextBox x:Name="RightBox" Style="{StaticResource CodeBox}" VerticalContentAlignment="Top" TextChanged="OnTextChanged" AllowDrop="True"
+                         PreviewDragOver="OnDragOver" PreviewDrop="OnDrop" Tag="right" AutomationProperties.Name="{l:T tools.cmp.right}" />
+            </DockPanel>
+        </Grid>
+
+        <GridSplitter Grid.Row="2" HorizontalAlignment="Stretch" Height="6" Background="Transparent" Focusable="False" />
+
+        <!-- result -->
+        <DockPanel Grid.Row="3">
+            <DockPanel DockPanel.Dock="Top" Margin="0,2,0,4">
+                <TextBlock DockPanel.Dock="Left" Style="{StaticResource SubHeading}" Margin="0,0,12,0" Text="{l:T tools.cmp.result}" />
+                <Border x:Name="AddedBadge" Style="{StaticResource Badge}" Background="{DynamicResource Diff.Added}">
+                    <TextBlock x:Name="AddedText" Foreground="{DynamicResource Diff.AddedText}" FontWeight="SemiBold" />
+                </Border>
+                <Border x:Name="RemovedBadge" Style="{StaticResource Badge}" Background="{DynamicResource Diff.Removed}">
+                    <TextBlock x:Name="RemovedText" Foreground="{DynamicResource Diff.RemovedText}" FontWeight="SemiBold" />
+                </Border>
+                <TextBlock x:Name="SummaryText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+            <TextBlock DockPanel.Dock="Bottom" x:Name="StatusText" Style="{StaticResource Subtle}" Margin="0,4,0,0" />
+            <ListBox x:Name="DiffList" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto" FontFamily="{StaticResource CodeFont}" AutomationProperties.Name="{l:T tools.cmp.result}">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                        <Setter Property="Padding" Value="0" />
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border Padding="4,0">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="Transparent" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Kind}" Value="Added">
+                                            <Setter Property="Background" Value="{DynamicResource Diff.Added}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Kind}" Value="Removed">
+                                            <Setter Property="Background" Value="{DynamicResource Diff.Removed}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="46" />
+                                    <ColumnDefinition Width="46" />
+                                    <ColumnDefinition Width="18" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{Binding Left}" Foreground="{DynamicResource Editor.LineNumbers}" TextAlignment="Right" Margin="0,0,6,0" />
+                                <TextBlock Grid.Column="1" Text="{Binding Right}" Foreground="{DynamicResource Editor.LineNumbers}" TextAlignment="Right" Margin="0,0,6,0" />
+                                <TextBlock Grid.Column="3" Text="{Binding Text}" />
+                                <TextBlock Grid.Column="2" Text="{Binding Sign}" FontWeight="Bold" />
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Setter Property="TextElement.Foreground" Value="{DynamicResource Fg.Default}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Kind}" Value="Added">
+                                                <Setter Property="TextElement.Foreground" Value="{DynamicResource Diff.AddedText}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Kind}" Value="Removed">
+                                                <Setter Property="TextElement.Foreground" Value="{DynamicResource Diff.RemovedText}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+    </Grid>
+</t:ToolWindow>

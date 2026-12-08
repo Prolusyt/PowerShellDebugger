@@ -1,0 +1,63 @@
+name: build
+
+on:
+  push:
+    branches: [ main, master, 'claude/**' ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    # fast feedback: analyzer, core and worker tests with PowerShell 7 (the GUI is only compiled)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build (all projects, GUI compile-only)
+        run: dotnet build PowerShellDebugger.sln -c Release --nologo
+      - name: Tests (PowerShell 7)
+        run: dotnet test tests/PSDebugger.Tests -c Release --nologo --logger "trx;LogFileName=linux.trx"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-linux
+          path: tests/PSDebugger.Tests/TestResults/*.trx
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Tests with Windows PowerShell 5.1
+        shell: pwsh
+        env:
+          PSDEBUGGER_TEST_ENGINE: powershell
+        run: dotnet test tests/PSDebugger.Tests -c Release --nologo --logger "trx;LogFileName=windows-ps51.trx"
+      - name: Tests with PowerShell 7
+        shell: pwsh
+        env:
+          PSDEBUGGER_TEST_ENGINE: pwsh
+        run: dotnet test tests/PSDebugger.Tests -c Release --nologo --logger "trx;LogFileName=windows-ps7.trx"
+      - name: Package (portable ZIP)
+        shell: pwsh
+        run: ./build/package.ps1 -SkipTests
+      - name: Acceptance checks (CLI + worker; run by Windows PowerShell 5.1)
+        shell: powershell
+        run: ./build/acceptance-windows.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-windows
+          path: |
+            tests/PSDebugger.Tests/TestResults/*.trx
+            dist/acceptance-report.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PowerShellDebugger-portable
+          path: |
+            dist/*.zip
+            dist/*.sha256

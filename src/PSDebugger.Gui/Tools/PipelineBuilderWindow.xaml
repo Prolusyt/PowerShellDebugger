@@ -1,0 +1,316 @@
+<t:ToolWindow x:Class="PSDebugger.Gui.Tools.PipelineBuilderWindow"
+              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:t="clr-namespace:PSDebugger.Gui.Tools"
+              xmlns:l="clr-namespace:PSDebugger.Gui.Localization"
+              Title="{l:T tools.pipe.title}" Width="1120" Height="760"
+              FocusManager.FocusedElement="{Binding ElementName=SourceCombo}">
+    <t:ToolWindow.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+        <Style x:Key="FieldRow" TargetType="FrameworkElement">
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+
+        <!-- stage editors (one per stage kind) -->
+        <DataTemplate DataType="{x:Type t:WhereStage}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource SubHeading}" Margin="0,0,0,2" Text="{Binding Title}" />
+                <TextBlock Style="{StaticResource Subtle}" Margin="0,0,0,8" Text="{l:T tools.pipe.where.help}" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Style="{StaticResource FieldLabel}" Text="{l:T tools.pipe.property}" />
+                    <ComboBox Grid.Row="0" Grid.Column="1" Margin="0,0,0,6" IsEditable="True" ItemsSource="{Binding SuggestedProperties}"
+                              Text="{Binding Property, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource CodeFont}" />
+                    <TextBlock Grid.Row="1" Style="{StaticResource FieldLabel}" Text="{l:T tools.pipe.operator}" />
+                    <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,0,0,6" ItemsSource="{Binding OperatorItems}" DisplayMemberPath="Label"
+                              SelectedValuePath="Op" SelectedValue="{Binding Operator}" />
+                    <TextBlock Grid.Row="2" Style="{StaticResource FieldLabel}" Text="{l:T tools.pipe.value}" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Margin="0,0,0,6" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource CodeFont}" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource Subtle}" Text="{l:T tools.pipe.where.valueHint}" />
+                </Grid>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type t:SelectStage}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource SubHeading}" Margin="0,0,0,2" Text="{Binding Title}" />
+                <TextBlock Style="{StaticResource Subtle}" Margin="0,0,0,8" Text="{l:T tools.pipe.select.help}" />
+                <TextBlock Text="{l:T tools.pipe.properties}" Margin="0,0,0,2" />
+                <TextBox Text="{Binding Properties, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource CodeFont}" Margin="0,0,0,4" />
+                <TextBlock Style="{StaticResource Subtle}" Text="{l:T tools.pipe.propertiesHint}" />
+                <TextBlock Style="{StaticResource Subtle}" Margin="0,6,0,2" Text="{l:T tools.pipe.suggestions}" />
+                <ItemsControl ItemsSource="{Binding SuggestedProperties}" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource ToolButton}" Click="OnPickProperty" Tag="{Binding}" Padding="5,1" MinHeight="22">
+                                <TextBlock Text="{Binding}" FontFamily="{StaticResource CodeFont}" FontSize="12" />
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type t:SortStage}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource SubHeading}" Margin="0,0,0,2" Text="{Binding Title}" />
+                <TextBlock Style="{StaticResource Subtle}" Margin="0,0,0,8" Text="{l:T tools.pipe.sort.help}" />
+                <TextBlock Text="{l:T tools.pipe.property}" Margin="0,0,0,2" />
+                <ComboBox IsEditable="True" ItemsSource="{Binding SuggestedProperties}" Margin="0,0,0,6"
+                          Text="{Binding Property, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource CodeFont}" />
+                <CheckBox IsChecked="{Binding Descending}" Content="{l:T tools.pipe.sort.descending}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type t:FirstStage}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource SubHeading}" Margin="0,0,0,2" Text="{Binding Title}" />
+                <TextBlock Style="{StaticResource Subtle}" Margin="0,0,0,8" Text="{l:T tools.pipe.first.help}" />
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton IsChecked="{Binding UseFirst}" Content="{l:T tools.pipe.first.first}" Margin="0,0,14,0" />
+                    <RadioButton IsChecked="{Binding UseLast}" Content="{l:T tools.pipe.first.last}" />
+                </StackPanel>
+                <TextBlock Text="{l:T tools.pipe.first.count}" Margin="0,6,0,2" />
+                <TextBox Text="{Binding Count, UpdateSourceTrigger=PropertyChanged}" Width="100" HorizontalAlignment="Left" FontFamily="{StaticResource CodeFont}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type t:MeasureStage}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource SubHeading}" Margin="0,0,0,2" Text="{Binding Title}" />
+                <TextBlock Style="{StaticResource Subtle}" Margin="0,0,0,8" Text="{l:T tools.pipe.measure.help}" />
+                <TextBlock Text="{l:T tools.pipe.propertyOptional}" Margin="0,0,0,2" />
+                <ComboBox IsEditable="True" ItemsSource="{Binding SuggestedProperties}" Margin="0,0,0,6"
+                          Text="{Binding Property, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource CodeFont}" />
+                <WrapPanel>
+                    <CheckBox IsChecked="{Binding Sum}" Content="{l:T tools.pipe.measure.sum}" Margin="0,0,12,0" />
+                    <CheckBox IsChecked="{Binding Average}" Content="{l:T tools.pipe.measure.average}" Margin="0,0,12,0" />
+                    <CheckBox IsChecked="{Binding Maximum}" Content="{l:T tools.pipe.measure.maximum}" Margin="0,0,12,0" />
+                    <CheckBox IsChecked="{Binding Minimum}" Content="{l:T tools.pipe.measure.minimum}" />
+                </WrapPanel>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type t:GroupStage}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource SubHeading}" Margin="0,0,0,2" Text="{Binding Title}" />
+                <TextBlock Style="{StaticResource Subtle}" Margin="0,0,0,8" Text="{l:T tools.pipe.group.help}" />
+                <TextBlock Text="{l:T tools.pipe.property}" Margin="0,0,0,2" />
+                <ComboBox IsEditable="True" ItemsSource="{Binding SuggestedProperties}" Margin="0,0,0,6"
+                          Text="{Binding Property, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource CodeFont}" />
+                <CheckBox IsChecked="{Binding NoElement}" Content="{l:T tools.pipe.group.noElement}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type t:FormatTableStage}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource SubHeading}" Margin="0,0,0,2" Text="{Binding Title}" />
+                <TextBlock Style="{StaticResource Subtle}" Margin="0,0,0,8" Text="{l:T tools.pipe.format.help}" />
+                <TextBlock Text="{l:T tools.pipe.propertiesOptional}" Margin="0,0,0,2" />
+                <TextBox Text="{Binding Properties, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource CodeFont}" Margin="0,0,0,4" />
+                <TextBlock Style="{StaticResource Subtle}" Margin="0,6,0,2" Text="{l:T tools.pipe.suggestions}" />
+                <ItemsControl ItemsSource="{Binding SuggestedProperties}" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource ToolButton}" Click="OnPickProperty" Tag="{Binding}" Padding="5,1" MinHeight="22">
+                                <TextBlock Text="{Binding}" FontFamily="{StaticResource CodeFont}" FontSize="12" />
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <CheckBox IsChecked="{Binding AutoSize}" Content="{l:T tools.pipe.format.autoSize}" />
+            </StackPanel>
+        </DataTemplate>
+    </t:ToolWindow.Resources>
+
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="430" MinWidth="320" />
+            <ColumnDefinition Width="8" />
+            <ColumnDefinition Width="*" MinWidth="320" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ================================================= left: building blocks -->
+        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,6,0">
+                <TextBlock Style="{StaticResource SubHeading}" Margin="0,0,0,4" Text="{l:T tools.pipe.step1}" />
+                <Grid Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Style="{StaticResource FieldLabel}" Text="{l:T tools.pipe.source}" />
+                    <ComboBox Grid.Row="0" Grid.Column="1" x:Name="SourceCombo" Margin="0,0,0,6" DisplayMemberPath="Label"
+                              SelectionChanged="OnSourceChanged" AutomationProperties.Name="{l:T tools.pipe.source}" />
+                    <TextBlock Grid.Row="1" Style="{StaticResource FieldLabel}" x:Name="SourceArgLabel" />
+                    <TextBox Grid.Row="1" Grid.Column="1" x:Name="SourceArgBox" Margin="0,0,0,6" FontFamily="{StaticResource CodeFont}" TextChanged="OnSourceTextChanged" />
+                    <TextBlock Grid.Row="2" Style="{StaticResource FieldLabel}" x:Name="FilterLabel" Text="{l:T tools.pipe.filter}" />
+                    <TextBox Grid.Row="2" Grid.Column="1" x:Name="FilterBox" Margin="0,0,0,6" FontFamily="{StaticResource CodeFont}" TextChanged="OnSourceTextChanged"
+                             ToolTip="{l:T tools.pipe.filterTip}" />
+                    <WrapPanel Grid.Row="3" Grid.Column="1" x:Name="FileOptions">
+                        <CheckBox x:Name="FileOnly" Content="{l:T tools.pipe.fileOnly}" Margin="0,0,14,0" Checked="OnSourceOptionChanged" Unchecked="OnSourceOptionChanged" />
+                        <CheckBox x:Name="Recurse" Content="{l:T tools.pipe.recurse}" Checked="OnSourceOptionChanged" Unchecked="OnSourceOptionChanged" />
+                    </WrapPanel>
+                </Grid>
+                <TextBlock x:Name="SourceHelp" Style="{StaticResource Subtle}" Margin="0,0,0,8" />
+
+                <TextBlock Style="{StaticResource SubHeading}" Margin="0,6,0,4" Text="{l:T tools.pipe.step2}" />
+                <WrapPanel Margin="0,0,0,6">
+                    <Button Margin="0,0,4,4" Padding="8,3" Tag="where" Click="OnAddStage" Content="{l:T tools.pipe.add.where}" />
+                    <Button Margin="0,0,4,4" Padding="8,3" Tag="select" Click="OnAddStage" Content="{l:T tools.pipe.add.select}" />
+                    <Button Margin="0,0,4,4" Padding="8,3" Tag="sort" Click="OnAddStage" Content="{l:T tools.pipe.add.sort}" />
+                    <Button Margin="0,0,4,4" Padding="8,3" Tag="first" Click="OnAddStage" Content="{l:T tools.pipe.add.first}" />
+                    <Button Margin="0,0,4,4" Padding="8,3" Tag="measure" Click="OnAddStage" Content="{l:T tools.pipe.add.measure}" />
+                    <Button Margin="0,0,4,4" Padding="8,3" Tag="group" Click="OnAddStage" Content="{l:T tools.pipe.add.group}" />
+                    <Button Margin="0,0,4,4" Padding="8,3" Tag="format" Click="OnAddStage" Content="{l:T tools.pipe.add.format}" />
+                </WrapPanel>
+                <ListBox x:Name="StagesList" Height="150" SelectionChanged="OnStageSelectionChanged" AutomationProperties.Name="{l:T tools.pipe.stages}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,1">
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Display}" FontFamily="{StaticResource CodeFont}" TextTrimming="CharacterEllipsis">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource Syntax.Command}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsComplete}" Value="False">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Sev.Warning}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock x:Name="NoStagesText" Style="{StaticResource Subtle}" Margin="0,4,0,0" Text="{l:T tools.pipe.noStages}" />
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,8">
+                    <Button x:Name="UpButton" Content="{l:T tools.pipe.up}" Click="OnMoveUp" Margin="0,0,4,0" />
+                    <Button x:Name="DownButton" Content="{l:T tools.pipe.down}" Click="OnMoveDown" Margin="0,0,4,0" />
+                    <Button x:Name="RemoveButton" Content="{l:T tools.pipe.remove}" Click="OnRemove" />
+                </StackPanel>
+                <Border Style="{StaticResource Card}">
+                    <Grid>
+                        <TextBlock x:Name="EditorHint" Style="{StaticResource Subtle}" Text="{l:T tools.pipe.editorHint}" />
+                        <ContentControl x:Name="StageEditor" Focusable="False" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Width="8" Background="Transparent" Focusable="False" />
+
+        <!-- ================================================= right: result -->
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0" Style="{StaticResource SubHeading}" Margin="0,0,0,4" Text="{l:T tools.pipe.code}" />
+            <TextBox Grid.Row="1" x:Name="CodeBox" Style="{StaticResource CodeBox}" IsReadOnly="True" MinHeight="90" MaxHeight="200"
+                     VerticalContentAlignment="Top" FontSize="14" AutomationProperties.Name="{l:T tools.pipe.code}" />
+            <DockPanel Grid.Row="2" Margin="0,6,0,0">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="{l:T tools.pipe.reset}" Click="OnReset" Margin="0,0,6,0" />
+                    <Button Content="{l:T tools.common.copy}" Click="OnCopy" Margin="0,0,6,0" />
+                    <Button x:Name="InsertButton" Style="{StaticResource AccentButton}" Content="{l:T tools.common.insertIntoEditor}" Click="OnInsert" />
+                </StackPanel>
+                <TextBlock x:Name="StatusText" Style="{StaticResource Subtle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+            <TextBlock Grid.Row="3" Style="{StaticResource SubHeading}" Margin="0,10,0,4" Text="{l:T tools.pipe.check}" />
+            <ScrollViewer Grid.Row="4" MaxHeight="150" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock x:Name="CheckOkText" Style="{StaticResource Subtle}" />
+                    <ItemsControl x:Name="CheckList" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border CornerRadius="4" Padding="8,4" Margin="0,0,0,4">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{DynamicResource Bg.Info}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Level}" Value="Error">
+                                                    <Setter Property="Background" Value="{DynamicResource Bg.Error}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Level}" Value="Warning">
+                                                    <Setter Property="Background" Value="{DynamicResource Bg.Warning}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+            <DockPanel Grid.Row="5" Margin="0,10,0,0">
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource SubHeading}" Margin="0,0,0,4" Text="{l:T tools.pipe.explanation}" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="ExplainList" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Header}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Code}" FontFamily="{StaticResource CodeFont}" Foreground="{DynamicResource Syntax.Command}" TextWrapping="Wrap" Margin="0,2,0,4" />
+                                        <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Types}" Style="{StaticResource Subtle}" Margin="0,4,0,0" />
+                                        <TextBlock Text="{Binding Properties}" Style="{StaticResource Subtle}" FontSize="12" />
+                                        <ItemsControl ItemsSource="{Binding Warnings}" Focusable="False">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="{DynamicResource Bg.Warning}" CornerRadius="4" Padding="6,3" Margin="0,4,0,0">
+                                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</t:ToolWindow>

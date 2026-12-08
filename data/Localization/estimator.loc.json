@@ -1,0 +1,341 @@
+{
+  "estimator.header": {
+    "de": "Erwartete Ausgabe – nur eine VORHERSAGE aus dem Code. Das Skript wurde dafür NICHT ausgeführt. Die echte Ausgabe kann abweichen.",
+    "en": "Expected output – only a PREDICTION made by reading the code. The script was NOT run for this. The real output may differ."
+  },
+  "estimator.certainty.exact": {
+    "de": "Sicherheit: Die ganze Ausgabe lässt sich aus dem Code sicher ablesen.",
+    "en": "Certainty: the whole output can be worked out safely from the code."
+  },
+  "estimator.certainty.partial": {
+    "de": "Sicherheit: Nur der Anfang lässt sich sicher vorhersagen. Danach hängt die Ausgabe vom Computer, von Eingaben oder von Dingen ab, die man erst beim Ausführen sieht.",
+    "en": "Certainty: only the beginning can be predicted safely. After that the output depends on the computer, on input or on things you only see when the script runs."
+  },
+  "estimator.certainty.unknown": {
+    "de": "Sicherheit: Die Ausgabe lässt sich ohne Ausführen nicht sicher vorhersagen.",
+    "en": "Certainty: the output cannot be predicted safely without running the script."
+  },
+  "estimator.section.output": {
+    "de": "Vorhergesagte Ausgabe:",
+    "en": "Predicted output:"
+  },
+  "estimator.section.nooutput": {
+    "de": "(Laut Vorhersage gibt das Skript nichts aus.)",
+    "en": "(According to the prediction the script prints nothing.)"
+  },
+  "estimator.section.nothingcertain": {
+    "de": "(Keine Zeile lässt sich sicher vorhersagen.)",
+    "en": "(No line can be predicted safely.)"
+  },
+  "estimator.section.dependencies": {
+    "de": "Warum der Rest nicht vorhergesagt wird:",
+    "en": "Why the rest is not predicted:"
+  },
+  "estimator.section.notes": {
+    "de": "Hinweise:",
+    "en": "Notes:"
+  },
+  "estimator.depline": {
+    "de": "Zeile {0} ({1}): {2}",
+    "en": "Line {0} ({1}): {2}"
+  },
+  "estimator.depline.nocode": {
+    "de": "Zeile {0}: {1}",
+    "en": "Line {0}: {1}"
+  },
+  "estimator.prefix.warning": {
+    "de": "WARNUNG: ",
+    "en": "WARNING: "
+  },
+  "estimator.prefix.verbose": {
+    "de": "AUSFÜHRLICH: ",
+    "en": "VERBOSE: "
+  },
+  "estimator.prefix.debug": {
+    "de": "DEBUGGEN: ",
+    "en": "DEBUG: "
+  },
+
+  "estimator.dep.files": {
+    "de": "„{0}“ arbeitet mit Dateien, Ordnern oder Laufwerken auf diesem Computer. Welche es gibt und was darin steht, sieht man erst beim Ausführen.",
+    "en": "\"{0}\" works with files, folders or drives on this computer. Which ones exist and what they contain is only known when the script runs."
+  },
+  "estimator.dep.registry": {
+    "de": "„{0}“ liest oder ändert die Registry. Die Werte dort sind auf jedem Computer anders (und Ändern braucht oft Administratorrechte).",
+    "en": "\"{0}\" reads or changes the registry. The values there differ from computer to computer (and changing them often needs administrator rights)."
+  },
+  "estimator.dep.services": {
+    "de": "„{0}“ arbeitet mit den installierten Diensten. Welche Dienste es gibt und ob sie laufen, ist auf jedem Computer anders.",
+    "en": "\"{0}\" works with the installed services. Which services exist and whether they are running differs from computer to computer."
+  },
+  "estimator.dep.processes": {
+    "de": "„{0}“ arbeitet mit laufenden Programmen (Prozessen). Welche gerade laufen und wie viel Speicher sie brauchen, ändert sich ständig.",
+    "en": "\"{0}\" works with running programs (processes). Which ones are running and how much memory they use changes all the time."
+  },
+  "estimator.dep.time": {
+    "de": "„{0}“ hängt von der aktuellen Uhrzeit bzw. dem Datum ab. Das ist bei jedem Start anders.",
+    "en": "\"{0}\" depends on the current time or date. That is different every time the script runs."
+  },
+  "estimator.dep.random": {
+    "de": "„{0}“ liefert Zufallswerte. Die sind bei jedem Start anders.",
+    "en": "\"{0}\" produces random values. They are different every time the script runs."
+  },
+  "estimator.dep.user-input": {
+    "de": "„{0}“ wartet auf eine Eingabe oder Auswahl. Was danach passiert, hängt davon ab, was eingegeben wird.",
+    "en": "\"{0}\" waits for input or a selection. What happens next depends on what is entered."
+  },
+  "estimator.dep.network": {
+    "de": "„{0}“ greift auf das Netzwerk oder andere Computer zu. Das Ergebnis hängt von der Verbindung und von der Gegenstelle ab.",
+    "en": "\"{0}\" accesses the network or other computers. The result depends on the connection and on the other side."
+  },
+  "estimator.dep.system-info": {
+    "de": "„{0}“ liest Informationen über diesen Computer (Hardware, Windows, Benutzer, Rechte, Module …). Die sind überall anders.",
+    "en": "\"{0}\" reads information about this computer (hardware, Windows, users, permissions, modules …). That is different everywhere."
+  },
+  "estimator.dep.environment": {
+    "de": "„{0}“ liest eine Umgebungsvariable oder Systemeinstellung. Deren Wert ist auf jedem Computer und für jeden Benutzer anders.",
+    "en": "\"{0}\" reads an environment variable or system setting. Its value differs for every computer and user."
+  },
+  "estimator.dep.ps-version": {
+    "de": "Das Ergebnis von „{0}“ hängt von der PowerShell-Version ab (Windows PowerShell 5.1 oder PowerShell 7).",
+    "en": "The result of \"{0}\" depends on the PowerShell version (Windows PowerShell 5.1 or PowerShell 7)."
+  },
+  "estimator.dep.ps7-only": {
+    "de": "„{0}“ gibt es erst ab PowerShell 7. In Windows PowerShell 5.1 (z. B. in der ISE) wäre das ein Fehler.",
+    "en": "\"{0}\" only exists in PowerShell 7. In Windows PowerShell 5.1 (e.g. in the ISE) it would be an error."
+  },
+  "estimator.dep.formatting": {
+    "de": "„{0}“ zeigt Objekte als Tabelle oder Liste an. Wie die genau aussieht (Spalten, Breite, Kürzungen), hängt von den Objekten und vom Konsolenfenster ab – deshalb wird hier keine Tabelle erfunden.",
+    "en": "\"{0}\" shows objects as a table or list. What it looks like exactly (columns, width, truncation) depends on the objects and the console window – so no table is invented here."
+  },
+  "estimator.dep.objectoutput": {
+    "de": "Hier wird ein Objekt ({0}) ausgegeben. PowerShell zeigt es als Tabelle oder Liste an; wie die aussieht, hängt vom Konsolenfenster ab – deshalb wird sie hier nicht nachgebaut.",
+    "en": "An object ({0}) is output here. PowerShell shows it as a table or list; what that looks like depends on the console window – so it is not rebuilt here."
+  },
+  "estimator.dep.window": {
+    "de": "„{0}“ zeigt die Daten in einem eigenen Fenster an, nicht in der Konsole.",
+    "en": "\"{0}\" shows the data in a separate window, not in the console."
+  },
+  "estimator.dep.unknown-command": {
+    "de": "Den Befehl „{0}“ kennt der Vorhersager nicht. Was er tut und ausgibt, hängt davon ab, was auf dem Computer installiert ist.",
+    "en": "The predictor does not know the command \"{0}\". What it does and outputs depends on what is installed on the computer."
+  },
+  "estimator.dep.unknown-member": {
+    "de": "Was „{0}“ liefert, lässt sich ohne Ausführen nicht sicher bestimmen.",
+    "en": "What \"{0}\" returns cannot be determined safely without running the script."
+  },
+  "estimator.dep.script-file": {
+    "de": "„{0}“ startet eine andere Skriptdatei. Deren Inhalt wird hier nicht mitgelesen.",
+    "en": "\"{0}\" runs another script file. Its content is not read here."
+  },
+  "estimator.dep.script-location": {
+    "de": "„{0}“ hängt davon ab, wo das Skript gespeichert ist und wie es gestartet wird.",
+    "en": "\"{0}\" depends on where the script is saved and how it is started."
+  },
+  "estimator.dep.parameter": {
+    "de": "Der Wert von -{0} wird erst beim Aufruf des Skripts übergeben. Gib im Parameter-Fenster einen Wert ein, dann kann die Ausgabe weiter vorhergesagt werden.",
+    "en": "The value of -{0} is only supplied when the script is called. Enter a value in the parameter window and the output can be predicted further."
+  },
+  "estimator.dep.mandatory-parameter": {
+    "de": "Der Pflicht-Parameter -{0} hat keinen Wert. PowerShell würde beim Start danach fragen. Gib im Parameter-Fenster einen Wert ein.",
+    "en": "The mandatory parameter -{0} has no value. PowerShell would ask for it when the script starts. Enter a value in the parameter window."
+  },
+  "estimator.dep.runtime-error": {
+    "de": "Hier würde PowerShell einen Fehler melden: {0} Wie die Fehlermeldung genau aussieht und ob das Skript danach weiterläuft, wird nicht vorhergesagt.",
+    "en": "PowerShell would report an error here: {0} What the error message looks like exactly and whether the script continues afterwards is not predicted."
+  },
+  "estimator.dep.unsupported": {
+    "de": "„{0}“ kann der Vorhersager nicht sicher auswerten. Damit nichts Falsches angezeigt wird, hört die Vorhersage hier auf. Führe das Skript aus, um die echte Ausgabe zu sehen.",
+    "en": "The predictor cannot evaluate \"{0}\" safely. So that nothing wrong is shown, the prediction stops here. Run the script to see the real output."
+  },
+  "estimator.dep.hashtable-order": {
+    "de": "„{0}“: Die Reihenfolge der Einträge in einer Hashtable ist nicht festgelegt. Mit [ordered] vor der Hashtable wäre sie vorhersagbar.",
+    "en": "\"{0}\": the order of the entries in a hashtable is not fixed. With [ordered] in front of the hashtable it would be predictable."
+  },
+  "estimator.dep.syntax": {
+    "de": "Das Skript enthält einen Syntaxfehler ({0}). PowerShell würde es gar nicht erst starten. Behebe zuerst die Fehler.",
+    "en": "The script contains a syntax error ({0}). PowerShell would not even start it. Fix the errors first."
+  },
+
+  "estimator.err.compare": {
+    "de": "„{0}“ und „{1}“ lassen sich nicht miteinander vergleichen.",
+    "en": "\"{0}\" and \"{1}\" cannot be compared."
+  },
+  "estimator.err.convert": {
+    "de": "„{0}“ lässt sich nicht in den Typ [{1}] umwandeln.",
+    "en": "\"{0}\" cannot be converted to the type [{1}]."
+  },
+  "estimator.err.divzero": {
+    "de": "Division durch 0.",
+    "en": "Division by 0."
+  },
+  "estimator.err.dupkey": {
+    "de": "Der Schlüssel „{0}“ kommt in der Hashtable doppelt vor.",
+    "en": "The key \"{0}\" appears twice in the hashtable."
+  },
+  "estimator.err.format": {
+    "de": "Die Platzhalter im Text passen nicht zu den Werten hinter -f.",
+    "en": "The placeholders in the text do not match the values after -f."
+  },
+  "estimator.err.index": {
+    "de": "Der Index liegt außerhalb des Arrays.",
+    "en": "The index is outside the bounds of the array."
+  },
+  "estimator.err.measure": {
+    "de": "„{0}“ ist keine Zahl – Measure-Object kann damit nicht rechnen.",
+    "en": "\"{0}\" is not a number – Measure-Object cannot calculate with it."
+  },
+  "estimator.err.method": {
+    "de": "Der Aufruf {0} schlägt mit diesen Werten fehl.",
+    "en": "The call {0} fails with these values."
+  },
+  "estimator.err.missingarg": {
+    "de": "Für den Parameter -{0} fehlt ein Wert.",
+    "en": "The parameter -{0} has no value."
+  },
+  "estimator.err.nomember": {
+    "de": "Das Objekt hat keine Eigenschaft „{0}“.",
+    "en": "The object has no property \"{0}\"."
+  },
+  "estimator.err.noparam": {
+    "de": "„{0}“ hat keinen Parameter -{1}.",
+    "en": "\"{0}\" has no parameter -{1}."
+  },
+  "estimator.err.notdefined": {
+    "de": "Die Funktion „{0}“ wird erst weiter unten im Skript definiert. An dieser Stelle kennt PowerShell sie noch nicht. Funktionen müssen vor dem ersten Aufruf stehen.",
+    "en": "The function \"{0}\" is only defined further down in the script. At this point PowerShell does not know it yet. Functions must be defined before they are called."
+  },
+  "estimator.err.nullindex": {
+    "de": "Die Variable ist leer ($null) – mit [ ] kann man nicht hineingreifen.",
+    "en": "The variable is empty ($null) – you cannot index into it with [ ]."
+  },
+  "estimator.err.nullkey": {
+    "de": "Ein Hashtable-Schlüssel darf nicht $null sein.",
+    "en": "A hashtable key must not be $null."
+  },
+  "estimator.err.nullmember": {
+    "de": "Die Eigenschaft „{0}“ gehört zu einer leeren Variable ($null).",
+    "en": "The property \"{0}\" belongs to an empty variable ($null)."
+  },
+  "estimator.err.nullmethod": {
+    "de": "Die Methode {0}() wird auf einer leeren Variable ($null) aufgerufen.",
+    "en": "The method {0}() is called on an empty variable ($null)."
+  },
+  "estimator.err.op": {
+    "de": "Der Operator {0} funktioniert nicht mit „{1}“ und „{2}“.",
+    "en": "The operator {0} does not work with \"{1}\" and \"{2}\"."
+  },
+  "estimator.err.overflow": {
+    "de": "Die Zahl ist zu groß.",
+    "en": "The number is too large."
+  },
+  "estimator.err.regex": {
+    "de": "„{0}“ ist kein gültiges Regex-Muster.",
+    "en": "\"{0}\" is not a valid regex pattern."
+  },
+  "estimator.err.strict": {
+    "de": "Die Variable ${0} hat noch keinen Wert, und Set-StrictMode ist eingeschaltet.",
+    "en": "The variable ${0} has no value yet and Set-StrictMode is switched on."
+  },
+  "estimator.err.toomanyargs": {
+    "de": "„{0}“ bekommt mehr Werte, als es Parameter hat.",
+    "en": "\"{0}\" receives more values than it has parameters."
+  },
+  "estimator.err.validation": {
+    "de": "Der Wert „{1}“ ist für den Parameter -{0} nicht erlaubt.",
+    "en": "The value \"{1}\" is not allowed for the parameter -{0}."
+  },
+  "estimator.err.wildcard": {
+    "de": "„{0}“ ist kein gültiges Platzhalter-Muster.",
+    "en": "\"{0}\" is not a valid wildcard pattern."
+  },
+  "estimator.err.breakinpipeline": {
+    "de": "break/continue in einem ForEach-Object- oder Where-Object-Block (das beendet nicht nur den Block, sondern die umgebende Schleife oder sogar das ganze Skript)",
+    "en": "break/continue inside a ForEach-Object or Where-Object block (this does not only end the block but the surrounding loop or even the whole script)"
+  },
+  "estimator.err.breakinfunction": {
+    "de": "break/continue in einer Funktion außerhalb einer Schleife",
+    "en": "break/continue inside a function but outside a loop"
+  },
+  "estimator.err.recursion": {
+    "de": "eine Funktion, die sich zu oft selbst aufruft (Rekursion)",
+    "en": "a function that calls itself too often (recursion)"
+  },
+
+  "estimator.note.internal": {
+    "de": "Interner Fehler beim Vorhersagen ({0}). Es wird deshalb keine Ausgabe vorhergesagt.",
+    "en": "Internal error while predicting ({0}). Therefore no output is predicted."
+  },
+  "estimator.note.toocomplex": {
+    "de": "Das Skript ist zu tief verschachtelt für die Vorhersage. Die Vorhersage hört hier auf.",
+    "en": "The script is nested too deeply for the prediction. The prediction stops here."
+  },
+  "estimator.note.endless": {
+    "de": "Zeile {0}: Diese Schleife hört nie von selbst auf – das Skript würde endlos laufen (beenden mit Strg+C oder dem Stopp-Knopf). Die Vorhersage hört hier auf.",
+    "en": "Line {0}: this loop never stops by itself – the script would run forever (stop it with Ctrl+C or the stop button). The prediction stops here."
+  },
+  "estimator.note.maxiterations": {
+    "de": "Zeile {0}: Die Schleife läuft mehr als {1}-mal. Die Vorhersage hört hier auf.",
+    "en": "Line {0}: the loop runs more than {1} times. The prediction stops here."
+  },
+  "estimator.note.maxsteps": {
+    "de": "Die Vorhersage wurde nach {0} Rechenschritten abgebrochen – das Skript ist dafür zu aufwendig.",
+    "en": "The prediction was stopped after {0} steps – the script is too long-running for it."
+  },
+  "estimator.note.maxlines": {
+    "de": "Es werden nur die ersten {0} Zeilen vorhergesagt. Das Skript gibt danach noch mehr aus.",
+    "en": "Only the first {0} lines are predicted. The script prints more after that."
+  },
+  "estimator.note.culture": {
+    "de": "Kommazahlen werden so angezeigt wie auf einem Computer mit deutscher Ländereinstellung (z. B. 3,5). Mit englischer Einstellung stünde dort 3.5. In Text mit \"$x\" oder \"$(…)\" verwendet PowerShell immer den Punkt.",
+    "en": "Decimal numbers are shown as on a computer with English (US) regional settings (e.g. 3.5). With German settings PowerShell would show 3,5. Inside strings like \"$x\" or \"$(…)\" PowerShell always uses a dot."
+  },
+  "estimator.note.verbose": {
+    "de": "Zeile {0}: Write-Verbose-Meldungen werden normalerweise nicht angezeigt (nur mit -Verbose oder $VerbosePreference = 'Continue').",
+    "en": "Line {0}: Write-Verbose messages are normally not shown (only with -Verbose or $VerbosePreference = 'Continue')."
+  },
+  "estimator.note.debug": {
+    "de": "Zeile {0}: Write-Debug-Meldungen werden normalerweise nicht angezeigt (nur mit -Debug oder $DebugPreference = 'Continue').",
+    "en": "Line {0}: Write-Debug messages are normally not shown (only with -Debug or $DebugPreference = 'Continue')."
+  },
+  "estimator.note.information": {
+    "de": "Zeile {0}: Write-Information-Meldungen werden normalerweise nicht angezeigt (nur mit -InformationAction Continue).",
+    "en": "Line {0}: Write-Information messages are normally not shown (only with -InformationAction Continue)."
+  },
+  "estimator.note.writeerror": {
+    "de": "Zeile {0}: Bei Write-Error zeigt PowerShell die Meldung rot und meist noch weitere Zeilen mit Ort und Fehlerart. Hier steht nur der Meldungstext.",
+    "en": "Line {0}: for Write-Error PowerShell shows the message in red, usually with more lines about the location and kind of error. Only the message text is shown here."
+  },
+  "estimator.note.throw": {
+    "de": "Zeile {0}: throw beendet das Skript. PowerShell zeigt die Meldung rot und meist mit weiteren Zeilen (Ort, Fehlerart). Hier steht nur der Meldungstext.",
+    "en": "Line {0}: throw ends the script. PowerShell shows the message in red, usually with more lines (location, kind of error). Only the message text is shown here."
+  },
+  "estimator.note.exit": {
+    "de": "Zeile {0}: exit beendet das Skript an dieser Stelle.",
+    "en": "Line {0}: exit ends the script at this point."
+  },
+  "estimator.note.sleep": {
+    "de": "Zeile {0}: Start-Sleep wartet nur – an der Ausgabe ändert das nichts, sie erscheint aber langsamer.",
+    "en": "Line {0}: Start-Sleep only waits – the output does not change, it just appears more slowly."
+  },
+  "estimator.note.clearhost": {
+    "de": "Zeile {0}: Clear-Host leert das Konsolenfenster. Die Zeilen davor sind danach nicht mehr zu sehen.",
+    "en": "Line {0}: Clear-Host clears the console window. The lines before it are no longer visible afterwards."
+  },
+  "estimator.note.progress": {
+    "de": "Zeile {0}: Write-Progress zeigt nur vorübergehend einen Fortschrittsbalken an; er bleibt nicht in der Ausgabe stehen.",
+    "en": "Line {0}: Write-Progress only shows a temporary progress bar; it does not stay in the output."
+  },
+  "estimator.note.undefinedvar": {
+    "de": "Zeile {0}: Die Variable ${1} hat hier noch keinen Wert. PowerShell rechnet dann mit $null (leer) – oft ist das ein Tippfehler im Variablennamen.",
+    "en": "Line {0}: the variable ${1} has no value here. PowerShell then uses $null (empty) – often this is a typo in the variable name."
+  },
+  "estimator.note.paramvalue": {
+    "de": "Parameter -{0}: Es wird der eingegebene Wert „{1}“ verwendet.",
+    "en": "Parameter -{0}: the entered value \"{1}\" is used."
+  },
+  "estimator.note.paramdefault": {
+    "de": "Parameter -{0}: Kein Wert eingegeben – es wird der Standardwert {1} aus dem Skript verwendet.",
+    "en": "Parameter -{0}: no value entered – the default value {1} from the script is used."
+  }
+}

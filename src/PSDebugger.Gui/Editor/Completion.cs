@@ -1,0 +1,109 @@
+using System.Text.RegularExpressions;
+using System.Windows.Media;
+using ICSharpCode.AvalonEdit.CodeCompletion;
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Editing;
+using PSDebugger.Core.Metadata;
+
+namespace PSDebugger.Gui.Editor;
+
+public sealed class CompletionItem : ICompletionData
+{
+    public CompletionItem(string text, string? description, double priority = 0, string? insert = null)
+    {
+        Text = text; Description = description; Priority = priority; _insert = insert ?? text;
+    }
+    private readonly string _insert;
+    public ImageSource? Image => null;
+    public string Text { get; }
+    public object Content => Text;
+    public object? Description { get; }
+    public double Priority { get; }
+    public void Complete(TextArea textArea, ISegment completionSegment, EventArgs insertionRequestEventArgs)
+        => textArea.Document.Replace(completionSegment, _insert);
+}
+
+/// <summary>Command, parameter and variable completion from the local offline metadata (nothing is executed).</summary>
+public static class CompletionProvider
+{
+    private static readonly Regex CommandBefore = new(@"(?:^|[|;({]\s*|^\s*)([A-Za-z]+-[A-Za-z0-9]+|[A-Za-z%?]{1,12})\b[^|;{}]*$", RegexOptions.Compiled);
+    private static readonly Regex VariableDef = new(@"\$(?:script:|global:)?([A-Za-z_][\w]*)", RegexOptions.Compiled);
+
+    public enum Kind { None, Command, Parameter, Variable }
+
+    /// <summary>Decides what to complete at <paramref name="caret"/>; returns the start offset of the word being typed.</summary>
+    public static (Kind kind, int start, string? command) Context(TextDocument doc, int caret)
+    {
+        var line = doc.GetLineByOffset(caret);
+        var before = doc.GetText(line.Offset, caret - line.Offset);
+        if (InsideStringOrComment(before)) return (Kind.None, caret, null);
+        int ws = before.Length;
+        while (ws > 0 && (char.IsLetterOrDigit(before[ws - 1]) || before[ws - 1] is '-' or '_' or '$' or ':')) ws--;
+        var word = before[ws..];
+        if (word.StartsWith('$')) return (Kind.Variable, line.Offset + ws, null);
+        if (word.StartsWith('-') && (ws == 0 || char.IsWhiteSpace(before[ws - 1])))
+        {
+            var m = CommandBefore.Match(before[..ws]);
+            if (m.Success) return (Kind.Parameter, line.Offset + ws, m.Groups[1].Value);
+            return (Kind.None, caret, null);
+        }
+        var head = before[..ws].TrimEnd();
+        bool commandPosition = head.Length == 0 || head.EndsWith('|') || head.EndsWith('(') || head.EndsWith('{') || head.EndsWith(';') || head.EndsWith('=');
+        if (commandPosition && word.Length > 0 && char.IsLetter(word[0])) return (Kind.Command, line.Offset + ws, null);
+        return (Kind.None, caret, null);
+    }
+
+    public static IEnumerable<CompletionItem> Commands(CommandDatabase db)
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var c in db.All(CommandDatabase.V51).Concat(db.All(CommandDatabase.V7)))
+        {
+            if (!seen.Add(c.Name) || c.Name.Contains('\\')) continue;
+            // verb-noun commands first: they are what School Mode recommends
+            yield return new CompletionItem(c.Name, c.Synopsis ?? c.Module, c.Name.Contains('-') ? 1 : 0);
+        }
+    }
+
+    public static IEnumerable<CompletionItem> Parameters(CommandDatabase db, string command)
+    {
+        var meta = db.Get(command) ?? db.Get(command, CommandDatabase.V7);
+        if (meta == null) yield break;
+        if (meta.AliasOf != null) meta = db.Get(meta.AliasOf) ?? db.Get(meta.AliasOf, CommandDatabase.V7) ?? meta;
+        foreach (var p in meta.Parameters ?? new List<ParameterMeta>())
+        {
+            var type = p.Switch ? "Switch" : ShortType(p.Type);
+            var desc = $"[{type}]{(p.Mandatory ? " *" : "")} {p.Description}".Trim();
+            yield return new CompletionItem("-" + p.Name, desc, p.Mandatory ? 2 : 1);
+        }
+        foreach (var p in CommandDatabase.CommonParameters)
+            yield return new CompletionItem("-" + p.Name, p.Description, 0);
+    }
+
+    public static IEnumerable<CompletionItem> Variables(string text)
+    {
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "_", "PSItem", "PSScriptRoot", "true", "false", "null", "env:USERPROFILE", "env:TEMP", "Matches", "LASTEXITCODE", "Error" };
+        foreach (Match m in VariableDef.Matches(text.Length > 300_000 ? text[..300_000] : text)) names.Add(m.Groups[1].Value);
+        return names.OrderBy(n => n, StringComparer.OrdinalIgnoreCase).Select(n => new CompletionItem("$" + n, null));
+    }
+
+    private static string ShortType(string t)
+    {
+        if (string.IsNullOrEmpty(t)) return "Object";
+        var core = t.TrimEnd(']', '[');
+        int dot = core.LastIndexOf('.');
+        return (dot >= 0 ? core[(dot + 1)..] : core) + (t.EndsWith("[]") ? "[]" : "");
+    }
+
+    private static bool InsideStringOrComment(string before)
+    {
+        char q = '\0';
+        for (int i = 0; i < before.Length; i++)
+        {
+            char c = before[i];
+            if (q != '\0') { if (c == '`' && q == '"') { i++; continue; } if (c == q) q = '\0'; continue; }
+            if (c is '\'' or '"') q = c;
+            else if (c == '#') return true;
+        }
+        return q != '\0';
+    }
+}
