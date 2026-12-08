@@ -848,8 +848,8 @@
   "en": "PowerShell Debugger & Learning Toolkit\nVersion {0}\n\nProgram folder: {1}\nUser data: {2}\n\nWorks completely offline. No code, telemetry or diagnostic data is uploaded.\nEditor: AvalonEdit (MIT license)."
  },
  "gui.help.limitations": {
-  "de": "Grenzen dieses Programms:\n\n• Die statische Analyse kann nicht garantieren, dass ein Skript sicher ist oder fehlerfrei läuft.\n• Der Übungsmodus ist keine Sandbox: Das Skript läuft wirklich, nur das Arbeitsverzeichnis ist ein Übungsordner. Absolute Pfade (z. B. C:\\Windows) werden trotzdem erreicht.\n• -WhatIf hilft nur bei Befehlen, die es unterstützen. Es macht ein beliebiges Skript nicht sicher.\n• Geschätzte Ausgaben sind Schätzungen – sie hängen von Daten und Umgebung ab.\n• Die Ausführungsrichtlinie (Execution Policy) und andere Sicherheitseinstellungen werden nie automatisch geändert.\n• AppLocker, WDAC oder der eingeschränkte Sprachmodus können das Ausführen verhindern.",
-  "en": "Limitations of this program:\n\n• Static analysis cannot guarantee that a script is safe or runs without errors.\n• Practice mode is not a sandbox: the script really runs, only the working directory is a practice folder. Absolute paths (e.g. C:\\Windows) are still reachable.\n• -WhatIf only helps with commands that support it. It does not make an arbitrary script safe.\n• Estimated output is an estimate – it depends on data and environment.\n• The execution policy and other security settings are never changed automatically.\n• AppLocker, WDAC or constrained language mode can prevent running scripts."
+  "de": "Grenzen dieses Programms:\n\n• Die statische Analyse kann nicht garantieren, dass ein Skript sicher ist oder fehlerfrei läuft.\n• Der Übungsmodus ist keine Sandbox: Dateibefehle werden auf den Übungsordner begrenzt und Dienste/Systembefehle simuliert, aber .NET-Aufrufe (z. B. [System.IO.File]::Delete), externe Programme und modulqualifizierte Befehle werden nicht abgefangen.\n• -WhatIf hilft nur bei Befehlen, die es unterstützen. Es macht ein beliebiges Skript nicht sicher.\n• Geschätzte Ausgaben sind Schätzungen – sie hängen von Daten und Umgebung ab.\n• Die Ausführungsrichtlinie (Execution Policy) und andere Sicherheitseinstellungen werden nie automatisch geändert.\n• AppLocker, WDAC oder der eingeschränkte Sprachmodus können das Ausführen verhindern.",
+  "en": "Limitations of this program:\n\n• Static analysis cannot guarantee that a script is safe or runs without errors.\n• Practice mode is not a sandbox: file commands are limited to the practice folder and services/system commands are simulated, but .NET calls (e.g. [System.IO.File]::Delete), external programs and module-qualified commands are not intercepted.\n• -WhatIf only helps with commands that support it. It does not make an arbitrary script safe.\n• Estimated output is an estimate – it depends on data and environment.\n• The execution policy and other security settings are never changed automatically.\n• AppLocker, WDAC or constrained language mode can prevent running scripts."
  },
  "gui.help.nothing": {
   "de": "Keine Hilfe zu „{0}“ gefunden.",
@@ -928,8 +928,8 @@
   "en": "Practice"
  },
  "gui.mode.practiceInfo": {
-  "de": "Übungsmodus: Skripte laufen in einem eigenen Übungsordner mit Beispieldateien. Das ist keine Sandbox.",
-  "en": "Practice mode: scripts run in a separate practice folder with sample files. This is not a sandbox."
+  "de": "Übungsmodus: eigener Übungsordner, Dateibefehle nur dort, Dienste und Systembefehle simuliert. Keine vollständige Sandbox.",
+  "en": "Practice mode: separate practice folder, file commands only there, services and system commands simulated. Not a complete sandbox."
  },
  "gui.mode.real": {
   "de": "Echt",
@@ -1076,8 +1076,8 @@
   "en": "A fresh practice folder is created at the next practice run."
  },
  "gui.run.practiceNotSandbox": {
-  "de": "Übungsordner: {0} – keine Sandbox: absolute Pfade außerhalb dieses Ordners werden trotzdem erreicht.",
-  "en": "Practice folder: {0} – not a sandbox: absolute paths outside this folder are still reachable."
+  "de": "Übungsordner: {0} – Dateibefehle wirken nur hier, Dienste/Systembefehle werden simuliert. Keine Sandbox: .NET-Aufrufe und externe Programme werden nicht abgefangen.",
+  "en": "Practice folder: {0} – file commands only act here, services/system commands are simulated. Not a sandbox: .NET calls and external programs are not intercepted."
  },
  "gui.run.practiceReset": {
   "de": "Übungsordner zurückgesetzt: {0}",
@@ -1192,8 +1192,8 @@
   "en": "Practice mode (recommended)"
  },
  "gui.rundlg.practiceText": {
-  "de": "Läuft in einem eigenen Übungsordner mit Beispieldateien. Relative Pfade zeigen dorthin. Keine Sandbox: absolute Pfade, Registry, Dienste und Netzwerk sind weiterhin erreichbar.",
-  "en": "Runs in a separate practice folder with sample files. Relative paths point there. Not a sandbox: absolute paths, registry, services and network remain reachable."
+  "de": "Läuft in einem eigenen Übungsordner mit Beispieldateien. Dateibefehle (Remove-Item, Move-Item, Copy-Item, New-Item, Set-Content …) wirken nur innerhalb des Übungsordners. Dienste, das Beenden von Prozessen, die Registry-Beispiele und Systembefehle (z. B. Restart-Computer) werden nur simuliert. Keine Sandbox: .NET-Aufrufe, externe Programme und modulqualifizierte Befehle werden nicht abgefangen.",
+  "en": "Runs in a separate practice folder with sample files. File commands (Remove-Item, Move-Item, Copy-Item, New-Item, Set-Content …) only act inside the practice folder. Services, stopping processes, the registry examples and system commands (e.g. Restart-Computer) are only simulated. Not a sandbox: .NET calls, external programs and module-qualified commands are not intercepted."
  },
  "gui.rundlg.real": {
   "de": "Echte Ausführung",

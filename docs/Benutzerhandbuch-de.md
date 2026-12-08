@@ -40,12 +40,31 @@ Falls Windows SmartScreen beim ersten Start warnt: Das Programm ist nicht signie
 * **Design**: Ansicht → Hell / Dunkel / Wie Windows.
 * Die Trennlinien zwischen den Bereichen lassen sich mit der Maus verschieben.
 
+### Skripte öffnen, hineinziehen, einfügen
+
+* **Öffnen**: Datei → Öffnen (Strg+O) oder Datei → Zuletzt geöffnet. Pfade mit Leerzeichen und
+  Umlauten werden unterstützt; die Kodierung (UTF-8 mit/ohne BOM, UTF-16, ANSI) wird erkannt und
+  in der Statusleiste angezeigt.
+* **Hineinziehen (Drag & Drop)**: eine oder mehrere `.ps1`-Dateien aus dem Explorer auf das
+  Editorfenster ziehen – jede öffnet sich in einem eigenen Tab. Ordner werden nicht geöffnet.
+* **Einfügen**: Code in der Zwischenablage mit **Strg+Umschalt+V** als neues Skript einfügen
+  (oder Strg+V in ein offenes Skript). Eingefügter Code wird sofort analysiert, aber nicht ausgeführt.
+* **Andere Dateien** (z. B. `.txt`) werden nur zum Lesen und Analysieren geöffnet; ein gelber
+  Hinweis weist darauf hin.
+
+### PowerShell-Version wählen
+
+In der Werkzeugleiste wählt die Liste **PowerShell** zwischen *Windows PowerShell 5.1* und
+*PowerShell 7* (falls installiert). Diese Version führt das Skript aus. Die **Analyse** prüft
+unabhängig davon gegen die Ziel-Version (Analyse → Ziel-PowerShell). Hilfe → Installierte
+PowerShell-Versionen zeigt, was gefunden wurde. In der Konsole: `--engine 5.1` oder `--engine 7`.
+
 ## 3. Modi – wann wird etwas ausgeführt?
 
 | Modus | Was passiert |
 |---|---|
 | **Nur Analyse** (Standard) | Es wird **nichts** ausgeführt. Analyse, Erklärung, Korrekturen, Pipeline-Ansicht und geschätzte Ausgabe funktionieren ohne Ausführung. |
-| **Übung** | Das Skript läuft wirklich, aber in einem eigenen Übungsordner mit Beispieldateien (z. B. `DCIM` mit Fotos). Relative Pfade zeigen dorthin. **Keine Sandbox**: absolute Pfade, Registry, Dienste und Netzwerk bleiben erreichbar. |
+| **Übung** | Das Skript läuft wirklich, aber in einem eigenen Übungsordner mit Beispieldateien (z. B. `DCIM` mit Fotos). Relative Pfade zeigen dorthin. Dateibefehle wie `Remove-Item`, `Move-Item`, `Copy-Item`, `New-Item`, `Set-Content` wirken nur im Übungsordner; Dienste (`Stop-Service` …), das Beenden von Prozessen, der Registry-Wert HideFileExt und Systembefehle (`Restart-Computer` …) werden nur **simuliert**. **Keine Sandbox**: .NET-Aufrufe, externe Programme und modulqualifizierte Befehle werden nicht abgefangen. |
 | **Echt** | Das Skript läuft im gewählten Arbeitsverzeichnis mit deinen Rechten – wie in einer PowerShell-Konsole. |
 
 Ein Skript wird **nie** ausgeführt, nur weil du es öffnest, hineinziehst oder einfügst.
@@ -198,7 +217,17 @@ Ohne Konsole (umgeleitete Eingabe) braucht eine echte Ausführung `--yes` oder `
 
 Weitere Grenzen: [LIMITATIONS.md](LIMITATIONS.md).
 
-## 12. Datenschutz
+## 12. Aus dem Quellcode bauen
+
+Voraussetzung: .NET 8 SDK. Im Repository:
+
+```
+dotnet test tests/PSDebugger.Tests          # Tests
+.\build\package.ps1                         # portables ZIP in .\dist
+.\build\acceptance-windows.ps1              # automatische Abnahmeprüfung (Windows)
+```
+
+## 13. Datenschutz
 
 Es werden keine Daten gesendet – weder Code noch Telemetrie noch Fehlerberichte. Absturzprotokolle
 liegen lokal im Ordner `Logs` der Benutzerdaten.

@@ -76,7 +76,7 @@ public sealed class FindReplaceDialog : Window
         At(buttons, 0, 2);
 
         _status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) };
-        _status.SetResourceReference(TextBlock.ForegroundProperty, "Fg.Secondary");
+        _status.SetResourceReference(TextBlock.ForegroundProperty, "Fg.Subtle");
         At(_status, 3, 0, 3);
 
         Content = grid;

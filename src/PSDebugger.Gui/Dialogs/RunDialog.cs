@@ -68,15 +68,15 @@ public sealed class RunDialog : Window
 
         var heading = Para(Title, bottom: 4);
         heading.SetResourceReference(StyleProperty, "Heading");
-        Para(Loc.T("gui.rundlg.engine", input.Engine.DisplayName, input.Engine.Path), "Fg.Secondary", 12);
+        Para(Loc.T("gui.rundlg.engine", input.Engine.DisplayName, input.Engine.Path), "Fg.Subtle", 12);
         Para(Loc.T("gui.rundlg.intro"), bottom: 10);
 
         _practice = new RadioButton { GroupName = "mode", Margin = new Thickness(0, 0, 0, 2), Content = new TextBlock { Text = Loc.T("gui.rundlg.practice"), FontWeight = FontWeights.SemiBold } };
         root.Children.Add(_practice);
-        Para(Loc.T("gui.rundlg.practiceText"), "Fg.Secondary", 10).Margin = new Thickness(22, 0, 0, 10);
+        Para(Loc.T("gui.rundlg.practiceText"), "Fg.Subtle", 10).Margin = new Thickness(22, 0, 0, 10);
         _real = new RadioButton { GroupName = "mode", Margin = new Thickness(0, 0, 0, 2), Content = new TextBlock { Text = Loc.T("gui.rundlg.real"), FontWeight = FontWeights.SemiBold } };
         root.Children.Add(_real);
-        Para(Loc.T("gui.rundlg.realText"), "Fg.Secondary", 10).Margin = new Thickness(22, 0, 0, 10);
+        Para(Loc.T("gui.rundlg.realText"), "Fg.Subtle", 10).Margin = new Thickness(22, 0, 0, 10);
         if (input.Mode == UiRunMode.Real) _real.IsChecked = true; else _practice.IsChecked = true;
 
         // security findings
@@ -110,7 +110,7 @@ public sealed class RunDialog : Window
             if (dlg.ShowDialog(this) == true) _workDir.Text = dlg.FolderName;
         };
         root.Children.Add(wd);
-        Para(Loc.T("gui.rundlg.workingDirHint"), "Fg.Secondary", 10);
+        Para(Loc.T("gui.rundlg.workingDirHint"), "Fg.Subtle", 10);
 
         // time limit
         var tl = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 10) };

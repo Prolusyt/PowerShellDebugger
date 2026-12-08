@@ -70,6 +70,21 @@ public class AnalyzerTests
         Assert.Single(r.Diagnostics, x => x.RuleId == "PSD9001" && x.Line == 1);
     }
 
+    /// <summary>Required test areas 3 and 4: missing braces and unclosed strings, with positions.</summary>
+    [Theory]
+    [InlineData("function f {\n  if ($a) {\n    \"x\"\n}\n", "PSD1002", 1, 12)]
+    [InlineData("foreach ($i in 1..3) {\n  $i\n", "PSD1002", 1, 22)]
+    [InlineData("$s = \"Hallo\nWrite-Output $s\n", "PSD1005", 1, 6)]
+    public void Missing_brace_and_unclosed_string_are_located(string code, string rule, int line, int column)
+    {
+        var r = Analyzer.Default.Analyze(code);
+        Assert.True(r.ParseErrorCount > 0);
+        var d = Assert.Single(r.Diagnostics, x => x.RuleId == rule);
+        Assert.Equal(line, d.Line);
+        Assert.Equal(column, d.Column);
+        Assert.Equal(Severity.Error, d.Severity);
+    }
+
     [Fact]
     public void Null_conditional_fix_uses_braces()
     {

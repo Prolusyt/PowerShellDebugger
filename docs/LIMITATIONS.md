@@ -21,9 +21,15 @@ in the program (Help → Limitations) and in the run confirmation dialog.
 
 ## Running and debugging
 
-* **Practice mode is not a sandbox.** The script runs for real with your permissions; only the
-  working directory is a disposable practice folder with sample files. Absolute paths
-  (`C:\Windows`, `$env:USERPROFILE`), the registry, services, processes and the network are reachable.
+* **Practice mode is not a sandbox.** It runs the script for real, in a disposable practice folder
+  with sample files, and shadows common commands with guarded or simulated versions:
+  `Remove-Item`, `Move-Item`, `Copy-Item`, `New-Item`, `Rename-Item`, `Set-Content`,
+  `Add-Content`, `Clear-Content` and `Out-File` refuse paths outside the practice folder;
+  `Get/Start/Stop/Restart/Set-Service`, `Stop-Process`, `Start-Process`, `Get-CimInstance`,
+  the HideFileExt registry value, event-log commands and system commands such as
+  `Restart-Computer` or `Set-ExecutionPolicy` are simulated. **Not intercepted:** module-qualified
+  calls (`Microsoft.PowerShell.Management\Remove-Item`), .NET APIs (`[System.IO.File]::Delete()`),
+  external programs (`cmd /c del`, `reg.exe`), COM objects and any command not in these lists.
 * `-WhatIf` only has an effect on commands that support it. Adding it does not make an
   arbitrary script safe, and the program only suggests it for commands that support it.
 * The **execution policy** is respected and never changed. If a policy, **AppLocker**, **WDAC**

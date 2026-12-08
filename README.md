@@ -31,7 +31,9 @@ German user interface by default, English available.
 * Opening, dropping or pasting a script **never executes it**. The default mode is *Analysis only*.
 * Every run needs an explicit confirmation that lists the security findings and states that a
   **warning scanner cannot guarantee that a script is safe**.
-* *Practice mode* runs the script in a separate folder with sample files – it is **not a sandbox**.
+* *Practice mode* runs the script in a separate folder with sample files: file cmdlets only act inside
+  that folder, services, process stopping, the registry examples and system commands are simulated.
+  It is still **not a sandbox** (.NET calls, external programs and module-qualified commands are not intercepted).
 * The program never changes the execution policy, never uses `-ExecutionPolicy Bypass`, never
   touches Defender or other security settings, and uploads nothing (no telemetry).
 * The Print Spooler example is for reading and analysis; the program never starts, stops or restarts it.
