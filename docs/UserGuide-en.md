@@ -22,6 +22,13 @@ You only do this **once**: at the first allowed start the program removes the "d
 internet" mark from its **own** .exe, so later starts do not ask again. No other file and no Windows
 setting is changed. To switch this off, set `RememberStartApproval` to `false` in settings.json.
 
+**No internet needed:** the program never needs an internet connection – not even on the first start.
+Everything is in the download: .NET, the editor, command data, explanations, examples and the complete Microsoft
+documentation. You need the internet only to download the ZIP (and Windows may check SmartScreen online on the
+first start – without network it shows the same warning and "Run anyway" still works). After that you can turn
+Wi-Fi off. Only two things then naturally do not work: "Open online …" in the documentation (asks first) and
+scripts of your own that fetch something from the internet (e.g. `Invoke-WebRequest`).
+
 ## 2. Layout
 
 * **Left:** editor with tabs, line numbers, breakpoint margin, error squiggles.

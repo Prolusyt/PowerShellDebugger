@@ -52,6 +52,10 @@ F1 in the list opens the docs. View › Suggestions while typing turns it off.
 the mouse: the further away, the faster it scrolls (as in browsers). Any click or Esc stops. View › Middle-click
 auto-scroll turns it off.
 
+**Completely offline, verified** – the program never needs the internet, not even on the first start. Every
+build now fails if the program or its libraries contain network code, and on Windows all acceptance checks, both
+GUI self-tests and the setup test run with the programs, powershell.exe and pwsh.exe blocked by the firewall.
+
 **Setup without administrator rights** – `Ausfuehrung-einrichten.cmd` (see above).
 
 **SmartScreen asks only once** – after the first allowed start ("Run anyway") the program removes the
@@ -63,6 +67,9 @@ auto-scroll turns it off.
 - Windows acceptance checks of the console program (folder and single-file build).
 - GUI self-test on Windows: both builds start, every window opens, the IDE and short-form features run on an
   in-memory document.
+- Offline: static check (no network code in the 6 program assemblies and libraries); on Windows, acceptance
+  checks (16/16, folder and single-file CLI), both GUI self-tests and the setup test ran with the programs,
+  powershell.exe and pwsh.exe blocked by the firewall (block verified with a probe; the only dropped packet was the probe).
 - Setup script end-to-end on a disposable Windows runner: simulated fresh PC (`Restricted`, files marked as
   downloaded) → run blocked → setup → run and debug work → undo.
 

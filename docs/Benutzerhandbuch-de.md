@@ -25,6 +25,13 @@ Das musst du nur **einmal** tun: Beim ersten erlaubten Start entfernt das Progra
 Nachfrage. Andere Dateien und Windows-Einstellungen werden dabei nicht verändert. Abschalten:
 Einstellung `RememberStartApproval` auf `false` (settings.json).
 
+**Ohne Internet:** Das Programm braucht nie eine Internetverbindung – auch nicht beim ersten Start. Alles ist
+im Download enthalten: .NET, Editor, Befehlsdaten, Erklärungen, Beispiele und die komplette Microsoft-Doku.
+Internet brauchst du nur, um die ZIP-Datei herunterzuladen (und Windows prüft beim ersten Start evtl. online mit
+SmartScreen – ohne Netz kommt dieselbe Warnung, „Trotzdem ausführen“ geht trotzdem). Danach kannst du WLAN
+abschalten. Nur zwei Dinge gehen dann logischerweise nicht: „Online öffnen …“ in der Doku (fragt vorher) und
+Skripte von dir, die selbst etwas aus dem Internet holen (z. B. `Invoke-WebRequest`).
+
 ## 2. Die Oberfläche
 
 ```

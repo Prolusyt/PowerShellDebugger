@@ -241,6 +241,19 @@ not yet observed by the author).
 * Not tested: real mouse input (middle click, cursor shapes, hold-and-drag) – the self-test drives the scrolling
   step directly; this is item 23 of the manual checklist.
 
+## Offline operation
+
+* Static (every build, `build/offline-check.ps1`, called by `package.ps1`): the metadata of all 6 program
+  assemblies and libraries (GUI, CLI, Core, Worker, AvalonEdit, Markdig) is read without running them; the build
+  fails on any `System.Net.*` type (except `WebUtility`, text encoding), networking assembly or networking DLL
+  (winhttp, wininet, ws2_32 …). Result: PASSED.
+* Windows CI (`build/offline-ci.ps1`, disposable runner only): firewall rules block all outbound traffic of every
+  program .exe in dist, powershell.exe (64/32-bit) and pwsh.exe; a probe proves powershell.exe has no internet.
+  Then the acceptance checks (folder and single-file CLI, 16/16 each), both GUI self-tests and the setup test run.
+  Result in CI run 48393345406: all passed; the firewall log showed 1 dropped outbound packet – the probe itself.
+* Not tested: a real Windows 11 PC with Wi-Fi switched off (the runner is cut off by firewall rules instead),
+  the SmartScreen dialog without network.
+
 ## Manual GUI checklist (for a person on Windows 11)
 
 Not executed yet (the automated self-test only covers "every window opens"). Each line: do → expect.
@@ -268,6 +281,7 @@ Not executed yet (the automated self-test only covers "every window opens"). Eac
 21. Ctrl+F1 on `Get-ChildItem` → Microsoft documentation window shows its 5.1 page; switch version to 7.6 → same command in 7.6; click a link to an about_ topic → opens offline; Alt+← back; "Insert into editor" on an example → code in the editor, nothing runs; a link to learn.microsoft.com/dotnet asks before opening the browser.
 22. Type `Get-Service | ` → command list with Where-Object/Select-Object first; type `select ` → Status, Name, DisplayName …; type `-` → parameters; choose `-ErrorAction` → values Stop, Continue …; in the list press F1 → Microsoft docs open; Ctrl+Q on `Get-Service` → quick documentation with examples; "Insert" → example in a new line, nothing runs; Esc closes; View › Suggestions while typing off → no automatic list.
 23. Long script: middle click in the editor → circle with arrows; move the mouse down → scrolls, faster further away; left click → stops, caret did not move. Same in the Microsoft documentation window. Hold the middle button and drag → releasing stops. View › Middle-click auto-scroll off → middle click does nothing.
+24. Turn Wi-Fi off (flight mode), then: start both programs, open an example, analyse, debug with a breakpoint, open the Microsoft documentation and the quick documentation → everything works; only "Open online …" cannot load the page.
 
 ## Known gaps
 

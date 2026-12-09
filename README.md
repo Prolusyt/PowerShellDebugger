@@ -1,6 +1,6 @@
 # PowerShell Debugger & Learning Toolkit
 
-An offline debugger, analyzer and learning tool for PowerShell scripts on Windows 11.
+An offline debugger, analyzer and learning tool for PowerShell scripts on Windows 11. It never needs an internet connection: everything (.NET, data, the complete Microsoft documentation) is in the download; this is checked on every build (no network code) and on Windows CI (all checks run with the programs firewalled off).
 Primary target: **Windows PowerShell 5.1**. PowerShell 7 is supported when installed.
 German user interface by default, English available.
 

@@ -54,6 +54,16 @@ in the program (Help → Limitations) and in the run confirmation dialog.
   Behaviour on Windows PowerShell 5.1 is covered by the Windows CI job and the acceptance script,
   not by manual testing. See [TEST-REPORT.md](TEST-REPORT.md).
 
+## Offline operation
+
+* The program contains no network code: packaging fails if any program assembly or bundled library
+  (AvalonEdit, Markdig) references a networking API (`build/offline-check.ps1`, metadata only, nothing runs).
+  `System.Net.WebUtility` (HTML text encoding) is the only allowed type from that namespace.
+* Not under the program's control: Windows SmartScreen may look up the file online on the first start;
+  Windows PowerShell 5.1 can offer `Update-Help` when `Get-Help` is used by an administrator **while online**
+  (it never downloads anything by itself, and offline it does not ask); scripts you run can of course use the
+  network themselves; "Open online …" in the documentation starts the browser after asking.
+
 ## Privacy
 
 * Nothing is uploaded: no code, no telemetry, no crash reports. Crash logs are written locally to
