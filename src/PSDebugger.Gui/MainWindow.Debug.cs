@@ -44,6 +44,8 @@ public partial class MainWindow
     private readonly ObservableCollection<WatchItem> _watches = new();
     private readonly ObservableCollection<VariableNode> _variables = new();
     private readonly List<BreakpointSpec> _extraBreakpoints = new();   // command and variable breakpoints
+    /// <summary>Temporary stop of "run / restart to cursor": removed again at the next stop, so a loop does not stop there every time.</summary>
+    private bool _oneShotPending;
     private readonly Dictionary<string, StringBuilder> _partial = new();
     private ICollectionView? _outputView;
     private List<EngineInfo> _engines = new();
@@ -166,6 +168,7 @@ public partial class MainWindow
             {
                 var specs = doc.Editor.Breakpoints.ToSpecs().Concat(_extraBreakpoints).ToList();
                 specs.Add(BreakpointSpec.AtLine(line));
+                _oneShotPending = true;
                 await _session!.SetBreakpointsAsync(specs);
                 await _session.ContinueAsync();
             });
@@ -403,6 +406,7 @@ public partial class MainWindow
                 _lastOptions.StopOnEntry = false;
                 _runIsDebug = true;
                 _lastOptions.Breakpoints = _runDoc.Editor.Breakpoints.ToSpecs().Concat(_extraBreakpoints).Append(BreakpointSpec.AtLine(stopAt)).ToList();
+                _oneShotPending = true;
             }
             else if (_lastOptions.Debug) _lastOptions.Breakpoints = _runDoc.Editor.Breakpoints.ToSpecs().Concat(_extraBreakpoints).ToList();
             if (_runDoc.IsDirty && _prepared?.IsCopy == true)
@@ -435,6 +439,12 @@ public partial class MainWindow
 
     private async Task OnStoppedAsync(StoppedInfo info)
     {
+        if (_oneShotPending && _session != null && _runDoc != null)
+        {
+            // the temporary cursor stop has done its job: only the user's breakpoints stay
+            _oneShotPending = false;
+            try { await _session.SetBreakpointsAsync(_runDoc.Editor.Breakpoints.ToSpecs().Concat(_extraBreakpoints).ToList()); } catch { }
+        }
         UpdateDebugButtons();
         var editor = EditorForFile(info.File);
         if (editor != null)
