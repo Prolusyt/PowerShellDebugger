@@ -331,6 +331,7 @@ public partial class MainWindow
         s.OutputReceived += c => Ui(() => AppendOutput(c.Stream, c.Text));
         s.ErrorReceived += err => Ui(() => OnRuntimeError(err));
         s.Stopped += info => Ui(() => _ = OnStoppedAsync(info));
+        s.GridReceived += g => Ui(() => ShowGrid(g));
         s.Resumed += () => Ui(OnResumed);
         s.InputRequested += r => Ui(() => ShowInput(r));
         s.InputCompleted += _ => Ui(HideInput);
@@ -367,7 +368,25 @@ public partial class MainWindow
         UpdateDebugButtons();
     }
 
-    private async void OnRestart(object sender, RoutedEventArgs e)
+    private async void OnRestart(object sender, RoutedEventArgs e) => await RestartAsync(null);
+
+    /// <summary>
+    /// "Restart to cursor": PowerShell cannot move the current statement (there is no "set next
+    /// statement"), so the run starts again from the top and stops at the caret line.
+    /// </summary>
+    private async void OnRestartToCursor(object sender, RoutedEventArgs e)
+    {
+        var doc = Current;
+        if (doc == null) return;
+        if (_session == null || _lastOptions == null || !ReferenceEquals(doc, _runDoc) || _runIsObservation)
+        {
+            OnRunToCursor(sender, e); // nothing to restart: start a debug run to the caret
+            return;
+        }
+        await RestartAsync(doc.Editor.TextArea.Caret.Line);
+    }
+
+    internal async Task RestartAsync(int? toLine)
     {
         if (_session == null || _lastOptions == null) return;
         if (IsRunActive)
@@ -378,7 +397,14 @@ public partial class MainWindow
         if (_runDoc != null && _docs.Contains(_runDoc) && !_runIsObservation)
         {
             // breakpoints may have changed in the meantime
-            if (_lastOptions.Debug) _lastOptions.Breakpoints = _runDoc.Editor.Breakpoints.ToSpecs().Concat(_extraBreakpoints).ToList();
+            if (toLine is int stopAt)
+            {
+                _lastOptions.Debug = true;
+                _lastOptions.StopOnEntry = false;
+                _runIsDebug = true;
+                _lastOptions.Breakpoints = _runDoc.Editor.Breakpoints.ToSpecs().Concat(_extraBreakpoints).Append(BreakpointSpec.AtLine(stopAt)).ToList();
+            }
+            else if (_lastOptions.Debug) _lastOptions.Breakpoints = _runDoc.Editor.Breakpoints.ToSpecs().Concat(_extraBreakpoints).ToList();
             if (_runDoc.IsDirty && _prepared?.IsCopy == true)
             {
                 // the run uses a temporary copy: refresh it with the current editor text
@@ -390,7 +416,9 @@ public partial class MainWindow
             }
         }
         ClearRunViews();
+        if (_runDoc != null && _docs.Contains(_runDoc)) ResetExtrasForRun(_runDoc, pester: false);
         AppendStatus(Loc.T("gui.run.restarted"));
+        if (toLine != null) AppendStatus(Loc.T("ext.restartTo.note", toLine));
         _runStarted = DateTime.Now;
         _firstStopShown = false;
         await StartSessionAsync(_lastOptions);
@@ -896,14 +924,30 @@ public partial class MainWindow
         {
             Add(Loc.T("gui.bp.add"), () => doc.Editor.Breakpoints.Toggle(line));
             Add(Loc.T("gui.bp.addConditional"), () => EditCondition(doc, doc.Editor.Breakpoints.Toggle(line)));
+            Add(Loc.T("ext.log.add"), () =>
+            {
+                var created = doc.Editor.Breakpoints.Toggle(line);
+                if (!EditLogMessage(doc, created)) doc.Editor.Breakpoints.Remove(created);
+            });
         }
         else
         {
             Add(Loc.T("gui.bp.editCondition"), () => EditCondition(doc, bp));
+            Add(Loc.T(bp.IsLogpoint ? "ext.log.edit" : "ext.log.convert"), () => EditLogMessage(doc, bp));
+            if (bp.IsLogpoint) Add(Loc.T("ext.log.toBreakpoint"), () => doc.Editor.Breakpoints.SetLogMessage(bp, null));
             Add(bp.Enabled ? Loc.T("gui.bp.disable") : Loc.T("gui.bp.enable"), () => doc.Editor.Breakpoints.SetEnabled(bp, !bp.Enabled));
             Add(Loc.T("gui.bp.remove"), () => doc.Editor.Breakpoints.Remove(bp));
         }
         menu.IsOpen = true;
+    }
+
+    /// <summary>Asks for the logpoint message. Returns false when cancelled or empty.</summary>
+    private bool EditLogMessage(DocumentTab doc, EditorBreakpoint bp)
+    {
+        var msg = TextPromptDialog.Ask(this, Loc.T("ext.log.title"), Loc.T("ext.log.prompt", bp.Line), bp.LogMessage ?? Loc.T("ext.log.default"));
+        if (string.IsNullOrWhiteSpace(msg)) return false;
+        doc.Editor.Breakpoints.SetLogMessage(bp, msg);
+        return true;
     }
 
     private void EditCondition(DocumentTab doc, EditorBreakpoint bp)

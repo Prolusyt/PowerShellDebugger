@@ -13,8 +13,11 @@ public sealed class EditorBreakpoint
     public string? Condition { get; set; }
     public bool Enabled { get; set; } = true;
     public int HitCount { get; set; }
+    /// <summary>Logpoint: write this message instead of stopping.</summary>
+    public string? LogMessage { get; set; }
+    public bool IsLogpoint => !string.IsNullOrEmpty(LogMessage);
 
-    public BreakpointSpec ToSpec() => new() { Kind = BreakpointKind.Line, Line = Line, Condition = Condition, Enabled = Enabled };
+    public BreakpointSpec ToSpec() => new() { Kind = BreakpointKind.Line, Line = Line, Condition = Condition, Enabled = Enabled, LogMessage = LogMessage };
 }
 
 /// <summary>Breakpoints of one document.</summary>
@@ -43,6 +46,7 @@ public sealed class BreakpointStore
     }
 
     public void SetCondition(EditorBreakpoint bp, string? condition) { bp.Condition = string.IsNullOrWhiteSpace(condition) ? null : condition.Trim(); Changed?.Invoke(this, EventArgs.Empty); }
+    public void SetLogMessage(EditorBreakpoint bp, string? message) { bp.LogMessage = string.IsNullOrWhiteSpace(message) ? null : message; Changed?.Invoke(this, EventArgs.Empty); }
     public void SetEnabled(EditorBreakpoint bp, bool enabled) { bp.Enabled = enabled; Changed?.Invoke(this, EventArgs.Empty); }
     public void Remove(EditorBreakpoint bp) { Items.Remove(bp); Changed?.Invoke(this, EventArgs.Empty); }
     public void Clear() { Items.Clear(); Changed?.Invoke(this, EventArgs.Empty); }

@@ -110,6 +110,7 @@
                 <MenuItem Tag="OnStepOut" Header="{l:T gui.cmd.stepOut}" InputGestureText="Umschalt+F11" Click="OnStepOut" />
                 <MenuItem Tag="OnStop" Header="{l:T gui.cmd.stop}" InputGestureText="Umschalt+F5" Click="OnStop" />
                 <MenuItem Tag="OnRestart" Header="{l:T gui.cmd.restart}" InputGestureText="Strg+Umschalt+F5" Click="OnRestart" />
+                <MenuItem Tag="OnRestartToCursor" Header="{l:T ext.cmd.restartToCursor}" ToolTip="{l:T ext.cmd.restartToCursorTip}" Click="OnRestartToCursor" />
                 <Separator />
                 <MenuItem Tag="OnRunTests" Header="{l:T ext.cmd.runTests}" Click="OnRunTests" />
                 <MenuItem Tag="OnDebugTests" Header="{l:T ext.cmd.debugTests}" Click="OnDebugTests" />

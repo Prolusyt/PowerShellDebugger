@@ -164,4 +164,53 @@ public class WorkerFeatureTests
         Assert.True(alias.HasFix);
         Assert.Contains("Get-ChildItem", Core.Analysis.Analyzer.ApplyEdits(File.ReadAllText(path), alias.Fix));
     }
+
+    [PowerShellFact]
+    public async Task Logpoint_writes_a_message_and_does_not_stop()
+    {
+        using var dir = new TempDir();
+        var path = dir.Write("log.ps1", "$summe = 0\nforeach ($i in 1..3) {\n    $summe += $i\n}\n\"Ende $summe\"\n");
+        await using var s = NewSession();
+        int stops = 0;
+        s.Stopped += info => { stops++; _ = s.ContinueAsync(); };
+        var done = await s.RunAsync(new RunOptions
+        {
+            ScriptPath = path, WorkingDirectory = dir.Path, Debug = true,
+            Breakpoints = new() { new BreakpointSpec { Line = 3, LogMessage = "i=$i summe=$($summe * 10) 'q'" },
+                                  new BreakpointSpec { Line = 3, LogMessage = "nur zwei", Condition = "$i -eq 2" } },
+        });
+        Assert.Equal(RunStatus.Success, done.Status);
+        Assert.Equal(0, stops);
+        var text = string.Concat(s.Output.Select(o => o.Text));
+        Assert.Contains("◆ [Zeile 3] i=1 summe=0 'q'", text);
+        Assert.Contains("i=3 summe=30", text);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(text, "nur zwei"));
+        Assert.Contains("Ende 6", text);
+    }
+
+    [PowerShellFact]
+    public async Task Out_GridView_sends_a_table_and_PassThru_passes_objects_on()
+    {
+        using var dir = new TempDir();
+        await using var s = NewSession();
+        var done = await s.RunAsync(new RunOptions
+        {
+            Mode = RunMode.Console, WorkingDirectory = dir.Path,
+            Code = "$x = 1..3 | ForEach-Object { [pscustomobject]@{ Name = \"N$_\"; Wert = $_ * 2 } } | Out-GridView -Title 'Meine Tabelle' -PassThru; \"Anzahl $($x.Count)\"; 'a','b' | Out-GridView",
+        });
+        Assert.Equal(RunStatus.Success, done.Status);
+        Assert.Contains("Anzahl 3", string.Concat(s.Output.Select(o => o.Text)));
+        var g = s.LastGrid;
+        Assert.NotNull(g);
+        Assert.Equal(new[] { "Value" }, g!.Columns);
+        Assert.Equal(new[] { "a", "b" }, g.Rows.Select(r => r[0]));
+        // first table: check through a second run that keeps only the first call
+        var done2 = await s.RunAsync(new RunOptions { Mode = RunMode.Console, Code = "Get-Item . | Out-GridView -Title 'Ordner'; 1..3 | ForEach-Object { [pscustomobject]@{ Name = \"N$_\"; Wert = $_ * 2 } } | Out-GridView -Title 'Meine Tabelle'" });
+        g = s.LastGrid!;
+        Assert.Equal("Meine Tabelle", g.Title);
+        Assert.Equal(new[] { "Name", "Wert" }, g.Columns);
+        Assert.Equal(3, g.Rows.Count);
+        Assert.Equal(new[] { "N2", "4" }, g.Rows[1]);
+        Assert.Equal(3, g.Total);
+    }
 }

@@ -225,6 +225,7 @@ public partial class MainWindow
             _ => "Editor.Foreground",
         }));
         s.ErrorReceived += err => Ui(() => WriteConsole("✖ " + err.Message + "\n", "Stream.Error"));
+        s.GridReceived += g => Ui(() => ShowGrid(g));
         s.InputRequested += r => Ui(() =>
         {
             var answer = TextPromptDialog.Ask(this, Loc.T("ext.console.inputTitle"), string.IsNullOrEmpty(r.Prompt) ? Loc.T("ext.console.inputPrompt") : r.Prompt);

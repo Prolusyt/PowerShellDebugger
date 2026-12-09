@@ -74,6 +74,9 @@ public sealed class DebugSession : IAsyncDisposable
     public event Action<PipelineObservation>? PipelineObserved;
     public event Action<CoverageInfo>? CoverageReported;
     public event Action<TestRunInfo>? TestsReported;
+    /// <summary>Out-GridView was called; the objects arrive as a table.</summary>
+    public event Action<GridInfo>? GridReceived;
+    public GridInfo? LastGrid { get; private set; }
     public event Action<CompletedInfo>? Completed;
     /// <summary>The worker process ended unexpectedly; message for the user.</summary>
     public event Action<string>? WorkerCrashed;
@@ -382,6 +385,10 @@ public sealed class DebugSession : IAsyncDisposable
             case "coverage":
                 var cov = ev.As<CoverageInfo>();
                 if (cov != null) { cov.File = Map(cov.File); LastCoverage = cov; CoverageReported?.Invoke(cov); }
+                break;
+            case "grid":
+                var grid = ev.As<GridInfo>();
+                if (grid != null) { LastGrid = grid; GridReceived?.Invoke(grid); }
                 break;
             case "testResults":
                 var tests = ev.As<TestRunInfo>();

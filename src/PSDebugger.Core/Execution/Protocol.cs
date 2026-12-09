@@ -112,6 +112,8 @@ public sealed class BreakpointSpec
     /// <summary>Read, Write or ReadWrite (variable breakpoints).</summary>
     public string Mode { get; set; } = "Write";
     public bool Enabled { get; set; } = true;
+    /// <summary>Logpoint: write this message (variables are expanded) instead of stopping.</summary>
+    public string? LogMessage { get; set; }
 
     public static BreakpointSpec AtLine(int line, string? condition = null) => new() { Kind = BreakpointKind.Line, Line = line, Condition = condition };
     public static BreakpointSpec OnCommand(string command, string? condition = null) => new() { Kind = BreakpointKind.Command, Command = command, Condition = condition };
@@ -128,6 +130,7 @@ public sealed class BreakpointSpec
         ["variable"] = Variable,
         ["mode"] = Mode,
         ["enabled"] = Enabled,
+        ["logMessage"] = string.IsNullOrEmpty(LogMessage) ? null : LogMessage,
     };
 
     public override string ToString() => Kind switch
@@ -324,6 +327,16 @@ public sealed class CompletedInfo
     public long DurationMs { get; set; }
 
     public int? ExitCodeValue => ExitCode.ValueKind == JsonValueKind.Number && ExitCode.TryGetInt32(out var v) ? v : null;
+}
+
+/// <summary>Objects piped to Out-GridView, as text (shown as a table in the program).</summary>
+public sealed class GridInfo
+{
+    public string Title { get; set; } = "";
+    public List<string> Columns { get; set; } = new();
+    public List<List<string>> Rows { get; set; } = new();
+    /// <summary>Number of objects piped in (more than <see cref="Rows"/> when the list was cut).</summary>
+    public int Total { get; set; }
 }
 
 /// <summary>How often each recorded line ran (line coverage).</summary>

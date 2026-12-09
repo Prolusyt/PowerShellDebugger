@@ -162,6 +162,7 @@ public partial class MainWindow
         Add("OnRunNoDebug", "gui.cmd.runNoDebug", "debug", R(OnRunNoDebug), new[] { K(Key.F5, C) }, new[] { K(Key.F10, S), K(Key.F5, C) });
         Add("OnStop", "gui.cmd.stop", "debug", R(OnStop), new[] { K(Key.F5, S) }, new[] { K(Key.F2, C), K(Key.F5, S) });
         Add("OnRestart", "gui.cmd.restart", "debug", R(OnRestart), new[] { K(Key.F5, C | S) });
+        Add("OnRestartToCursor", "ext.cmd.restartToCursor", "debug", R(OnRestartToCursor), new[] { K(Key.F10, C | S) }, new[] { K(Key.F10, C | S) });
         Add("OnPause", "gui.cmd.pause", "debug", R(OnPause), new[] { K(Key.Pause, C), K(Key.Cancel, C) });
         Add("OnToggleBreakpoint", "gui.cmd.toggleBreakpoint", "debug", R(OnToggleBreakpoint), new[] { K(Key.F9) }, new[] { K(Key.F8, C) });
         Add("OnStepOver", "gui.cmd.stepOver", "debug", R(OnStepOver), new[] { K(Key.F10) }, new[] { K(Key.F8) });

@@ -65,8 +65,25 @@ public sealed class BreakpointMargin : AbstractMargin
             if (bpLines.TryGetValue(line, out var bp))
             {
                 double r = Math.Min(6, h / 2 - 1);
+                if (bp.IsLogpoint)
+                {
+                    // logpoint: a diamond (writes a message, does not stop)
+                    var d = new StreamGeometry();
+                    using (var ctx = d.Open())
+                    {
+                        double cx = MarginWidth / 2;
+                        ctx.BeginFigure(new Point(cx, cy - r - 1), true, true);
+                        ctx.LineTo(new Point(cx + r + 1, cy), true, false);
+                        ctx.LineTo(new Point(cx, cy + r + 1), true, false);
+                        ctx.LineTo(new Point(cx - r - 1, cy), true, false);
+                    }
+                    d.Freeze();
+                    var logBrush = ThemeManager.Brush("Sev.Info");
+                    dc.DrawGeometry(bp.Enabled ? logBrush : null, new Pen(bp.Enabled ? logBrush : bpOff, 1.5), d);
+                }
+                else
                 dc.DrawEllipse(bp.Enabled ? bpBrush : null, new Pen(bp.Enabled ? bpBrush : bpOff, 1.5), new Point(MarginWidth / 2, cy), r, r);
-                if (!string.IsNullOrEmpty(bp.Condition))
+                if (!string.IsNullOrEmpty(bp.Condition) && !bp.IsLogpoint)
                 {
                     var ft = new FormattedText("?", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), Math.Max(8, r * 1.5), Brushes.White, 1.0);
                     dc.DrawText(ft, new Point(MarginWidth / 2 - ft.Width / 2, cy - ft.Height / 2));

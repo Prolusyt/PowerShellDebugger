@@ -265,6 +265,9 @@ namespace PSDebugger.Worker
                     _runspace.Debugger.SetDebugMode(DebugModes.LocalScript);
                     _runspace.Debugger.DebuggerStop += OnDebuggerStop;
                     if (console) _consoleRunspace = _runspace;
+                    // Out-GridView shows its objects as a table in the program instead of a separate window
+                    _runspace.SessionStateProxy.SetVariable("__psdbgGrid", new GridSink(_channel));
+                    InvokeSetup(GridSink.ShadowFunction, null);
                 }
 
                 var dbg = _runspace.Debugger;
@@ -654,7 +657,17 @@ foreach ($t in @($r.Tests)) {
                 var bp = o as Dictionary<string, object>;
                 if (bp == null || !bp.Bool("enabled", true)) continue;
                 string condition = bp.Str("condition");
-                string action = string.IsNullOrWhiteSpace(condition) ? "" :
+                string log = bp.Str("logMessage");
+                string action;
+                if (!string.IsNullOrEmpty(log))
+                {
+                    // logpoint: writes a message (with $variables / $(...) expanded) and never stops
+                    string where = bp.Str("kind", "line") == "line" ? "Zeile " + bp.Int("line") : bp.Str("command") ?? bp.Str("variable") ?? "";
+                    string write = "Write-Host (''◆ [" + Esc(Esc(where)) + "] '' + $ExecutionContext.InvokeCommand.ExpandString(''" + Esc(Esc(log)) + "''))";
+                    string body = string.IsNullOrWhiteSpace(condition) ? write : "if (" + Esc(condition) + ") { " + write + " }";
+                    action = " -Action ([scriptblock]::Create('" + body + "'))";
+                }
+                else action = string.IsNullOrWhiteSpace(condition) ? "" :
                     " -Action ([scriptblock]::Create('if (" + Esc(condition) + ") { break }'))";
                 string kind = bp.Str("kind", "line");
                 if (kind == "line")
