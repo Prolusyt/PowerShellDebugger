@@ -280,9 +280,15 @@ not yet observed by the author).
   self-test steps passed in **both** builds (PSScriptAnalyzer merged 2 findings, console returned 42 and 82, PDF
   4 KB). The previous run 48405565549 showed that the single-file build lacked the bundled modules (the step was
   skipped); fixed in the same release by bundling `Modules` into the .exe and making the step fail without them.
-* Not tested automatically: running/debugging Pester tests and recording coverage **through the GUI** (the run
-  dialog is modal; the worker side is covered by the tests above), mouse clicks on the ▶ margin, the history
-  buttons during a real debug session.
+* Real runs **through the GUI** (Windows CI run 48408784292, folder and single-file build, practice mode; the
+  self-test answers the run confirmation with "practice" instead of showing the dialog): a breakpoint on a loop
+  line stops twice, values in the code show `$summe = 1   $i = 2`, the history goes back to step 1 (dashed line,
+  `$i = 1`) and forward again (`$i` marked ● changed), the run finishes with `Summe: 6`; line coverage reports
+  `1:1 2:1 3:3 5:1 6:0 8:1` (the never-run branch is 0); Pester started the way the ▶ menu does it: one test
+  (1 failed, ✖ in the margin), then all (1 passed, 1 failed with "Expected 5, but got 4."); the console stops an
+  endless loop and keeps working.
+* Not tested automatically: real mouse clicks (on ▶, the history buttons) and the run dialog itself in these
+  flows – the self-test calls the same code the clicks call.
 
 ## Manual GUI checklist (for a person on Windows 11)
 
