@@ -10,7 +10,9 @@ used when it is installed. The interface is German by default – switch with th
 
 ## 1. Getting started
 
-1. Extract the whole ZIP file (do not start the program from inside the ZIP).
+1. Single-file version: just start `PowerShellDebugger-<version>-win-x64.exe` (it unpacks itself
+   to `%TEMP%\.net\` on the first start, which takes a few seconds).
+   ZIP version: extract the whole ZIP file (do not start the program from inside the ZIP).
 2. Start `PowerShellDebugger.exe` – or `PowerShellDebugger-CLI.exe` for the console.
 3. No installation needed. Settings are stored in `%LOCALAPPDATA%\PowerShellDebugger`, or in
    portable mode in a folder `UserData` next to the program.

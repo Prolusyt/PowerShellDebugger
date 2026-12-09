@@ -4,11 +4,21 @@ Offline debugger, analyzer and learning toolkit for PowerShell scripts on Window
 Primary target: **Windows PowerShell 5.1**. PowerShell 7 is used when installed.
 German interface by default, English available.
 
-> **Pre-release:** the graphical program (`PowerShellDebugger.exe`) has been compiled but has not
-> yet been started on a Windows PC. The console program and the debugger engine are tested on
+> **Pre-release:** the first upload of the graphical program crashed on start-up (two XAML errors,
+> fixed). It now starts on Windows and opens every window in an automated self-test, but nobody
+> has worked through it by hand yet. The console program and the debugger engine are tested on
 > Windows (see *Verification*). Please report anything that looks wrong in the GUI.
 
 ## Download and start
+
+**Simplest: one file.** Download `PowerShellDebugger-1.0.0-win-x64.exe` (68 MB) and double-click
+it. Everything is inside: runtime, debugger engine, rules, knowledge base, examples and
+documentation. The first start takes a few seconds longer, because the program unpacks itself to
+`%TEMP%\.net\PowerShellDebugger\`; later starts reuse that folder. The console version is also
+available as one file: `PowerShellDebugger-CLI-1.0.0-win-x64.exe` (38 MB).
+
+**Or the portable folder (ZIP)**, if you want the examples and documentation as normal files
+or prefer that nothing is unpacked to `%TEMP%`:
 
 1. Download `PowerShellDebugger-1.0.0-win-x64-portable.zip` (66 MB).
 2. If Windows marked the download: right-click the ZIP → **Properties** → **Unblock**.
@@ -17,10 +27,10 @@ German interface by default, English available.
 
 No installation, no .NET runtime and no internet connection needed. The program is not
 code-signed, so SmartScreen may warn on the first start.
-Portable mode: create an empty folder `UserData` next to the program to keep settings there.
+Portable mode: create an empty folder `UserData` next to the program (the folder or the single
+`.exe`) to keep settings there.
 
-Checksum (SHA256):
-`12C41490C952A9EA4223DBBF6EE67B51454B45F6AEB9A68B076D223107FF63F6`
+Checksums (SHA256): in the `.sha256` file next to each download.
 
 ## What's included
 
@@ -75,9 +85,10 @@ Checksum (SHA256):
 |---|---|
 | GitHub Actions Windows runner, Windows PowerShell 5.1 | 124 / 124 automated tests passed |
 | GitHub Actions Windows runner, PowerShell 7 | 124 / 124 passed |
-| Packaged `PowerShellDebugger-CLI.exe` on Windows (acceptance script) | 16 / 16 checks passed – running, umlauts in paths, `Read-Host`, breakpoints, syntax-error refusal, runtime error explanations; Print Spooler state, HideFileExt value and execution policy unchanged |
+| Packaged `PowerShellDebugger-CLI.exe` on Windows (acceptance script), folder build and single file | 16 / 16 checks passed each – running, umlauts in paths, `Read-Host`, breakpoints, syntax-error refusal, runtime error explanations; Print Spooler state, HideFileExt value and execution policy unchanged |
 | Linux, PowerShell 7.4 | 124 / 124 passed |
-| GUI on Windows 11 | **not yet tested** – checklist in `Documentation/TEST-REPORT.md` |
+| `PowerShellDebugger.exe --selftest` on Windows, folder build and single file | passed – all tool windows and dialogs open in German/English, light/dark |
+| GUI used by a person on Windows 11 | **not yet tested** – checklist in `Documentation/TEST-REPORT.md` |
 
 The Windows runner is Windows Server without a desktop, not Windows 11.
 

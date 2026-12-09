@@ -40,12 +40,14 @@ German user interface by default, English available.
 
 ## Download / build
 
-Portable ZIP: built by the `windows` job of the GitHub Actions workflow (artifact
-`PowerShellDebugger-portable`), or locally:
+Portable ZIP and single-file `.exe`: built by the `windows` job of the GitHub Actions workflow
+(artifact `PowerShellDebugger-portable`), or locally:
 
 ```powershell
 # needs the .NET 8 SDK
 .\build\package.ps1            # tests, publish win-x64 self-contained, ZIP in .\dist
+.\build\package.ps1 -SingleFile # additionally PowerShellDebugger-<ver>-win-x64.exe (+ CLI) – one file each
+.\build\gui-selftest.ps1 -Exe .\dist\PowerShellDebugger\PowerShellDebugger.exe  # opens every window once
 .\build\acceptance-windows.ps1 # automated acceptance checks against the package
 ```
 

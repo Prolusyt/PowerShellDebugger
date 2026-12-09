@@ -11,7 +11,9 @@ PowerShell 7 wird verwendet, wenn es installiert ist.
 
 ## 1. Start
 
-1. ZIP-Datei vollständig entpacken (nicht aus dem ZIP heraus starten).
+1. Einzeldatei-Version: einfach `PowerShellDebugger-<Version>-win-x64.exe` starten (sie entpackt
+   sich beim ersten Start nach `%TEMP%\.net\`, das dauert einige Sekunden).
+   ZIP-Version: ZIP-Datei vollständig entpacken (nicht aus dem ZIP heraus starten).
 2. `PowerShellDebugger.exe` starten – oder `PowerShellDebugger-CLI.exe` für die Konsole.
 3. Es ist keine Installation nötig. Einstellungen liegen in `%LOCALAPPDATA%\PowerShellDebugger`
    oder – im portablen Modus – im Ordner `UserData` neben dem Programm.

@@ -2,8 +2,10 @@
 
 This report says exactly what was executed and where. Development happened in a Linux container;
 Windows results come from the GitHub Actions `windows-latest` runner (Windows Server, not
-Windows 11, no interactive desktop). **The WPF GUI has never been started** – everything that
-needs a person looking at the window (GUI, drag and drop, clipboard) is marked **unverified**.
+Windows 11). The WPF GUI was first started by the user on Windows, where it crashed (see *GUI
+start-up crashes*); after the fix an automated self-test opens every window and dialog on the
+runner. Whatever needs a person looking at the window (layout, drag and drop, clipboard, the
+debugger driven from the GUI) is still marked **unverified**.
 
 ## Environments
 
@@ -13,7 +15,41 @@ needs a person looking at the window (GUI, drag and drop, clipboard) is marked *
 | GitHub Actions `ubuntu-latest` | build of all projects (GUI compile-only) + all tests with PowerShell 7 | configured in `.github/workflows/build.yml`; result: see the Actions tab |
 | GitHub Actions `windows-latest` (run 48129721855) | all tests with **Windows PowerShell 5.1** and with PowerShell 7, packaging, `build/acceptance-windows.ps1` against the packaged `PowerShellDebugger-CLI.exe` | **executed**: 83/83 tests passed with 5.1 (0 skipped), 83/83 with PowerShell 7; package built; acceptance 14/16 – both failures were the same bug (see below) |
 | GitHub Actions `windows-latest` (run 48134267281, after the fix) | same | **executed**: 124/124 tests with Windows PowerShell 5.1 (0 skipped), 124/124 with PowerShell 7, package built, **acceptance 16/16** |
-| A real Windows 11 PC with the GUI | manual checklist below | **not executed** |
+| GitHub Actions `windows-latest` (run 48263125592) | same + single-file builds, acceptance with the single-file CLI, `PowerShellDebugger.exe --selftest` for the folder and the single-file build | **executed**: 124/124 (5.1), 124/124 (7), acceptance 16/16 (folder CLI) and 16/16 (single-file CLI), **GUI self-test passed for both builds** |
+| The user's Windows PC, GUI 1.0.0 as first published | started `PowerShellDebugger.exe` | **crashed** with two XAML errors – fixed, see below |
+| A real Windows 11 PC with the GUI after the fix | manual checklist below | **not executed** |
+
+## GUI start-up crashes (found by the user)
+
+The first published GUI showed "Unerwarteter Fehler" on Windows:
+
+1. `Error at position (line 35, column 8): Cannot specify both inline RuleSet and RuleSet reference` –
+   the syntax-highlighting file `PowerShell.xshd` gave the double-quoted string span both an inline
+   rule set and a `ruleSet="Expandable"` reference. AvalonEdit refuses that when it loads the file.
+2. `Set property 'System.Windows.Setter.Property' threw an exception.` – the tool-window style set
+   `WindowStartupLocation`, which is a plain CLR property, not a dependency property, so a style
+   cannot set it. Now set in code.
+
+Neither error can appear in a build: WPF and AvalonEdit only check these when the window is created.
+Two checks were added so that this kind of error is caught before a release:
+
+* `build/check-xaml.ps1` (Linux CI): loads the compiled XAML (BAML) and checks every setter,
+  trigger and template binding against the WPF reference assemblies.
+* `PowerShellDebugger.exe --selftest` (`build/gui-selftest.ps1`, Windows CI): starts the real GUI,
+  opens an example with errors, analyses it, opens all 8 tool windows, find/replace, the
+  text prompt, the parameter dialog and the run confirmation (practice and real) in light/German,
+  dark/English and light/German again; every window is rendered and closed. Any exception fails
+  the step. It executes no script and saves no settings.
+
+Self-test result on the runner (run 48263125592): `RESULT: PASSED` for the folder build and the
+single-file build; all 15 windows were opened 3 times each (69 windows per build), 2 findings in
+the example. The single-file build unpacked itself to
+`C:\Users\runneradmin\AppData\Local\Temp\.net\PowerShellDebugger-1.0.0-win-x64\…` and found
+its data there.
+
+What the self-test does **not** prove: that the layout looks right, that clicks and keyboard
+shortcuts work, or that running and debugging from the GUI works (the CLI acceptance checks cover
+the same engine, but not the GUI wiring). That is what the manual checklist is for.
 
 ## Windows run in detail (GitHub Actions)
 
@@ -103,14 +139,14 @@ not yet observed by the author).
 | 29 | Formatting without changing behaviour | ✔ Linux | `Formatter_fixes_indentation_and_keeps_tokens` (token stream compared) |
 | 30 | Original file preservation | ✔ Linux | `Run_preparation_never_touches_the_original`, fixes saved as a new file (CLI `fix --out`) |
 | 31 | Offline operation | ✔ Linux (by design + inspection) | no network code in the application; worker sets `POWERSHELL_TELEMETRY_OPTOUT`; tests ran without network access to any service |
-| 32 | Portable execution | ◐ | packaged self-contained `PowerShellDebugger-CLI.exe` ran on Windows (acceptance); `PowerShellDebugger.exe` (GUI) **✗ never started** |
+| 32 | Portable execution | ✔ Windows (CLI) · ◐ GUI | packaged self-contained CLI ran on Windows (acceptance), as folder build and as single file; `PowerShellDebugger.exe` (folder and single file) starts and opens every window (self-test); GUI interaction **unverified** |
 | 33 | Safe testing of file operations | ✔ Linux | all tests use disposable temp folders; practice-mode test proves file commands outside the practice folder are blocked |
 | 34 | Safe analysis of service/registry commands | ✔ Linux · ✔ Windows | practice mode simulates services; acceptance S01/S02 on Windows: real Spooler state and HideFileExt value unchanged |
 | 35 | GUI responsiveness | ✗ unverified | analysis runs on a background thread (debounced), worker in a separate process, tool windows load off the UI thread – **not measured** |
 
 ## Manual GUI checklist (for a person on Windows 11)
 
-Not executed yet. Each line: do → expect.
+Not executed yet (the automated self-test only covers "every window opens"). Each line: do → expect.
 
 1. Start `PowerShellDebugger.exe` → German UI, empty-state hint, light theme (or Windows theme).
 2. Toolbar DE/EN → all texts switch without restart. View → Dark → editor and panels dark.
@@ -130,6 +166,7 @@ Not executed yet. Each line: do → expect.
 
 ## Known gaps
 
-* No automated UI tests (WPF UI automation was out of reach without a Windows machine).
+* The only automated GUI test is the self-test (windows open and render without errors); no
+  clicks, keyboard input or GUI-driven runs are automated.
 * The Windows runner is Windows Server without a desktop session; behaviour on Windows 11 with
   real user settings (AppLocker/WDAC policies, SmartScreen, OneDrive-redirected folders) is untested.

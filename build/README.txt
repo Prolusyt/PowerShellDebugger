@@ -9,6 +9,8 @@ DEUTSCH
 2. PowerShellDebugger.exe starten (grafische Oberfläche)
    oder PowerShellDebugger-CLI.exe (Konsole, mit Menü).
 3. Es ist keine Installation und keine Internetverbindung nötig. Es werden keine Daten hochgeladen.
+   (Es gibt das Programm auch als einzelne Datei: PowerShellDebugger-<Version>-win-x64.exe –
+   sie enthält alles und entpackt sich beim ersten Start nach %TEMP%\.net\.)
 
 Geöffnete, eingefügte oder hineingezogene Skripte werden NIE automatisch ausgeführt.
 Standard ist "Nur Analyse". Ausführen erst nach ausdrücklicher Bestätigung.
@@ -26,6 +28,8 @@ ENGLISH
    If Windows marked the ZIP as downloaded, right-click it > Properties > "Unblock" first.
 2. Start PowerShellDebugger.exe (GUI) or PowerShellDebugger-CLI.exe (console, with menu).
 3. No installation and no internet connection required. Nothing is uploaded.
+   (The program is also available as one file: PowerShellDebugger-<version>-win-x64.exe -
+   it contains everything and unpacks itself to %TEMP%\.net\ on the first start.)
 
 Opened, pasted or dropped scripts are NEVER executed automatically.
 The default mode is "Analysis only". Running requires explicit confirmation.
