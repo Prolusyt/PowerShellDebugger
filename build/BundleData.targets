@@ -10,6 +10,7 @@
     <Content Include="$(BundleRoot)\Data\**\*" Link="Data\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" CopyToOutputDirectory="Never" />
     <Content Include="$(BundleRoot)\Examples\**\*" Link="Examples\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" CopyToOutputDirectory="Never" />
     <Content Include="$(BundleRoot)\Documentation\**\*" Link="Documentation\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" CopyToOutputDirectory="Never" />
+    <Content Include="$(BundleRoot)\Modules\**\*" Link="Modules\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" CopyToOutputDirectory="Never" />
     <Content Include="$(BundleRoot)\Worker\PSDebugger.Worker.dll" Link="Worker\PSDebugger.Worker.dll" CopyToPublishDirectory="PreserveNewest" CopyToOutputDirectory="Never" />
   </ItemGroup>
 </Project>

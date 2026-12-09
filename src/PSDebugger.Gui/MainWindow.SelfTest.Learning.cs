@@ -43,9 +43,12 @@ public partial class MainWindow
 
         await step("extras: PSScriptAnalyzer (bundled, offline)", async () =>
         {
-            if (!ScriptAnalyzerRunner.IsAvailable || (SelectedEngine ?? EngineLocator.Find(Settings.PreferredEngine)) == null)
+            // the bundled modules must be there in every build (folder and single-file)
+            Check(ScriptAnalyzerRunner.IsAvailable, "bundled PSScriptAnalyzer missing: " + PSDebugger.Core.DataPaths.ScriptAnalyzerModule);
+            Check(Directory.Exists(PSDebugger.Core.DataPaths.PesterModule), "bundled Pester missing: " + PSDebugger.Core.DataPaths.PesterModule);
+            if ((SelectedEngine ?? EngineLocator.Find(Settings.PreferredEngine)) == null)
             {
-                SelfTestLog.Add("      skipped: no PowerShell engine or PSScriptAnalyzer module found");
+                SelfTestLog.Add("      skipped: no PowerShell engine found");
                 return;
             }
             NewDocument("gci C:\\Windows | % { $_.Name }\n");
