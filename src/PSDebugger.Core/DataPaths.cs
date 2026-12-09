@@ -38,7 +38,10 @@ public static class DataPaths
     public static string MetadataDirectory => Path.Combine(DataRoot, "Metadata");
     public static string ExamplesDirectory => Path.Combine(Home, "Examples");
     public static string DocumentationDirectory => IsRepoLayout ? Path.Combine(Home, "docs") : Path.Combine(Home, "Documentation");
-    public static string ModulesDirectory => Path.Combine(Home, "Modules");
+    /// <summary>Bundled PowerShell modules (PSScriptAnalyzer, Pester): loaded only from here, never installed.</summary>
+    public static string ModulesDirectory => IsRepoLayout ? Path.Combine(Home, "data", "Modules") : Path.Combine(Home, "Modules");
+    public static string PesterModule => Path.Combine(ModulesDirectory, "Pester");
+    public static string ScriptAnalyzerModule => Path.Combine(ModulesDirectory, "PSScriptAnalyzer", "PSScriptAnalyzer.psd1");
     /// <summary>Offline copy of the Microsoft PowerShell documentation (build/msdocs-pack.ps1).</summary>
     public static string MicrosoftDocsPack => Path.Combine(DataRoot, "MicrosoftDocs", "powershell-docs.zip");
 

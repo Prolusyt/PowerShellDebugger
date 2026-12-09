@@ -51,6 +51,8 @@ public sealed class DebugSession : IAsyncDisposable
     public CompletedInfo? LastCompleted { get; private set; }
     public StartedInfo? LastStarted { get; private set; }
     public PipelineObservation? LastObservation { get; private set; }
+    public CoverageInfo? LastCoverage { get; private set; }
+    public TestRunInfo? LastTests { get; private set; }
     public bool OutputWasTruncated { get; private set; }
 
     /// <summary>Output of the current/last run in order (all streams).</summary>
@@ -70,6 +72,8 @@ public sealed class DebugSession : IAsyncDisposable
     public event Action<int>? InputCompleted;
     public event Action<ProgressInfo>? Progress;
     public event Action<PipelineObservation>? PipelineObserved;
+    public event Action<CoverageInfo>? CoverageReported;
+    public event Action<TestRunInfo>? TestsReported;
     public event Action<CompletedInfo>? Completed;
     /// <summary>The worker process ended unexpectedly; message for the user.</summary>
     public event Action<string>? WorkerCrashed;
@@ -112,7 +116,7 @@ public sealed class DebugSession : IAsyncDisposable
     {
         if (State is SessionState.Running or SessionState.Paused or SessionState.WaitingForInput or SessionState.Stopping)
             throw new InvalidOperationException("Es läuft bereits ein Skript. / A script is already running.");
-        if (options.Mode == RunMode.Run && string.IsNullOrEmpty(options.ScriptPath))
+        if (options.Mode is RunMode.Run or RunMode.Pester && string.IsNullOrEmpty(options.ScriptPath))
             throw new ArgumentException("ScriptPath fehlt / missing", nameof(options));
         await EnsureWorkerAsync(ct).ConfigureAwait(false);
 
@@ -124,6 +128,8 @@ public sealed class DebugSession : IAsyncDisposable
             PendingInput = null;
             LastCompleted = null;
             LastObservation = null;
+            LastCoverage = null;
+            LastTests = null;
             OutputWasTruncated = false;
             LastRun = options;
             _runDone = new TaskCompletionSource<CompletedInfo>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -373,6 +379,19 @@ public sealed class DebugSession : IAsyncDisposable
                 LastObservation = ev.As<PipelineObservation>();
                 if (LastObservation != null) PipelineObserved?.Invoke(LastObservation);
                 break;
+            case "coverage":
+                var cov = ev.As<CoverageInfo>();
+                if (cov != null) { cov.File = Map(cov.File); LastCoverage = cov; CoverageReported?.Invoke(cov); }
+                break;
+            case "testResults":
+                var tests = ev.As<TestRunInfo>();
+                if (tests != null)
+                {
+                    foreach (var t in tests.Tests) t.File = Map(t.File);
+                    LastTests = tests;
+                    TestsReported?.Invoke(tests);
+                }
+                break;
             case "completed":
                 FinishRun(ev.As<CompletedInfo>() ?? new CompletedInfo { Status = RunStatus.Failed });
                 break;
@@ -428,6 +447,14 @@ public sealed class DebugSession : IAsyncDisposable
             FinishRun(new CompletedInfo { Status = RunStatus.Stopped, Message = "Der Worker wurde beendet. / The worker was shut down." });
         }
         if (State != SessionState.Idle) State = SessionState.Idle;
+    }
+
+    /// <summary>Console mode: forgets all variables and functions of the interactive console (new runspace on the next command).</summary>
+    public async Task ResetConsoleAsync()
+    {
+        if (_worker is not { IsAlive: true } w) return;
+        if (State is SessionState.Running or SessionState.Paused or SessionState.WaitingForInput) return;
+        await w.RequestAsync("consoleReset", new Dictionary<string, object?>()).ConfigureAwait(false);
     }
 
     public async Task ShutdownWorkerAsync()

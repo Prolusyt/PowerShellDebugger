@@ -230,7 +230,9 @@ if (-not (Get-Module -Name PSScriptAnalyzer)) {
         Import-Module -Name $dll -ErrorAction Stop
     }
 }
-Invoke-ScriptAnalyzer -Path $Path | ForEach-Object {
+# PSScriptAnalyzer writes a harmless 'PowerShellVersion' error in a runspace without a console host
+$ErrorActionPreference = 'Continue'
+Invoke-ScriptAnalyzer -Path $Path -ErrorAction SilentlyContinue | ForEach-Object {
     [pscustomobject]@{
         RuleName = [string]$_.RuleName
         Severity = [string]$_.Severity
@@ -241,6 +243,10 @@ Invoke-ScriptAnalyzer -Path $Path | ForEach-Object {
         Message  = [string]$_.Message
         Text     = [string]$_.Extent.Text
         Fix      = if ($_.SuggestedCorrections) { [string](@($_.SuggestedCorrections)[0].Text) } else { $null }
+        FixLine  = if ($_.SuggestedCorrections) { [int](@($_.SuggestedCorrections)[0].StartLineNumber) } else { 0 }
+        FixColumn = if ($_.SuggestedCorrections) { [int](@($_.SuggestedCorrections)[0].StartColumnNumber) } else { 0 }
+        FixEndLine = if ($_.SuggestedCorrections) { [int](@($_.SuggestedCorrections)[0].EndLineNumber) } else { 0 }
+        FixEndColumn = if ($_.SuggestedCorrections) { [int](@($_.SuggestedCorrections)[0].EndColumnNumber) } else { 0 }
     }
 }";
             var r = session.RunToolScript(script, new Dictionary<string, object> { { "ModulePath", modulePath }, { "Path", path } });

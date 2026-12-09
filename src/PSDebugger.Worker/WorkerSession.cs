@@ -10,6 +10,7 @@ using System.IO;
 using System.Management.Automation;
 using System.Management.Automation.Language;
 using System.Management.Automation.Runspaces;
+using System.Linq;
 using System.Text;
 using System.Threading;
 
@@ -50,6 +51,8 @@ namespace PSDebugger.Worker
         private bool _inputCancelled;
         private int _inputSeq;
 
+        private Runspace _consoleRunspace;
+        private List<Breakpoint> _coverageBreakpoints;
         private Runspace _toolsRunspace;
         private readonly object _toolsLock = new object();
 
@@ -103,6 +106,17 @@ namespace PSDebugger.Worker
                     return;
                 case "stop":
                     RequestStop();
+                    Respond(msg, true, null, null);
+                    return;
+                case "consoleReset":
+                    lock (_stateLock)
+                    {
+                        if (_state == "idle" && _consoleRunspace != null)
+                        {
+                            try { _consoleRunspace.Debugger.DebuggerStop -= OnDebuggerStop; _consoleRunspace.Dispose(); } catch { }
+                            _consoleRunspace = null;
+                        }
+                    }
                     Respond(msg, true, null, null);
                     return;
                 case "pause":
@@ -219,26 +233,41 @@ namespace PSDebugger.Worker
             bool debug = msg.Bool("debug");
             bool practice = msg.Bool("practice");
             bool observe = _runMode == "observe";
+            bool console = _runMode == "console";
+            bool pester = _runMode == "pester";
+            bool reused = false;
+            _coverageBreakpoints = null;
             _justMyCode = msg.Bool("justMyCode", true);
             _scriptPath = msg.Str("scriptPath");
             string workingDir = msg.Str("workingDirectory");
 
             try
             {
-                var iss = InitialSessionState.CreateDefault2();
-                if (msg.Bool("processExecutionPolicyBypass"))
+                if (console && _consoleRunspace != null && _consoleRunspace.RunspaceStateInfo.State == RunspaceState.Opened)
                 {
-                    // Explicit, per-run user choice. Applies to this worker process only and is never persisted.
-                    iss.ExecutionPolicy = Microsoft.PowerShell.ExecutionPolicy.Bypass;
+                    // interactive console: variables, functions and the current folder stay between commands
+                    _runspace = _consoleRunspace;
+                    reused = true;
                 }
-                iss.ThreadOptions = PSThreadOptions.UseCurrentThread;
-                _runspace = RunspaceFactory.CreateRunspace(_host, iss);
-                _runspace.ThreadOptions = PSThreadOptions.UseCurrentThread;
-                _runspace.Open();
+                else
+                {
+                    var iss = InitialSessionState.CreateDefault2();
+                    if (msg.Bool("processExecutionPolicyBypass"))
+                    {
+                        // Explicit, per-run user choice. Applies to this worker process only and is never persisted.
+                        iss.ExecutionPolicy = Microsoft.PowerShell.ExecutionPolicy.Bypass;
+                    }
+                    iss.ThreadOptions = PSThreadOptions.UseCurrentThread;
+                    _runspace = RunspaceFactory.CreateRunspace(_host, iss);
+                    // UseCurrentThread: every command runs on the thread that invokes it (the console reuses the runspace from new threads)
+                    _runspace.ThreadOptions = PSThreadOptions.UseCurrentThread;
+                    _runspace.Open();
+                    _runspace.Debugger.SetDebugMode(DebugModes.LocalScript);
+                    _runspace.Debugger.DebuggerStop += OnDebuggerStop;
+                    if (console) _consoleRunspace = _runspace;
+                }
 
                 var dbg = _runspace.Debugger;
-                dbg.SetDebugMode(DebugModes.LocalScript);
-                dbg.DebuggerStop += OnDebuggerStop;
 
                 // ---- setup (not visible to the debugger: no breakpoints yet, step mode off)
                 var setup = new StringBuilder();
@@ -252,9 +281,9 @@ namespace PSDebugger.Worker
                 if (msg.Bool("verbose")) setup.Append("$VerbosePreference = 'Continue'\n");
                 if (msg.Bool("debugStream")) setup.Append("$DebugPreference = 'Continue'\n");
                 if (msg.Bool("informationStream", false)) setup.Append("$InformationPreference = 'Continue'\n");
-                if (setup.Length > 0) InvokeSetup(setup.ToString(), null);
+                if (setup.Length > 0 && !reused) InvokeSetup(setup.ToString(), null);
 
-                if (practice)
+                if (practice && !reused)
                 {
                     string root = msg.Str("practiceRoot");
                     var practiceParams = new Dictionary<string, object> { { "PracticeRoot", root }, { "CpuLoad", msg.Int("practiceCpuLoad", 35) } };
@@ -265,12 +294,27 @@ namespace PSDebugger.Worker
                 {
                     ApplyBreakpoints(msg.List("breakpoints"), viaDebugger: false);
                 }
+                if (msg.Bool("coverage") && !observe && !console && !pester && !string.IsNullOrEmpty(_scriptPath))
+                {
+                    _coverageBreakpoints = SetCoverageBreakpoints(_scriptPath, msg.List("coverageLines"));
+                }
 
                 _ps = PowerShell.Create();
                 _ps.Runspace = _runspace;
                 if (observe)
                 {
                     _ps.AddScript(PipelineObserver.Instrument(msg.Str("code")), false);
+                }
+                else if (console)
+                {
+                    _ps.AddScript(msg.Str("code") ?? "", false);
+                }
+                else if (pester)
+                {
+                    _ps.AddScript(PesterRunner, true)
+                       .AddParameter("ModulePath", msg.Str("pesterModulePath"))
+                       .AddParameter("Path", _scriptPath)
+                       .AddParameter("Line", msg.Int("testLine"));
                 }
                 else
                 {
@@ -295,7 +339,7 @@ namespace PSDebugger.Worker
                         }
                     }
                 }
-                _ps.AddCommand("Out-Default");
+                if (!pester) _ps.AddCommand("Out-Default");
                 HookStreams(_ps);
 
                 if (debug && msg.Bool("stopOnEntry")) dbg.SetDebuggerStepMode(true);
@@ -311,7 +355,8 @@ namespace PSDebugger.Worker
 
                 try
                 {
-                    _ps.Invoke();
+                    var results = _ps.Invoke();
+                    if (pester) SendTestResults(results);
                     hadErrors = _ps.HadErrors;
                     if (_stopRequested) status = "stopped";
                 }
@@ -337,6 +382,7 @@ namespace PSDebugger.Worker
                 }
 
                 try { exitCode = _runspace.SessionStateProxy.GetVariable("LASTEXITCODE"); } catch { }
+                if (_coverageBreakpoints != null) SendCoverage();
                 if (observe)
                 {
                     _channel.SendEvent("pipelineObservation", PipelineObserver.Collect());
@@ -355,7 +401,7 @@ namespace PSDebugger.Worker
                 _ps = null;
                 try
                 {
-                    if (_runspace != null)
+                    if (_runspace != null && !ReferenceEquals(_runspace, _consoleRunspace))
                     {
                         _runspace.Debugger.DebuggerStop -= OnDebuggerStop;
                         _runspace.Dispose();
@@ -376,6 +422,103 @@ namespace PSDebugger.Worker
                     { "durationMs", (long)(DateTime.UtcNow - _runStart).TotalMilliseconds }
                 });
             }
+        }
+
+        // ------------------------------------------------------------------ line coverage
+
+        private List<Breakpoint> SetCoverageBreakpoints(string path, List<object> lines)
+        {
+            var result = new List<Breakpoint>();
+            if (lines == null || lines.Count == 0) return result;
+            using (var ps = PowerShell.Create())
+            {
+                ps.Runspace = _runspace;
+                // the action never calls "break": the script does not stop, PowerShell only counts the hits
+                ps.AddScript("param($Path, $Lines) foreach ($l in $Lines) { Set-PSBreakpoint -Script $Path -Line $l -Action { <# psdbg-coverage #> } }", false);
+                ps.AddParameter("Path", path);
+                ps.AddParameter("Lines", lines.Select(l => Convert.ToInt32(l, CultureInfo.InvariantCulture)).ToArray());
+                foreach (var o in ps.Invoke())
+                    if (o?.BaseObject is Breakpoint bp) result.Add(bp);
+            }
+            return result;
+        }
+
+        private void SendCoverage()
+        {
+            var lines = new Dictionary<string, object>();
+            foreach (var bp in _coverageBreakpoints)
+            {
+                if (bp is LineBreakpoint lb) lines[lb.Line.ToString(CultureInfo.InvariantCulture)] = lb.HitCount;
+            }
+            _channel.SendEvent("coverage", new Dictionary<string, object> { { "file", _scriptPath ?? "" }, { "lines", lines } });
+        }
+
+        // ------------------------------------------------------------------ Pester
+
+        private const string PesterRunner = @"
+param($ModulePath, $Path, $Line)
+$psd1 = Join-Path -Path $ModulePath -ChildPath 'Pester.psd1'
+try {
+    Import-Module -Name $psd1 -Force -ErrorAction Stop
+}
+catch {
+    [pscustomobject]@{ PsdbgError = 'Pester konnte nicht geladen werden / could not be loaded: ' + $_.Exception.Message }
+    return
+}
+$c = New-PesterConfiguration
+$c.Run.Path = $Path
+$c.Run.PassThru = $true
+$c.Output.Verbosity = 'Detailed'
+if ($Line -gt 0) { $c.Filter.Line = '{0}:{1}' -f $Path, $Line }
+$r = Invoke-Pester -Configuration $c
+foreach ($k in @($r.Containers)) {
+    if ($k.Result -eq 'Failed' -and $k.ErrorRecord -and @($k.ErrorRecord).Count -gt 0) {
+        [pscustomobject]@{ PsdbgError = [string](@($k.ErrorRecord)[0]) }
+    }
+}
+foreach ($t in @($r.Tests)) {
+    $err = $null; $errLine = 0
+    if ($t.ErrorRecord -and @($t.ErrorRecord).Count -gt 0) {
+        $e = @($t.ErrorRecord)[0]
+        $err = [string]$e
+        if ($e.TargetObject -and $e.TargetObject.Line) { $errLine = [int]$e.TargetObject.Line }
+        elseif ($e.ScriptStackTrace -match ':\s*(?:line|Zeile)\s+(\d+)') { $errLine = [int]$Matches[1] }
+    }
+    $file = ''
+    if ($t.ScriptBlock -and $t.ScriptBlock.File) { $file = [string]$t.ScriptBlock.File }
+    [pscustomobject]@{
+        Path = (@($t.Path) -join ' > ')
+        Name = [string]$t.ExpandedName
+        Result = [string]$t.Result
+        Line = [int]$t.StartLine
+        File = $file
+        DurationMs = [long]$t.Duration.TotalMilliseconds
+        Error = $err
+        ErrorLine = $errLine
+    }
+}";
+
+        private void SendTestResults(Collection<PSObject> results)
+        {
+            var tests = new List<object>();
+            string error = null;
+            foreach (var o in results)
+            {
+                if (o == null) continue;
+                var errProp = o.Properties["PsdbgError"];
+                if (errProp != null) { error = (error == null ? "" : error + "\n") + Convert.ToString(errProp.Value, CultureInfo.CurrentCulture); continue; }
+                if (o.Properties["Result"] == null) continue;
+                var d = new Dictionary<string, object>();
+                foreach (var p in o.Properties)
+                {
+                    var v = p.Value;
+                    d[char.ToLowerInvariant(p.Name[0]) + p.Name.Substring(1)] = v is int || v is long ? v : (object)Convert.ToString(v, CultureInfo.CurrentCulture);
+                }
+                tests.Add(d);
+            }
+            var m = new Dictionary<string, object> { { "tests", tests } };
+            if (error != null) m["error"] = error;
+            _channel.SendEvent("testResults", m);
         }
 
         private string SafeGetLocation()
@@ -504,7 +647,8 @@ namespace PSDebugger.Worker
         private string BuildBreakpointScript(List<object> breakpoints)
         {
             var sb = new StringBuilder();
-            sb.Append("Get-PSBreakpoint | Remove-PSBreakpoint\n");
+            // keep the line-coverage breakpoints (they never stop)
+            sb.Append("Get-PSBreakpoint | Where-Object { -not ($_.Action -and $_.Action.ToString() -like '*psdbg-coverage*') } | Remove-PSBreakpoint\n");
             foreach (var o in breakpoints)
             {
                 var bp = o as Dictionary<string, object>;
@@ -556,6 +700,8 @@ namespace PSDebugger.Worker
             string file = ii.ScriptName;
             if (string.IsNullOrEmpty(file)) return false;
             string f = file.Replace('/', '\\');
+            if (f.IndexOf("\\Modules\\Pester\\", StringComparison.OrdinalIgnoreCase) >= 0 || f.IndexOf("\\Modules\\PSScriptAnalyzer\\", StringComparison.OrdinalIgnoreCase) >= 0)
+                return false;
             if (f.IndexOf("\\Modules\\", StringComparison.OrdinalIgnoreCase) >= 0 &&
                 (f.IndexOf("\\WindowsPowerShell\\", StringComparison.OrdinalIgnoreCase) >= 0 || f.IndexOf("\\PowerShell\\", StringComparison.OrdinalIgnoreCase) >= 0 || f.IndexOf("\\powershell\\", StringComparison.OrdinalIgnoreCase) >= 0 || f.IndexOf("\\pwsh\\", StringComparison.OrdinalIgnoreCase) >= 0))
                 return false;

@@ -22,7 +22,15 @@ public static class Protocol
     public static T? As<T>(JsonElement e) => e.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null ? default : e.Deserialize<T>(Json);
 }
 
-public enum RunMode { Run, Observe }
+public enum RunMode
+{
+    Run,
+    Observe,
+    /// <summary>Interactive console: <see cref="RunOptions.Code"/> runs in a runspace that is kept between commands.</summary>
+    Console,
+    /// <summary>Pester tests of <see cref="RunOptions.ScriptPath"/> with the bundled Pester module.</summary>
+    Pester,
+}
 
 /// <summary>What the user asked to run. Nothing runs without an explicit user action.</summary>
 public sealed class RunOptions
@@ -55,10 +63,22 @@ public sealed class RunOptions
     /// When reached, the run is stopped. Not sent to the worker; enforced by <see cref="DebugSession"/>.
     /// </summary>
     public TimeSpan? TimeLimit { get; set; }
+    /// <summary>Record which lines ran (line coverage). Uses breakpoints that never stop; slows down long loops.</summary>
+    public bool Coverage { get; set; }
+    /// <summary>Lines to record for <see cref="Coverage"/> (see <see cref="CoverageMap.ExecutableLines"/>).</summary>
+    public List<int>? CoverageLines { get; set; }
+    /// <summary>Pester: only the test / block that starts on this line (0 = all tests of the file).</summary>
+    public int TestLine { get; set; }
+    /// <summary>Pester: folder of the bundled Pester module (Pester.psd1).</summary>
+    public string? PesterModulePath { get; set; }
 
     internal Dictionary<string, object?> ToMessage() => new()
     {
-        ["mode"] = Mode == RunMode.Observe ? "observe" : "run",
+        ["mode"] = Mode switch { RunMode.Observe => "observe", RunMode.Console => "console", RunMode.Pester => "pester", _ => "run" },
+        ["coverage"] = Coverage,
+        ["coverageLines"] = CoverageLines,
+        ["testLine"] = TestLine,
+        ["pesterModulePath"] = PesterModulePath,
         ["debug"] = Debug,
         ["practice"] = Practice,
         ["justMyCode"] = JustMyCode,
@@ -304,6 +324,42 @@ public sealed class CompletedInfo
     public long DurationMs { get; set; }
 
     public int? ExitCodeValue => ExitCode.ValueKind == JsonValueKind.Number && ExitCode.TryGetInt32(out var v) ? v : null;
+}
+
+/// <summary>How often each recorded line ran (line coverage).</summary>
+public sealed class CoverageInfo
+{
+    public string File { get; set; } = "";
+    /// <summary>Line → number of times it ran (0 = never).</summary>
+    public Dictionary<int, int> Lines { get; set; } = new();
+    public int Covered => Lines.Count(kv => kv.Value > 0);
+    public double Percent => Lines.Count == 0 ? 0 : 100.0 * Covered / Lines.Count;
+}
+
+/// <summary>Result of one Pester test.</summary>
+public sealed class TestResultInfo
+{
+    /// <summary>Describe › Context › It.</summary>
+    public string Path { get; set; } = "";
+    public string Name { get; set; } = "";
+    /// <summary>Passed, Failed, Skipped, Inconclusive, NotRun.</summary>
+    public string Result { get; set; } = "";
+    public int Line { get; set; }
+    public string File { get; set; } = "";
+    public long DurationMs { get; set; }
+    public string? Error { get; set; }
+    public int ErrorLine { get; set; }
+    public bool Passed => string.Equals(Result, "Passed", StringComparison.OrdinalIgnoreCase);
+    public bool Failed => string.Equals(Result, "Failed", StringComparison.OrdinalIgnoreCase);
+}
+
+public sealed class TestRunInfo
+{
+    public List<TestResultInfo> Tests { get; set; } = new();
+    /// <summary>Set when Pester itself could not run (module missing, blocked by the execution policy, container error).</summary>
+    public string? Error { get; set; }
+    public int Passed => Tests.Count(t => t.Passed);
+    public int Failed => Tests.Count(t => t.Failed);
 }
 
 /// <summary>A variable, property, element or watch result in the variables view.</summary>

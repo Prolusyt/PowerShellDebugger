@@ -111,6 +111,8 @@ Remove-Item -LiteralPath (Join-Path $out 'PSDebugger.Worker.pdb') -ErrorAction S
 Write-Host ''
 Write-Host '==> Data, examples, documentation' -ForegroundColor Cyan
 Copy-Item -LiteralPath (Join-Path $root 'data/KnowledgeBase') -Destination (Join-Path $out 'KnowledgeBase') -Recurse
+# bundled modules (PSScriptAnalyzer MIT, Pester Apache-2.0): loaded from this folder only, never installed
+Copy-Item -LiteralPath (Join-Path $root 'data/Modules') -Destination (Join-Path $out 'Modules') -Recurse
 New-Item -ItemType Directory -Path (Join-Path $out 'Data') -Force | Out-Null
 foreach ($d in 'Rules', 'Localization', 'Metadata', 'MicrosoftDocs') {
     Copy-Item -LiteralPath (Join-Path $root "data/$d") -Destination (Join-Path $out "Data/$d") -Recurse
@@ -132,7 +134,7 @@ if (Test-Path -LiteralPath $readmeTxt) { Copy-Item -LiteralPath $readmeTxt -Dest
 $required = @(
     'PowerShellDebugger.exe', 'PowerShellDebugger-CLI.exe', 'Worker/PSDebugger.Worker.dll',
     'KnowledgeBase/commands.json', 'Data/Rules/rules.json', 'Data/Rules/runtime-errors.json',
-    'Data/Localization/gui.loc.json', 'Data/MicrosoftDocs/powershell-docs.zip', 'Examples/Schulbeispiele/index.json', 'Examples/Unterricht/index.json',
+    'Data/Localization/gui.loc.json', 'Data/MicrosoftDocs/powershell-docs.zip', 'Modules/Pester/Pester.psd1', 'Modules/PSScriptAnalyzer/PSScriptAnalyzer.psd1', 'Examples/Schulbeispiele/index.json', 'Examples/Unterricht/index.json',
     'Ausfuehrung-einrichten.cmd', 'Ausfuehrung-einrichten.ps1'
 )
 $missing = @($required | Where-Object { -not (Test-Path -LiteralPath (Join-Path $out $_)) })
