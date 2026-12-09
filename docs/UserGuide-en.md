@@ -186,6 +186,25 @@ PowerShell has short names (aliases) for many commands: `gps` = `Get-Process`, `
 Some aliases exist only in one version (e.g. `gwmi` only in 5.1) or not on Linux/macOS (`ls`, `ps`, `sort`);
 the alias table shows the version.
 
+## 8c. The complete Microsoft documentation (offline)
+
+The official PowerShell documentation from learn.microsoft.com/powershell is **built in completely** and works
+without internet: 2129 pages – every command and about_ topic for Windows PowerShell 5.1, PowerShell 7.4 and
+7.6, and all learning and scripting articles ("PowerShell 101", "Deep dives", remoting, security, DSC …).
+
+* Open it with **Tools › Microsoft documentation (offline)** or **Ctrl+F1**. With the caret on a command (also a
+  short form such as `gsv`) its page opens directly. The Help tab has a "Microsoft docs" button too.
+* Left: table of contents (Learn & articles, commands by module, about_ topics). Top: choose the version and
+  search (Enter opens the first result; "Full text" also searches the page text).
+* Links between pages work offline; back/forward with Alt+Left/Alt+Right.
+* Code samples have "Copy" and "Insert into editor". Inserted code is **not** run.
+* Links to the internet (e.g. .NET classes) and "Open online …" open the browser only after asking. Images are
+  not part of the offline copy.
+* Console: `msdocs Get-Service`, `msdocs gsv 7.6`, `msdocs about_Functions`, `msdocs remoting --fulltext`.
+
+Source: github.com/MicrosoftDocs/PowerShell-Docs, © Microsoft, licence CC BY 4.0 (date and commit are shown at
+the bottom of the window). Refresh (developers only): `pwsh build/msdocs-pack.ps1`.
+
 ## 9. Console program (CLI)
 
 Without arguments a menu starts. Examples:
@@ -198,6 +217,7 @@ PowerShellDebugger-CLI debug script.ps1 --break 12 --practice
 PowerShellDebugger-CLI run script.ps1 --engine 5.1 -- -Name Value -Switch
 PowerShellDebugger-CLI help Get-ChildItem
 PowerShellDebugger-CLI aliases gsv
+PowerShellDebugger-CLI msdocs Get-Service 7.6
 PowerShellDebugger-CLI expand script.ps1 --out script_long.ps1
 PowerShellDebugger-CLI engines --json
 ```

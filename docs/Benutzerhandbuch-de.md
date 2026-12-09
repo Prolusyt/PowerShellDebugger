@@ -279,6 +279,27 @@ Das Programm versteht alle diese Kurzformen:
 Hinweis: Manche Aliase gibt es nur in einer Version (z. B. `gwmi` nur in 5.1) oder unter Linux/macOS nicht
 (`ls`, `ps`, `sort`). Die Alias-Tabelle zeigt die Version an.
 
+## 9c. Die komplette Microsoft-Dokumentation (offline)
+
+Die offizielle PowerShell-Dokumentation von learn.microsoft.com/powershell ist **vollständig eingebaut** und
+funktioniert ohne Internet: 2129 Seiten, also alle Befehle und about_-Themen für Windows PowerShell 5.1,
+PowerShell 7.4 und 7.6 sowie alle Lern- und Scripting-Artikel („PowerShell 101“, „Deep dives“, Remoting,
+Sicherheit, DSC …). Der Text ist im Original von Microsoft und daher auf **Englisch**.
+
+* Öffnen: **Extras › Microsoft-Dokumentation (offline)** oder **Strg+F1**. Steht der Cursor auf einem Befehl
+  (auch einer Kurzform wie `gsv`), geht die passende Seite direkt auf. Auch im Hilfe-Tab gibt es den Knopf
+  „Microsoft-Doku“.
+* Links: Inhaltsverzeichnis (Lernen & Artikel, Befehle nach Modul, about_-Themen). Oben: Version wählen und
+  suchen (Enter öffnet den ersten Treffer; „Volltext“ sucht auch im Seitentext).
+* Links zwischen den Seiten funktionieren offline; Zurück/Vor mit Alt+Links/Alt+Rechts.
+* Bei Codebeispielen gibt es „Kopieren“ und „In Editor einfügen“. Eingefügter Code wird **nicht** ausgeführt.
+* Links ins Internet (z. B. .NET-Klassen) und „Online öffnen …“ öffnen den Browser erst nach einer Rückfrage.
+  Bilder sind in der Offline-Kopie nicht enthalten.
+* Konsole: `msdoku Get-Service`, `msdoku gsv 7.6`, `msdoku about_Functions`, `msdoku remoting --volltext`.
+
+Quelle: github.com/MicrosoftDocs/PowerShell-Docs, © Microsoft, Lizenz CC BY 4.0 (Stand und Commit stehen unten
+im Fenster). Aktualisieren (nur für Entwickler): `pwsh build/msdocs-pack.ps1`.
+
 ## 10. Konsolenprogramm (CLI)
 
 Ohne Argumente startet ein Menü. Beispiele:
@@ -291,6 +312,7 @@ PowerShellDebugger-CLI debug Skript.ps1 --break 12 --practice
 PowerShellDebugger-CLI run Skript.ps1 --engine 5.1 -- -Name Wert -Schalter
 PowerShellDebugger-CLI help Get-ChildItem
 PowerShellDebugger-CLI aliases gsv
+PowerShellDebugger-CLI msdoku Get-Service 7.6
 PowerShellDebugger-CLI expand Skript.ps1 --out Skript_lang.ps1
 PowerShellDebugger-CLI regex '^\d{4}$' 2024 24
 PowerShellDebugger-CLI engines

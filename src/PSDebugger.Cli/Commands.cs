@@ -490,6 +490,127 @@ internal static class Commands
         static string Trim(string? s, int n) => string.IsNullOrEmpty(s) ? "" : s.Length <= n ? s : s[..(n - 1)] + "…";
     }
 
+    /// <summary>
+    /// msdoku: the offline copy of the Microsoft PowerShell documentation (learn.microsoft.com/powershell).
+    /// A command, alias or about_ topic shows its page; anything else is searched.
+    /// </summary>
+    public static int MicrosoftDocs(IReadOnlyList<string> args, CliOptions o)
+    {
+        var docs = PSDebugger.Core.Knowledge.MicrosoftDocs.Default;
+        if (docs == null)
+        {
+            Ui.Error(Loc.Pick("Die Microsoft-Dokumentation fehlt: ", "The Microsoft documentation is missing: ") + PSDebugger.Core.Knowledge.MicrosoftDocs.DefaultError);
+            return ExitUsage;
+        }
+        string? version = args.FirstOrDefault(a => docs.Versions.Contains(a));
+        bool fullText = args.Any(a => a is "--volltext" or "--fulltext" or "--full");
+        bool searchOnly = args.Any(a => a is "--suche" or "--search" or "-s");
+        var query = string.Join(' ', args.Where(a => !docs.Versions.Contains(a) && !a.StartsWith("--") && a != "-s")).Trim();
+
+        if (query.Length == 0)
+        {
+            if (o.Json)
+            {
+                WriteJson(new { source = docs.Source, commit = docs.Commit, date = docs.Date, license = docs.License, versions = docs.Versions, pages = docs.Docs.Count });
+                return ExitOk;
+            }
+            Ui.Title(Loc.Pick("Microsoft PowerShell-Dokumentation (offline)", "Microsoft PowerShell documentation (offline)"));
+            PrintDocsSource(docs);
+            Ui.Line();
+            foreach (var v in docs.Versions)
+            {
+                var n = docs.Docs.Count(d => d.Version == v && d.IsCommand);
+                var a = docs.Docs.Count(d => d.Version == v && d.IsAbout);
+                Ui.Line($"  PowerShell {v,-4}  {n,4} {Loc.Pick("Befehle", "commands")}, {a,3} about_-{Loc.Pick("Themen", "topics")}", ConsoleColor.Gray);
+            }
+            Ui.Line($"  {Loc.Pick("Lernartikel", "Articles"),-15}  {docs.Docs.Count(d => d.IsArticle),4}", ConsoleColor.Gray);
+            Ui.Line();
+            Ui.Detail(Loc.Pick("Beispiele:  msdoku Get-Service   ·   msdoku gsv 7.6   ·   msdoku about_Functions   ·   msdoku remoting --volltext",
+                               "Examples:  msdocs Get-Service   ·   msdocs gsv 7.6   ·   msdocs about_Functions   ·   msdocs remoting --fulltext"));
+            return ExitOk;
+        }
+
+        PSDebugger.Core.Knowledge.MsDoc? page = null;
+        if (!searchOnly)
+        {
+            page = docs.Get(query) ?? docs.FindCommand(query, version);
+            if (page == null && PSDebugger.Core.Metadata.CommandDatabase.Default.ResolveAlias(query) is { } full) page = docs.FindCommand(full, version);
+            if (page == null && !query.StartsWith("about_", StringComparison.OrdinalIgnoreCase)) page = docs.FindCommand("about_" + query, version);
+        }
+        if (page == null)
+        {
+            var hits = docs.Search(query, version, fullText, 300);
+            if (!searchOnly && hits.Count(h => h.Rank == 0) == 1 && (hits.Count == 1 || hits[1].Rank > 0)) page = hits[0].Doc;
+            else
+            {
+                if (o.Json)
+                {
+                    WriteJson(hits.Select(h => new { id = h.Doc.Id, title = h.Doc.Title, version = h.Doc.Version, kind = h.Doc.Kind, module = h.Doc.Module, description = h.Doc.Description }));
+                    return ExitOk;
+                }
+                if (hits.Count == 0)
+                {
+                    Ui.Info(Loc.Pick($"Nichts gefunden für „{query}“.", $"Nothing found for \"{query}\"."));
+                    if (!fullText) Ui.Detail(Loc.Pick("Tipp: mit --volltext wird auch im Text der Seiten gesucht.", "Tip: --fulltext also searches the text of the pages."));
+                    return ExitOk;
+                }
+                Ui.Title(Loc.Pick($"{hits.Count} Treffer für „{query}“", $"{hits.Count} results for \"{query}\""));
+                foreach (var h in hits.Take(40))
+                {
+                    var where = h.Doc.IsArticle ? Loc.Pick("Artikel", "article") : h.Doc.Version + " " + h.Doc.Module;
+                    Ui.Line($"  {h.Doc.Title,-36} {where}", h.Doc.IsCommand ? ConsoleColor.Cyan : ConsoleColor.White);
+                    if (h.Doc.Description.Length > 0) Ui.Line("      " + Shorten(h.Doc.Description, 100), ConsoleColor.Gray);
+                    Ui.Line("      msdoku " + (h.Doc.IsArticle || h.Doc.Kind == "module" ? h.Doc.Id : h.Doc.Title + (h.Doc.Version != PSDebugger.Core.Knowledge.MicrosoftDocs.PreferredVersion ? " " + h.Doc.Version : "")), ConsoleColor.DarkGray);
+                }
+                if (hits.Count > 40) Ui.Detail(Loc.Pick($"… und {hits.Count - 40} weitere – genauer suchen.", $"… and {hits.Count - 40} more – refine the search."));
+                return ExitOk;
+            }
+        }
+
+        var markdown = docs.ReadMarkdown(page);
+        if (o.Json)
+        {
+            WriteJson(new { id = page.Id, title = page.Title, version = page.Version, kind = page.Kind, module = page.Module, url = docs.OnlineUrl(page), markdown });
+            return ExitOk;
+        }
+        var lines = PSDebugger.Core.Knowledge.MarkdownText.ToLines(markdown, AlertTitle);
+        Ui.Line((page.IsArticle ? Loc.Pick("Microsoft-Lernartikel", "Microsoft article") : $"PowerShell {page.Version} · {page.Module}"), ConsoleColor.DarkGray);
+        foreach (var l in lines)
+        {
+            switch (l.Kind)
+            {
+                case PSDebugger.Core.Knowledge.MdLineKind.Heading1: Ui.Line(); Ui.Line(l.Text, ConsoleColor.Cyan); Ui.Line(new string('=', Math.Min(l.Text.Length, 80)), ConsoleColor.Cyan); break;
+                case PSDebugger.Core.Knowledge.MdLineKind.Heading2: Ui.Line(l.Text.ToUpperInvariant(), ConsoleColor.Cyan); break;
+                case PSDebugger.Core.Knowledge.MdLineKind.Heading3: Ui.Line(l.Text, ConsoleColor.Yellow); break;
+                case PSDebugger.Core.Knowledge.MdLineKind.Code: Ui.Line("    " + l.Text, ConsoleColor.Green); break;
+                case PSDebugger.Core.Knowledge.MdLineKind.Note: Ui.Line("  " + l.Text, ConsoleColor.Magenta); break;
+                case PSDebugger.Core.Knowledge.MdLineKind.Quote: Ui.Line("  │ " + l.Text, ConsoleColor.Gray); break;
+                case PSDebugger.Core.Knowledge.MdLineKind.Blank: Ui.Line(); break;
+                default: Ui.Line(l.Text); break;
+            }
+        }
+        Ui.Line();
+        PrintDocsSource(docs);
+        Ui.Line(docs.OnlineUrl(page), ConsoleColor.DarkGray);
+        return ExitOk;
+
+        static string Shorten(string s, int n) => s.Length <= n ? s : s[..(n - 1)] + "…";
+    }
+
+    internal static string AlertTitle(string kind) => kind switch
+    {
+        "NOTE" => Loc.Pick("Hinweis", "Note"),
+        "TIP" => Loc.Pick("Tipp", "Tip"),
+        "IMPORTANT" => Loc.Pick("Wichtig", "Important"),
+        "WARNING" => Loc.Pick("Warnung", "Warning"),
+        "CAUTION" => Loc.Pick("Vorsicht", "Caution"),
+        _ => kind,
+    };
+
+    private static void PrintDocsSource(PSDebugger.Core.Knowledge.MicrosoftDocs docs) =>
+        Ui.Line(Loc.Pick($"Quelle: Microsoft PowerShell-Docs ({docs.Source}), Stand {docs.Date} ({docs.ShortCommit}), Lizenz CC BY 4.0 – Text auf Englisch.",
+                         $"Source: Microsoft PowerShell-Docs ({docs.Source}), as of {docs.Date} ({docs.ShortCommit}), licence CC BY 4.0."), ConsoleColor.DarkGray);
+
     /// <summary>expand / shorten: writes the result as a NEW file (or to the console for stdin); the original is never overwritten without --overwrite (then with a .bak backup).</summary>
     public static int ShortFormsFile(string text, string? path, ScriptDocument? doc, CliOptions o, bool expand)
     {

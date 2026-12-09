@@ -97,6 +97,7 @@ public partial class MainWindow
             }));
             await Step("tool: reference", () => Sync(() => OnReference(this, new RoutedEventArgs())));
             await Step("tool: examples", () => Sync(() => OnExamples(this, new RoutedEventArgs())));
+            await Step("tool: Microsoft documentation", () => Sync(() => ShowMicrosoftDocs("Get-ChildItem")));
             await Step("tool: pattern tester", () => Sync(() => OnPatternTester(this, new RoutedEventArgs())));
             await Step("tool: evaluator", () => Sync(() => OnEvaluator(this, new RoutedEventArgs())));
             await Step("tool: pipeline builder", () => Sync(() => OnPipelineBuilder(this, new RoutedEventArgs())));

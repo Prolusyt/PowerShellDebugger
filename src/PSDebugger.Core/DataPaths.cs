@@ -39,6 +39,8 @@ public static class DataPaths
     public static string ExamplesDirectory => Path.Combine(Home, "Examples");
     public static string DocumentationDirectory => IsRepoLayout ? Path.Combine(Home, "docs") : Path.Combine(Home, "Documentation");
     public static string ModulesDirectory => Path.Combine(Home, "Modules");
+    /// <summary>Offline copy of the Microsoft PowerShell documentation (build/msdocs-pack.ps1).</summary>
+    public static string MicrosoftDocsPack => Path.Combine(DataRoot, "MicrosoftDocs", "powershell-docs.zip");
 
     /// <summary>Folder with PSDebugger.Worker.dll.</summary>
     public static string WorkerAssemblyPath

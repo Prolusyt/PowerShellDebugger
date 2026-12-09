@@ -112,6 +112,8 @@ internal static class Program
                 ScriptDocument? doc = path != null ? Commands.Load(path, o) : null;
                 return Commands.ShortFormsFile(text, path, doc, o, expand: cmd is "expand" or "ausschreiben");
             }
+            case "msdoku": case "msdocs": case "msdoc": case "doku": case "docs": case "learn":
+                return Commands.MicrosoftDocs(rest, o);
             case "examples": case "beispiele":
                 return Commands.Examples(o, string.Join(' ', rest));
             case "engines": case "versions":
@@ -171,6 +173,7 @@ internal static class Program
               path <Pfad>                  Pfad erklären   ·   compare <a.ps1> <b.ps1>  Skripte vergleichen
               examples [Suche]             Beispiele        ·   engines   PowerShell-Versionen
               aliases [Suche]              Kurzformen (gps = Get-Process, gsv = Get-Service, select = Select-Object …)
+              msdoku <Befehl|about_…|Suche> [5.1|7.4|7.6] [--volltext]   komplette Microsoft-Doku (offline, Englisch)
               expand <Datei> [--out neu.ps1]   Kurzformen ausschreiben (gps → Get-Process, -desc → -Descending) als NEUE Datei
               shorten <Datei> [--out neu.ps1]  Befehle in Kurzformen umwandeln (Get-Process → gps) als NEUE Datei
 
@@ -194,6 +197,7 @@ internal static class Program
               path <path>                  explain a path   ·   compare <a.ps1> <b.ps1>  compare scripts
               examples [search]            examples          ·   engines   PowerShell versions
               aliases [search]             short forms (gps = Get-Process, gsv = Get-Service, select = Select-Object …)
+              msdocs <command|about_…|search> [5.1|7.4|7.6] [--fulltext]   complete Microsoft documentation (offline)
               expand <file> [--out new.ps1]    write out short forms (gps → Get-Process, -desc → -Descending) as a NEW file
               shorten <file> [--out new.ps1]   turn commands into short forms (Get-Process → gps) as a NEW file
 

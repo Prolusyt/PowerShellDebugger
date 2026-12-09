@@ -208,6 +208,20 @@ not yet observed by the author).
 * Not tested: a real fresh Windows 11 PC, a PC with a group-policy-set policy or AppLocker/WDAC, the
   interactive J/N prompts (CI uses `-Ja`).
 
+## SmartScreen only once / Microsoft documentation offline
+
+* SmartScreen: `build/gui-selftest.ps1` (CI) marks the GUI .exe as downloaded before the self-test and
+  checks afterwards that the program removed the mark from its own file; `build/setup-test.ps1` does the
+  same for the CLI and checks that the other program file was **not** touched. Not tested: the real
+  SmartScreen dialog on a Windows 11 desktop (the runner has none).
+* Microsoft documentation: 11 unit tests (pack contents and licence, command / about_ lookup incl. the
+  5.1 fallback, links: relative, learn.microsoft.com, site-relative, `#anchor`, external; every table of
+  contents entry opens a page; ranked and full-text search; Markdown → console text). Link check over
+  all 2129 pages: about 97 % of the links open offline or as an internet link; the rest are links that
+  are already broken in the Microsoft source. GUI self-test step: open `gsv` → Get-Service 5.1 with code
+  blocks and links, follow a learn link to about_Functions 7.4 (version switches), open an article, search.
+  CLI checked by hand on Linux: `msdoku`, `msdoku gsv`, `msdoku remoting 7.6`, `msdoku about_if`.
+
 ## Manual GUI checklist (for a person on Windows 11)
 
 Not executed yet (the automated self-test only covers "every window opens"). Each line: do → expect.
@@ -232,6 +246,7 @@ Not executed yet (the automated self-test only covers "every window opens"). Eac
 18. Ctrl+click a function call → jumps to its definition; Alt+← returns. Shift+F6 / F2 on a variable → rename, one Ctrl+Z restores.
 19. Type `fe` + Tab → foreach template; Alt+Enter on a finding → menu with "Apply fix".
 20. Type `gsv` → completion shows "gsv → Get-Service"; hover over `gps` → "gps → Get-Process"; Code › Write out short forms → full names, Ctrl+Z restores; Code › Alias table → search "Service".
+21. Ctrl+F1 on `Get-ChildItem` → Microsoft documentation window shows its 5.1 page; switch version to 7.6 → same command in 7.6; click a link to an about_ topic → opens offline; Alt+← back; "Insert into editor" on an example → code in the editor, nothing runs; a link to learn.microsoft.com/dotnet asks before opening the browser.
 
 ## Known gaps
 

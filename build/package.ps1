@@ -112,7 +112,7 @@ Write-Host ''
 Write-Host '==> Data, examples, documentation' -ForegroundColor Cyan
 Copy-Item -LiteralPath (Join-Path $root 'data/KnowledgeBase') -Destination (Join-Path $out 'KnowledgeBase') -Recurse
 New-Item -ItemType Directory -Path (Join-Path $out 'Data') -Force | Out-Null
-foreach ($d in 'Rules', 'Localization', 'Metadata') {
+foreach ($d in 'Rules', 'Localization', 'Metadata', 'MicrosoftDocs') {
     Copy-Item -LiteralPath (Join-Path $root "data/$d") -Destination (Join-Path $out "Data/$d") -Recurse
 }
 Copy-Item -LiteralPath (Join-Path $root 'Examples') -Destination (Join-Path $out 'Examples') -Recurse
@@ -132,7 +132,7 @@ if (Test-Path -LiteralPath $readmeTxt) { Copy-Item -LiteralPath $readmeTxt -Dest
 $required = @(
     'PowerShellDebugger.exe', 'PowerShellDebugger-CLI.exe', 'Worker/PSDebugger.Worker.dll',
     'KnowledgeBase/commands.json', 'Data/Rules/rules.json', 'Data/Rules/runtime-errors.json',
-    'Data/Localization/gui.loc.json', 'Examples/Schulbeispiele/index.json', 'Examples/Unterricht/index.json',
+    'Data/Localization/gui.loc.json', 'Data/MicrosoftDocs/powershell-docs.zip', 'Examples/Schulbeispiele/index.json', 'Examples/Unterricht/index.json',
     'Ausfuehrung-einrichten.cmd', 'Ausfuehrung-einrichten.ps1'
 )
 $missing = @($required | Where-Object { -not (Test-Path -LiteralPath (Join-Path $out $_)) })

@@ -126,6 +126,7 @@
             </MenuItem>
             <MenuItem Header="{l:T gui.menu.tools}">
                 <MenuItem Tag="OnReference" Header="{l:T gui.cmd.reference}" InputGestureText="Umschalt+F1" Click="OnReference" />
+                <MenuItem Tag="OnMicrosoftDocs" Header="{l:T gui.cmd.msdocs}" InputGestureText="Strg+F1" Click="OnMicrosoftDocs" />
                 <MenuItem Header="{l:T gui.cmd.examples}" Click="OnExamples" />
                 <Separator />
                 <MenuItem Header="{l:T gui.cmd.patternTester}" Click="OnPatternTester" />
@@ -140,6 +141,7 @@
             </MenuItem>
             <MenuItem Header="{l:T gui.menu.help}">
                 <MenuItem Header="{l:T gui.cmd.userGuide}" Click="OnUserGuide" />
+                <MenuItem Header="{l:T gui.cmd.msdocs}" Click="OnMicrosoftDocs" />
                 <MenuItem Header="{l:T gui.cmd.shortcuts}" Click="OnShortcuts" />
                 <MenuItem Header="{l:T gui.cmd.limitations}" Click="OnLimitations" />
                 <MenuItem Header="{l:T gui.cmd.about}" Click="OnAbout" />
@@ -417,6 +419,7 @@
                 <TabItem Header="{l:T gui.tab.help}" x:Name="HelpTab">
                     <DockPanel>
                         <DockPanel DockPanel.Dock="Top" Margin="6,4">
+                            <Button DockPanel.Dock="Right" Content="{l:T gui.help.openMsDocs}" Margin="6,0,0,0" Click="OnMicrosoftDocs" />
                             <Button DockPanel.Dock="Right" Content="{l:T gui.help.openReference}" Margin="6,0,0,0" Click="OnReference" />
                             <TextBox x:Name="HelpSearch" KeyDown="OnHelpSearchKey" ToolTip="{l:T gui.help.searchTip}" />
                         </DockPanel>

@@ -37,11 +37,19 @@ kind, level and safety, search also in the code, code preview; CLI `examples <se
 Code › Write out short forms / Turn commands into short forms, alias table; CLI `aliases`, `expand`, `shorten`.
 Fixed: `md`, `man`, `ise` were reported as unknown; `curl`/`wget`/`sc` now say that only the alias is missing in 7.
 
+**Complete Microsoft documentation, offline** – the whole of learn.microsoft.com/powershell (2129 pages: every
+command and about_ topic for 5.1, 7.4 and 7.6 plus all learning/scripting articles) in its own window with table
+of contents, search, full-text search, working links, back/forward, copy / insert code. Ctrl+F1 opens the page
+of the command at the caret; CLI `msdocs <command|topic|search>`. Source MicrosoftDocs/PowerShell-Docs, CC BY 4.0.
+
 **Setup without administrator rights** – `Ausfuehrung-einrichten.cmd` (see above).
+
+**SmartScreen asks only once** – after the first allowed start ("Run anyway") the program removes the
+"downloaded from the internet" mark from its own .exe, so later starts do not ask again.
 
 ## Verification
 
-- 363 automated tests on Linux (PowerShell 7) and Windows (Windows PowerShell 5.1 and PowerShell 7).
+- 374 automated tests on Linux (PowerShell 7) and Windows (Windows PowerShell 5.1 and PowerShell 7).
 - Windows acceptance checks of the console program (folder and single-file build).
 - GUI self-test on Windows: both builds start, every window opens, the IDE and short-form features run on an
   in-memory document.

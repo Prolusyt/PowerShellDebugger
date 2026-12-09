@@ -151,6 +151,7 @@ public partial class MainWindow
         Add("OnAnalyze", "gui.cmd.analyze", "analyze", R(OnAnalyze), new[] { K(Key.F7) }, new[] { K(Key.I, C | A | S) });
         Add("OnExplain", "gui.cmd.explain", "analyze", R(OnExplain), new[] { K(Key.F8) }, new[] { K(Key.E, C | A | S) });
         Add("OnReference", "gui.cmd.reference", "analyze", R(OnReference), new[] { K(Key.F1, S) });
+        Add("OnMicrosoftDocs", "gui.cmd.msdocs", "analyze", R(OnMicrosoftDocs), new[] { K(Key.F1, C) });
 
         // run / debug
         Add("OnDebugStart", "gui.cmd.debugStart", "debug", () => { if (IsPaused) OnContinue(this, new RoutedEventArgs()); else OnDebugStart(this, new RoutedEventArgs()); },

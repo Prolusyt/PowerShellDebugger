@@ -586,6 +586,26 @@ public partial class MainWindow : Window
         _reference.Activate();
     }
 
+    private MicrosoftDocsWindow? _msDocs;
+    /// <summary>The complete Microsoft documentation (offline), opened at the command / about_ topic at the caret.</summary>
+    private void ShowMicrosoftDocs(string? query)
+    {
+        if (_msDocs == null || !_msDocs.IsLoaded)
+        {
+            _msDocs = new MicrosoftDocsWindow(InsertIntoEditor, query);
+            _msDocs.Show();
+        }
+        else if (!string.IsNullOrWhiteSpace(query)) _msDocs.ShowQuery(query);
+        _msDocs.Activate();
+    }
+
+    private void OnMicrosoftDocs(object sender, RoutedEventArgs e)
+    {
+        string? query = sender == HelpSearch || (sender is FrameworkElement fe && fe.Parent is DockPanel dp && dp.Children.Contains(HelpSearch)) ? HelpSearch.Text.Trim() : null;
+        if (string.IsNullOrEmpty(query)) query = Current?.Editor.WordAtCaret() is { Length: > 1 } w ? w : null;
+        ShowMicrosoftDocs(query);
+    }
+
     private void OnReference(object sender, RoutedEventArgs e) => ShowReference(Current?.Editor.WordAtCaret() is { Length: > 1 } w ? w : null);
     private void OnExamples(object sender, RoutedEventArgs e) => new ExamplesWindow(OpenFile).Show();
     private void OnPatternTester(object sender, RoutedEventArgs e) => new PatternTesterWindow(Current?.Editor.SelectedText is { Length: > 0 and < 200 } s && !s.Contains('\n') ? s.Trim('\'', '"') : null).Show();

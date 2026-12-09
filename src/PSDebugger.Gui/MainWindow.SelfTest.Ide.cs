@@ -166,6 +166,23 @@ public partial class MainWindow
             _docs.Remove(sdoc); // never saved
             DocTabs.SelectedItem = doc;
         }));
+        await step("tool: Microsoft documentation (offline) – command, alias, link, version, search", async () =>
+        {
+            var w = new PSDebugger.Gui.Tools.MicrosoftDocsWindow(InsertIntoEditor);
+            await w.Ready;
+            Check(w.IsReady, "documentation pack not loaded: " + PSDebugger.Core.Knowledge.MicrosoftDocs.DefaultError);
+            w.ShowQuery("gsv");
+            Check(w.CurrentDoc is { Title: "Get-Service", Version: "5.1" }, $"gsv opened {w.CurrentDoc?.Id}");
+            Check(w.RenderedCodeBlocks > 0 && w.RenderedLinks > 0, $"Get-Service rendered {w.RenderedCodeBlocks} code block(s), {w.RenderedLinks} link(s)");
+            Check(w.FollowLink("/powershell/module/microsoft.powershell.core/about/about_functions?view=powershell-7.4"), "learn link to about_Functions not resolved");
+            Check(w.CurrentDoc is { Title: "about_Functions", Version: "7.4" } && w.SelectedVersion == "7.4", $"link opened {w.CurrentDoc?.Id}, version {w.SelectedVersion}");
+            w.ShowQuery("docs-conceptual/learn/ps101/01-getting-started");
+            Check(w.CurrentDoc?.IsArticle == true, $"article not opened: {w.CurrentDoc?.Id}");
+            w.SetSearch("remoting");
+            Check(w.ResultCount > 0, "search for remoting found nothing");
+            SelfTestLog.Add($"      {w.ResultCount} result(s) for remoting; {PSDebugger.Core.Knowledge.MicrosoftDocs.Default!.Docs.Count} page(s) in the pack");
+            w.Close();
+        });
         await step("ide: close in-memory document", () => sync(() =>
         {
             Check(doc!.Text == sample, "test document text was not restored");

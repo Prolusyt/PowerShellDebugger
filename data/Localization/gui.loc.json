@@ -1602,5 +1602,13 @@
  "gui.watch.safety": {
   "de": "Überwachungsausdrücke werden nur ausgewertet, wenn sie keine Befehle mit Nebenwirkungen enthalten.",
   "en": "Watch expressions are only evaluated when they contain no commands with side effects."
+ },
+ "gui.cmd.msdocs": {
+  "de": "Microsoft-Dokumentation (offline) …",
+  "en": "Microsoft documentation (offline) …"
+ },
+ "gui.help.openMsDocs": {
+  "de": "Microsoft-Doku",
+  "en": "Microsoft docs"
  }
 }
