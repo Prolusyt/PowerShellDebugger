@@ -16,6 +16,11 @@ Geöffnete, eingefügte oder hineingezogene Skripte werden NIE automatisch ausge
 Standard ist "Nur Analyse". Ausführen erst nach ausdrücklicher Bestätigung.
 Der Übungsmodus ist KEINE Sandbox.
 
+Skripte ausführen/debuggen ohne Administratorrechte: Auf neuen Windows-PCs sind Skripte ab Werk
+gesperrt ("Restricted"). Doppelklick auf Ausfuehrung-einrichten.cmd erlaubt sie NUR für deinen
+Benutzer (RemoteSigned) – mit Rückfrage, ohne Administratorrechte. Rückgängig:
+Ausfuehrung-einrichten.cmd -Rueckgaengig
+
 Portabler Modus: Einen leeren Ordner "UserData" neben PowerShellDebugger.exe anlegen –
 dann werden Einstellungen dort statt in %LOCALAPPDATA%\PowerShellDebugger gespeichert.
 
@@ -34,6 +39,11 @@ ENGLISH
 Opened, pasted or dropped scripts are NEVER executed automatically.
 The default mode is "Analysis only". Running requires explicit confirmation.
 Practice mode is NOT a sandbox.
+
+Running/debugging scripts without administrator rights: new Windows PCs block scripts by default
+("Restricted"). Double-click Ausfuehrung-einrichten.cmd to allow them for YOUR USER only
+(RemoteSigned) – it asks first and needs no administrator rights. Undo:
+Ausfuehrung-einrichten.cmd -Rueckgaengig
 
 Portable mode: create an empty folder "UserData" next to PowerShellDebugger.exe to keep the
 settings there instead of %LOCALAPPDATA%\PowerShellDebugger.

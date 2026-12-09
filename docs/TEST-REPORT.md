@@ -197,6 +197,17 @@ not yet observed by the author).
   write Invoke-WebRequest" with a fix.
 * Not tested: typing in the real completion popup, the look of the alias table.
 
+## Setup script (Ausfuehrung-einrichten)
+
+* `build/setup-test.ps1` runs in the Windows CI job on the disposable runner (Windows PowerShell 5.1):
+  it simulates a fresh PC (CurrentUser policy `Restricted`, program files and a foreign file marked as
+  downloaded), checks that the CLI reports a blocked run (exit 3), that `-Pruefen` changes nothing, that the
+  setup sets CurrentUser to RemoteSigned without touching LocalMachine, unblocks only the program's files
+  (the foreign file stays marked), that `run` and `debug` with a breakpoint then work, and that
+  `-Rueckgaengig` resets CurrentUser to Undefined. Result: see the CI run.
+* Not tested: a real fresh Windows 11 PC, a PC with a group-policy-set policy or AppLocker/WDAC, the
+  interactive J/N prompts (CI uses `-Ja`).
+
 ## Manual GUI checklist (for a person on Windows 11)
 
 Not executed yet (the automated self-test only covers "every window opens"). Each line: do → expect.

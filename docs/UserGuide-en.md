@@ -207,9 +207,27 @@ input, real execution needs `--yes` or `--practice`.
 | Message | Meaning |
 |---|---|
 | "PowerShell could not be started" | AppLocker, WDAC or constrained language mode may block PowerShell or `Worker\PSDebugger.Worker.dll`. The program changes no security settings; analysis keeps working. |
-| Execution blocked / execution policy | The policy forbids the script. The program does not bypass it. Ask your teacher or administrator. |
+| Execution blocked / execution policy | The policy forbids the script (new Windows 11 PCs default to `Restricted`). The program never bypasses it by itself. Set it up yourself: double-click **`Ausfuehrung-einrichten.cmd`** next to the program (see 10a). If a school/company group policy sets it, ask your administrator. |
 | Umlauts shown incorrectly | The file is UTF-8 without BOM; the yellow banner offers "Save with BOM". |
 | Debugger does not stop | Is the line executable (not empty / comment)? Is the breakpoint enabled (filled circle)? |
+
+## 10a. Set up running and debugging without administrator rights
+
+On a freshly installed Windows PC, script files may not run by default (policy `Restricted`). Analysis and
+explanations still work; only running and debugging are blocked. Every ZIP therefore contains
+**`Ausfuehrung-einrichten.cmd`** next to the program. Double-click it:
+
+1. It shows the current execution policy (Windows PowerShell 5.1 and, if installed, PowerShell 7) and asks
+   whether to set it to `RemoteSigned` **for your user only** (`Set-ExecutionPolicy -Scope CurrentUser`).
+   This needs **no administrator rights** and changes nothing for other users.
+2. It asks whether to remove the "downloaded from the internet" mark from **this program's files** only
+   (otherwise e.g. the example scripts would be blocked).
+3. It checks with a small test script in `%TEMP%` that scripts run now, and deletes it.
+
+Every change is shown first and only made after **Y/J**. It never requests administrator rights, never changes
+the machine-wide setting and never sets `Unrestricted` or `Bypass` permanently. If a group policy sets the
+policy or PowerShell runs in constrained language mode (AppLocker/WDAC), it says so and changes nothing.
+Check only: `Ausfuehrung-einrichten.cmd -Pruefen`; undo: `Ausfuehrung-einrichten.cmd -Rueckgaengig`.
 
 ## 11. Building from source
 

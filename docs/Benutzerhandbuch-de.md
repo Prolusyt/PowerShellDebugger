@@ -301,11 +301,38 @@ Ohne Konsole (umgeleitete Eingabe) braucht eine echte Ausführung `--yes` oder `
 | Meldung | Bedeutung |
 |---|---|
 | „PowerShell konnte nicht gestartet werden“ | Mögliche Ursachen: AppLocker, WDAC (Anwendungssteuerung) oder der eingeschränkte Sprachmodus blockieren PowerShell oder die Datei `Worker\PSDebugger.Worker.dll`. Das Programm ändert keine Sicherheitseinstellungen. Analyse und Erklärungen funktionieren weiter. |
-| „Die Ausführung wurde blockiert“ / Ausführungsrichtlinie | Die Execution Policy verbietet das Skript. Das Programm umgeht sie nicht (kein `-ExecutionPolicy Bypass`). Kläre mit deiner Lehrkraft oder Administration, welche Richtlinie gilt. |
+| „Die Ausführung wurde blockiert“ / Ausführungsrichtlinie | Die Execution Policy verbietet das Skript (auf neuen Windows-11-PCs steht sie ab Werk auf `Restricted`). Das Programm umgeht sie nie von selbst. Du kannst es selbst einrichten: **`Ausfuehrung-einrichten.cmd`** neben dem Programm doppelklicken (siehe 11a). Setzt eine Gruppenrichtlinie der Schule/Firma die Richtlinie, kläre es mit der Administration. |
 | Umlaute falsch dargestellt | Die Datei ist UTF-8 ohne BOM. Der gelbe Hinweis bietet „Mit BOM speichern“ an. |
 | Debugger hält nicht an | Ist die Zeile ausführbar (keine Leer- oder Kommentarzeile)? Ist der Haltepunkt aktiviert (gefüllter Kreis)? |
 
 Weitere Grenzen: [LIMITATIONS.md](LIMITATIONS.md).
+
+## 11a. Ausführen und Debuggen ohne Administratorrechte einrichten
+
+Auf einem frisch installierten Windows-PC dürfen ab Werk keine Skriptdateien laufen (Richtlinie
+`Restricted`). Analysieren und Erklären funktionieren trotzdem; nur Ausführen und Debuggen werden blockiert.
+Neben dem Programm liegt deshalb **`Ausfuehrung-einrichten.cmd`** (in jeder ZIP). Doppelklick darauf:
+
+1. Es zeigt die aktuelle Ausführungsrichtlinie (Windows PowerShell 5.1 und, falls installiert, PowerShell 7)
+   und fragt, ob sie **nur für deinen Benutzer** auf `RemoteSigned` gesetzt werden soll
+   (`Set-ExecutionPolicy -Scope CurrentUser`). Das braucht **keine Administratorrechte** und ändert nichts
+   für andere Benutzer. `RemoteSigned` heißt: eigene Skripte dürfen laufen, aus dem Internet geladene nur,
+   wenn sie signiert oder freigegeben sind.
+2. Es fragt, ob die Markierung „aus dem Internet“ von den **Dateien dieses Programms** entfernt werden soll
+   (sonst würden z. B. die Beispielskripte blockiert). Andere Dateien werden nicht angetastet.
+3. Es prüft mit einem kleinen Testskript in `%TEMP%`, ob Skripte jetzt laufen, und löscht es wieder.
+
+Jede Änderung wird vorher angezeigt und erst nach **J** gemacht. Das Skript fordert nie Administratorrechte an,
+ändert nie die Einstellung für den ganzen PC und setzt nie dauerhaft `Unrestricted` oder `Bypass`. Wird die
+Richtlinie per Gruppenrichtlinie vorgegeben oder läuft PowerShell im eingeschränkten Sprachmodus
+(AppLocker/WDAC), meldet es das und ändert nichts.
+
+* Nur prüfen: `Ausfuehrung-einrichten.cmd -Pruefen`
+* Rückgängig machen: `Ausfuehrung-einrichten.cmd -Rueckgaengig`
+
+Das `-ExecutionPolicy Bypass` in der `.cmd`-Datei gilt nur für den einen PowerShell-Prozess, der das
+Einrichtungsskript startet – sonst könnte es auf einem PC mit `Restricted` gar nicht laufen.
+Skripte, die Dienste steuern oder `HKLM:` ändern, brauchen weiterhin Administratorrechte – das liegt am Skript.
 
 ## 12. Aus dem Quellcode bauen
 

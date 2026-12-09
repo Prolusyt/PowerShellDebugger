@@ -110,6 +110,10 @@ foreach ($f in 'THIRD-PARTY-NOTICES.md', 'LICENSE', 'README.md') {
     $p = Join-Path $root $f
     if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination $out }
 }
+# setup for running/debugging without administrator rights (started only by the user)
+foreach ($f in 'Ausfuehrung-einrichten.cmd', 'Ausfuehrung-einrichten.ps1') {
+    Copy-Item -LiteralPath (Join-Path $root "setup/$f") -Destination $out
+}
 $readmeTxt = Join-Path $root 'build/README.txt'
 if (Test-Path -LiteralPath $readmeTxt) { Copy-Item -LiteralPath $readmeTxt -Destination $out }
 
@@ -117,7 +121,8 @@ if (Test-Path -LiteralPath $readmeTxt) { Copy-Item -LiteralPath $readmeTxt -Dest
 $required = @(
     'PowerShellDebugger.exe', 'PowerShellDebugger-CLI.exe', 'Worker/PSDebugger.Worker.dll',
     'KnowledgeBase/commands.json', 'Data/Rules/rules.json', 'Data/Rules/runtime-errors.json',
-    'Data/Localization/gui.loc.json', 'Examples/Schulbeispiele/index.json', 'Examples/Unterricht/index.json'
+    'Data/Localization/gui.loc.json', 'Examples/Schulbeispiele/index.json', 'Examples/Unterricht/index.json',
+    'Ausfuehrung-einrichten.cmd', 'Ausfuehrung-einrichten.ps1'
 )
 $missing = @($required | Where-Object { -not (Test-Path -LiteralPath (Join-Path $out $_)) })
 if ($missing.Count -gt 0) { throw ('Missing in the package: ' + ($missing -join ', ')) }
@@ -163,6 +168,15 @@ if ($SingleFile) {
         Set-Content -LiteralPath "$exe.sha256" -Value "$hash  $(Split-Path -Leaf $exe)" -Encoding ASCII
         $sizeMb = [math]::Round((Get-Item -LiteralPath $exe).Length / 1MB, 1)
         Write-Host "    $exe  ($sizeMb MB, SHA256 $hash)"
+        if (-not $NoZip) {
+            # ZIP for people who cannot download .exe files: the .exe, its checksum and the setup script
+            $sfZip = Join-Path $dist "$($t.Name)-$Version-$rid-singlefile.zip"
+            if (Test-Path -LiteralPath $sfZip) { Remove-Item -LiteralPath $sfZip -Force }
+            $items = @($exe, "$exe.sha256") + @('Ausfuehrung-einrichten.cmd', 'Ausfuehrung-einrichten.ps1', 'README.txt' |
+                ForEach-Object { Join-Path $out $_ } | Where-Object { Test-Path -LiteralPath $_ })
+            Compress-Archive -Path $items -DestinationPath $sfZip -CompressionLevel Optimal
+            Write-Host "    $sfZip  ($([math]::Round((Get-Item -LiteralPath $sfZip).Length / 1MB, 1)) MB)"
+        }
     }
 }
 

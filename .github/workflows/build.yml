@@ -65,6 +65,9 @@ jobs:
         run: |
           $exe = Get-ChildItem dist -Filter 'PowerShellDebugger-*-win-x64.exe' | Where-Object Name -notlike '*-CLI-*' | Select-Object -First 1
           ./build/gui-selftest.ps1 -Exe $exe.FullName -Report dist/gui-selftest-singlefile.txt
+      - name: Setup script end-to-end (simulated fresh PC; disposable runner only)
+        shell: powershell
+        run: ./build/setup-test.ps1 -ProgramDir dist/PowerShellDebugger
       - name: Reports in the job summary
         if: always()
         shell: pwsh

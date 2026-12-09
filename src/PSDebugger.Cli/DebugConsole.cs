@@ -546,8 +546,8 @@ internal sealed class DebugConsole
             else Ui.Error(line);
             if (!string.IsNullOrEmpty(done.Message) && done.Status != RunStatus.Success) Ui.Detail(done.Message);
             if (done.Status == RunStatus.Blocked)
-                Ui.Info(Loc.Pick("Die Ausführungsrichtlinie (Execution Policy) blockiert Skripte. Prüfe mit  Get-ExecutionPolicy -List. Für heruntergeladene Dateien hilft oft  Unblock-File. Dieses Programm ändert keine Sicherheitseinstellungen.",
-                                 "The execution policy blocks scripts. Check with  Get-ExecutionPolicy -List. For downloaded files  Unblock-File  often helps. This program never changes security settings."));
+                Ui.Info(Loc.Pick("Die Ausführungsrichtlinie (Execution Policy) blockiert Skripte. Prüfe mit  Get-ExecutionPolicy -List. Für heruntergeladene Dateien hilft oft  Unblock-File. Dieses Programm ändert keine Sicherheitseinstellungen. Selbst einrichten (ohne Administratorrechte): Ausfuehrung-einrichten.cmd neben dem Programm starten.",
+                                 "The execution policy blocks scripts. Check with  Get-ExecutionPolicy -List. For downloaded files  Unblock-File  often helps. This program never changes security settings. To set it up yourself (no administrator rights): start Ausfuehrung-einrichten.cmd next to the program."));
             if (session.OutputWasTruncated) Ui.Warn(Loc.Pick("Die Ausgabe war sehr groß und wurde gekürzt.", "The output was very large and was truncated."));
         }
         return done.Status switch

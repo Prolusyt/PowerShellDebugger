@@ -1296,8 +1296,8 @@
   "en": "{0} errors · {1} warnings · {2} hints"
  },
  "gui.status.blockedHint": {
-  "de": "Die Ausführung wurde blockiert. Mögliche Ursachen: Ausführungsrichtlinie, AppLocker, WDAC oder eingeschränkter Sprachmodus. Das Programm ändert diese Einstellungen nicht. Wende dich bei Bedarf an deine Administration.",
-  "en": "Execution was blocked. Possible causes: execution policy, AppLocker, WDAC or constrained language mode. This program does not change these settings. Contact your administrator if needed."
+  "de": "Die Ausführung wurde blockiert. Mögliche Ursachen: Ausführungsrichtlinie, AppLocker, WDAC oder eingeschränkter Sprachmodus. Das Programm ändert diese Einstellungen nicht. Wende dich bei Bedarf an deine Administration. Tipp: Mit „Ausfuehrung-einrichten.cmd“ (liegt neben dem Programm) kannst du das Ausführen von Skripten selbst für deinen Benutzer erlauben – ohne Administratorrechte.",
+  "en": "Execution was blocked. Possible causes: execution policy, AppLocker, WDAC or constrained language mode. This program does not change these settings. Contact your administrator if needed. Tip: with \"Ausfuehrung-einrichten.cmd\" (next to the program) you can allow running scripts for your user yourself – no administrator rights needed."
  },
  "gui.status.clipboardEmpty": {
   "de": "Die Zwischenablage enthält keinen Text.",

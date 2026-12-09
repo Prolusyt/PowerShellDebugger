@@ -80,6 +80,11 @@ Checksums (SHA256): in the `.sha256` file next to each download.
 - Code › Write out short forms / Turn commands into short forms (one undo step, editor only), alias table
   with all aliases of 5.1 and 7; CLI `aliases`, `expand`, `shorten` (always a new file)
 
+**Setup without administrator rights**
+- `Ausfuehrung-einrichten.cmd` in every ZIP: sets the execution policy to RemoteSigned for the current user
+  only (after asking), unblocks only the program's own files, tests that scripts run; `-Pruefen` checks only,
+  `-Rueckgaengig` undoes it. Never asks for administrator rights, never changes machine-wide settings.
+
 **Tools**
 - Wildcard/regex tester, safe expression evaluator, pipeline builder, object inspector,
   path helper, script compare, exports (text/HTML), run log export
