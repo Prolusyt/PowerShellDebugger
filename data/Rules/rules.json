@@ -3270,6 +3270,30 @@
       "fixExplanation": {
         "de": "Nachfolge-Befehle funktionieren meist in beiden Versionen.",
         "en": "Successor commands usually work in both versions."
+      },
+      "variants": {
+        "alias": {
+          "title": {
+            "de": "Den Alias {alias} gibt es in PowerShell 7 nicht – schreibe {command}",
+            "en": "The alias {alias} does not exist in PowerShell 7 – write {command}"
+          },
+          "intent": {
+            "de": "Hier wird {command} über die Kurzform {alias} aufgerufen.",
+            "en": "{command} is called through the short form {alias} here."
+          },
+          "why": {
+            "de": "In Windows PowerShell 5.1 ist {alias} ein Alias für {command}. In PowerShell 7 gibt es diesen Alias nicht mehr: Dort startet {alias} ein anderes Programm (z. B. curl.exe oder sc.exe) oder wird nicht gefunden. Der Befehl {command} selbst funktioniert in beiden Versionen.",
+            "en": "In Windows PowerShell 5.1, {alias} is an alias of {command}. PowerShell 7 no longer has this alias: there {alias} starts a different program (e.g. curl.exe or sc.exe) or is not found. The command {command} itself works in both versions."
+          },
+          "howToFix": {
+            "de": "Schreibe {command} statt {alias}.",
+            "en": "Write {command} instead of {alias}."
+          },
+          "fixExplanation": {
+            "de": "Der volle Befehlsname ist in Windows PowerShell 5.1 und PowerShell 7 gleich.",
+            "en": "The full command name is the same in Windows PowerShell 5.1 and PowerShell 7."
+          }
+        }
       }
     },
     "PSD9003": {

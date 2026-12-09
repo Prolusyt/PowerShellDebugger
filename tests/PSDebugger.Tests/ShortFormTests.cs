@@ -93,4 +93,40 @@ public class ShortFormTests
         var r = Analyzer.Default.Analyze("gps | select nmae\ngsv | ? Statsu -eq Running\n", null, new AnalysisOptions());
         Assert.Equal(2, r.Diagnostics.Count(d => d.RuleId == "PSD5005"));
     }
+
+    /// <summary>Every alias of Windows PowerShell 5.1 and PowerShell 7 from the offline metadata.</summary>
+    public static IEnumerable<object[]> AllAliases() =>
+        CommandDatabase.Default.Aliases51.Keys.Concat(CommandDatabase.Default.Aliases7.Keys)
+            .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(a => a, StringComparer.OrdinalIgnoreCase).Select(a => new object[] { a });
+
+    [Theory]
+    [MemberData(nameof(AllAliases))]
+    public void Every_alias_is_understood_and_can_be_written_out(string alias)
+    {
+        // foreach at the start of a statement is the loop keyword; as an alias it is used in a pipeline
+        var code = alias.Equals("foreach", StringComparison.OrdinalIgnoreCase) ? "1 | foreach { $_ }\n" : alias + "\n";
+        var r = Analyzer.Default.Analyze(code, null, new AnalysisOptions());
+        Assert.DoesNotContain(r.Diagnostics, d => d.Severity is Severity.Error or Severity.Warning);
+        Assert.DoesNotContain(r.Diagnostics, d => d.RuleId == "PSD2001"); // never "unknown command"
+        var target = CommandDatabase.Default.ResolveAlias(alias) ?? CommandDatabase.Default.ResolveAlias(alias, CommandDatabase.V7)!;
+        var expanded = ShortForms.Expand(code);
+        if (target.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) { Assert.Equal(code, expanded); return; }
+        Assert.NotEqual(code, expanded);
+        System.Management.Automation.Language.Parser.ParseInput(expanded, out _, out var errors);
+        Assert.Empty(errors);
+        var after = Analyzer.Default.Analyze(expanded, null, new AnalysisOptions());
+        Assert.DoesNotContain(after.Diagnostics, d => d.RuleId is "PSD2001" or "PSD2009");
+        Assert.DoesNotContain(after.Diagnostics, d => d.Severity is Severity.Error or Severity.Warning);
+    }
+
+    [Fact]
+    public void Alias_that_only_exists_in_51_names_the_full_command()
+    {
+        var r = Analyzer.Default.Analyze("curl https://example.com\n", null, new AnalysisOptions());
+        var d = Assert.Single(r.Diagnostics, x => x.RuleId == "PSD9002");
+        Assert.Contains("curl", d.Title);
+        Assert.Contains("Invoke-WebRequest", d.Title);
+        Assert.True(d.HasFix);
+        Assert.DoesNotContain("{", d.Title + d.Why + d.HowToFix);
+    }
 }

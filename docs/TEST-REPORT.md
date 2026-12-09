@@ -186,6 +186,15 @@ not yet observed by the author).
   and `expand … --out <original>` refused.
 * GUI self-test step "ide: short forms": expand + one undo, shorten, alias items in the completion list,
   Alt+Enter on an alias offers "write out short forms", alias table search. Result: see the Windows CI run.
+* Every alias (158 from the offline metadata of 5.1 and 7) is a separate test case
+  (`Every_alias_is_understood_and_can_be_written_out`): no error, no warning, never "unknown command";
+  writing it out gives valid code that resolves to a known command (except `ise`, an alias of the program
+  `powershell_ise.exe`, which is left as it is). `foreach` is tested in a pipeline (`1 | foreach { $_ }`),
+  because at the start of a statement it is the loop keyword.
+  Found and fixed by this test: `md` was reported as "unknown command – did you mean cd?" and `man` / `ise`
+  as "unknown command?" (the functions `mkdir` and `help` were missing from the metadata); `curl`, `wget`, `sc`,
+  `lp`, `npssc` said the *command* only exists in 5.1 – now: "the alias … does not exist in PowerShell 7 –
+  write Invoke-WebRequest" with a fix.
 * Not tested: typing in the real completion popup, the look of the alias table.
 
 ## Manual GUI checklist (for a person on Windows 11)

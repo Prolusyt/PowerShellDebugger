@@ -157,6 +157,9 @@ internal static class CommandRules
         }
         if (name.IndexOfAny(new[] { '\\', '/', ':' }) >= 0 || Regex.IsMatch(name, @"\.(exe|cmd|bat|com|msc|cpl|vbs|ps1)$", RegexOptions.IgnoreCase)) return;
         if (NativePrograms.Contains(name)) return;
+        // an alias for a program (ise -> powershell_ise.exe): starts that program
+        if ((ctx.Db.ResolveAlias(name) ?? ctx.Db.ResolveAlias(name, CommandDatabase.V7)) is { } exeTarget
+            && exeTarget.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return;
 
         if (BashCommands.TryGetValue(name, out var equivalent) && !TextUtil.IsVerbNoun(name))
         {

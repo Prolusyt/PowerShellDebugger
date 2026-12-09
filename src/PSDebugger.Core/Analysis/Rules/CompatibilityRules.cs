@@ -26,6 +26,15 @@ internal static class CompatibilityRules
                     severity: ctx.Targets7 ? Severity.Warning : Severity.Error);
                 continue;
             }
+            if (in7 == null && in51 != null && ctx.Targets7
+                && ctx.Db.ResolveAlias(raw, CommandDatabase.V51) is { } aliasTarget && ctx.Db.Get(aliasTarget, CommandDatabase.V7) is { } full7)
+            {
+                // only the alias is missing in PowerShell 7 (curl, wget, sc): the full name works in both versions
+                ctx.Report("PSD9002", head, A(("command", full7.Name), ("alias", raw), ("variant", "alias")),
+                    new[] { AnalysisContext.Replace(head, full7.Name) },
+                    severity: ctx.Targets51 ? Severity.Information : Severity.Warning);
+                continue;
+            }
             if (in7 == null && in51 != null && ctx.Targets7)
             {
                 ctx.Report("PSD9002", head, A(("command", in51.Name)),
