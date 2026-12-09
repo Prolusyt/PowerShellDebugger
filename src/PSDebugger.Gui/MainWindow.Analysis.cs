@@ -90,7 +90,12 @@ public partial class MainWindow
         return await AnalyzeAsync(doc, quiet: false);
     }
 
-    private void OnAnalyze(object sender, RoutedEventArgs e) { if (Current != null) _ = AnalyzeAsync(Current, quiet: false); }
+    private async void OnAnalyze(object sender, RoutedEventArgs e)
+    {
+        if (Current is not { } doc) return;
+        await AnalyzeAsync(doc, quiet: false);
+        await RecordMistakesAsync(doc);
+    }
 
     private void ShowAnalysis(DocumentTab doc, AnalysisResult result)
     {

@@ -32,14 +32,36 @@ public partial class ParameterWindow : Window
             : TextBox?.Text.Trim() ?? "";
 
         public Control Input => (Control?)TextBox ?? (Control?)Combo ?? Check!;
+
+        /// <summary>Puts a value (e.g. from a profile) into the input; null = the script's default.</summary>
+        public void SetValue(string? value)
+        {
+            if (Check != null) Check.IsChecked = value != null ? value.Equals("true", StringComparison.OrdinalIgnoreCase) : (Info.DefaultText ?? "").Trim().Equals("$true", StringComparison.OrdinalIgnoreCase);
+            else if (Combo != null)
+                Combo.SelectedItem = Combo.Items.OfType<ComboBoxItem>().FirstOrDefault(i => string.Equals(i.Tag as string, value ?? "", StringComparison.OrdinalIgnoreCase))
+                                     ?? (Info.Mandatory ? null : Combo.Items[0]);
+            else if (TextBox != null) TextBox.Text = value ?? "";
+        }
+
+        public bool IsSecret => ParameterProfiles.IsSecret(Info.TypeName, Info.Name);
     }
+
+    /// <summary>Self-test: a temporary profile file instead of the user's.</summary>
+    internal static string? ProfilesFileForTest;
+    /// <summary>Self-test: the dialog that is open right now.</summary>
+    internal static ParameterWindow? OpenForTest;
+
+    private readonly string? _script;
+    private ParameterProfiles? _profiles;
+    private bool _loadingProfiles;
 
     private readonly List<Row> _rows = new();
     private readonly IDictionary<string, string>? _previous;
     private List<ScriptArgument>? _result;
 
-    private ParameterWindow(IReadOnlyList<ScriptParameterInfo> parameters, IDictionary<string, string>? previous)
+    private ParameterWindow(IReadOnlyList<ScriptParameterInfo> parameters, IDictionary<string, string>? previous, string? scriptPath)
     {
+        _script = scriptPath;
         SetResourceReference(StyleProperty, "ToolWindowStyle");
         InitializeComponent();
         _previous = previous;
@@ -56,7 +78,81 @@ public partial class ParameterWindow : Window
             else if (previous != null) prev = previous.FirstOrDefault(kv => kv.Key.Equals(p.Name, StringComparison.OrdinalIgnoreCase)).Value;
             Rows.Children.Add(BuildRow(p, prev));
         }
-        Loaded += (_, _) => _rows.FirstOrDefault()?.Input.Focus();
+        Loaded += (_, _) => { OpenForTest = this; _rows.FirstOrDefault()?.Input.Focus(); };
+        Closed += (_, _) => { if (OpenForTest == this) OpenForTest = null; };
+        if (_script != null)
+        {
+            _profiles = ParameterProfiles.Load(ProfilesFileForTest);
+            ProfileRow.Visibility = Visibility.Visible;
+            FillProfiles(null);
+        }
+    }
+
+    // ------------------------------------------------------------------ profiles
+
+    public IReadOnlyList<string> ProfileNames => _script != null && _profiles != null ? _profiles.Names(_script) : Array.Empty<string>();
+
+    private void FillProfiles(string? select)
+    {
+        _loadingProfiles = true;
+        ProfileCombo.Items.Clear();
+        ProfileCombo.Items.Add(new ComboBoxItem { Content = Loc.T("ext.prof.none"), Tag = null });
+        foreach (var n in ProfileNames) ProfileCombo.Items.Add(new ComboBoxItem { Content = n, Tag = n });
+        ProfileCombo.SelectedItem = ProfileCombo.Items.OfType<ComboBoxItem>().FirstOrDefault(i => select != null && string.Equals(i.Tag as string, select, StringComparison.OrdinalIgnoreCase)) ?? ProfileCombo.Items[0];
+        ProfileDelete.IsEnabled = (ProfileCombo.SelectedItem as ComboBoxItem)?.Tag is string;
+        _loadingProfiles = false;
+    }
+
+    private void OnProfileSelected(object sender, SelectionChangedEventArgs e)
+    {
+        var name = (ProfileCombo.SelectedItem as ComboBoxItem)?.Tag as string;
+        ProfileDelete.IsEnabled = name != null;
+        if (_loadingProfiles || name == null) return;
+        ApplyProfile(name);
+    }
+
+    /// <summary>Fills all inputs from a profile (also used by the self-test).</summary>
+    public bool ApplyProfile(string name)
+    {
+        var values = _script != null ? _profiles?.Get(_script, name) : null;
+        if (values == null) return false;
+        foreach (var r in _rows)
+            r.SetValue(values.TryGetValue(r.Info.Name, out var v) ? v : null);
+        return true;
+    }
+
+    /// <summary>Saves the current inputs as a profile; secret parameters are left out (also used by the self-test).</summary>
+    public bool SaveProfile(string name)
+    {
+        if (_script == null || _profiles == null || !ParameterProfiles.IsValidName(name)) return false;
+        var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var r in _rows)
+            if (!r.IsSecret && (r.IsFlag || r.Value.Length > 0)) values[r.Info.Name] = r.Value;
+        _profiles.Set(_script, name, values);
+        try { _profiles.Save(ProfilesFileForTest); }
+        catch (Exception ex) { ErrorSummary.Text = ex.Message; ErrorSummary.Visibility = Visibility.Visible; return false; }
+        FillProfiles(name.Trim());
+        return true;
+    }
+
+    private void OnProfileSave(object sender, RoutedEventArgs e)
+    {
+        var current = (ProfileCombo.SelectedItem as ComboBoxItem)?.Tag as string ?? "";
+        var skipped = _rows.Where(r => r.IsSecret).Select(r => "-" + r.Info.Name).ToList();
+        var message = Loc.T("ext.prof.prompt") + (skipped.Count > 0 ? "\n\n" + Loc.T("ext.prof.secretSkipped", string.Join(", ", skipped)) : "");
+        var name = TextPromptDialog.Ask(this, Loc.T("ext.prof.save"), message, current);
+        if (name == null) return;
+        if (!ParameterProfiles.IsValidName(name)) { ErrorSummary.Text = Loc.T("ext.prof.badName"); ErrorSummary.Visibility = Visibility.Visible; return; }
+        SaveProfile(name);
+    }
+
+    private void OnProfileDelete(object sender, RoutedEventArgs e)
+    {
+        if ((ProfileCombo.SelectedItem as ComboBoxItem)?.Tag is not string name || _script == null || _profiles == null) return;
+        if (MessageBox.Show(this, Loc.T("ext.prof.deleteAsk", name), Loc.T("ext.prof.delete"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        _profiles.Delete(_script, name);
+        try { _profiles.Save(ProfilesFileForTest); } catch { }
+        FillProfiles(null);
     }
 
     /// <summary>
@@ -66,10 +162,11 @@ public partial class ParameterWindow : Window
     /// dictionary, the dialog pre-fills from it and — if "remember values" is ticked — writes the
     /// entered values back into it (unticked: it is cleared).
     /// </summary>
-    public static List<ScriptArgument>? Ask(Window owner, IReadOnlyList<ScriptParameterInfo> parameters, IDictionary<string, string>? previous = null)
+    /// <param name="scriptPath">Saved script file: offers named parameter profiles for it (null = no profiles).</param>
+    public static List<ScriptArgument>? Ask(Window owner, IReadOnlyList<ScriptParameterInfo> parameters, IDictionary<string, string>? previous = null, string? scriptPath = null)
     {
         if (parameters == null || parameters.Count == 0) return new List<ScriptArgument>();
-        var dialog = new ParameterWindow(parameters, previous);
+        var dialog = new ParameterWindow(parameters, previous, scriptPath);
         if (owner != null && owner.IsLoaded) dialog.Owner = owner;
         else dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
         return dialog.ShowDialog() == true ? dialog._result : null;

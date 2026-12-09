@@ -229,7 +229,7 @@ public partial class MainWindow
             var declared = ScriptParameters.Read(doc.Text);
             if (declared.Count > 0)
             {
-                var args = ParameterWindow.Ask(this, declared, doc.ParameterValues);
+                var args = ParameterWindow.Ask(this, declared, doc.ParameterValues, doc.Path);
                 if (args == null) { SetStatus(Loc.T("gui.run.cancelled")); return; }
                 arguments = args;
                 foreach (var a in args) doc.ParameterValues[a.Name] = a.Value ?? "";
@@ -1014,7 +1014,7 @@ public partial class MainWindow
         if (doc == null) return;
         var declared = ScriptParameters.Read(doc.Text);
         if (declared.Count == 0) { MessageBox.Show(this, Loc.T("gui.params.none"), Loc.T("gui.cmd.parameters"), MessageBoxButton.OK, MessageBoxImage.Information); return; }
-        var args = ParameterWindow.Ask(this, declared, doc.ParameterValues);
+        var args = ParameterWindow.Ask(this, declared, doc.ParameterValues, doc.Path);
         if (args == null) return;
         foreach (var a in args) doc.ParameterValues[a.Name] = a.Value ?? "";
         SetStatus(Loc.T("gui.params.saved"));

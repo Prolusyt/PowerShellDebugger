@@ -7,6 +7,12 @@
     <DockPanel Margin="14">
         <TextBlock DockPanel.Dock="Top" Style="{StaticResource Heading}" x:Name="HeadingText" TextWrapping="Wrap" />
         <TextBlock DockPanel.Dock="Top" Style="{StaticResource Subtle}" Margin="0,0,0,10" Text="{l:T tools.param.intro}" />
+        <DockPanel DockPanel.Dock="Top" x:Name="ProfileRow" Margin="0,0,0,12" Visibility="Collapsed">
+            <TextBlock DockPanel.Dock="Left" Text="{l:T ext.prof.label}" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <Button DockPanel.Dock="Right" x:Name="ProfileDelete" Content="{l:T ext.prof.delete}" Padding="8,2" Margin="6,0,0,0" Click="OnProfileDelete" />
+            <Button DockPanel.Dock="Right" x:Name="ProfileSave" Content="{l:T ext.prof.save}" ToolTip="{l:T ext.prof.saveTip}" Padding="8,2" Margin="6,0,0,0" Click="OnProfileSave" />
+            <ComboBox x:Name="ProfileCombo" SelectionChanged="OnProfileSelected" />
+        </DockPanel>
 
         <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">

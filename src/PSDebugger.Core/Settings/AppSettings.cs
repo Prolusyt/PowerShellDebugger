@@ -63,6 +63,8 @@ public sealed class AppSettings
     public bool RecordCoverage { get; set; }
     /// <summary>Ids of exercises solved with "Check solution".</summary>
     public List<string> SolvedExercises { get; set; } = new();
+    /// <summary>Knowledge base topics marked as read in the learning path.</summary>
+    public List<string> ReadTopics { get; set; } = new();
     /// <summary>Keep a copy of every saved version in the user data folder (local history).</summary>
     public bool LocalHistory { get; set; } = true;
     /// <summary>Count findings per rule for "your most frequent mistakes" (only on this computer).</summary>

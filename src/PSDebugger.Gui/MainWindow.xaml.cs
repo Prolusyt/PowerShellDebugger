@@ -152,6 +152,7 @@ public partial class MainWindow : Window
             RecordHistoryBeforeSave(path);
             var used = ScriptFile.Save(path, doc.Text, doc.Encoding);
             RecordHistory(path, doc.Text, PSDebugger.Core.IO.LocalHistory.LabelSaved);
+            _ = RecordMistakesAsync(doc);
             if (used != doc.Encoding)
             {
                 ShowBanner(Loc.T("gui.banner.encodingChanged", EncodingName(doc.Encoding), EncodingName(used)));
@@ -515,6 +516,7 @@ public partial class MainWindow : Window
         TargetBothItem.IsChecked = Settings.TargetVersions == TargetVersions.Both;
         JustMyCodeItem.IsChecked = Settings.JustMyCode;
         SyncExtrasMenu();
+        ApplyPresentationMode();
         VerboseItem.IsChecked = Settings.ShowVerboseStream;
         DebugStreamItem.IsChecked = Settings.ShowDebugStream;
         InformationItem.IsChecked = Settings.ShowInformationStream;
@@ -527,6 +529,7 @@ public partial class MainWindow : Window
     {
         base.OnPreviewKeyDown(e);
         if (e.Handled) return;
+        ShowKeyOverlay(e);
         // all shortcuts come from the action registry (MainWindow.Ide.cs), for the active keymap
         // F1 / Ctrl+Q while the suggestion list is open: documentation of the selected entry
         if (Current?.Editor.HandleSuggestionDocKey(e) == true) { e.Handled = true; return; }

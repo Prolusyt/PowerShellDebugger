@@ -30,6 +30,7 @@
                 <MenuItem x:Name="RecentFoldersMenu" Header="{l:T ide.cmd.recentFolders}" />
                 <MenuItem Header="{l:T ide.cmd.closeFolder}" Click="OnCloseFolder" />
                 <MenuItem x:Name="RecentMenu" Header="{l:T gui.cmd.recent}" />
+                <MenuItem Tag="OnNewModule" Header="{l:T ext.cmd.newModule}" Click="OnNewModule" />
                 <MenuItem Tag="OnPasteAsNew" Header="{l:T gui.cmd.pasteAsNew}" InputGestureText="Strg+Umschalt+V" Click="OnPasteAsNew" />
                 <Separator />
                 <MenuItem Tag="OnSave" Header="{l:T gui.cmd.save}" InputGestureText="Strg+S" Click="OnSave" />
@@ -84,6 +85,8 @@
                 <MenuItem x:Name="LineNumbersItem" Header="{l:T gui.cmd.lineNumbers}" IsCheckable="True" Click="OnLineNumbers" />
                 <MenuItem x:Name="AutoSuggestItem" Header="{l:T ide.cmd.autoSuggest}" IsCheckable="True" Click="OnAutoSuggest" />
                 <MenuItem x:Name="AutoScrollItem" Header="{l:T ide.cmd.autoScroll}" IsCheckable="True" Click="OnAutoScroll" />
+                <Separator />
+                <MenuItem x:Name="PresentationModeItem" Tag="OnPresentationMode" Header="{l:T ext.cmd.presentationMode}" ToolTip="{l:T ext.cmd.presentationModeTip}" IsCheckable="True" Click="OnPresentationMode" />
             </MenuItem>
             <MenuItem Header="{l:T gui.menu.analyze}">
                 <MenuItem Tag="OnAnalyze" Header="{l:T gui.cmd.analyze}" InputGestureText="F7" Click="OnAnalyze" />
@@ -141,6 +144,8 @@
                 <MenuItem Tag="OnReference" Header="{l:T gui.cmd.reference}" InputGestureText="Umschalt+F1" Click="OnReference" />
                 <MenuItem Tag="OnMicrosoftDocs" Header="{l:T gui.cmd.msdocs}" InputGestureText="Strg+F1" Click="OnMicrosoftDocs" />
                 <MenuItem Header="{l:T gui.cmd.examples}" Click="OnExamples" />
+                <MenuItem Tag="OnLearningPath" Header="{l:T ext.cmd.learningPath}" Click="OnLearningPath" />
+                <MenuItem Tag="OnMistakeStats" Header="{l:T ext.cmd.mistakeStats}" Click="OnMistakeStats" />
                 <MenuItem Header="{l:T ext.cmd.quiz}" Click="OnQuiz" />
                 <MenuItem Header="{l:T ext.cmd.templates}" Click="OnTemplates" />
                 <MenuItem Tag="OnShowConsole" Header="{l:T ext.cmd.console}" Click="OnShowConsole" />
@@ -159,6 +164,7 @@
                 <MenuItem Header="{l:T gui.cmd.userGuide}" Click="OnUserGuide" />
                 <MenuItem Header="{l:T gui.cmd.msdocs}" Click="OnMicrosoftDocs" />
                 <MenuItem Header="{l:T gui.cmd.shortcuts}" Click="OnShortcuts" />
+                <MenuItem Tag="OnCheatSheet" Header="{l:T ext.cmd.cheatSheet}" Click="OnCheatSheet" />
                 <MenuItem Header="{l:T gui.cmd.limitations}" Click="OnLimitations" />
                 <MenuItem Header="{l:T gui.cmd.about}" Click="OnAbout" />
             </MenuItem>

@@ -602,5 +602,213 @@
  "ext.lh.restored": {
   "de": "Version in den Editor geholt (noch nicht gespeichert, Strg+Z macht es rückgängig).",
   "en": "Version loaded into the editor (not saved yet, Ctrl+Z undoes it)."
+ },
+ "ext.cmd.learningPath": {
+  "de": "Lernpfad …",
+  "en": "Learning path …"
+ },
+ "ext.cmd.mistakeStats": {
+  "de": "Meine häufigsten Fehler …",
+  "en": "My most frequent mistakes …"
+ },
+ "ext.cmd.cheatSheet": {
+  "de": "Spickzettel als PDF speichern …",
+  "en": "Save cheat sheet as PDF …"
+ },
+ "ext.cmd.presentationMode": {
+  "de": "Präsentationsmodus",
+  "en": "Presentation mode"
+ },
+ "ext.cmd.presentationModeTip": {
+  "de": "Alles größer und gedrückte Tastenkürzel werden eingeblendet – für Beamer und Bildschirmaufnahmen.",
+  "en": "Everything bigger and pressed shortcuts are shown – for projectors and screen recordings."
+ },
+ "ext.cmd.newModule": {
+  "de": "Neues PowerShell-Modul …",
+  "en": "New PowerShell module …"
+ },
+ "ext.lp.title": {
+  "de": "Lernpfad",
+  "en": "Learning path"
+ },
+ "ext.lp.continue": {
+  "de": "Weiter lernen",
+  "en": "Continue learning"
+ },
+ "ext.lp.note": {
+  "de": "Ein Thema gilt als gelesen, wenn du es öffnest oder abhakst. Übungen zählen, wenn „Lösung prüfen“ sie als gelöst erkennt. Der Fortschritt wird nur auf diesem PC gespeichert.",
+  "en": "A topic counts as read when you open it or tick it. Exercises count when \"Check solution\" recognizes them as solved. Progress is stored on this PC only."
+ },
+ "ext.lp.overall": {
+  "de": "{0} von {1} Lektionen fertig",
+  "en": "{0} of {1} lessons done"
+ },
+ "ext.lp.progress": {
+  "de": "Gelesen: {0} von {1} Themen · Gelöst: {2} von {3} Übungen",
+  "en": "Read: {0} of {1} topics · Solved: {2} of {3} exercises"
+ },
+ "ext.lp.read": {
+  "de": "1. Lesen",
+  "en": "1. Read"
+ },
+ "ext.lp.openTopic": {
+  "de": "Öffnen",
+  "en": "Open"
+ },
+ "ext.lp.readTip": {
+  "de": "Als gelesen markieren",
+  "en": "Mark as read"
+ },
+ "ext.lp.look": {
+  "de": "2. Beispiel ansehen",
+  "en": "2. Look at an example"
+ },
+ "ext.lp.openExample": {
+  "de": "Ansehen",
+  "en": "Open"
+ },
+ "ext.lp.practice": {
+  "de": "3. Üben: Fehler finden und beheben",
+  "en": "3. Practice: find and fix the mistakes"
+ },
+ "ext.lp.exerciseNote": {
+  "de": "Übungen öffnen eine Kopie – die mitgelieferte Datei bleibt unverändert. Geprüft wird nur statisch, nichts wird ausgeführt.",
+  "en": "Exercises open a copy – the bundled file stays unchanged. Checking is static only, nothing is run."
+ },
+ "ext.ms.title": {
+  "de": "Meine häufigsten Fehler",
+  "en": "My most frequent mistakes"
+ },
+ "ext.ms.reset": {
+  "de": "Zurücksetzen",
+  "en": "Reset"
+ },
+ "ext.ms.resetAsk": {
+  "de": "Die Fehler-Statistik wirklich löschen?",
+  "en": "Really delete the mistake statistics?"
+ },
+ "ext.ms.enabled": {
+  "de": "Statistik führen",
+  "en": "Keep statistics"
+ },
+ "ext.ms.enabledTip": {
+  "de": "Zählt beim Speichern und bei „Analysieren“, welche Fehler die Analyse in deinen Skripten findet.",
+  "en": "Counts on save and on \"Analyze\" which mistakes the analysis finds in your scripts."
+ },
+ "ext.ms.note": {
+  "de": "Gezählt wird jeder Fehler höchstens einmal pro Skript und Tag. Übungen und mitgelieferte Beispiele zählen nicht. Die Daten bleiben auf diesem PC und werden nie gesendet.",
+  "en": "Each mistake counts at most once per script and day. Exercises and bundled examples do not count. The data stays on this PC and is never sent."
+ },
+ "ext.ms.empty": {
+  "de": "Noch keine Fehler gezählt. Die Statistik füllt sich, wenn du eigene Skripte speicherst oder analysierst.",
+  "en": "No mistakes counted yet. The statistics fill up when you save or analyze your own scripts."
+ },
+ "ext.ms.header": {
+  "de": "Seit {0}: {1}-mal Fehler oder Warnungen in deinen Skripten. Am häufigsten:",
+  "en": "Since {0}: {1} mistakes or warnings in your scripts. Most frequent:"
+ },
+ "ext.ms.last": {
+  "de": "zuletzt {0}",
+  "en": "last {0}"
+ },
+ "ext.ms.explain": {
+  "de": "Erklärung",
+  "en": "Explanation"
+ },
+ "ext.ms.practice": {
+  "de": "Üben ({0})",
+  "en": "Practice ({0})"
+ },
+ "ext.cs.fileName": {
+  "de": "PowerShell-Spickzettel",
+  "en": "PowerShell-cheat-sheet"
+ },
+ "ext.pm.on": {
+  "de": "Präsentationsmodus an: alles größer, Tastenkürzel werden eingeblendet.",
+  "en": "Presentation mode on: everything bigger, shortcuts are shown."
+ },
+ "ext.pm.off": {
+  "de": "Präsentationsmodus aus.",
+  "en": "Presentation mode off."
+ },
+ "ext.mod.title": {
+  "de": "Neues PowerShell-Modul",
+  "en": "New PowerShell module"
+ },
+ "ext.mod.intro": {
+  "de": "Legt einen NEUEN Ordner mit Manifest (.psd1), Modul (.psm1), Beispielfunktion, Pester-Test und README an. Vorhandene Ordner werden nie überschrieben.",
+  "en": "Creates a NEW folder with manifest (.psd1), module (.psm1), example function, Pester test and README. Existing folders are never overwritten."
+ },
+ "ext.mod.name": {
+  "de": "Modulname (Buchstaben, Ziffern, . - _):",
+  "en": "Module name (letters, digits, . - _):"
+ },
+ "ext.mod.folder": {
+  "de": "Anlegen in Ordner:",
+  "en": "Create in folder:"
+ },
+ "ext.mod.author": {
+  "de": "Autor:",
+  "en": "Author:"
+ },
+ "ext.mod.description": {
+  "de": "Beschreibung:",
+  "en": "Description:"
+ },
+ "ext.mod.create": {
+  "de": "Anlegen",
+  "en": "Create"
+ },
+ "ext.mod.badName": {
+  "de": "Ungültiger Modulname. Erlaubt: Buchstabe am Anfang, danach Buchstaben, Ziffern, Punkt, Bindestrich, Unterstrich.",
+  "en": "Invalid module name. Allowed: a letter first, then letters, digits, dot, hyphen, underscore."
+ },
+ "ext.mod.noFolder": {
+  "de": "Der Zielordner existiert nicht.",
+  "en": "The target folder does not exist."
+ },
+ "ext.mod.exists": {
+  "de": "„{0}“ gibt es schon – bitte einen anderen Namen wählen. Es wird nichts überschrieben.",
+  "en": "\"{0}\" already exists – please choose another name. Nothing is overwritten."
+ },
+ "ext.mod.created": {
+  "de": "Modul angelegt: {0}",
+  "en": "Module created: {0}"
+ },
+ "ext.prof.label": {
+  "de": "Profil:",
+  "en": "Profile:"
+ },
+ "ext.prof.none": {
+  "de": "(kein Profil)",
+  "en": "(no profile)"
+ },
+ "ext.prof.save": {
+  "de": "Als Profil speichern …",
+  "en": "Save as profile …"
+ },
+ "ext.prof.saveTip": {
+  "de": "Speichert die eingegebenen Werte unter einem Namen für dieses Skript (unverschlüsselt, nur auf diesem PC).",
+  "en": "Saves the entered values under a name for this script (not encrypted, on this PC only)."
+ },
+ "ext.prof.delete": {
+  "de": "Löschen",
+  "en": "Delete"
+ },
+ "ext.prof.prompt": {
+  "de": "Name des Profils (z. B. Test oder Klassenraum):",
+  "en": "Profile name (e.g. Test or Classroom):"
+ },
+ "ext.prof.secretSkipped": {
+  "de": "Nicht gespeichert werden geheime Werte: {0}",
+  "en": "Secret values are not saved: {0}"
+ },
+ "ext.prof.badName": {
+  "de": "Ungültiger Profilname (1–60 Zeichen).",
+  "en": "Invalid profile name (1–60 characters)."
+ },
+ "ext.prof.deleteAsk": {
+  "de": "Profil „{0}“ löschen?",
+  "en": "Delete profile \"{0}\"?"
  }
 }
