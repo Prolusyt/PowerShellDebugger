@@ -146,6 +146,9 @@ Get-ChildItem -LiteralPath $out -Recurse -Filter '*.json' |
         catch { throw "Invalid JSON: $($_.FullName)" }
     }
 
+# offline: no network code in the program or its libraries (static metadata check, nothing is run)
+& (Join-Path $PSScriptRoot 'offline-check.ps1') -Folder $out
+
 if (-not $NoZip) {
     $zip = Join-Path $dist "PowerShellDebugger-$Version-$rid-portable.zip"
     if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }

@@ -31,6 +31,9 @@ jobs:
 
   windows:
     runs-on: windows-latest
+    env:
+      POWERSHELL_TELEMETRY_OPTOUT: '1'   # pwsh would otherwise try to send telemetry during the offline run
+      POWERSHELL_UPDATECHECK: 'Off'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -49,6 +52,9 @@ jobs:
       - name: Package (portable ZIP + single-file .exe)
         shell: pwsh
         run: ./build/package.ps1 -SkipTests -SingleFile
+      - name: Go offline (firewall blocks the programs, powershell.exe and pwsh.exe; disposable runner only)
+        shell: pwsh
+        run: ./build/offline-ci.ps1 -Offline
       - name: Acceptance checks (CLI + worker; run by Windows PowerShell 5.1)
         shell: powershell
         run: ./build/acceptance-windows.ps1
@@ -68,6 +74,10 @@ jobs:
       - name: Setup script end-to-end (simulated fresh PC; disposable runner only)
         shell: powershell
         run: ./build/setup-test.ps1 -ProgramDir dist/PowerShellDebugger
+      - name: Back online
+        if: always()
+        shell: pwsh
+        run: ./build/offline-ci.ps1 -Online
       - name: Reports in the job summary
         if: always()
         shell: pwsh
