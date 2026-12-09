@@ -85,6 +85,7 @@
 
             <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="ExerciseButton" Content="{l:T ext.ex.openAsExercise}" ToolTip="{l:T ext.ex.openAsExerciseTip}" Click="OnOpenExercise" Margin="0,0,6,0" Visibility="Collapsed" />
                     <Button x:Name="ReadmeButton" Content="{l:T tools.ex.openReadme}" ToolTip="{l:T tools.ex.openReadmeTip}" Click="OnOpenReadme" Margin="0,0,6,0" />
                     <Button x:Name="OpenButton" Style="{StaticResource AccentButton}" Content="{l:T tools.ex.open}" Click="OnOpen" />
                 </StackPanel>

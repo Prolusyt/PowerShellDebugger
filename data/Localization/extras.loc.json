@@ -258,5 +258,217 @@
  "ext.cmd.runTests": {
   "de": "Tests ausführen (Pester)",
   "en": "Run tests (Pester)"
+ },
+ "ext.ex.check": {
+  "de": "Lösung prüfen",
+  "en": "Check solution"
+ },
+ "ext.ex.findMistakes": {
+  "de": "In diesem Skript stecken {0} typische Fehler. Finde und behebe sie direkt im Editor, dann klicke auf „Lösung prüfen“.",
+  "en": "This script contains {0} typical mistakes. Find and fix them right in the editor, then click \"Check solution\"."
+ },
+ "ext.ex.hint": {
+  "de": "Tipp",
+  "en": "Hint"
+ },
+ "ext.ex.hintN": {
+  "de": "Tipp {0} von {1}:",
+  "en": "Hint {0} of {1}:"
+ },
+ "ext.ex.hintTip": {
+  "de": "Jeder Klick verrät etwas mehr: erst die Zeile, dann was falsch ist, dann wie man es behebt, zuletzt den richtigen Code.",
+  "en": "Each click reveals a bit more: first the line, then what is wrong, then how to fix it, finally the correct code."
+ },
+ "ext.ex.limit": {
+  "de": "Geprüft wird nur mit der statischen Analyse – es wird nichts ausgeführt. Sie erkennt die bekannten Fehler dieser Übung, aber nicht, ob dein Skript genau das tut, was die Aufgabe verlangt.",
+  "en": "The check uses static analysis only – nothing is run. It recognises the known mistakes of this exercise, but not whether your script does exactly what the task asks for."
+ },
+ "ext.ex.lineRule": {
+  "de": "Zeile {0}: {1}",
+  "en": "line {0}: {1}"
+ },
+ "ext.ex.modelTitle": {
+  "de": "Musterlösung ({0}):",
+  "en": "Model solution ({0}):"
+ },
+ "ext.ex.newErrors": {
+  "de": "Die gesuchten Fehler sind weg, aber beim Ändern ist ein neuer Fehler entstanden: {0}",
+  "en": "The mistakes you were looking for are gone, but a new error appeared while editing: {0}"
+ },
+ "ext.ex.noneHere": {
+  "de": "Das aktuelle Dokument ist keine Übung. Übungen startest du unter Werkzeuge → Beispiele mit „Als Übung öffnen“.",
+  "en": "The current document is not an exercise. Start exercises under Tools → Examples with \"Open as exercise\"."
+ },
+ "ext.ex.notYet": {
+  "de": "Noch nicht ganz: {0} Fehler sind noch da. Tipp: Klicke auf „Tipp“.",
+  "en": "Not quite yet: {0} mistake(s) left. Click \"Hint\" if you are stuck."
+ },
+ "ext.ex.openAsExercise": {
+  "de": "Als Übung öffnen",
+  "en": "Open as exercise"
+ },
+ "ext.ex.openAsExerciseTip": {
+  "de": "Öffnet eine Kopie der fehlerhaften Datei als neues Dokument mit „Lösung prüfen“, Tipps und Musterlösung. Die Beispieldatei selbst bleibt unverändert.",
+  "en": "Opens a copy of the broken file as a new document with \"Check solution\", hints and model solution. The example file itself stays unchanged."
+ },
+ "ext.ex.opened": {
+  "de": "Übung geöffnet: {0} (als Kopie)",
+  "en": "Exercise opened: {0} (as a copy)"
+ },
+ "ext.ex.progress": {
+  "de": "{0} von {1} Fehlern behoben",
+  "en": "{0} of {1} mistakes fixed"
+ },
+ "ext.ex.reset": {
+  "de": "Neu anfangen",
+  "en": "Start over"
+ },
+ "ext.ex.resetAsk": {
+  "de": "Deine Änderungen an dieser Übung verwerfen und mit dem ursprünglichen Code neu anfangen?",
+  "en": "Discard your changes to this exercise and start over with the original code?"
+ },
+ "ext.ex.solution": {
+  "de": "Musterlösung",
+  "en": "Model solution"
+ },
+ "ext.ex.solutionAsk": {
+  "de": "Musterlösung anzeigen? Versuch es ruhig vorher noch mit einem Tipp.",
+  "en": "Show the model solution? You might want to try a hint first."
+ },
+ "ext.ex.solved": {
+  "de": "Geschafft! Alle bekannten Fehler sind behoben und es gibt keine neuen Fehler. Tipp: Führe das Skript jetzt im Übungsmodus aus und schau, ob es tut, was es soll.",
+  "en": "Well done! All known mistakes are fixed and there are no new errors. Tip: now run the script in practice mode and see whether it does what it should."
+ },
+ "ext.ex.solvedBefore": {
+  "de": "schon einmal gelöst",
+  "en": "solved before"
+ },
+ "ext.ex.started": {
+  "de": "Viel Erfolg! Die Analyse unterstreicht verdächtige Stellen schon beim Tippen.",
+  "en": "Good luck! The analysis already underlines suspicious spots while you type."
+ },
+ "ext.ex.syntax": {
+  "de": "Der Code hat noch Syntaxfehler (rot unterstrichen). Repariere die zuerst.",
+  "en": "The code still has syntax errors (red underline). Fix those first."
+ },
+ "ext.ex.task": {
+  "de": "Aufgabe",
+  "en": "Task"
+ },
+ "ext.pdf.filter": {
+  "de": "PDF-Datei (*.pdf)|*.pdf",
+  "en": "PDF file (*.pdf)|*.pdf"
+ },
+ "ext.quiz.help": {
+  "de": "Hilfe zum Befehl",
+  "en": "Help for the command"
+ },
+ "ext.quiz.keys": {
+  "de": "Tasten 1–4 wählen eine Antwort, Enter geht weiter.",
+  "en": "Keys 1–4 pick an answer, Enter goes on."
+ },
+ "ext.quiz.kindAlias": {
+  "de": "Alias → Befehl",
+  "en": "Alias → command"
+ },
+ "ext.quiz.kindMixed": {
+  "de": "Gemischt",
+  "en": "Mixed"
+ },
+ "ext.quiz.kindSummary": {
+  "de": "Beschreibung → Befehl",
+  "en": "Description → command"
+ },
+ "ext.quiz.kindToAlias": {
+  "de": "Befehl → Alias",
+  "en": "Command → alias"
+ },
+ "ext.quiz.next": {
+  "de": "Weiter",
+  "en": "Next"
+ },
+ "ext.quiz.reset": {
+  "de": "Fortschritt zurücksetzen",
+  "en": "Reset progress"
+ },
+ "ext.quiz.resetAsk": {
+  "de": "Den gesamten Lernfortschritt im Quiz löschen?",
+  "en": "Delete all quiz progress?"
+ },
+ "ext.quiz.right": {
+  "de": "Richtig!",
+  "en": "Correct!"
+ },
+ "ext.quiz.stats": {
+  "de": "{0} beantwortet · {1} % richtig · {2} von {3} Karten gelernt",
+  "en": "{0} answered · {1} % correct · {2} of {3} cards learned"
+ },
+ "ext.quiz.title": {
+  "de": "Lernkarten: Befehle und Aliase",
+  "en": "Flash cards: commands and aliases"
+ },
+ "ext.quiz.wrong": {
+  "de": "Leider falsch. Richtig ist: {0}",
+  "en": "Wrong. The answer is: {0}"
+ },
+ "ext.tpl.abbr": {
+  "de": "Kürzel (dann Tab drücken)",
+  "en": "Abbreviation (then press Tab)"
+ },
+ "ext.tpl.badAbbr": {
+  "de": "„{0}“ ist kein gültiges Kürzel: nur Buchstaben, Ziffern, - und _ ohne Leerzeichen.",
+  "en": "\"{0}\" is not a valid abbreviation: letters, digits, - and _ only, no spaces."
+ },
+ "ext.tpl.body": {
+  "de": "Text der Vorlage",
+  "en": "Template text"
+ },
+ "ext.tpl.bodyHint": {
+  "de": "$END$ = hier steht danach der Cursor. $SELECTION$ = markierter Text (bei „Umgeben mit“). Eigene Vorlagen ersetzen eingebaute mit gleichem Kürzel.",
+  "en": "$END$ = the caret goes here. $SELECTION$ = the selected text (for \"Surround with\"). Own templates replace built-in ones with the same abbreviation."
+ },
+ "ext.tpl.cancel": {
+  "de": "Abbrechen",
+  "en": "Cancel"
+ },
+ "ext.tpl.copy": {
+  "de": "Eingebaute Vorlage kopieren …",
+  "en": "Copy a built-in template …"
+ },
+ "ext.tpl.copyTip": {
+  "de": "Legt eine eigene Vorlage als Kopie einer eingebauten an, die du dann anpassen kannst.",
+  "en": "Creates an own template as a copy of a built-in one that you can then change."
+ },
+ "ext.tpl.delete": {
+  "de": "Löschen",
+  "en": "Delete"
+ },
+ "ext.tpl.desc": {
+  "de": "Beschreibung",
+  "en": "Description"
+ },
+ "ext.tpl.duplicate": {
+  "de": "Das Kürzel „{0}“ gibt es zweimal.",
+  "en": "The abbreviation \"{0}\" is used twice."
+ },
+ "ext.tpl.emptyBody": {
+  "de": "Die Vorlage „{0}“ hat keinen Text.",
+  "en": "The template \"{0}\" has no text."
+ },
+ "ext.tpl.intro": {
+  "de": "Eigene Code-Vorlagen: Kürzel tippen und Tab drücken. Tipp: Markierst du vorher Code im Editor, wird er als neue Vorlage vorgeschlagen. Gespeichert wird nur in deinem Benutzerordner (templates.json).",
+  "en": "Your own code templates: type the abbreviation and press Tab. Tip: code you select in the editor beforehand is offered as a new template. Saved only to your user folder (templates.json)."
+ },
+ "ext.tpl.new": {
+  "de": "Neu",
+  "en": "New"
+ },
+ "ext.tpl.save": {
+  "de": "Speichern",
+  "en": "Save"
+ },
+ "ext.tpl.title": {
+  "de": "Eigene Vorlagen",
+  "en": "Own templates"
  }
 }

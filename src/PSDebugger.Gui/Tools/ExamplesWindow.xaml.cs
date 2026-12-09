@@ -83,9 +83,12 @@ public partial class ExamplesWindow : ToolWindow
     private bool _filling;
     private readonly DispatcherTimer _searchTimer;
 
-    public ExamplesWindow(Action<string> openFile)
+    private readonly Action<ExampleFileEntry>? _startExercise;
+
+    public ExamplesWindow(Action<string> openFile, Action<ExampleFileEntry>? startExercise = null)
     {
         _openFile = openFile ?? throw new ArgumentNullException(nameof(openFile));
+        _startExercise = startExercise;
         InitializeComponent();
         _searchTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
         _searchTimer.Tick += (_, _) => { _searchTimer.Stop(); ApplyFilter(); };
@@ -273,6 +276,7 @@ public partial class ExamplesWindow : ToolWindow
     {
         var f = FileList.SelectedItem as ExampleFile;
         OpenButton.IsEnabled = f is { Exists: true };
+        ExerciseButton.Visibility = _startExercise != null && f is { Exists: true } && ExerciseChecker.IsExercise(f.Entry) ? Visibility.Visible : Visibility.Collapsed;
         PreviewBox.Text = f?.Entry.Code ?? "";
     }
 
@@ -298,6 +302,13 @@ public partial class ExamplesWindow : ToolWindow
         if (!f.Exists) { StatusText.Text = Loc.T("tools.ex.missingFile", f.FullPath); return; }
         Open(f.FullPath);
         StatusText.Text = Loc.T("tools.ex.opened", f.FileName);
+    }
+
+    private void OnOpenExercise(object sender, RoutedEventArgs e)
+    {
+        if (FileList.SelectedItem is not ExampleFile { Exists: true } f || _startExercise == null) return;
+        try { _startExercise(f.Entry); StatusText.Text = Loc.T("ext.ex.opened", f.FileName); }
+        catch (Exception ex) { StatusText.Text = Loc.T("tools.common.error", ex.Message); }
     }
 
     private void OnOpenReadme(object sender, RoutedEventArgs e)

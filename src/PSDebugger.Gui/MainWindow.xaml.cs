@@ -632,7 +632,7 @@ public partial class MainWindow : Window
     }
 
     private void OnReference(object sender, RoutedEventArgs e) => ShowReference(Current?.Editor.WordAtCaret() is { Length: > 1 } w ? w : null);
-    private void OnExamples(object sender, RoutedEventArgs e) => new ExamplesWindow(OpenFile).Show();
+    private void OnExamples(object sender, RoutedEventArgs e) => new ExamplesWindow(OpenFile, entry => StartExercise(entry)).Show();
     private void OnPatternTester(object sender, RoutedEventArgs e) => new PatternTesterWindow(Current?.Editor.SelectedText is { Length: > 0 and < 200 } s && !s.Contains('\n') ? s.Trim('\'', '"') : null).Show();
     private void OnEvaluator(object sender, RoutedEventArgs e) => new EvaluatorWindow(EvaluateForToolAsync).Show();
     private void OnPipelineBuilder(object sender, RoutedEventArgs e) => new PipelineBuilderWindow(InsertIntoEditor).Show();

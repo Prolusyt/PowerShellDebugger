@@ -250,6 +250,98 @@ public static class Exporter
         return sb.ToString();
     }
 
+    private static (double, double, double) PdfColor(Severity s) => s switch
+    {
+        Severity.Error => PdfWriter.Red,
+        Severity.Warning => PdfWriter.Orange,
+        Severity.Information => PdfWriter.Blue,
+        _ => PdfWriter.Grey,
+    };
+
+    /// <summary>Analysis report as PDF (same content as the HTML report).</summary>
+    public static byte[] AnalysisToPdf(AnalysisResult r, string? scriptText = null)
+    {
+        var de = Loc.Language == AppLanguage.German;
+        var pdf = new PdfWriter { Title = de ? "Analysebericht" : "Analysis report", FooterText = "PowerShell Debugger" };
+        pdf.Heading("PowerShell Debugger – " + (de ? "Analysebericht" : "Analysis report"));
+        if (r.FilePath != null) pdf.Paragraph(r.FilePath, PdfWriter.Grey);
+        pdf.Paragraph(DateTime.Now.ToString("g", Loc.Culture) + " · " + (de ? "Zielversion " : "Target ") + r.TargetVersion + " · " + Summary(r), PdfWriter.Grey);
+        pdf.Rule();
+        foreach (var d in r.Diagnostics)
+        {
+            pdf.Space(4);
+            pdf.Paragraph($"{Labels.Severity(d.Severity)} · {Labels.Category(d.Category)} · {d.RuleId}", PdfColor(d.Severity), font: PdfWriter.Font.Bold, size: 9);
+            pdf.Paragraph(d.Title, font: PdfWriter.Font.Bold, size: 11);
+            pdf.Paragraph((de ? "1. Wo: Zeile " : "1. Where: line ") + d.Line + (de ? ", Spalte " : ", column ") + d.Column, indent: 8);
+            if (!string.IsNullOrWhiteSpace(d.OriginalCode)) { pdf.Paragraph(de ? "2. Originalcode:" : "2. Original code:", indent: 8); pdf.Code(d.OriginalCode, 20); }
+            void Item(string label, string text) { if (!string.IsNullOrWhiteSpace(text)) pdf.Paragraph(label + text, indent: 8); }
+            Item(de ? "3. Was der Code tun soll: " : "3. What the code tries to do: ", d.Intent);
+            Item(de ? "4. Warum: " : "4. Why: ", d.Why);
+            Item(de ? "5. So behebst du es: " : "5. How to fix it: ", d.HowToFix);
+            if (!string.IsNullOrWhiteSpace(d.CorrectedCode)) { pdf.Paragraph(de ? "6. Korrigierter Code:" : "6. Corrected code:", indent: 8); pdf.Code(d.CorrectedCode, 20, PdfWriter.Green); }
+            Item(de ? "7. Warum die Korrektur funktioniert: " : "7. Why the fix works: ", d.FixExplanation);
+            pdf.Rule();
+        }
+        if (r.Diagnostics.Count == 0) pdf.Paragraph(de ? "Keine Auffälligkeiten gefunden." : "No findings.");
+        if (scriptText != null)
+        {
+            pdf.Heading(de ? "Skript" : "Script", 2);
+            var lines = scriptText.Replace("\r\n", "\n").Split('\n');
+            pdf.Code(string.Join("\n", lines.Select((l, i) => $"{i + 1,4}  {l}")), 0);
+        }
+        pdf.Space(8);
+        pdf.Paragraph(de ? "Die statische Analyse führt keinen Code aus. „Mögliche Probleme“ sind keine sicheren Fehler. Erstellt offline mit PowerShell Debugger."
+                         : "Static analysis does not execute code. \"Potential problems\" are not definite errors. Created offline with PowerShell Debugger.", PdfWriter.Grey, size: 8.5);
+        return pdf.ToBytes();
+    }
+
+    /// <summary>Run log as PDF: the text log, with errors in red and warnings in orange.</summary>
+    public static byte[] RunLogToPdf(DebugSession s, IEnumerable<RuntimeErrorExplanation>? explanations = null)
+    {
+        var de = Loc.Language == AppLanguage.German;
+        var pdf = new PdfWriter { Title = de ? "Ausführungsprotokoll" : "Run log", FooterText = "PowerShell Debugger" };
+        pdf.Heading("PowerShell Debugger – " + (de ? "Ausführungsprotokoll" : "Run log"));
+        pdf.Paragraph(DateTime.Now.ToString("g", Loc.Culture) + " · " + s.Engine.DisplayName, PdfWriter.Grey);
+        if (s.LastStarted != null)
+        {
+            pdf.Paragraph((de ? "Skript: " : "Script: ") + s.LastStarted.ScriptPath, PdfWriter.Grey);
+            pdf.Paragraph((de ? "Modus: " : "Mode: ") + (s.LastStarted.Practice ? (de ? "Übungsmodus" : "practice mode") : (de ? "echte Ausführung" : "real execution")) + (s.LastStarted.Debug ? " + Debugger" : ""), PdfWriter.Grey);
+        }
+        pdf.Heading(de ? "Ausgabe" : "Output", 2);
+        foreach (var o in s.Output.ToList())
+        {
+            var color = o.Stream switch
+            {
+                OutputStreams.HostError => PdfWriter.Red,
+                OutputStreams.Warning => PdfWriter.Orange,
+                OutputStreams.Verbose or OutputStreams.Debug => PdfWriter.Grey,
+                OutputStreams.Information => PdfWriter.Blue,
+                _ => PdfWriter.Black,
+            };
+            var prefix = o.Stream is OutputStreams.Host ? "" : "[" + Labels.Stream(o.Stream) + "] ";
+            pdf.Code(string.Join("\n", o.Text.TrimEnd('\n').Split('\n').Select(l => prefix + l.TrimEnd('\r'))), 0, color);
+        }
+        if (s.Errors.Count > 0)
+        {
+            pdf.Heading(de ? "Fehler" : "Errors", 2);
+            var expl = explanations?.ToList();
+            for (int i = 0; i < s.Errors.Count; i++)
+            {
+                if (expl != null && i < expl.Count) pdf.Paragraph(expl[i].ToText(), PdfWriter.Red);
+                else pdf.Paragraph($"{(de ? "Zeile" : "Line")} {s.Errors[i].Line}: {s.Errors[i].Message} ({s.Errors[i].FullyQualifiedErrorId})", PdfWriter.Red);
+                pdf.Rule();
+            }
+        }
+        if (s.LastCompleted != null)
+        {
+            pdf.Heading(de ? "Ergebnis" : "Result", 2);
+            pdf.Paragraph(Labels.Status(s.LastCompleted.Status) + (s.LastCompleted.ExitCodeValue is int ec ? $" · Exitcode {ec}" : "") + $" · {s.LastCompleted.DurationMs} ms", font: PdfWriter.Font.Bold);
+            if (!string.IsNullOrEmpty(s.LastCompleted.Message)) pdf.Paragraph(s.LastCompleted.Message);
+        }
+        if (s.OutputWasTruncated) pdf.Paragraph(de ? "(Die Ausgabe war sehr groß und wurde gekürzt.)" : "(The output was very large and was truncated.)", PdfWriter.Grey);
+        return pdf.ToBytes();
+    }
+
     /// <summary>Writes text as UTF-8 with BOM (opens correctly in Notepad and Windows PowerShell 5.1).</summary>
     public static void Save(string path, string content) => File.WriteAllText(path, content, new UTF8Encoding(true));
 }
