@@ -44,6 +44,17 @@ in the program (Help → Limitations) and in the run confirmation dialog.
 * Interactive host features beyond `Read-Host`, `Get-Credential`, `PromptForChoice` and
   `Write-Progress` (for example `$Host.UI.RawUI` cursor positioning) are not emulated.
 * The time limit stops the worker process; `finally` blocks in the script may not run.
+* The **step history** is a recording of earlier stops. It does not undo anything and the script does not
+  run backwards; side effects (files, services …) stay as they are.
+* **Line coverage** uses a breakpoint per line; loops with many iterations run noticeably slower.
+* The bundled **Pester** and **PSScriptAnalyzer** modules are loaded from the program folder. If an execution
+  policy or application control blocks their script files, the program reports this and does not work around it.
+* The **interactive console** in practice mode uses the same guarded commands as practice runs; it is **not a
+  sandbox** either.
+* **Exercise check** uses static analysis only: it recognises the known mistakes of an exercise, not whether the
+  script fulfils the task. A warning scanner cannot guarantee that a script is safe.
+* The **PDF export** uses the built-in PDF fonts (Helvetica, Courier) with Windows-1252 characters; characters
+  outside that set (e.g. emoji, Cyrillic) appear as "?".
 
 ## Platforms
 

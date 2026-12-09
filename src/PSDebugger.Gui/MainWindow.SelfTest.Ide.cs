@@ -229,6 +229,7 @@ public partial class MainWindow
             Check(ed.Text.StartsWith("# Zeile 1\n", StringComparison.Ordinal), "text was changed by scrolling");
             ed.Text = before;
         }));
+        await RunLearningSelfTest(step, sync, doc!);
         await step("ide: close in-memory document", () => sync(() =>
         {
             Check(doc!.Text == sample, "test document text was not restored");

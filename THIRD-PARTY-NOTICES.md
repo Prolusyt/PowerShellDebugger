@@ -10,6 +10,8 @@ distributed under permissive licenses. No component sends data over the network.
 | [PowerShellStandard.Library](https://github.com/PowerShell/PowerShellStandard) 5.1.1 | Compile-time reference for the worker (not redistributed) | MIT |
 | [Markdig](https://github.com/xoofx/markdig) 1.6.0 | Displaying the Microsoft documentation (Markdown) in the GUI | BSD 2-Clause |
 | System.Text.Encoding.CodePages 8.0.0 | Reading Windows-1252 / OEM encoded scripts | MIT |
+| [PSScriptAnalyzer](https://github.com/PowerShell/PSScriptAnalyzer) 1.25.0 (folder `Modules/PSScriptAnalyzer`, includes Newtonsoft.Json – MIT) | Optional extra check "Check with PSScriptAnalyzer", loaded into the local PowerShell | MIT (see `Modules/PSScriptAnalyzer/LICENSE` and `ThirdPartyNotices.txt`) |
+| [Pester](https://github.com/pester/Pester) 6.3.0 (folder `Modules/Pester`) | Running Pester tests from the editor | Apache License 2.0 (see `Modules/Pester/LICENSE` and `ThirdPartyNotices.txt`) |
 | [.NET 8 runtime and WPF](https://github.com/dotnet/runtime) | Self-contained runtime in the portable package | MIT |
 
 Test-only dependencies (xUnit, Microsoft.NET.Test.Sdk, coverlet) are not part of the package.

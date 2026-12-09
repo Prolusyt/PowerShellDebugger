@@ -254,6 +254,31 @@ not yet observed by the author).
 * Not tested: a real Windows 11 PC with Wi-Fi switched off (the runner is cut off by firewall rules instead),
   the SmartScreen dialog without network.
 
+## Debugger extras, Pester, PSScriptAnalyzer and learning features
+
+* Worker tests (`WorkerFeatureTests`, 7, real PowerShell processes on Linux pwsh 7.4 and in the Windows CI with
+  5.1 and 7): executable lines, Pester blocks, line coverage counts (loop line × 3, never-run line 0), coverage
+  together with breakpoint debugging, the console keeps variables between commands and forgets them after a
+  reset, a Pester run with passed/failed results and a line filter (error line reported), PSScriptAnalyzer finds
+  `PSAvoidUsingCmdletAliases` with a fix to `Get-ChildItem`.
+* `InlineValuesTests` (2): values only on lines up to the paused line and only in the current function.
+* `ExerciseCheckerTests` (4): **every** bundled exercise counts as unsolved as given and gets a hint; for every
+  exercise with a model solution of the same script (`X_Fehler1.ps1` → `X.ps1`) the model solution counts as
+  solved; hints get more detailed per level; a new syntax error is not accepted.
+* `QuizTests` (3): four distinct options with the right answer for every card type; alias answers checked against
+  the knowledge base; Leitner boxes move, learned cards are asked less, progress file round trip.
+* `UserTemplateTests` (2), `PdfWriterTests` (3): templates file round trip and validation; the PDF has a correct
+  cross-reference table (every offset checked), several pages, umlauts/€/– in WinAnsi, wrapped lines inside the
+  margins; also opened with pypdf (strict mode) and `pdftotext` on Linux during development.
+* GUI self-test steps (in-memory documents, nothing saved over user files): inline values, coverage and history
+  marks; ▶ test marks for a Pester document; PSScriptAnalyzer merges findings; the console runs `$x = 41; $x + 1`
+  (→ 42), keeps `$x` (`$x * 2` → 82) and refuses code with a syntax error; an exercise opens as an unsaved copy,
+  is not solved as given, gives a hint and accepts the model solution; flash cards with a temporary progress file;
+  the templates window offers the selection; the analysis PDF is produced in memory.
+* Not tested automatically: running/debugging Pester tests and recording coverage **through the GUI** (the run
+  dialog is modal; the worker side is covered by the tests above), mouse clicks on the ▶ margin, the history
+  buttons during a real debug session.
+
 ## Manual GUI checklist (for a person on Windows 11)
 
 Not executed yet (the automated self-test only covers "every window opens"). Each line: do → expect.
@@ -282,6 +307,14 @@ Not executed yet (the automated self-test only covers "every window opens"). Eac
 22. Type `Get-Service | ` → command list with Where-Object/Select-Object first; type `select ` → Status, Name, DisplayName …; type `-` → parameters; choose `-ErrorAction` → values Stop, Continue …; in the list press F1 → Microsoft docs open; Ctrl+Q on `Get-Service` → quick documentation with examples; "Insert" → example in a new line, nothing runs; Esc closes; View › Suggestions while typing off → no automatic list.
 23. Long script: middle click in the editor → circle with arrows; move the mouse down → scrolls, faster further away; left click → stops, caret did not move. Same in the Microsoft documentation window. Hold the middle button and drag → releasing stops. View › Middle-click auto-scroll off → middle click does nothing.
 24. Turn Wi-Fi off (flight mode), then: start both programs, open an example, analyse, debug with a breakpoint, open the Microsoft documentation and the quick documentation → everything works; only "Open online …" cannot load the page.
+
+25. Debug a loop with a breakpoint → grey values after the lines (`$i = 2`); F10 a few times → History tab lists the steps; ◀ shows an earlier step with ● for changed variables; the code was not run again.
+26. Debug › Record line coverage on, run a script with an `if` whose branch never runs → green lines with "× n", the branch red; Hide coverage removes the colours.
+27. Extras › Console: `$x = 41` Enter, `$x + 1` Enter → 42; ↑ recalls; Restart → `$x` is empty; `Remove-Item C:\Windows\x` → warning question first.
+28. Open a file with `Describe`/`It` → ▶ in the margin; click → "Run this test" → Tests tab shows ✔/✖, the margin too; double-click a failed test → jumps to the line.
+29. Analyze › Check with PSScriptAnalyzer on `gci | % { $_ }` → findings with source PSScriptAnalyzer, fix applies.
+30. Extras › Beispiele → a `_Fehler` file → Als Übung öffnen → new unsaved tab + Exercise tab; Lösung prüfen → "0 von 1"; Tipp four times; fix it → "Geschafft"; the example file on disk is unchanged.
+31. Extras › Quiz → answer with 1–4; Extras › Code-Vorlagen → new template `hallo`, save, type `hallo` + Tab in the editor → expands; File › Export › Analysis as PDF → opens in a PDF viewer with umlauts.
 
 ## Known gaps
 

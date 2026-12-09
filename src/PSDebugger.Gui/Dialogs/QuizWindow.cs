@@ -13,7 +13,8 @@ namespace PSDebugger.Gui.Dialogs;
 public sealed class QuizWindow : Window
 {
     private readonly QuizGenerator _gen = new();
-    private readonly QuizProgress _progress = QuizProgress.Load();
+    private readonly QuizProgress _progress;
+    private readonly string? _progressFile;
     private readonly Action<string> _help;
     private readonly ComboBox _kind;
     private readonly TextBlock _stats, _prompt, _feedback;
@@ -23,9 +24,12 @@ public sealed class QuizWindow : Window
 
     public QuizQuestion? Current { get; private set; }
 
-    public QuizWindow(Action<string> showHelp)
+    /// <param name="progressFile">null = the user's quiz-progress.json (the self-test passes a temporary file).</param>
+    public QuizWindow(Action<string> showHelp, string? progressFile = null)
     {
         _help = showHelp;
+        _progressFile = progressFile;
+        _progress = QuizProgress.Load(progressFile);
         SetResourceReference(StyleProperty, "ToolWindowStyle");
         Title = Loc.T("ext.quiz.title");
         Width = 640;
@@ -120,7 +124,7 @@ public sealed class QuizWindow : Window
         _answered = true;
         bool right = index == Current.CorrectIndex;
         _progress.Record(Current.Id, right);
-        try { _progress.Save(); } catch { /* read-only user folder: the quiz still works */ }
+        try { _progress.Save(_progressFile); } catch { /* read-only user folder: the quiz still works */ }
         for (int i = 0; i < 4; i++)
         {
             _options[i].IsEnabled = false;
@@ -150,7 +154,7 @@ public sealed class QuizWindow : Window
         if (MessageBox.Show(this, Loc.T("ext.quiz.resetAsk"), Title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         _progress.Box.Clear();
         _progress.Answered = _progress.Correct = 0;
-        try { _progress.Save(); } catch { }
+        try { _progress.Save(_progressFile); } catch { }
         NextQuestion();
     }
 }

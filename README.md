@@ -28,8 +28,11 @@ German user interface by default, English available.
 | Microsoft documentation | the complete learn.microsoft.com/powershell documentation offline (2129 pages, 5.1 / 7.4 / 7.6 + articles) with table of contents, search, links; Ctrl+F1 on a command; CLI `msdocs` |
 | Suggestions while typing | IntelliJ-style: after `\| ` commands, after `select ` the properties of the piped objects, after `-` parameters and their values, after `$_.` properties and methods; Ctrl+Q / hover: quick documentation with Microsoft examples, "Open Microsoft docs" |
 | Middle-click auto-scroll | press the mouse wheel and move the mouse: scrolls the editor, docs, lists and output, faster the further you move (as in browsers) |
+| Debugger extras | values shown in the code while paused, step history (go back through earlier stops – a recording, not reverse execution), line coverage (green/red with hit counts), interactive console tab that keeps variables |
+| Tests and PSScriptAnalyzer | Pester 6.3 and PSScriptAnalyzer 1.25 bundled offline: ▶ run/debug single tests from the margin, Tests tab; PSScriptAnalyzer findings merged into the list with fixes |
+| Exercises and quiz | open broken examples as exercises (a copy) with "Check solution", step-by-step hints and model solution; flash-card quiz on commands and aliases (Leitner boxes); own code templates |
 | Short forms | aliases such as `gps`, `gsv`, `select`, `?`, `%` and abbreviated parameters (`-desc`) are understood; alias completion and hover, write out / shorten short forms, alias table, CLI `aliases` / `expand` / `shorten` |
-| Tools | wildcard/regex tester, safe expression evaluator, pipeline builder, object inspector, path helper, working-directory selector, script compare, exports (text/HTML), run log export |
+| Tools | wildcard/regex tester, safe expression evaluator, pipeline builder, object inspector, path helper, working-directory selector, script compare, exports (text/HTML/PDF), run log export (text/HTML/PDF) |
 
 ## Safety principles
 

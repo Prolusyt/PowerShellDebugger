@@ -52,6 +52,17 @@ F1 in the list opens the docs. View › Suggestions while typing turns it off.
 the mouse: the further away, the faster it scrolls (as in browsers). Any click or Esc stops. View › Middle-click
 auto-scroll turns it off.
 
+**Debugger extras** – values shown in the code while paused, a step history to go back through earlier stops
+(a recording, not reverse execution), line coverage (green = ran, red = never, hit counts), an interactive
+console tab that keeps variables (practice mode by default).
+
+**Tests and analysis** – Pester 6.3 and PSScriptAnalyzer 1.25 are bundled (offline): ▶ marks at `Describe`/`It`,
+Tests tab with results; PSScriptAnalyzer findings merged into the normal list with fixes.
+
+**Learning** – broken examples can be opened as exercises (as a copy) with "Check solution", step-by-step hints
+and the model solution; a flash-card quiz on commands and aliases (Leitner boxes); own code templates; PDF export
+of the analysis report and the run log.
+
 **Completely offline, verified** – the program never needs the internet, not even on the first start. Every
 build now fails if the program or its libraries contain network code, and on Windows all acceptance checks, both
 GUI self-tests and the setup test run with the programs, powershell.exe and pwsh.exe blocked by the firewall.

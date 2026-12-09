@@ -344,6 +344,53 @@ Man kann die mittlere Taste auch **gedrückt halten und ziehen**; beim Loslassen
 Es wird nur die Ansicht bewegt – Text, Cursor und Auswahl bleiben, ausgeführt wird nichts.
 Ausschalten: **Ansicht › Mittelklick-Autoscroll**.
 
+## 9f. Debugger-Extras, Tests und Lernfunktionen
+
+**Werte im Code** – Hält der Debugger an, stehen die aktuellen Werte grau hinter den Zeilen, z. B.
+`$summe = 6   $i = 3`. Aus: **Debuggen › Werte im Code anzeigen**.
+
+**Verlauf (Schritt zurück)** – Jeder Halt beim schrittweisen Ausführen wird im Tab **Verlauf** gespeichert
+(Zeile, Anweisung, Variablen). Mit ◀ / ▶ springt man zu früheren Schritten zurück und sieht, welche Variablen
+sich geändert haben (● geändert, + neu). Das ist eine **Aufzeichnung**: Der Code läuft dabei nicht rückwärts.
+
+**Zeilen-Abdeckung** – **Debuggen › Zeilen-Abdeckung aufzeichnen** einschalten und ausführen: grün = Zeile lief
+(mit „× Anzahl“), rot = lief nie. Praktisch, um zu sehen, welcher `if`-Zweig nie dran war. Bei großen Schleifen
+wird das Skript damit langsamer.
+
+**Interaktive Konsole** – **Extras › Konsole (interaktiv)**: Befehle einzeln eingeben, Enter führt aus,
+↑/↓ holt frühere Befehle. Variablen bleiben erhalten, bis man „Neu starten“ klickt. Standardmäßig im
+**Übungsmodus** (Übungsordner, gefährliche Befehle simuliert). Code mit Syntaxfehlern wird nicht ausgeführt,
+bei Sicherheitswarnungen wird vorher gefragt. Auch der Übungsmodus ist **keine Sandbox**.
+
+**Pester-Tests** – In Dateien mit `Describe`/`It` erscheint links ein ▶. Klick darauf: diesen Test ausführen,
+debuggen oder alle Tests ausführen. Ergebnisse im Tab **Tests** (✔/✖, Dauer, Fehlermeldung; Doppelklick springt
+zur Zeile), am Rand werden die ▶ zu ✔ oder ✖. Pester 6.3 ist mitgeliefert, nichts wird heruntergeladen.
+
+**PSScriptAnalyzer** – **Analyse › Mit PSScriptAnalyzer prüfen** prüft zusätzlich mit dem offiziellen
+Microsoft-Prüfprogramm (1.25, mitgeliefert). Die Funde erscheinen mit Quelle „PSScriptAnalyzer“ in der normalen
+Liste, viele mit Ein-Klick-Korrektur. Geprüft wird eine Kopie im Temp-Ordner, das Skript wird nicht ausgeführt.
+
+**Übungen mit Kontrolle** – Unter **Extras › Beispiele** bei einer fehlerhaften Datei auf **Als Übung öffnen**
+klicken. Es öffnet sich eine **Kopie** (die Beispieldatei bleibt unverändert) und rechts der Tab **Übung**:
+* **Lösung prüfen** – sagt, wie viele der eingebauten Fehler schon behoben sind und ob neue dazugekommen sind.
+* **Tipp** – jeder Klick verrät mehr: erst die Zeile, dann was falsch ist, dann wie man es behebt, zuletzt den
+  richtigen Code.
+* **Musterlösung** und **Neu anfangen**. Gelöste Übungen werden gemerkt.
+Geprüft wird nur mit der statischen Analyse – sie erkennt die bekannten Fehler der Übung, aber nicht, ob das
+Skript genau das tut, was die Aufgabe verlangt.
+
+**Quiz** – **Extras › Quiz: Befehle & Kurzformen**: Lernkarten mit vier Antworten („Wofür steht `gci`?“,
+„Welcher Alias gehört zu `Get-Process`?“, „Welcher Befehl passt zur Beschreibung?“). Tasten 1–4 antworten.
+Richtig beantwortete Karten kommen seltener dran (Lernkartei mit 5 Fächern), falsche sofort wieder.
+
+**Eigene Vorlagen** – **Extras › Code-Vorlagen verwalten**: eigene Kürzel anlegen, die mit Tab aufgeklappt
+werden (`$END$` = Cursor, `$SELECTION$` = markierter Text). Ist vorher Code markiert, wird er als neue Vorlage
+vorgeschlagen. Eingebaute Vorlagen lassen sich kopieren und anpassen. Gespeichert in `templates.json` im
+Benutzerordner.
+
+**PDF-Export** – **Datei › Exportieren › Analyse als PDF / Laufprotokoll als PDF**. Das PDF wird im Programm
+selbst erzeugt (keine Zusatzsoftware, kein Internet).
+
 ## 10. Konsolenprogramm (CLI)
 
 Ohne Argumente startet ein Menü. Beispiele:

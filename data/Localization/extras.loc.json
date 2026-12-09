@@ -296,8 +296,8 @@
   "en": "The mistakes you were looking for are gone, but a new error appeared while editing: {0}"
  },
  "ext.ex.noneHere": {
-  "de": "Das aktuelle Dokument ist keine Übung. Übungen startest du unter Werkzeuge → Beispiele mit „Als Übung öffnen“.",
-  "en": "The current document is not an exercise. Start exercises under Tools → Examples with \"Open as exercise\"."
+  "de": "Das aktuelle Dokument ist keine Übung. Übungen startest du unter Extras › Beispiele mit „Als Übung öffnen“.",
+  "en": "The current document is not an exercise. Start exercises under Tools › Examples with \"Open as exercise\"."
  },
  "ext.ex.notYet": {
   "de": "Noch nicht ganz: {0} Fehler sind noch da. Tipp: Klicke auf „Tipp“.",
