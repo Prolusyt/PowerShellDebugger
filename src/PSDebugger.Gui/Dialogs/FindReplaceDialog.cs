@@ -44,10 +44,12 @@ public sealed class FindReplaceDialog : Window
         At(new TextBlock { Text = Loc.T("gui.find.find"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 6) }, 0, 0);
         _find = new TextBox { Margin = new Thickness(0, 0, 8, 6) };
         _find.SetResourceReference(StyleProperty, "CodeBox");
+        SingleLine(_find);
         At(_find, 0, 1);
         At(new TextBlock { Text = Loc.T("gui.find.replaceWith"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 6) }, 1, 0);
         _replace = new TextBox { Margin = new Thickness(0, 0, 8, 6) };
         _replace.SetResourceReference(StyleProperty, "CodeBox");
+        SingleLine(_replace);
         At(_replace, 1, 1);
 
         var options = new WrapPanel { Margin = new Thickness(0, 4, 0, 6) };
@@ -168,5 +170,15 @@ public sealed class FindReplaceDialog : Window
             _status.Text = Loc.T("gui.find.replacedCount", matches.Count);
         }
         catch (RegexMatchTimeoutException) { _status.Text = Loc.T("gui.find.timeout"); }
+    }
+
+    /// <summary>CodeBox is a multi-line style; these inputs are single-line so that Enter confirms.</summary>
+    private static void SingleLine(TextBox box)
+    {
+        box.AcceptsReturn = false;
+        box.AcceptsTab = false;
+        box.TextWrapping = TextWrapping.NoWrap;
+        box.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
+        box.HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden;
     }
 }

@@ -19,6 +19,9 @@ jobs:
         run: dotnet build PowerShellDebugger.sln -c Release --nologo
       - name: Tests (PowerShell 7)
         run: dotnet test tests/PSDebugger.Tests -c Release --nologo --logger "trx;LogFileName=linux.trx"
+      - name: XAML check (errors WPF only reports at run time)
+        shell: pwsh
+        run: ./build/check-xaml.ps1
       - uses: actions/upload-artifact@v4
         continue-on-error: true   # the account's artifact quota can be exhausted
         if: always()

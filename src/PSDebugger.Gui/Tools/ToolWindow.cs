@@ -12,6 +12,8 @@ public class ToolWindow : Window
     public ToolWindow()
     {
         SetResourceReference(StyleProperty, "ToolWindowStyle");
+        // not settable in a style (plain CLR property, not a dependency property)
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
         if (Application.Current?.MainWindow is { IsLoaded: true } main && !ReferenceEquals(main, this)) Owner = main;
         Width = 900;
         Height = 640;

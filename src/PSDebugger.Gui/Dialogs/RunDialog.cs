@@ -103,6 +103,7 @@ public sealed class RunDialog : Window
         wd.Children.Add(browse);
         _workDir = new TextBox { Text = input.WorkingDirectory ?? "" };
         _workDir.SetResourceReference(StyleProperty, "CodeBox");
+        SingleLine(_workDir);
         wd.Children.Add(_workDir);
         browse.Click += (_, _) =>
         {
@@ -177,5 +178,15 @@ public sealed class RunDialog : Window
     {
         var dlg = new RunDialog(input) { Owner = owner };
         return dlg.ShowDialog() == true ? dlg.Result : null;
+    }
+
+    /// <summary>CodeBox is a multi-line style; these inputs are single-line so that Enter confirms.</summary>
+    private static void SingleLine(TextBox box)
+    {
+        box.AcceptsReturn = false;
+        box.AcceptsTab = false;
+        box.TextWrapping = TextWrapping.NoWrap;
+        box.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
+        box.HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden;
     }
 }
