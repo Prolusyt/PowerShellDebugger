@@ -121,7 +121,8 @@ public partial class MainWindow
         Add("Templates", "ide.cmd.templates", "code", Ed(e => e.ShowTemplates()), new[] { K(Key.J, C) }, editorOnly: true);
         Add("SurroundWith", "ide.cmd.surround", "code", Ed(e => e.ShowSurroundWith()), new[] { K(Key.T, C | A) }, editorOnly: true);
         Add("ParameterInfo", "ide.cmd.parameterInfo", "code", ShowParameterInfo, new[] { K(Key.Space, C | S) }, new[] { K(Key.P, C) }, editorOnly: true);
-        Add("OnHelpAtCaret", "gui.cmd.helpAtCaret", "code", R(OnHelpAtCaret), new[] { K(Key.F1) }, new[] { K(Key.Q, C), K(Key.F1) });
+        Add("OnHelpAtCaret", "gui.cmd.helpAtCaret", "code", R(OnHelpAtCaret), new[] { K(Key.F1) }, new[] { K(Key.F1) });
+        Add("QuickDoc", "ide.cmd.quickDoc", "code", () => { if (Current?.Editor.ShowQuickDocAtCaret() == false) SetStatus(Loc.T("ide.status.noCommand")); }, new[] { K(Key.Q, C) }, new[] { K(Key.Q, C) }, editorOnly: true);
         Add("Rename", "ide.cmd.rename", "code", RenameAtCaret, new[] { K(Key.F2) }, new[] { K(Key.F6, S) }, editorOnly: true);
         Add("FoldCollapse", "ide.cmd.foldCollapse", "code", Ed(e => e.FoldAtCaret(true)), new[] { K(Key.Subtract, C) }, editorOnly: true);
         Add("FoldExpand", "ide.cmd.foldExpand", "code", Ed(e => e.FoldAtCaret(false)), new[] { K(Key.Add, C) }, editorOnly: true);

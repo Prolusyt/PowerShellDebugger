@@ -53,6 +53,8 @@ public sealed class AppSettings
     public double LeftPanelWidth { get; set; } = 250;
     public bool ShowBreadcrumbs { get; set; } = true;
     public bool AutoClosePairs { get; set; } = true;
+    /// <summary>Show suggestions automatically while typing (commands after "| ", parameters, values, properties).</summary>
+    public bool AutoSuggest { get; set; } = true;
     public bool HighlightOccurrences { get; set; } = true;
     public List<string> RecentFolders { get; set; } = new();
 

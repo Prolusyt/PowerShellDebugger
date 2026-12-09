@@ -606,5 +606,77 @@
  "ide.alias.count": {
   "de": "{0} Aliase",
   "en": "{0} aliases"
+ },
+ "ide.cmd.autoSuggest": {
+  "de": "Vorschläge automatisch beim Tippen",
+  "en": "Suggestions while typing"
+ },
+ "ide.cmd.quickDoc": {
+  "de": "Schnelldoku & Beispiele (Befehl unter Cursor)",
+  "en": "Quick documentation & examples (command at caret)"
+ },
+ "ide.quickDoc.allExamples": {
+  "de": "Alle Beispiele",
+  "en": "All examples"
+ },
+ "ide.quickDoc.close": {
+  "de": "Schließen",
+  "en": "Close"
+ },
+ "ide.quickDoc.examples": {
+  "de": "Beispiele (Microsoft)",
+  "en": "Examples (Microsoft)"
+ },
+ "ide.quickDoc.insert": {
+  "de": "Einfügen",
+  "en": "Insert"
+ },
+ "ide.quickDoc.keys": {
+  "de": "Esc schließt · „Einfügen“ fügt nur ein, ausgeführt wird nichts.",
+  "en": "Esc closes · \"Insert\" only inserts, nothing is run."
+ },
+ "ide.quickDoc.noDocs": {
+  "de": "Keine Microsoft-Doku für diesen Befehl im Paket.",
+  "en": "No Microsoft documentation for this command in the pack."
+ },
+ "ide.quickDoc.only51": {
+  "de": "nur Windows PowerShell 5.1",
+  "en": "Windows PowerShell 5.1 only"
+ },
+ "ide.quickDoc.only7": {
+  "de": "nur PowerShell 7",
+  "en": "PowerShell 7 only"
+ },
+ "ide.quickDoc.openDocs": {
+  "de": "Microsoft-Doku öffnen",
+  "en": "Open Microsoft docs"
+ },
+ "ide.quickDoc.syntax": {
+  "de": "Syntax",
+  "en": "Syntax"
+ },
+ "ide.suggest.docHint": {
+  "de": "F1: Microsoft-Doku · Strg+Q: Beispiele",
+  "en": "F1: Microsoft docs · Ctrl+Q: examples"
+ },
+ "ide.suggest.docItem": {
+  "de": "Beispiele & Doku: {0}",
+  "en": "Examples & docs: {0}"
+ },
+ "ide.suggest.docItemTip": {
+  "de": "Öffnet die Schnelldoku mit Syntax und Beispielen. Es wird nichts eingefügt und nichts ausgeführt.",
+  "en": "Opens the quick documentation with syntax and examples. Nothing is inserted or run."
+ },
+ "ide.suggest.method": {
+  "de": "Methode {0}",
+  "en": "Method {0}"
+ },
+ "ide.suggest.property": {
+  "de": "Eigenschaft {0}",
+  "en": "Property {0}"
+ },
+ "ide.suggest.value": {
+  "de": "Möglicher Wert für {0}",
+  "en": "Possible value for {0}"
  }
 }

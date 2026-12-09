@@ -79,6 +79,7 @@
                 <MenuItem Tag="OnZoomReset" Header="{l:T gui.cmd.zoomReset}" InputGestureText="Strg+0" Click="OnZoomReset" />
                 <MenuItem x:Name="WordWrapItem" Header="{l:T gui.cmd.wordWrap}" IsCheckable="True" Click="OnWordWrap" />
                 <MenuItem x:Name="LineNumbersItem" Header="{l:T gui.cmd.lineNumbers}" IsCheckable="True" Click="OnLineNumbers" />
+                <MenuItem x:Name="AutoSuggestItem" Header="{l:T ide.cmd.autoSuggest}" IsCheckable="True" Click="OnAutoSuggest" />
             </MenuItem>
             <MenuItem Header="{l:T gui.menu.analyze}">
                 <MenuItem Tag="OnAnalyze" Header="{l:T gui.cmd.analyze}" InputGestureText="F7" Click="OnAnalyze" />

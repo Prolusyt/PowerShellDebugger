@@ -23,8 +23,18 @@ public sealed class CompletionItem : ICompletionData
     public string InsertText => _insert;
     public object? Description { get; }
     public double Priority { get; }
+    /// <summary>The command whose documentation F1 / Ctrl+Q show while this item is selected.</summary>
+    public string? DocCommand { get; init; }
+    /// <summary>Runs after the text was inserted (e.g. show the values of a parameter next).</summary>
+    public Action<TextArea>? AfterInsert { get; init; }
+    /// <summary>Instead of inserting text (the "examples & documentation" entry).</summary>
+    public Action? Instead { get; init; }
     public void Complete(TextArea textArea, ISegment completionSegment, EventArgs insertionRequestEventArgs)
-        => textArea.Document.Replace(completionSegment, _insert);
+    {
+        if (Instead != null) { Instead(); return; }
+        textArea.Document.Replace(completionSegment, _insert);
+        AfterInsert?.Invoke(textArea);
+    }
 }
 
 /// <summary>A live template in the completion list: choosing it inserts the expanded template.</summary>

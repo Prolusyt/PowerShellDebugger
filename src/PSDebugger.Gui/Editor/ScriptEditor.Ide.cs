@@ -237,6 +237,7 @@ public sealed partial class ScriptEditor
             e.Handled = true;
             return true;
         }
+        if (e.Key == Key.Escape && _quickDoc?.IsOpen == true) { CloseQuickDoc(); e.Handled = true; return true; }
         if (e.Key == Key.Escape && _infoPopup?.IsOpen == true) { ClosePopup(); e.Handled = true; return true; }
         return false;
     }
@@ -534,6 +535,19 @@ public sealed partial class ScriptEditor
         var lines = meta.Syntax.Count > 0 ? meta.Syntax : new List<string> { meta.Name };
         var header = meta.Synopsis is { Length: > 0 } syn ? syn + "\n\n" : "";
         return header + string.Join("\n", lines.Take(6)) + (lines.Count > 6 ? "\n…" : "");
+    }
+
+    /// <summary>The known command (cmdlet, alias) under the mouse, with its extent – for the quick documentation.</summary>
+    private (string name, int start, int end)? HoverCommandAt(int offset)
+    {
+        var nav = CurrentNavigator;
+        if (nav == null) return null;
+        SymbolRef? sym;
+        try { sym = nav.SymbolAt(offset); } catch { return null; }
+        if (sym == null || sym.Kind != SymbolKind.Command) return null;
+        var db = CommandDatabase.Default;
+        if ((db.Get(sym.Name) ?? db.Get(sym.Name, CommandDatabase.V7)) == null) return null;
+        return (sym.Name, sym.StartOffset, sym.EndOffset);
     }
 
     /// <summary>Text for hovering over a command: name and synopsis.</summary>

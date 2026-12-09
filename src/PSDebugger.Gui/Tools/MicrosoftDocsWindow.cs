@@ -36,12 +36,14 @@ public sealed class MicrosoftDocsWindow : ToolWindow
     private int _historyIndex = -1;
     private MicrosoftDocs? _docs;
     private string? _pending;
+    private string? _pendingAnchor;
     private bool _suppressVersionChange;
 
-    public MicrosoftDocsWindow(Action<string>? insertIntoEditor = null, string? initial = null)
+    public MicrosoftDocsWindow(Action<string>? insertIntoEditor = null, string? initial = null, string? anchor = null)
     {
         _insert = insertIntoEditor;
         _pending = initial;
+        _pendingAnchor = anchor;
         Title = Loc.T("tools.msdocs.title");
         Width = 1180;
         Height = 780;
@@ -153,14 +155,14 @@ public sealed class MicrosoftDocsWindow : ToolWindow
     public string? SelectedVersion => (_version.SelectedItem as ComboBoxItem)?.Tag as string;
 
     /// <summary>Opens a command (Get-Service, gsv), an about_ topic or a page id; anything else is searched.</summary>
-    public void ShowQuery(string? query)
+    public void ShowQuery(string? query, string? anchor = null)
     {
-        if (_docs == null) { _pending = query; return; }
+        if (_docs == null) { _pending = query; _pendingAnchor = anchor; return; }
         query = (query ?? "").Trim();
         if (query.Length == 0) return;
         var page = _docs.Get(query) ?? _docs.FindCommand(query, SelectedVersion);
         if (page == null && CommandDatabase.Default.ResolveAlias(query) is { } full) page = _docs.FindCommand(full, SelectedVersion);
-        if (page != null) { SetSearch(""); Navigate(page.Id, null); return; }
+        if (page != null) { SetSearch(""); Navigate(page.Id, anchor); return; }
         SetSearch(query);
     }
 
@@ -212,7 +214,7 @@ public sealed class MicrosoftDocsWindow : ToolWindow
 
         var pending = _pending;
         _pending = null;
-        if (!string.IsNullOrWhiteSpace(pending)) ShowQuery(pending);
+        if (!string.IsNullOrWhiteSpace(pending)) ShowQuery(pending, _pendingAnchor);
         else if (docs.Get("docs-conceptual/overview") is { } start) Navigate(start.Id, null);
     }
 

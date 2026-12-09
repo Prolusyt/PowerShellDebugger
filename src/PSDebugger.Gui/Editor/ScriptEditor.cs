@@ -61,6 +61,7 @@ public sealed partial class ScriptEditor : TextEditor
         PreviewMouseWheel += OnPreviewMouseWheel;
         PreviewKeyDown += OnPreviewKeyDown;
         InitIde();
+        InitSmart();
         ApplyTheme();
         ThemeManager.ThemeChanged += (_, _) => ApplyTheme();
     }
@@ -213,43 +214,7 @@ public sealed partial class ScriptEditor : TextEditor
             if (Document.GetText(line).Trim() == e.Text) _indent.Dedent(Document, line);
         }
         IdeTextEntered(e);
-        if (_completion == null && e.Text.Length == 1 && (char.IsLetter(e.Text[0]) || e.Text[0] is '-' or '$'))
-            ShowCompletion(automatic: true);
-    }
-
-    public void ShowCompletion(bool automatic)
-    {
-        var (kind, start, command) = CompletionProvider.Context(Document, CaretOffset);
-        if (kind == CompletionProvider.Kind.None) return;
-        var typed = Document.GetText(start, CaretOffset - start);
-        if (automatic && kind == CompletionProvider.Kind.Command && typed.Length < 3) return;
-        if (automatic && kind == CompletionProvider.Kind.Variable && typed.Length < 2) return;
-        IEnumerable<CompletionItem> items;
-        try
-        {
-            items = kind switch
-            {
-                CompletionProvider.Kind.Command => CompletionProvider.Commands(CommandDatabase.Default),
-                CompletionProvider.Kind.Parameter => CompletionProvider.Parameters(CommandDatabase.Default, command!),
-                _ => CompletionProvider.Variables(Document.Text),
-            };
-            items = items.Where(i => i.Text.StartsWith(typed, StringComparison.OrdinalIgnoreCase)).ToList();
-        }
-        catch { return; }
-        // live templates at the start of a statement (IntelliJ lists them with the completions)
-        var templates = kind == CompletionProvider.Kind.Command
-            ? PSDebugger.Core.Editing.LiveTemplates.All.Where(t => t.Abbreviation.StartsWith(typed, StringComparison.OrdinalIgnoreCase)).ToList()
-            : new List<PSDebugger.Core.Editing.LiveTemplate>();
-        if (!items.Any() && templates.Count == 0) return;
-        _completion = new CompletionWindow(TextArea) { StartOffset = start, CloseWhenCaretAtBeginning = true, MinWidth = 260 };
-        _completion.SetResourceReference(BackgroundProperty, "Bg.Panel");
-        _completion.SetResourceReference(ForegroundProperty, "Fg.Default");
-        foreach (var i in items.OrderByDescending(i => i.Priority).ThenBy(i => i.Text, StringComparer.OrdinalIgnoreCase).Take(400))
-            _completion.CompletionList.CompletionData.Add(i);
-        foreach (var t in templates) _completion.CompletionList.CompletionData.Add(new TemplateCompletionItem(this, t));
-        _completion.CompletionList.SelectItem(typed);
-        _completion.Closed += (_, _) => _completion = null;
-        _completion.Show();
+        if (_completion == null && e.Text.Length == 1) AutoTrigger(e.Text[0]);
     }
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
@@ -321,6 +286,12 @@ public sealed partial class ScriptEditor : TextEditor
         var diags = DiagnosticsAt(offset).ToList();
         var text = string.Join("\n", diags.Select(d => $"{PSDebugger.Core.Export.Labels.Severity(d.Severity)}: {d.Title}"));
         var word = VariableAt(offset);
+        if (text.Length == 0 && word == null && _completion == null && HoverCommandAt(offset) is { } hc
+            && ShowQuickDoc(hc.name, fromHover: true, (hc.start, hc.end)))
+        {
+            e.Handled = true;
+            return;
+        }
         if (text.Length == 0 && word == null && CommandHoverText(offset) is { } cmdText) text = cmdText;
         if (text.Length > 0) ShowTip(text);
         if (word != null && VariableHover != null)

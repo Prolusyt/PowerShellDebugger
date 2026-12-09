@@ -141,7 +141,8 @@ VS Code) and **IntelliJ / JetBrains**; *Help › Keyboard shortcuts* always list
 | Extend / shrink selection | Shift+Alt+→ / ← | Ctrl+W / Ctrl+Shift+W |
 | Delete line / duplicate / move line | Ctrl+Shift+K / Ctrl+D / Alt+Shift+↑↓ | Ctrl+Y / Ctrl+D / Alt+Shift+↑↓ |
 | Live templates / surround with | Ctrl+J / Ctrl+Alt+T | Ctrl+J / Ctrl+Alt+T |
-| Parameter info / quick documentation | Ctrl+Shift+Space / F1 | Ctrl+P / Ctrl+Q |
+| Parameter info / help at caret | Ctrl+Shift+Space / F1 | Ctrl+P / F1 |
+| Quick documentation with examples | Ctrl+Q | Ctrl+Q |
 | Find in files | Ctrl+Shift+F | Ctrl+Shift+F |
 | Project / Structure / Find / TODO | Alt+1 / Alt+7 / Alt+3 / Alt+6 | same |
 | Fold / unfold (all: add Shift) | Ctrl+Num − / Ctrl+Num + | same |
@@ -204,6 +205,30 @@ without internet: 2129 pages – every command and about_ topic for Windows Powe
 
 Source: github.com/MicrosoftDocs/PowerShell-Docs, © Microsoft, licence CC BY 4.0 (date and commit are shown at
 the bottom of the window). Refresh (developers only): `pwsh build/msdocs-pack.ps1`.
+
+## 8d. Suggestions while typing and quick documentation (like IntelliJ)
+
+While you type, the editor suggests what fits at that position. Nothing is **ever** run – the suggestions
+come from the offline data and from analysing the code.
+
+* **After `| `** (pipe and space): matching commands, with the usual pipeline commands (`Where-Object`,
+  `Select-Object`, `Sort-Object` …) first. Otherwise commands appear from two letters on.
+* **After a command:** e.g. `Get-Service | select ` shows the **properties** of the objects coming through the
+  pipe (Status, Name, DisplayName …). The same works for `Sort-Object`, `Where-Object`, `Group-Object`,
+  `Format-Table` etc.
+* **After `-`:** all parameters of the command; parameters already used are left out. Choosing a parameter that
+  needs a value shows its possible values right away (`-ErrorAction ` → Stop, Continue …; `-Encoding ` → UTF8 …).
+* **After `$_.`, `$PSItem.` or `$variable.`:** properties (○) and methods (◆) of the object, when its type is
+  known.
+* The top entry **"📖 Examples & docs: command"** opens the quick documentation and inserts nothing.
+* In the list: **F1** opens the Microsoft docs of the selected command, **Ctrl+Q** the quick documentation.
+* **Quick documentation (Ctrl+Q)** on a command in the code – or just hover over it: short description, syntax
+  and the first examples from the Microsoft docs with "Insert" and "Copy". Buttons "📖 Open Microsoft docs" and
+  "All examples". Esc closes. "Insert" puts the example on a new line, **nothing is run**.
+* Turn off: **View › Suggestions while typing**. Ctrl+Space still shows suggestions by hand.
+
+Limits: properties are only suggested when the type can be known without running anything (e.g. from the
+command at the start of the pipeline). For your own functions or unknown objects only parameters are shown.
 
 ## 9. Console program (CLI)
 

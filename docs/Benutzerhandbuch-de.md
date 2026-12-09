@@ -225,7 +225,8 @@ zwischen **Standard** (Visual Studio / VS Code) und **IntelliJ / JetBrains** ums
 | Zeile/Auswahl duplizieren | Strg+D | Strg+D |
 | Zeile verschieben | Alt+Umschalt+↑/↓ | Alt+Umschalt+↑/↓ |
 | Code-Vorlagen / Umgeben mit | Strg+J / Strg+Alt+T | Strg+J / Strg+Alt+T |
-| Parameter-Info / Schnelle Doku | Strg+Umschalt+Leertaste / F1 | Strg+P / Strg+Q |
+| Parameter-Info / Hilfe am Cursor | Strg+Umschalt+Leertaste / F1 | Strg+P / F1 |
+| Schnelldoku mit Beispielen | Strg+Q | Strg+Q |
 | In Dateien suchen | Strg+Umschalt+F | Strg+Umschalt+F |
 | Projekt / Struktur / Suchen / TODO | Alt+1 / Alt+7 / Alt+3 / Alt+6 | gleich |
 | Einklappen / Ausklappen (alles: +Umschalt) | Strg+Num − / Strg+Num + | gleich |
@@ -299,6 +300,33 @@ Sicherheit, DSC …). Der Text ist im Original von Microsoft und daher auf **Eng
 
 Quelle: github.com/MicrosoftDocs/PowerShell-Docs, © Microsoft, Lizenz CC BY 4.0 (Stand und Commit stehen unten
 im Fenster). Aktualisieren (nur für Entwickler): `pwsh build/msdocs-pack.ps1`.
+
+## 9d. Vorschläge beim Tippen und Schnelldoku (wie in IntelliJ)
+
+Beim Tippen schlägt der Editor automatisch vor, was an dieser Stelle passt. Es wird dabei **nie** etwas
+ausgeführt – die Vorschläge kommen aus den Offline-Daten und aus der Analyse des Codes.
+
+* **Nach `| `** (Pipe und Leerzeichen): passende Befehle, die üblichen Pipeline-Befehle (`Where-Object`,
+  `Select-Object`, `Sort-Object` …) stehen oben. Sonst erscheinen Befehle ab zwei Buchstaben.
+* **Nach einem Befehl:** z. B. `Get-Service | select ` zeigt die **Eigenschaften** der Objekte, die durch die
+  Pipe kommen (Status, Name, DisplayName …). Das gilt auch für `Sort-Object`, `Where-Object`, `Group-Object`,
+  `Format-Table` usw.
+* **Nach `-`:** alle Parameter des Befehls; schon benutzte Parameter fehlen. Wählt man einen Parameter, der
+  einen Wert braucht, kommen gleich die möglichen Werte (`-ErrorAction ` → Stop, Continue …;
+  `-Encoding ` → UTF8 …).
+* **Nach `$_.`, `$PSItem.` oder `$variable.`:** Eigenschaften (○) und Methoden (◆) des Objekts, soweit der
+  Typ bekannt ist.
+* Oben in der Liste steht **„📖 Beispiele & Doku: Befehl“** – das öffnet die Schnelldoku, fügt nichts ein.
+* In der Liste: **F1** öffnet die Microsoft-Doku zum markierten Befehl, **Strg+Q** die Schnelldoku.
+* **Schnelldoku (Strg+Q)** auf einem Befehl im Code – oder einfach die Maus darüber halten: Kurzbeschreibung,
+  Syntax und die ersten Beispiele aus der Microsoft-Doku mit „Einfügen“ und „Kopieren“. Knöpfe „📖
+  Microsoft-Doku öffnen“ und „Alle Beispiele“. Esc schließt. „Einfügen“ setzt das Beispiel in eine neue
+  Zeile, **ausgeführt wird nichts**.
+* Ausschalten: **Ansicht › Vorschläge automatisch beim Tippen**. Strg+Leertaste zeigt die Vorschläge dann
+  weiterhin von Hand.
+
+Grenzen: Eigenschaften werden nur vorgeschlagen, wenn der Typ ohne Ausführen erkennbar ist (z. B. aus dem
+Befehl am Anfang der Pipeline). Bei eigenen Funktionen oder unbekannten Objekten kommen nur Parameter.
 
 ## 10. Konsolenprogramm (CLI)
 

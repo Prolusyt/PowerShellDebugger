@@ -183,6 +183,32 @@ public partial class MainWindow
             SelfTestLog.Add($"      {w.ResultCount} result(s) for remoting; {PSDebugger.Core.Knowledge.MicrosoftDocs.Default!.Docs.Count} page(s) in the pack");
             w.Close();
         });
+        await step("ide: smart suggestions + quick documentation (nothing is run)", () => sync(() =>
+        {
+            var ed = doc!.Editor;
+            var before = ed.Text;
+            ed.Document.Insert(ed.Document.TextLength, "\nGet-Service | select ");
+            ed.CaretOffset = ed.Document.TextLength;
+            ed.ShowCompletion(automatic: true);
+            Check(ed.LastSuggestionKind == PSDebugger.Core.Editing.SuggestKind.Argument && ed.LastSuggestionTexts.Contains("Status"),
+                $"select after Get-Service suggested {ed.LastSuggestionKind}: {string.Join(", ", ed.LastSuggestionTexts.Take(8))}");
+            SelfTestLog.Add($"      {ed.LastSuggestionCount} suggestion(s) for 'Get-Service | select '");
+            ed.CloseCompletion();
+            ed.Document.Insert(ed.Document.TextLength, "-");
+            ed.CaretOffset = ed.Document.TextLength;
+            ed.ShowCompletion(automatic: true);
+            Check(ed.LastSuggestionKind == PSDebugger.Core.Editing.SuggestKind.Parameter && ed.LastSuggestionTexts.Any(t => t.StartsWith("-Property", StringComparison.Ordinal)),
+                $"parameters for select: {string.Join(", ", ed.LastSuggestionTexts.Take(8))}");
+            ed.CloseCompletion();
+            Check(ed.ShowQuickDoc("gsv", fromHover: false) && ed.IsQuickDocOpen, "quick documentation for gsv did not open");
+            ed.CloseQuickDoc();
+            Check(!ed.IsQuickDocOpen, "quick documentation did not close");
+            var lenBefore = ed.Document.TextLength;
+            ed.InsertExample("Get-Service -Name Spooler");
+            Check(ed.Document.TextLength > lenBefore && ed.Text.EndsWith("Get-Service -Name Spooler", StringComparison.Ordinal), "example was not inserted below the line");
+            ed.Text = before; // restore; nothing was executed
+            Check(ed.Text == before, "test text not restored");
+        }));
         await step("ide: close in-memory document", () => sync(() =>
         {
             Check(doc!.Text == sample, "test document text was not restored");

@@ -66,6 +66,7 @@ public partial class MainWindow : Window
     {
         var editor = new ScriptEditor { FontSize = Settings.EditorFontSize, WordWrap = Settings.WordWrap, ShowLineNumbers = Settings.ShowLineNumbers };
         editor.IndentSize = Settings.IndentSize;
+        editor.AutoSuggest = Settings.AutoSuggest;
         editor.Options.HighlightCurrentLine = Settings.HighlightCurrentLine;
         var doc = new DocumentTab(editor, path, text, encoding);
         doc.AnalysisTimer.Interval = TimeSpan.FromMilliseconds(Settings.AnalyzeDelayMs);
@@ -75,6 +76,7 @@ public partial class MainWindow : Window
         editor.BreakpointsChanged += (_, _) => OnBreakpointsChanged(doc);
         editor.BreakpointMenuRequested += (line, el) => ShowBreakpointMenu(doc, line, el);
         editor.VariableHover += OnVariableHover;
+        editor.DocsRequested += (command, anchor) => ShowMicrosoftDocs(command, anchor);
         editor.ZoomChanged += (_, _) => { Settings.EditorFontSize = editor.FontSize; foreach (var d in _docs) d.Editor.FontSize = editor.FontSize; };
         editor.ContextMenu = BuildEditorContextMenu(doc);
         AttachIde(doc);
@@ -465,6 +467,13 @@ public partial class MainWindow : Window
         SaveSettingsQuietly();
     }
 
+    private void OnAutoSuggest(object sender, RoutedEventArgs e)
+    {
+        Settings.AutoSuggest = AutoSuggestItem.IsChecked;
+        foreach (var d in _docs) d.Editor.AutoSuggest = Settings.AutoSuggest;
+        SaveSettingsQuietly();
+    }
+
     private void OnLineNumbers(object sender, RoutedEventArgs e)
     {
         Settings.ShowLineNumbers = LineNumbersItem.IsChecked;
@@ -482,6 +491,7 @@ public partial class MainWindow : Window
         LanguageButtonText.Text = Loc.Language == AppLanguage.German ? "EN" : "DE";
         WordWrapItem.IsChecked = Settings.WordWrap;
         LineNumbersItem.IsChecked = Settings.ShowLineNumbers;
+        AutoSuggestItem.IsChecked = Settings.AutoSuggest;
         SchoolModeItem.IsChecked = Settings.SchoolMode;
         SchoolModeToggle.IsChecked = Settings.SchoolMode;
         AnalyzeLiveItem.IsChecked = Settings.AnalyzeWhileTyping;
@@ -502,6 +512,8 @@ public partial class MainWindow : Window
         base.OnPreviewKeyDown(e);
         if (e.Handled) return;
         // all shortcuts come from the action registry (MainWindow.Ide.cs), for the active keymap
+        // F1 / Ctrl+Q while the suggestion list is open: documentation of the selected entry
+        if (Current?.Editor.HandleSuggestionDocKey(e) == true) { e.Handled = true; return; }
         if (DispatchShortcut(e)) e.Handled = true;
     }
 
@@ -588,14 +600,14 @@ public partial class MainWindow : Window
 
     private MicrosoftDocsWindow? _msDocs;
     /// <summary>The complete Microsoft documentation (offline), opened at the command / about_ topic at the caret.</summary>
-    private void ShowMicrosoftDocs(string? query)
+    private void ShowMicrosoftDocs(string? query, string? anchor = null)
     {
         if (_msDocs == null || !_msDocs.IsLoaded)
         {
-            _msDocs = new MicrosoftDocsWindow(InsertIntoEditor, query);
+            _msDocs = new MicrosoftDocsWindow(InsertIntoEditor, query, anchor);
             _msDocs.Show();
         }
-        else if (!string.IsNullOrWhiteSpace(query)) _msDocs.ShowQuery(query);
+        else if (!string.IsNullOrWhiteSpace(query)) _msDocs.ShowQuery(query, anchor);
         _msDocs.Activate();
     }
 

@@ -26,6 +26,7 @@ German user interface by default, English available.
 | Learning | explain mode in three levels, pipeline visualizer (static AST view vs. observed objects from a real run), command reference, one-click examples with exercises |
 | IDE (IntelliJ-style) | switchable keymap (Standard or IntelliJ), search everywhere (Shift, Shift), go to file/symbol/action, go to declaration (Ctrl+click), find usages, scope-aware rename, Alt+Enter quick fixes, project tree, structure view, find in files, TODO view, folding, highlighted usages, breadcrumbs, error stripe, 28 live templates |
 | Microsoft documentation | the complete learn.microsoft.com/powershell documentation offline (2129 pages, 5.1 / 7.4 / 7.6 + articles) with table of contents, search, links; Ctrl+F1 on a command; CLI `msdocs` |
+| Suggestions while typing | IntelliJ-style: after `\| ` commands, after `select ` the properties of the piped objects, after `-` parameters and their values, after `$_.` properties and methods; Ctrl+Q / hover: quick documentation with Microsoft examples, "Open Microsoft docs" |
 | Short forms | aliases such as `gps`, `gsv`, `select`, `?`, `%` and abbreviated parameters (`-desc`) are understood; alias completion and hover, write out / shorten short forms, alias table, CLI `aliases` / `expand` / `shorten` |
 | Tools | wildcard/regex tester, safe expression evaluator, pipeline builder, object inspector, path helper, working-directory selector, script compare, exports (text/HTML), run log export |
 

@@ -222,6 +222,17 @@ not yet observed by the author).
   blocks and links, follow a learn link to about_Functions 7.4 (version switches), open an article, search.
   CLI checked by hand on Linux: `msdoku`, `msdoku gsv`, `msdoku remoting 7.6`, `msdoku about_if`.
 
+## Suggestions while typing / quick documentation
+
+* 12 unit tests (`SmartCompletionTests`): commands after `| `; `Get-Service | select ` → Status/DisplayName
+  as properties; `Sort-Object -Property Le` → Length; values for -ErrorAction, -ExecutionPolicy, -Scope,
+  -Encoding; used parameters are left out; `$_.` in a `Get-Process` pipeline → CPU and Kill (method);
+  `$files[0].Na` → Name; nothing inside strings and comments; examples parsed from the Microsoft page.
+* GUI self-test step (in-memory document): `Get-Service | select ` → property list contains Status; `-` →
+  parameters incl. -Property; quick documentation for `gsv` opens and closes; inserting an example adds a
+  line and nothing runs; text restored.
+* Not tested: the timing and feel of the popups while typing by hand, mouse hover.
+
 ## Manual GUI checklist (for a person on Windows 11)
 
 Not executed yet (the automated self-test only covers "every window opens"). Each line: do → expect.
@@ -247,6 +258,7 @@ Not executed yet (the automated self-test only covers "every window opens"). Eac
 19. Type `fe` + Tab → foreach template; Alt+Enter on a finding → menu with "Apply fix".
 20. Type `gsv` → completion shows "gsv → Get-Service"; hover over `gps` → "gps → Get-Process"; Code › Write out short forms → full names, Ctrl+Z restores; Code › Alias table → search "Service".
 21. Ctrl+F1 on `Get-ChildItem` → Microsoft documentation window shows its 5.1 page; switch version to 7.6 → same command in 7.6; click a link to an about_ topic → opens offline; Alt+← back; "Insert into editor" on an example → code in the editor, nothing runs; a link to learn.microsoft.com/dotnet asks before opening the browser.
+22. Type `Get-Service | ` → command list with Where-Object/Select-Object first; type `select ` → Status, Name, DisplayName …; type `-` → parameters; choose `-ErrorAction` → values Stop, Continue …; in the list press F1 → Microsoft docs open; Ctrl+Q on `Get-Service` → quick documentation with examples; "Insert" → example in a new line, nothing runs; Esc closes; View › Suggestions while typing off → no automatic list.
 
 ## Known gaps
 

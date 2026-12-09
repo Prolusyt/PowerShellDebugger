@@ -42,6 +42,12 @@ command and about_ topic for 5.1, 7.4 and 7.6 plus all learning/scripting articl
 of contents, search, full-text search, working links, back/forward, copy / insert code. Ctrl+F1 opens the page
 of the command at the caret; CLI `msdocs <command|topic|search>`. Source MicrosoftDocs/PowerShell-Docs, CC BY 4.0.
 
+**Suggestions while typing (IntelliJ-style)** – after `| ` the matching commands, after `Get-Service | select `
+the properties of the piped objects (Status, Name …), after `-` the unused parameters and then their values
+(`-ErrorAction` → Stop …), after `$_.` properties and methods. Ctrl+Q or hovering a command shows a quick
+documentation with syntax and Microsoft examples ("Insert" / "Copy", nothing runs) and "Open Microsoft docs";
+F1 in the list opens the docs. View › Suggestions while typing turns it off.
+
 **Setup without administrator rights** – `Ausfuehrung-einrichten.cmd` (see above).
 
 **SmartScreen asks only once** – after the first allowed start ("Run anyway") the program removes the
@@ -49,7 +55,7 @@ of the command at the caret; CLI `msdocs <command|topic|search>`. Source Microso
 
 ## Verification
 
-- 374 automated tests on Linux (PowerShell 7) and Windows (Windows PowerShell 5.1 and PowerShell 7).
+- 386 automated tests on Linux (PowerShell 7) and Windows (Windows PowerShell 5.1 and PowerShell 7).
 - Windows acceptance checks of the console program (folder and single-file build).
 - GUI self-test on Windows: both builds start, every window opens, the IDE and short-form features run on an
   in-memory document.
