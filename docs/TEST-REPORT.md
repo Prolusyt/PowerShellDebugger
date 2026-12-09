@@ -290,6 +290,34 @@ not yet observed by the author).
 * Not tested automatically: real mouse clicks (on ▶, the history buttons) and the run dialog itself in these
   flows – the self-test calls the same code the clicks call.
 
+## History, logpoints, tables, learning path, statistics, presentation, profiles, modules
+
+* Unit tests (Linux pwsh 7.4 and Windows 5.1 / 7): `LocalHistoryTests` (3: versions newest first, same text is not
+  stored twice, two saves in the same millisecond keep their order, the user's file is never touched, pruning keeps
+  the newest 10 and drops versions older than 30 days or beyond 100, very large files are skipped),
+  `LearningPathTests` (3: the bundled path is valid – every topic, example and exercise exists –, progress and
+  "next lesson"), `MistakeStatisticsTests` (3: once per script and day, information findings do not count, file
+  round trip, matching exercises), `CheatSheetTests` (3: every code snippet parses, PDF in German and English, every
+  character can be shown in the PDF), `ParameterProfileTests` (2), `ModuleScaffoldTests` (3: all files parse, the
+  manifest is a pure data hashtable, quotes are escaped, existing folders and bad names are refused, and the
+  generated Pester tests **pass with the bundled Pester** – 2 passed, 0 failed), worker tests for logpoints and for
+  Out-GridView in real and practice mode.
+* Windows CI run 48420481156 (programs, powershell.exe and pwsh.exe blocked by the firewall): 433/433 tests with
+  Windows PowerShell 5.1 and with PowerShell 7, acceptance 16/16 (folder and single-file), GUI self-test **PASSED in
+  both builds** with these new steps:
+  local history on a file in a disposable folder (3 versions, restore changes only the editor, one undo step);
+  mistake statistics with a temporary file (`PSD2002×1`, not counted twice); learning path (12 lessons, data valid in
+  the packaged build); cheat sheet PDF in German and English; presentation mode (scale 1.3, overlay
+  "F9   Haltepunkt ein/aus"); parameter profiles with a temporary file (values restored, the SecureString value is not
+  written); new module in a disposable folder (existing folder refused); a logpoint run printed
+  `◆ [Zeile 2] Runde 1 | Runde 2 | Runde 3` without stopping; restart to cursor stopped at the caret line and the run
+  then finished; `Out-GridView` in the console opened a table (5 rows × 2 columns, filter "4" → 2 rows).
+* Found and fixed by these runs: an error message box blocked the self-test (now logged during the self-test);
+  practice mode replaced Out-GridView with its text list, so no table appeared (now both: table + selection by
+  number); **run / restart to cursor stopped at the cursor line in every loop iteration** – the cursor stop is now
+  one-shot.
+* Not tested automatically: real mouse clicks in these windows, printing the cheat sheet, the look on a projector.
+
 ## Manual GUI checklist (for a person on Windows 11)
 
 Not executed yet (the automated self-test only covers "every window opens"). Each line: do → expect.
@@ -326,6 +354,15 @@ Not executed yet (the automated self-test only covers "every window opens"). Eac
 29. Analyze › Check with PSScriptAnalyzer on `gci | % { $_ }` → findings with source PSScriptAnalyzer, fix applies.
 30. Extras › Beispiele → a `_Fehler` file → Als Übung öffnen → new unsaved tab + Exercise tab; Lösung prüfen → "0 von 1"; Tipp four times; fix it → "Geschafft"; the example file on disk is unchanged.
 31. Extras › Quiz → answer with 1–4; Extras › Code-Vorlagen → new template `hallo`, save, type `hallo` + Tab in the editor → expands; File › Export › Analysis as PDF → opens in a PDF viewer with umlauts.
+32. Save a script twice, File › Local history → versions listed; load the oldest → editor changes, file on disk not; Ctrl+Z.
+33. Right-click a breakpoint in a loop → Convert to logpoint `Runde $i` → run: messages in the output, no stop.
+34. Caret inside a loop, Debug › Restart to cursor → stops there once; F5 → runs to the end.
+35. Run `Get-Service | Out-GridView` → table window, sort by Status, filter "Run".
+36. Extras › Lernpfad → Weiter lernen; Öffnen on a topic → reference opens and the topic is ticked; open an exercise.
+37. Save an own script with mistakes → Extras › Meine häufigsten Fehler lists them; Üben opens an exercise.
+38. Hilfe › Spickzettel als PDF → print preview; View › Präsentationsmodus → bigger, F5 shows "F5 …" overlay.
+39. Script with `param($Pfad)` saved → parameter dialog: Als Profil speichern "Test", reopen → choose Test → value filled.
+40. Datei › Neues PowerShell-Modul → folder opens as project; Debuggen › Tests ausführen → 2 passed.
 
 ## Known gaps
 
