@@ -39,6 +39,11 @@ $psi.UseShellExecute = $false
 $p = [System.Diagnostics.Process]::Start($psi)
 if (-not $p.WaitForExit($TimeoutSeconds * 1000)) {
     $p.Kill()
+    $partial = "$Report.partial"
+    if (Test-Path -LiteralPath $partial) {
+        Write-Host 'Progress before the timeout (the last "start" line is the step that hung):'
+        Get-Content -LiteralPath $partial -Encoding UTF8 -Tail 40 | Write-Host
+    }
     throw "GUI self-test did not finish within $TimeoutSeconds s (a dialog may be waiting for input)."
 }
 if (Test-Path -LiteralPath $Report) { Get-Content -LiteralPath $Report -Encoding UTF8 | Write-Host }

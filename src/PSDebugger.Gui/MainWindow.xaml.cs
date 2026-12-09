@@ -588,6 +588,8 @@ public partial class MainWindow : Window
     private void ShowError(string message)
     {
         SetStatus(message);
+        // a message box would wait for a click and block the self-test: there it is only logged
+        if (SelfTestActive) { SelfTestLog.Add("      message: " + message); return; }
         MessageBox.Show(this, message, Loc.T("gui.app.title"), MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 

@@ -46,8 +46,14 @@ public partial class MainWindow
             }
         }));
 
+        // progress file: if a step hangs (e.g. a dialog waits for input) the CI script shows how far it got
+        var partial = reportPath + ".partial";
+        void Progress(string line) { try { File.AppendAllText(partial, line + Environment.NewLine, Encoding.UTF8); } catch { } }
+        try { File.Delete(partial); } catch { }
+
         async Task Step(string name, Func<Task> action)
         {
+            Progress("start " + name);
             try
             {
                 await action();
@@ -55,10 +61,12 @@ public partial class MainWindow
                 await Task.Delay(150);
                 await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
                 SelfTestLog.Add("ok    " + name);
+                Progress("ok    " + name);
             }
             catch (Exception ex)
             {
                 SelfTestRecord(new Exception(name + ": " + ex.Message, ex));
+                Progress("FAIL  " + name + ": " + ex.Message);
             }
         }
         Task Sync(Action a) { a(); return Task.CompletedTask; }
