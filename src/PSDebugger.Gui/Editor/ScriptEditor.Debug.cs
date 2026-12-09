@@ -21,6 +21,7 @@ public partial class ScriptEditor
     internal void RequestTestRun(int line, bool debug) => TestRunRequested?.Invoke(line, debug);
     public IReadOnlyList<PSDebugger.Core.Execution.CoverageMap.PesterBlock> TestBlocks => _testMargin?.Blocks ?? Array.Empty<PSDebugger.Core.Execution.CoverageMap.PesterBlock>();
     public void RefreshTestMarks() => _testMargin?.Refresh();
+    public IReadOnlyDictionary<int, bool> TestMarkResults => _testMargin?.Results ?? new Dictionary<int, bool>();
     public void SetTestResults(Dictionary<int, bool> results) => _testMargin?.SetResults(results);
 
     /// <summary>Show variable values at line ends while paused (setting; on by default).</summary>

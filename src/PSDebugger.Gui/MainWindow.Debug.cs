@@ -179,6 +179,12 @@ public partial class MainWindow
     /// Starts a run after the explicit confirmation dialog. Nothing ever starts because a file
     /// was opened, dropped or pasted.
     /// </summary>
+    /// <summary>
+    /// Self-test only: answers the run confirmation instead of the dialog (the self-test always picks
+    /// practice mode). null = the real dialog, as for every user.
+    /// </summary>
+    internal Func<RunDialogInput, RunDialogResult?>? RunChoiceForTest { get; set; }
+
     private async Task StartRunAsync(bool debug, bool observation = false, string? observeCode = null, int? pesterLine = null)
     {
         bool pester = pesterLine != null;
@@ -199,7 +205,7 @@ public partial class MainWindow
         if (engine == null) { ShowError(Loc.T("gui.run.noEngine")); return; }
 
         // 1) explicit choice: practice or real (static mode never runs anything on its own)
-        var choice = RunDialog.Ask(this, new RunDialogInput
+        var choice = (RunChoiceForTest ?? (i => RunDialog.Ask(this, i)))(new RunDialogInput
         {
             Analysis = analysis,
             Engine = engine,

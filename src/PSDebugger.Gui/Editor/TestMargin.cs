@@ -33,6 +33,7 @@ public sealed class TestMargin : AbstractMargin
     public IReadOnlyList<CoverageMap.PesterBlock> Blocks => _blocks;
 
     /// <summary>Line → passed (true) / failed (false) after the last test run.</summary>
+    public IReadOnlyDictionary<int, bool> Results => _results;
     public void SetResults(Dictionary<int, bool> results) { _results = results; InvalidateVisual(); }
 
     public void ScheduleRefresh() { _timer.Stop(); _timer.Start(); }
