@@ -64,6 +64,17 @@ if (-not $Version) {
     if (-not $Version) { $Version = '1.0.0' }
 }
 
+# SHA256SUMS.txt with the checksum of every file below a folder (relative paths, like sha256sum)
+function Write-Sha256Sums([string]$folder) {
+    $sums = Join-Path $folder 'SHA256SUMS.txt'
+    if (Test-Path -LiteralPath $sums) { Remove-Item -LiteralPath $sums -Force }
+    $base = (Resolve-Path -LiteralPath $folder).Path.TrimEnd('\', '/')
+    $lines = Get-ChildItem -LiteralPath $folder -File -Recurse | Sort-Object FullName | ForEach-Object {
+        "$((Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash)  $($_.FullName.Substring($base.Length + 1).Replace('\', '/'))"
+    }
+    Set-Content -LiteralPath $sums -Value $lines -Encoding ASCII
+}
+
 # --- clean only our own output folder ---------------------------------------------------------
 if (Test-Path $out) { Remove-Item -LiteralPath $out -Recurse -Force }
 New-Item -ItemType Directory -Path $out -Force | Out-Null
@@ -140,6 +151,7 @@ if (-not $NoZip) {
     if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
     Write-Host ''
     Write-Host "==> ZIP: $zip" -ForegroundColor Cyan
+    Write-Sha256Sums $out
     Compress-Archive -Path (Join-Path $out '*') -DestinationPath $zip -CompressionLevel Optimal
     $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
     Set-Content -LiteralPath "$zip.sha256" -Value "$hash  $(Split-Path -Leaf $zip)" -Encoding ASCII
@@ -168,16 +180,39 @@ if ($SingleFile) {
         Set-Content -LiteralPath "$exe.sha256" -Value "$hash  $(Split-Path -Leaf $exe)" -Encoding ASCII
         $sizeMb = [math]::Round((Get-Item -LiteralPath $exe).Length / 1MB, 1)
         Write-Host "    $exe  ($sizeMb MB, SHA256 $hash)"
-        if (-not $NoZip) {
-            # ZIP for people who cannot download .exe files: the .exe, its checksum and the setup script
-            $sfZip = Join-Path $dist "$($t.Name)-$Version-$rid-singlefile.zip"
-            if (Test-Path -LiteralPath $sfZip) { Remove-Item -LiteralPath $sfZip -Force }
-            $items = @($exe, "$exe.sha256") + @('Ausfuehrung-einrichten.cmd', 'Ausfuehrung-einrichten.ps1', 'README.txt' |
-                ForEach-Object { Join-Path $out $_ } | Where-Object { Test-Path -LiteralPath $_ })
-            Compress-Archive -Path $items -DestinationPath $sfZip -CompressionLevel Optimal
-            Write-Host "    $sfZip  ($([math]::Round((Get-Item -LiteralPath $sfZip).Length / 1MB, 1)) MB)"
-        }
     }
+    if (-not $NoZip) {
+        # Release ZIP: both single-file programs (without version in the name), the setup script,
+        # README, release notes and SHA256SUMS.txt of everything inside
+        $bundle = Join-Path $root 'artifacts/release-bundle'
+        if (Test-Path -LiteralPath $bundle) { Remove-Item -LiteralPath $bundle -Recurse -Force }
+        New-Item -ItemType Directory -Path $bundle -Force | Out-Null
+        foreach ($t in $targets) { Copy-Item -LiteralPath (Join-Path $dist "$($t.Name)-$Version-$rid.exe") -Destination (Join-Path $bundle "$($t.Name).exe") }
+        foreach ($f in 'Ausfuehrung-einrichten.cmd', 'Ausfuehrung-einrichten.ps1', 'README.txt') {
+            if (Test-Path -LiteralPath (Join-Path $out $f)) { Copy-Item -LiteralPath (Join-Path $out $f) -Destination $bundle }
+        }
+        $notes = Join-Path $root "docs/RELEASE-NOTES-$Version.md"
+        if (Test-Path -LiteralPath $notes) { Copy-Item -LiteralPath $notes -Destination $bundle }
+        Write-Sha256Sums $bundle
+        $relZip = Join-Path $dist "PowerShellDebugger-$Version-$rid.zip"
+        if (Test-Path -LiteralPath $relZip) { Remove-Item -LiteralPath $relZip -Force }
+        Compress-Archive -Path (Join-Path $bundle '*') -DestinationPath $relZip -CompressionLevel Optimal
+        Write-Host "    $relZip  ($([math]::Round((Get-Item -LiteralPath $relZip).Length / 1MB, 1)) MB)"
+    }
+}
+
+if (-not $NoZip) {
+    # one checksum file for every download
+    $downloads = @(Get-ChildItem -LiteralPath $dist -File | Where-Object { $_.Extension -in '.zip', '.exe' } | Sort-Object Name)
+    $lines = foreach ($d in $downloads) {
+        $h = (Get-FileHash -LiteralPath $d.FullName -Algorithm SHA256).Hash
+        Set-Content -LiteralPath "$($d.FullName).sha256" -Value "$h  $($d.Name)" -Encoding ASCII
+        "$h  $($d.Name)"
+    }
+    Set-Content -LiteralPath (Join-Path $dist 'SHA256SUMS.txt') -Value $lines -Encoding ASCII
+    Write-Host ''
+    Write-Host '==> SHA256SUMS.txt' -ForegroundColor Cyan
+    $lines | ForEach-Object { Write-Host "    $_" }
 }
 
 Write-Host ''
