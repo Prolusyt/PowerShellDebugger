@@ -35,6 +35,7 @@
                 <MenuItem Tag="OnSave" Header="{l:T gui.cmd.save}" InputGestureText="Strg+S" Click="OnSave" />
                 <MenuItem Tag="OnSaveAs" Header="{l:T gui.cmd.saveAs}" InputGestureText="Strg+Umschalt+S" Click="OnSaveAs" />
                 <MenuItem Header="{l:T gui.cmd.reload}" Click="OnReload" />
+                <MenuItem Tag="OnLocalHistory" Header="{l:T ext.cmd.localHistory}" Click="OnLocalHistory" />
                 <MenuItem x:Name="EncodingMenu" Header="{l:T gui.cmd.encoding}" />
                 <Separator />
                 <MenuItem Header="{l:T gui.cmd.export}">

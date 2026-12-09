@@ -114,7 +114,7 @@ Copy-Item -LiteralPath (Join-Path $root 'data/KnowledgeBase') -Destination (Join
 # bundled modules (PSScriptAnalyzer MIT, Pester Apache-2.0): loaded from this folder only, never installed
 Copy-Item -LiteralPath (Join-Path $root 'data/Modules') -Destination (Join-Path $out 'Modules') -Recurse
 New-Item -ItemType Directory -Path (Join-Path $out 'Data') -Force | Out-Null
-foreach ($d in 'Rules', 'Localization', 'Metadata', 'MicrosoftDocs') {
+foreach ($d in 'Rules', 'Localization', 'Metadata', 'MicrosoftDocs', 'Learning') {
     Copy-Item -LiteralPath (Join-Path $root "data/$d") -Destination (Join-Path $out "Data/$d") -Recurse
 }
 Copy-Item -LiteralPath (Join-Path $root 'Examples') -Destination (Join-Path $out 'Examples') -Recurse

@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "title": { "de": "Lernpfad PowerShell", "en": "PowerShell learning path" },
+  "lessons": [
+    {
+      "id": "01-erste-schritte",
+      "title": { "de": "Erste Schritte: Befehle und Hilfe", "en": "First steps: commands and help" },
+      "goal": { "de": "Du weißt, wie Cmdlets heißen, wie du Hilfe bekommst und was Aliase sind.", "en": "You know how cmdlets are named, how to get help and what aliases are." },
+      "topics": ["a-cmdlets-verb-noun", "a-get-command", "a-get-help", "a-parameters", "a-aliases"],
+      "examples": ["sg-01-hilfe"],
+      "exercises": []
+    },
+    {
+      "id": "02-variablen",
+      "title": { "de": "Variablen, Texte und Rechnen", "en": "Variables, strings and arithmetic" },
+      "goal": { "de": "Du kannst Werte speichern, Texte zusammensetzen und rechnen.", "en": "You can store values, build strings and calculate." },
+      "topics": ["b-variables", "b-data-types", "b-strings", "b-string-interpolation", "b-arithmetic-operators", "b-arrays", "b-array-index"],
+      "examples": ["sg-02-grundlagen"],
+      "exercises": ["ue04-05-diverses/Diverses_Fehler1.ps1"]
+    },
+    {
+      "id": "03-bedingungen",
+      "title": { "de": "Vergleiche und Bedingungen", "en": "Comparisons and conditions" },
+      "goal": { "de": "Du verwendest -eq, -gt, -and und if/switch richtig.", "en": "You use -eq, -gt, -and and if/switch correctly." },
+      "topics": ["b-comparison-operators", "b-logical-operators", "c-if", "c-elseif", "c-switch", "e-case-sensitivity"],
+      "examples": [],
+      "exercises": ["sg-04-ablauf/Handout-Tippfehler_Fehler1.ps1", "sg-04-ablauf/Ablaufsteuerung_Fehler1.ps1"]
+    },
+    {
+      "id": "04-schleifen",
+      "title": { "de": "Schleifen", "en": "Loops" },
+      "goal": { "de": "Du wählst die passende Schleife und vermeidest Endlosschleifen.", "en": "You choose the right loop and avoid endless loops." },
+      "topics": ["c-for", "c-loop-counter-bounds", "c-foreach-statement", "c-while", "c-do-while-until", "c-break"],
+      "examples": [],
+      "exercises": ["06-funktionen-schleifen/Schleifen_Fehler1.ps1", "06-funktionen-schleifen/Schleifen_Fehler2.ps1", "sg-04-ablauf/Ablaufsteuerung_Fehler2.ps1"]
+    },
+    {
+      "id": "05-pipeline",
+      "title": { "de": "Die Pipeline: Objekte statt Text", "en": "The pipeline: objects, not text" },
+      "goal": { "de": "Du filterst, sortierst und wählst Eigenschaften mit der Pipeline aus.", "en": "You filter, sort and select properties with the pipeline." },
+      "topics": ["d-pipeline-operator", "d-objects-vs-text", "d-get-member", "d-where-object", "d-foreach-object", "d-select-object", "d-sort-object", "d-format-must-be-last"],
+      "examples": [],
+      "exercises": ["ue04-01-prozesse/Prozesse_Fehler1.ps1", "04-prozesse/Prozesse-Speicher_Fehler1.ps1"]
+    },
+    {
+      "id": "06-filtern",
+      "title": { "de": "Platzhalter und Filtern", "en": "Wildcards and filtering" },
+      "goal": { "de": "Du unterscheidest -like und -match und filterst möglichst früh.", "en": "You tell -like from -match and filter as early as possible." },
+      "topics": ["e-wildcards", "e-like", "e-match", "e-in-notin", "e-include-exclude", "d-filter-left"],
+      "examples": [],
+      "exercises": ["ue05-01-dienste-filtern/Dienste_Fehler1.ps1", "ue05-01-dienste-filtern/Dienste_Fehler2.ps1"]
+    },
+    {
+      "id": "07-dateien",
+      "title": { "de": "Dateien und Ordner", "en": "Files and folders" },
+      "goal": { "de": "Du findest, liest und schreibst Dateien sicher – erst mit -WhatIf.", "en": "You find, read and write files safely – -WhatIf first." },
+      "topics": ["f-get-childitem", "f-test-path", "f-join-path", "f-new-item", "f-copy-item", "f-remove-item", "f-get-content", "f-out-file", "f-encoding"],
+      "examples": ["sg-03-text"],
+      "exercises": ["ue04-02-dateisystem/Dateisystem_Fehler1.ps1", "02-find-largefiles/Find-LargeFiles_Fehler1.ps1"]
+    },
+    {
+      "id": "08-funktionen",
+      "title": { "de": "Funktionen und Parameter", "en": "Functions and parameters" },
+      "goal": { "de": "Du schreibst Funktionen mit param() und rufst sie richtig auf.", "en": "You write functions with param() and call them correctly." },
+      "topics": ["i-function", "i-param", "i-named-parameters", "i-positional-parameters", "i-default-values", "i-typed-parameters", "i-return-values", "i-function-scope"],
+      "examples": [],
+      "exercises": ["sg-05-funktionen/Funktionsaufruf_Fehler1.ps1", "ue04-07-funktionen/Funktionen_Fehler1.ps1", "06-funktionen-schleifen/yes_Fehler1.ps1", "01-get-myservice/Get-MyService_Fehler1.ps1"]
+    },
+    {
+      "id": "09-datum",
+      "title": { "de": "Datum und Uhrzeit", "en": "Dates and times" },
+      "goal": { "de": "Du rechnest mit Datumswerten und formatierst sie.", "en": "You calculate with dates and format them." },
+      "topics": ["l-get-date", "l-date-format", "l-mm-vs-mm", "l-add-methods", "l-date-comparison", "l-timespan"],
+      "examples": [],
+      "exercises": ["ue04-06-datum/Datum_Fehler1.ps1", "05-dateisuche/Dateisuche_Fehler1.ps1"]
+    },
+    {
+      "id": "10-prozesse-dienste",
+      "title": { "de": "Prozesse und Dienste", "en": "Processes and services" },
+      "goal": { "de": "Du liest Prozesse und Dienste aus und weißt, wann Adminrechte nötig sind.", "en": "You inspect processes and services and know when admin rights are needed." },
+      "topics": ["g-get-process", "g-sort-by-memory", "h-what-is-service", "h-get-service", "h-status", "h-admin-rights", "h-pipeline-management"],
+      "examples": [],
+      "exercises": ["ue05-02-dienste-steuern/Dienste-steuern_Fehler1.ps1", "04-prozesse/Prozesse-Speicher_Fehler2.ps1"]
+    },
+    {
+      "id": "11-provider-registry",
+      "title": { "de": "Provider, Laufwerke und Registry", "en": "Providers, drives and the registry" },
+      "goal": { "de": "Du navigierst in Provider-Laufwerken und liest die Registry gefahrlos.", "en": "You navigate provider drives and read the registry safely." },
+      "topics": ["j-providers", "j-get-psdrive", "j-env-variables", "m-registry-basics", "m-get-itemproperty", "m-hkcu-vs-hklm", "m-safe-inspection"],
+      "examples": ["ue04-08-registry"],
+      "exercises": ["ue04-03-provider/Provider_Fehler1.ps1", "07-registry/HideFileExt-Lesen_Fehler1.ps1"]
+    },
+    {
+      "id": "12-ueberwachung",
+      "title": { "de": "Überwachung und Ereignisse", "en": "Monitoring and events" },
+      "goal": { "de": "Du baust eine Überwachungsschleife mit Pause und Warnung.", "en": "You build a monitoring loop with a pause and a warning." },
+      "topics": ["n-get-ciminstance", "n-cpu-load", "n-start-sleep", "n-monitoring-loop", "n-threshold-warning", "n-write-warning"],
+      "examples": ["sg-08-cim-format"],
+      "exercises": ["08-cpu-monitoring/CPU-Monitor_Fehler1.ps1", "ue05-03-checklogfile/checkLogfile_Fehler1.ps1"]
+    }
+  ]
+}

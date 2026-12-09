@@ -55,6 +55,8 @@ public static class LocalHistory
         Directory.CreateDirectory(folder);
         File.WriteAllText(Path.Combine(folder, "path.txt"), filePath, Encoding.UTF8);
         var time = now ?? DateTime.Now;
+        // keep the order even when two versions are written within the same millisecond
+        if (latest != null && time <= latest.Time) time = latest.Time.AddMilliseconds(1);
         var safeLabel = new string(label.Where(c => char.IsLetterOrDigit(c) || c == '-').ToArray());
         var name = time.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture) + "_" + safeLabel + ".ps1";
         var file = Path.Combine(folder, name);
@@ -81,7 +83,7 @@ public static class LocalHistory
             return null;
         var label = name.Length > 20 ? name[20..] : "";
         int dash = label.LastIndexOf('-');
-        if (dash > 0 && int.TryParse(label[(dash + 1)..], out _) && !label.StartsWith("before", StringComparison.Ordinal)) label = label[..dash];
+        if (dash > 0 && int.TryParse(label[(dash + 1)..], out _)) label = label[..dash];
         return new LocalHistoryEntry(filePath, t, label, snapshot);
     }
 

@@ -36,6 +36,7 @@ public static class DataPaths
     public static string RulesDirectory => Path.Combine(DataRoot, "Rules");
     public static string LocalizationDirectory => Path.Combine(DataRoot, "Localization");
     public static string MetadataDirectory => Path.Combine(DataRoot, "Metadata");
+    public static string LearningDirectory => Path.Combine(DataRoot, "Learning");
     public static string ExamplesDirectory => Path.Combine(Home, "Examples");
     public static string DocumentationDirectory => IsRepoLayout ? Path.Combine(Home, "docs") : Path.Combine(Home, "Documentation");
     /// <summary>Bundled PowerShell modules (PSScriptAnalyzer, Pester): loaded only from here, never installed.</summary>

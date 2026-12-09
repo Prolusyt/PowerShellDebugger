@@ -470,5 +470,137 @@
  "ext.tpl.title": {
   "de": "Eigene Vorlagen",
   "en": "Own templates"
+ },
+ "ext.cmd.restartToCursor": {
+  "de": "Neu starten bis zum Cursor",
+  "en": "Restart to cursor"
+ },
+ "ext.cmd.restartToCursorTip": {
+  "de": "PowerShell kann die nächste Anweisung nicht direkt festlegen. Stattdessen wird das Skript neu gestartet und hält an der Cursorzeile an.",
+  "en": "PowerShell cannot set the next statement directly. Instead the script is restarted and stops at the caret line."
+ },
+ "ext.restartTo.note": {
+  "de": "Neu gestartet – hält an Zeile {0} an (PowerShell kann die nächste Anweisung nicht direkt setzen; alles davor läuft erneut).",
+  "en": "Restarted – stops at line {0} (PowerShell cannot set the next statement directly; everything before it runs again)."
+ },
+ "ext.log.add": {
+  "de": "Logpoint hinzufügen …",
+  "en": "Add logpoint …"
+ },
+ "ext.log.edit": {
+  "de": "Logpoint-Nachricht bearbeiten …",
+  "en": "Edit logpoint message …"
+ },
+ "ext.log.convert": {
+  "de": "In Logpoint umwandeln …",
+  "en": "Convert to logpoint …"
+ },
+ "ext.log.toBreakpoint": {
+  "de": "In normalen Haltepunkt umwandeln",
+  "en": "Convert to normal breakpoint"
+ },
+ "ext.log.title": {
+  "de": "Logpoint",
+  "en": "Logpoint"
+ },
+ "ext.log.prompt": {
+  "de": "Nachricht für Zeile {0}. Variablen wie $i oder $($x.Name) werden eingesetzt. Das Skript hält hier nicht an.",
+  "en": "Message for line {0}. Variables like $i or $($x.Name) are expanded. The script does not stop here."
+ },
+ "ext.log.default": {
+  "de": "Zeile erreicht",
+  "en": "Line reached"
+ },
+ "ext.grid.title": {
+  "de": "Tabelle (Out-GridView)",
+  "en": "Table (Out-GridView)"
+ },
+ "ext.grid.filter": {
+  "de": "Filter:",
+  "en": "Filter:"
+ },
+ "ext.grid.filterTip": {
+  "de": "Zeigt nur Zeilen, in denen eine Spalte diesen Text enthält.",
+  "en": "Shows only rows where a column contains this text."
+ },
+ "ext.grid.note": {
+  "de": "{0} Objekte, {1} angezeigt. Spaltenkopf anklicken zum Sortieren. Die Tabelle ersetzt Out-GridView innerhalb dieses Programms; mit -PassThru werden alle Objekte weitergereicht (keine Auswahl).",
+  "en": "{0} objects, {1} shown. Click a column header to sort. This table replaces Out-GridView inside this program; with -PassThru all objects are passed on (no selection)."
+ },
+ "ext.grid.count": {
+  "de": "{0} von {1} Zeilen",
+  "en": "{0} of {1} rows"
+ },
+ "ext.grid.shown": {
+  "de": "Out-GridView „{0}“: {1} Zeilen als Tabelle angezeigt.",
+  "en": "Out-GridView \"{0}\": {1} rows shown as a table."
+ },
+ "ext.cmd.localHistory": {
+  "de": "Lokaler Verlauf …",
+  "en": "Local history …"
+ },
+ "ext.lh.title": {
+  "de": "Lokaler Verlauf – {0}",
+  "en": "Local history – {0}"
+ },
+ "ext.lh.intro": {
+  "de": "Bei jedem Speichern wird eine Kopie nur auf diesem PC abgelegt (höchstens 100 Versionen, 30 Tage). Wiederherstellen ändert nur den Editor – die Datei wird erst beim Speichern überschrieben, und Strg+Z macht es rückgängig.",
+  "en": "Every save keeps a copy on this PC only (at most 100 versions, 30 days). Restoring only changes the editor – the file is overwritten only when you save, and Ctrl+Z undoes it."
+ },
+ "ext.lh.restore": {
+  "de": "Diese Version in den Editor holen",
+  "en": "Load this version into the editor"
+ },
+ "ext.lh.restoreTip": {
+  "de": "Der aktuelle Editorinhalt wird vorher selbst als Version gesichert.",
+  "en": "The current editor content is saved as a version first."
+ },
+ "ext.lh.compare": {
+  "de": "Nebeneinander vergleichen",
+  "en": "Compare side by side"
+ },
+ "ext.lh.same": {
+  "de": "gleich",
+  "en": "same"
+ },
+ "ext.lh.sameLong": {
+  "de": "Diese Version ist identisch mit dem Editorinhalt.",
+  "en": "This version is identical to the editor content."
+ },
+ "ext.lh.empty": {
+  "de": "Für diese Datei gibt es noch keine Versionen. Sie entstehen beim Speichern.",
+  "en": "There are no versions of this file yet. They are created when you save."
+ },
+ "ext.lh.thisVersion": {
+  "de": "diese Version",
+  "en": "this version"
+ },
+ "ext.lh.editorNow": {
+  "de": "Editor jetzt",
+  "en": "editor now"
+ },
+ "ext.lh.label.saved": {
+  "de": "gespeichert",
+  "en": "saved"
+ },
+ "ext.lh.label.original": {
+  "de": "Original vor erster Änderung",
+  "en": "original before first change"
+ },
+ "ext.lh.label.beforeRestore": {
+  "de": "vor Wiederherstellen",
+  "en": "before restore"
+ },
+ "ext.lh.label.beforeReload": {
+  "de": "vor Neu laden",
+  "en": "before reload"
+ },
+ "ext.lh.noFile": {
+  "de": "Den lokalen Verlauf gibt es nur für gespeicherte Dateien. Bitte zuerst speichern.",
+  "en": "Local history exists only for saved files. Please save first."
+ },
+ "ext.lh.restored": {
+  "de": "Version in den Editor geholt (noch nicht gespeichert, Strg+Z macht es rückgängig).",
+  "en": "Version loaded into the editor (not saved yet, Ctrl+Z undoes it)."
  }
 }

@@ -184,6 +184,14 @@ public partial class MainWindow
             if (!Loc.Has(key)) continue;
             Add(name, key, "tools", () => mi.Invoke(this, new object[] { this, new RoutedEventArgs() }), N());
         }
+        foreach (var name in new[] { "OnLocalHistory", "OnQuiz", "OnTemplates", "OnLearningPath", "OnMistakeStats", "OnCheatSheet", "OnPresentationMode", "OnNewModule" })
+        {
+            var mi = GetType().GetMethod(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+            if (mi == null) continue;
+            var key = "ext.cmd." + char.ToLowerInvariant(name[2]) + name[3..];
+            if (!Loc.Has(key)) continue;
+            Add(name, key, "tools", () => mi.Invoke(this, new object[] { this, new RoutedEventArgs() }), N());
+        }
 
         BuildIdeMenus();
         Settings.Keymap = IntelliJKeys ? "IntelliJ" : "Standard";
