@@ -57,6 +57,12 @@ public sealed class AppSettings
     public bool AutoSuggest { get; set; } = true;
     /// <summary>Middle mouse button starts auto-scroll (as in web browsers).</summary>
     public bool MiddleClickAutoScroll { get; set; } = true;
+    /// <summary>While paused, show variable values at the end of the code lines.</summary>
+    public bool InlineDebugValues { get; set; } = true;
+    /// <summary>Record line coverage during runs (green = ran, red = never ran). Slows down long loops.</summary>
+    public bool RecordCoverage { get; set; }
+    /// <summary>Ids of exercises solved with "Check solution".</summary>
+    public List<string> SolvedExercises { get; set; } = new();
     public bool HighlightOccurrences { get; set; } = true;
     public List<string> RecentFolders { get; set; } = new();
 

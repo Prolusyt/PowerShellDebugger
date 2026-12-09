@@ -62,6 +62,7 @@ public sealed partial class ScriptEditor : TextEditor
         PreviewKeyDown += OnPreviewKeyDown;
         InitIde();
         InitSmart();
+        InitDebugExtras();
         ApplyTheme();
         ThemeManager.ThemeChanged += (_, _) => ApplyTheme();
     }
@@ -158,6 +159,8 @@ public sealed partial class ScriptEditor : TextEditor
 
     public void ClearExecution()
     {
+        ClearInlineValues();
+        if (_annotations.HistoryLine > 0) SetHistoryLine(0);
         _exec.Segment = null;
         ExecutionLine = 0;
         TextArea.TextView.Redraw();

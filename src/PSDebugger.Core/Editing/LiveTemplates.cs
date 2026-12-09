@@ -6,14 +6,67 @@ namespace PSDebugger.Core.Editing;
 /// A code template: type the abbreviation and press Tab (or choose it with Ctrl+J).
 /// "$END$" marks where the caret goes, "$SELECTION$" is replaced by the selected text.
 /// </summary>
-public sealed record LiveTemplate(string Abbreviation, string DescriptionDe, string DescriptionEn, string Body)
+public sealed record LiveTemplate(string Abbreviation, string DescriptionDe, string DescriptionEn, string Body, bool IsUser = false)
 {
     public string Description => Loc.Pick(DescriptionDe, DescriptionEn);
 }
 
 public static class LiveTemplates
 {
-    public static IReadOnlyList<LiveTemplate> All { get; } = new List<LiveTemplate>
+    /// <summary>Own templates (UserData\templates.json) first; they replace built-in ones with the same abbreviation.</summary>
+    public static IReadOnlyList<LiveTemplate> All
+    {
+        get
+        {
+            var user = User;
+            if (user.Count == 0) return BuiltIn;
+            var own = new HashSet<string>(user.Select(t => t.Abbreviation), StringComparer.OrdinalIgnoreCase);
+            return user.Concat(BuiltIn.Where(b => !own.Contains(b.Abbreviation))).ToList();
+        }
+    }
+
+    private static List<LiveTemplate>? _user;
+
+    /// <summary>The user's own templates (loaded once from <see cref="UserFile"/>).</summary>
+    public static IReadOnlyList<LiveTemplate> User => _user ??= LoadUser();
+
+    public static string UserFile => Path.Combine(DataPaths.UserDataDirectory, "templates.json");
+
+    private sealed class StoredTemplate
+    {
+        public string Abbreviation { get; set; } = "";
+        public string Description { get; set; } = "";
+        public string Body { get; set; } = "";
+    }
+
+    public static List<LiveTemplate> LoadUser(string? file = null)
+    {
+        file ??= UserFile;
+        try
+        {
+            if (!File.Exists(file)) return new List<LiveTemplate>();
+            var stored = System.Text.Json.JsonSerializer.Deserialize<List<StoredTemplate>>(File.ReadAllText(file)) ?? new();
+            return stored.Where(s => IsValidAbbreviation(s.Abbreviation) && s.Body.Length > 0)
+                         .Select(s => new LiveTemplate(s.Abbreviation.Trim(), s.Description, s.Description, s.Body.Replace("\r\n", "\n"), IsUser: true)).ToList();
+        }
+        catch { return new List<LiveTemplate>(); } // a broken file must not break the editor
+    }
+
+    /// <summary>Saves the user's own templates (only the file in the user data folder is written).</summary>
+    public static void SaveUser(IEnumerable<LiveTemplate> templates, string? file = null)
+    {
+        file ??= UserFile;
+        var list = templates.Where(t => IsValidAbbreviation(t.Abbreviation) && t.Body.Length > 0)
+                            .Select(t => new StoredTemplate { Abbreviation = t.Abbreviation.Trim(), Description = t.DescriptionDe, Body = t.Body.Replace("\r\n", "\n") }).ToList();
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        File.WriteAllText(file, System.Text.Json.JsonSerializer.Serialize(list, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+        if (file == UserFile) _user = LoadUser(file);
+    }
+
+    /// <summary>Abbreviations are one word: letters, digits, - and _.</summary>
+    public static bool IsValidAbbreviation(string? a) => !string.IsNullOrWhiteSpace(a) && a.Trim().All(c => char.IsLetterOrDigit(c) || c is '-' or '_');
+
+    public static IReadOnlyList<LiveTemplate> BuiltIn { get; } = new List<LiveTemplate>
     {
         new("func", "Erweiterte Funktion mit Parametern", "Advanced function with parameters",
             "function Verb-Noun {\n    [CmdletBinding()]\n    param(\n        [Parameter(Mandatory)]\n        [string]$Name\n    )\n\n    $END$\n}"),

@@ -1,0 +1,262 @@
+{
+ "ext.cmd.console": {
+  "de": "Konsole (interaktiv)",
+  "en": "Console (interactive)"
+ },
+ "ext.cmd.coverage": {
+  "de": "Zeilen-Abdeckung aufzeichnen (grün = lief, rot = nie)",
+  "en": "Record line coverage (green = ran, red = never)"
+ },
+ "ext.cmd.coverageClear": {
+  "de": "Abdeckung ausblenden",
+  "en": "Hide coverage"
+ },
+ "ext.cmd.debugTests": {
+  "de": "Tests debuggen (Pester)",
+  "en": "Debug tests (Pester)"
+ },
+ "ext.cmd.exportAnalysisPdf": {
+  "de": "Analyse als PDF …",
+  "en": "Analysis as PDF …"
+ },
+ "ext.cmd.exportRunPdf": {
+  "de": "Laufprotokoll als PDF …",
+  "en": "Run log as PDF …"
+ },
+ "ext.cmd.inlineValues": {
+  "de": "Werte im Code anzeigen (beim Anhalten)",
+  "en": "Show values in the code (while paused)"
+ },
+ "ext.cmd.pssa": {
+  "de": "Mit PSScriptAnalyzer prüfen",
+  "en": "Check with PSScriptAnalyzer"
+ },
+ "ext.cmd.quiz": {
+  "de": "Quiz: Befehle & Kurzformen",
+  "en": "Quiz: commands & short forms"
+ },
+ "ext.cmd.templates": {
+  "de": "Code-Vorlagen verwalten …",
+  "en": "Manage code templates …"
+ },
+ "ext.console.clear": {
+  "de": "Leeren",
+  "en": "Clear"
+ },
+ "ext.console.inputPrompt": {
+  "de": "Eingabe:",
+  "en": "Input:"
+ },
+ "ext.console.inputTitle": {
+  "de": "Eingabe für die Konsole",
+  "en": "Console input"
+ },
+ "ext.console.keys": {
+  "de": "Enter = ausführen · Umschalt+Enter = neue Zeile · ↑/↓ = frühere Befehle · Esc = stoppen",
+  "en": "Enter = run · Shift+Enter = new line · ↑/↓ = earlier commands · Esc = stop"
+ },
+ "ext.console.notRun": {
+  "de": "Nicht ausgeführt.",
+  "en": "Not run."
+ },
+ "ext.console.practice": {
+  "de": "Übungsmodus",
+  "en": "Practice mode"
+ },
+ "ext.console.practiceNote": {
+  "de": "Übungsmodus: Es wird im Übungsordner gearbeitet, systemverändernde Befehle werden simuliert. Das ist keine Sicherheits-Sandbox.",
+  "en": "Practice mode: works in the practice folder, system-changing commands are simulated. This is not a security sandbox."
+ },
+ "ext.console.practiceTip": {
+  "de": "Arbeitet im Übungsordner und simuliert Befehle, die das System verändern (keine Sicherheits-Sandbox). Umschalten startet die Konsole neu.",
+  "en": "Works in the practice folder and simulates commands that change the system (not a security sandbox). Switching restarts the console."
+ },
+ "ext.console.realNote": {
+  "de": "Echter Modus: Der Befehl läuft wirklich auf diesem PC.",
+  "en": "Real mode: the command really runs on this PC."
+ },
+ "ext.console.resetPractice": {
+  "de": "Konsole neu gestartet (Übungsmodus) – Variablen und Funktionen sind vergessen.",
+  "en": "Console restarted (practice mode) – variables and functions are forgotten."
+ },
+ "ext.console.resetReal": {
+  "de": "Konsole neu gestartet (echter Modus) – Variablen und Funktionen sind vergessen.",
+  "en": "Console restarted (real mode) – variables and functions are forgotten."
+ },
+ "ext.console.restart": {
+  "de": "Neu starten",
+  "en": "Restart"
+ },
+ "ext.console.restartTip": {
+  "de": "Vergisst alle Variablen und Funktionen der Konsole.",
+  "en": "Forgets all variables and functions of the console."
+ },
+ "ext.console.run": {
+  "de": "Ausführen",
+  "en": "Run"
+ },
+ "ext.console.securityAsk": {
+  "de": "Dieser Befehl hat Sicherheitswarnungen:\n{0}\n\nTrotzdem ausführen?",
+  "en": "This command has security warnings:\n{0}\n\nRun it anyway?"
+ },
+ "ext.console.securityTitle": {
+  "de": "Konsole – Sicherheitswarnung",
+  "en": "Console – security warning"
+ },
+ "ext.console.stop": {
+  "de": "Stoppen",
+  "en": "Stop"
+ },
+ "ext.console.stopped": {
+  "de": "Gestoppt.",
+  "en": "Stopped."
+ },
+ "ext.console.welcome": {
+  "de": "Interaktive PowerShell-Konsole. Ausgeführt wird nur, was du mit Enter abschickst. Variablen und Funktionen bleiben erhalten, bis du „Neu starten“ drückst. Vorschläge (Strg+Leertaste) und Schnelldoku (Strg+Q) funktionieren wie im Editor.",
+  "en": "Interactive PowerShell console. Only what you send with Enter runs. Variables and functions stay until you press \"Restart\". Suggestions (Ctrl+Space) and quick documentation (Ctrl+Q) work as in the editor."
+ },
+ "ext.coverage.never": {
+  "de": "Nie ausgeführt: Zeile {0}",
+  "en": "Never ran: line {0}"
+ },
+ "ext.coverage.off": {
+  "de": "Zeilen-Abdeckung aus.",
+  "en": "Line coverage off."
+ },
+ "ext.coverage.on": {
+  "de": "Zeilen-Abdeckung an: Beim nächsten Lauf werden ausgeführte Zeilen grün, nie ausgeführte rot markiert.",
+  "en": "Line coverage on: the next run marks lines that ran green and lines that never ran red."
+ },
+ "ext.coverage.recording": {
+  "de": "Zeilen-Abdeckung wird aufgezeichnet (lange Schleifen laufen etwas langsamer).",
+  "en": "Recording line coverage (long loops run a bit slower)."
+ },
+ "ext.coverage.stale": {
+  "de": "Abdeckung nicht angezeigt: Der Text wurde während des Laufs geändert.",
+  "en": "Coverage not shown: the text was changed during the run."
+ },
+ "ext.coverage.summary": {
+  "de": "Abdeckung: {0} von {1} Zeilen ausgeführt ({2} %)",
+  "en": "Coverage: {0} of {1} lines ran ({2} %)"
+ },
+ "ext.history.back": {
+  "de": "◀ Schritt zurück",
+  "en": "◀ Step back"
+ },
+ "ext.history.current": {
+  "de": "Schritt {0} von {1} – aktuelle Position.",
+  "en": "Step {0} of {1} – current position."
+ },
+ "ext.history.empty": {
+  "de": "Beim Debuggen wird hier jeder Halt mit allen Variablen aufgezeichnet. Mit „Schritt zurück“ siehst du frühere Zustände – das Skript läuft dabei nicht rückwärts.",
+  "en": "While debugging, every stop is recorded here with all variables. \"Step back\" shows earlier states – the script does not run backwards."
+ },
+ "ext.history.forward": {
+  "de": "Schritt vor ▶",
+  "en": "Step forward ▶"
+ },
+ "ext.history.line": {
+  "de": "Zeile {0}",
+  "en": "line {0}"
+ },
+ "ext.history.past": {
+  "de": "Schritt {0} von {1} – nur Ansicht eines früheren Zustands (gestrichelt markierte Zeile). ● = geändert, + = neu.",
+  "en": "Step {0} of {1} – view of an earlier state only (dashed line). ● = changed, + = new."
+ },
+ "ext.pssa.done": {
+  "de": "PSScriptAnalyzer: {0} Hinweis(e) ergänzt (Meldungen auf Englisch).",
+  "en": "PSScriptAnalyzer: {0} finding(s) added."
+ },
+ "ext.pssa.failed": {
+  "de": "PSScriptAnalyzer konnte nicht ausgeführt werden: {0}",
+  "en": "PSScriptAnalyzer could not run: {0}"
+ },
+ "ext.pssa.missing": {
+  "de": "PSScriptAnalyzer fehlt im Programmordner (Modules\\PSScriptAnalyzer).",
+  "en": "PSScriptAnalyzer is missing from the program folder (Modules\\PSScriptAnalyzer)."
+ },
+ "ext.pssa.running": {
+  "de": "PSScriptAnalyzer prüft das Skript (nur lesen, nichts wird ausgeführt) …",
+  "en": "PSScriptAnalyzer is checking the script (read only, nothing runs) …"
+ },
+ "ext.pssa.stale": {
+  "de": "PSScriptAnalyzer-Ergebnis verworfen: Der Text wurde inzwischen geändert.",
+  "en": "PSScriptAnalyzer result dropped: the text has changed."
+ },
+ "ext.tab.console": {
+  "de": "Konsole",
+  "en": "Console"
+ },
+ "ext.tab.exercise": {
+  "de": "Übung",
+  "en": "Exercise"
+ },
+ "ext.tab.history": {
+  "de": "Verlauf",
+  "en": "History"
+ },
+ "ext.tab.tests": {
+  "de": "Tests",
+  "en": "Tests"
+ },
+ "ext.tests.debugThis": {
+  "de": "{0} „{1}“ debuggen",
+  "en": "Debug {0} \"{1}\""
+ },
+ "ext.tests.error": {
+  "de": "Pester-Fehler: {0}",
+  "en": "Pester error: {0}"
+ },
+ "ext.tests.line": {
+  "de": "Zeile",
+  "en": "Line"
+ },
+ "ext.tests.message": {
+  "de": "Meldung",
+  "en": "Message"
+ },
+ "ext.tests.name": {
+  "de": "Test",
+  "en": "Test"
+ },
+ "ext.tests.noPester": {
+  "de": "Pester fehlt im Programmordner: {0}",
+  "en": "Pester is missing from the program folder: {0}"
+ },
+ "ext.tests.noTests": {
+  "de": "Diese Datei enthält keine Pester-Tests (Describe / It).",
+  "en": "This file contains no Pester tests (Describe / It)."
+ },
+ "ext.tests.noneFailed": {
+  "de": "Keine fehlgeschlagenen Tests.",
+  "en": "No failed tests."
+ },
+ "ext.tests.runAll": {
+  "de": "Alle Tests ausführen",
+  "en": "Run all tests"
+ },
+ "ext.tests.runFailed": {
+  "de": "Fehlgeschlagene erneut",
+  "en": "Rerun failed"
+ },
+ "ext.tests.runThis": {
+  "de": "{0} „{1}“ ausführen",
+  "en": "Run {0} \"{1}\""
+ },
+ "ext.tests.running": {
+  "de": "Tests laufen …",
+  "en": "Tests running …"
+ },
+ "ext.tests.summary": {
+  "de": "✔ {0} bestanden · ✖ {1} fehlgeschlagen · {2} nicht ausgeführt",
+  "en": "✔ {0} passed · ✖ {1} failed · {2} not run"
+ },
+ "ext.tests.time": {
+  "de": "Zeit",
+  "en": "Time"
+ },
+ "ext.cmd.runTests": {
+  "de": "Tests ausführen (Pester)",
+  "en": "Run tests (Pester)"
+ }
+}

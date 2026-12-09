@@ -8,6 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using Microsoft.Win32;
+using PSDebugger.Core;
 using PSDebugger.Core.Analysis;
 using PSDebugger.Core.Execution;
 using PSDebugger.Core.Export;
@@ -178,8 +179,9 @@ public partial class MainWindow
     /// Starts a run after the explicit confirmation dialog. Nothing ever starts because a file
     /// was opened, dropped or pasted.
     /// </summary>
-    private async Task StartRunAsync(bool debug, bool observation = false, string? observeCode = null)
+    private async Task StartRunAsync(bool debug, bool observation = false, string? observeCode = null, int? pesterLine = null)
     {
+        bool pester = pesterLine != null;
         var doc = Current;
         if (doc == null) return;
         if (IsRunActive) { SetStatus(Loc.T("gui.run.alreadyRunning")); return; }
@@ -216,7 +218,7 @@ public partial class MainWindow
 
         // 2) parameters
         var arguments = new List<ScriptArgument>();
-        if (!observation)
+        if (!observation && !pester)
         {
             var declared = ScriptParameters.Read(doc.Text);
             if (declared.Count > 0)
@@ -254,9 +256,15 @@ public partial class MainWindow
         if (_session == null) _session = CreateSession(engine);
         _session.PathMapper = _prepared.MapBack;
 
+        var runText = observation && observeCode != null ? observeCode : doc.Text;
+        bool coverage = Settings.RecordCoverage && !observation && !pester;
         var options = new RunOptions
         {
-            Mode = observation ? RunMode.Observe : RunMode.Run,
+            Mode = observation ? RunMode.Observe : pester ? RunMode.Pester : RunMode.Run,
+            Coverage = coverage,
+            CoverageLines = coverage ? CoverageMap.ExecutableLines(runText) : null,
+            TestLine = pesterLine ?? 0,
+            PesterModulePath = pester ? DataPaths.PesterModule : null,
             ScriptPath = _prepared.ScriptPath,
             WorkingDirectory = _prepared.WorkingDirectory,
             Debug = debug,
@@ -265,7 +273,7 @@ public partial class MainWindow
             JustMyCode = Settings.JustMyCode,
             Breakpoints = debug ? doc.Editor.Breakpoints.ToSpecs().Concat(_extraBreakpoints).ToList() : new List<BreakpointSpec>(),
             Arguments = arguments,
-            StopOnEntry = debug && doc.Editor.Breakpoints.Items.Count == 0 && _extraBreakpoints.Count == 0,
+            StopOnEntry = debug && !pester && doc.Editor.Breakpoints.Items.Count == 0 && _extraBreakpoints.Count == 0,
             Verbose = Settings.ShowVerboseStream,
             DebugStream = Settings.ShowDebugStream,
             InformationStream = Settings.ShowInformationStream,
@@ -279,7 +287,10 @@ public partial class MainWindow
         _runIsObservation = observation;
         _lastOptions = options;
         _firstStopShown = false;
+        _runTextVersion = doc.TextVersion;
         ClearRunViews();
+        ResetExtrasForRun(doc, pester);
+        if (coverage) AppendStatus(Loc.T("ext.coverage.recording"));
         AppendStatus(Loc.T(practice ? "gui.run.startPractice" : "gui.run.startReal", engine.DisplayName));
         AppendStatus(Loc.T("gui.run.workingDir", _prepared.WorkingDirectory));
         if (_prepared.IsCopy) AppendStatus(Loc.T("gui.run.tempCopy"));
@@ -320,6 +331,8 @@ public partial class MainWindow
         s.Progress += p => Ui(() => SetStatus(p.Completed ? "" : $"{p.Activity}: {p.Status} {(p.Percent >= 0 ? p.Percent + " %" : "")}"));
         s.PipelineObserved += obs => Ui(() => { RenderPipelines(_lastPipelines, obs); RightTabs.SelectedItem = PipelineTab; });
         s.Completed += c => Ui(() => OnRunCompleted(c));
+        s.CoverageReported += cov => Ui(() => OnCoverageReported(cov));
+        s.TestsReported += t => Ui(() => OnTestsReported(t));
         s.WorkerCrashed += msg => Ui(() => { AppendStatus("✖ " + msg); SetStatus(msg); });
         return s;
     }
@@ -406,6 +419,7 @@ public partial class MainWindow
         }
         Activate();
         await RefreshDebugViewsAsync(info);
+        await RecordStepAsync(info, editor);
     }
 
     /// <summary>Finds (or opens) the editor that shows <paramref name="file"/>.</summary>
@@ -698,6 +712,7 @@ public partial class MainWindow
         try
         {
             var vars = await _session.GetVariablesAsync(scope, 0, ShowAutomatic.IsChecked == true);
+            if (scope == "local") _lastLocalVars = vars;
             _variables.Clear();
             var now = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (var v in vars)

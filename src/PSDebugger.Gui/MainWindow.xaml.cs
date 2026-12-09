@@ -49,6 +49,7 @@ public partial class MainWindow : Window
         ThemeManager.ThemeChanged += (_, _) => RefreshThemeDependentViews();
 
         InitDebugUi();
+        InitExtras();
         InitAnalysisUi();
         InitIde();
         SyncMenuChecks();
@@ -77,6 +78,7 @@ public partial class MainWindow : Window
         editor.BreakpointMenuRequested += (line, el) => ShowBreakpointMenu(doc, line, el);
         editor.VariableHover += OnVariableHover;
         editor.DocsRequested += (command, anchor) => ShowMicrosoftDocs(command, anchor);
+        WireEditorExtras(editor);
         editor.ZoomChanged += (_, _) => { Settings.EditorFontSize = editor.FontSize; foreach (var d in _docs) d.Editor.FontSize = editor.FontSize; };
         editor.ContextMenu = BuildEditorContextMenu(doc);
         AttachIde(doc);
@@ -198,6 +200,7 @@ public partial class MainWindow : Window
         if (WindowState == WindowState.Normal) { Settings.WindowWidth = Width; Settings.WindowHeight = Height; }
         SaveSettingsQuietly();
         ShutdownDebugger();
+        ShutdownExtras();
     }
 
     private void SaveSettingsQuietly()
@@ -508,6 +511,7 @@ public partial class MainWindow : Window
         Target7Item.IsChecked = Settings.TargetVersions == TargetVersions.PS7;
         TargetBothItem.IsChecked = Settings.TargetVersions == TargetVersions.Both;
         JustMyCodeItem.IsChecked = Settings.JustMyCode;
+        SyncExtrasMenu();
         VerboseItem.IsChecked = Settings.ShowVerboseStream;
         DebugStreamItem.IsChecked = Settings.ShowDebugStream;
         InformationItem.IsChecked = Settings.ShowInformationStream;

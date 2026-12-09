@@ -288,3 +288,35 @@ $env:Pfad = 'x'
         return text;
     }
 }
+
+public class InlineValuesTests
+{
+    private static readonly Dictionary<string, string> Values = new(StringComparer.OrdinalIgnoreCase)
+    { ["summe"] = "6", ["i"] = "3", ["name"] = "\"Anna\"", ["lang"] = new string('x', 100) };
+
+    [Fact]
+    public void Shows_values_on_lines_up_to_the_paused_line()
+    {
+        var text = "$summe = 0\nforeach ($i in 1..3) {\n    $summe += $i\n}\n$name = 'Anna'\n";
+        var r = PSDebugger.Core.Editing.InlineValues.Compute(text, 3, Values);
+        Assert.Equal("$summe = 6", r[1]);
+        Assert.Equal("$i = 3", r[2]);
+        Assert.Equal("$summe = 6   $i = 3", r[3]);
+        Assert.False(r.ContainsKey(5)); // after the paused line: not run yet
+    }
+
+    [Fact]
+    public void Only_the_current_function_and_long_values_are_shortened()
+    {
+        var text = "$name = 'x'\nfunction F($i) {\n    $lang = $i\n    $i\n}\nF 3\n";
+        var inF = PSDebugger.Core.Editing.InlineValues.Compute(text, 4, Values);
+        Assert.False(inF.ContainsKey(1));         // outside the function
+        Assert.Equal("$i = 3", inF[2]);
+        Assert.StartsWith("$lang = xxx", inF[3]);
+        Assert.EndsWith("…   $i = 3", inF[3]);
+        var top = PSDebugger.Core.Editing.InlineValues.Compute(text, 6, Values);
+        Assert.Equal("$name = \"Anna\"", top[1]);
+        Assert.False(top.ContainsKey(3));         // inside the function: not the script scope
+        Assert.Empty(PSDebugger.Core.Editing.InlineValues.Compute("$_ ; $true", 1, Values));
+    }
+}
