@@ -63,6 +63,11 @@ public sealed class AppSettings
     public bool RecordCoverage { get; set; }
     /// <summary>Ids of exercises solved with "Check solution".</summary>
     public List<string> SolvedExercises { get; set; } = new();
+    /// <summary>Keep a copy of every saved version in the user data folder (local history).</summary>
+    public bool LocalHistory { get; set; } = true;
+    /// <summary>Count findings per rule for "your most frequent mistakes" (only on this computer).</summary>
+    public bool MistakeStatistics { get; set; } = true;
+    public bool PresentationMode { get; set; }
     public bool HighlightOccurrences { get; set; } = true;
     public List<string> RecentFolders { get; set; } = new();
 

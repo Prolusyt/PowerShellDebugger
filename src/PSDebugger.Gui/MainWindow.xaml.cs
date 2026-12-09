@@ -149,7 +149,9 @@ public partial class MainWindow : Window
         }
         try
         {
+            RecordHistoryBeforeSave(path);
             var used = ScriptFile.Save(path, doc.Text, doc.Encoding);
+            RecordHistory(path, doc.Text, PSDebugger.Core.IO.LocalHistory.LabelSaved);
             if (used != doc.Encoding)
             {
                 ShowBanner(Loc.T("gui.banner.encodingChanged", EncodingName(doc.Encoding), EncodingName(used)));
@@ -252,6 +254,7 @@ public partial class MainWindow : Window
         try
         {
             var loaded = ScriptFile.Load(doc.Path);
+            if (doc.IsDirty) RecordHistory(doc.Path, doc.Text, PSDebugger.Core.IO.LocalHistory.LabelBeforeReload);
             doc.ReplaceText(loaded.Text);
             doc.Encoding = loaded.Encoding;
             doc.MarkSaved();
