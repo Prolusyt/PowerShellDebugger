@@ -78,9 +78,13 @@ public partial class MainWindow
         {
             var ed = doc!.Editor;
             ed.CaretOffset = sample.IndexOf("Get-ChildItem", StringComparison.Ordinal) + 3;
+            // like IntelliJ: first the word part ("Get"), then the whole command name
             ed.ExpandSelection();
-            Check(ed.SelectedText == "Get-ChildItem", $"expand selection gave \"{ed.SelectedText}\"");
+            Check(ed.SelectedText == "Get", $"first expand gave \"{ed.SelectedText}\"");
+            ed.ExpandSelection();
+            Check(ed.SelectedText == "Get-ChildItem", $"second expand gave \"{ed.SelectedText}\"");
             ed.ShrinkSelection();
+            Check(ed.SelectedText == "Get", $"shrink gave \"{ed.SelectedText}\"");
             ed.DuplicateLineOrSelection();
             ed.MoveLines(+1);
             while (ed.CanUndo) ed.Undo();
@@ -107,6 +111,13 @@ public partial class MainWindow
             ed.ShowParameterInfo();
             ed.ClosePopup();
             ed.ShowTemplates();
+        }));
+        await step("examples: catalog with filters", () => sync(() =>
+        {
+            var catalog = PSDebugger.Core.Examples.ExampleCatalog.Load();
+            Check(catalog.Collections.Count >= 2 && catalog.Errors.Count == 0, "example collections not loaded");
+            Check(catalog.Filter(new PSDebugger.Core.Examples.ExampleFilter { Source = "SG" }).Any(), "no Survival Guide examples");
+            SelfTestLog.Add($"      {catalog.Examples.Count()} example(s), {catalog.Files.Count()} file(s)");
         }));
         await step("ide: quick open (all modes)", () => sync(() =>
         {

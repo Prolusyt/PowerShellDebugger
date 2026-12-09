@@ -117,7 +117,7 @@ if (Test-Path -LiteralPath $readmeTxt) { Copy-Item -LiteralPath $readmeTxt -Dest
 $required = @(
     'PowerShellDebugger.exe', 'PowerShellDebugger-CLI.exe', 'Worker/PSDebugger.Worker.dll',
     'KnowledgeBase/commands.json', 'Data/Rules/rules.json', 'Data/Rules/runtime-errors.json',
-    'Data/Localization/gui.loc.json', 'Examples/Schulbeispiele/index.json'
+    'Data/Localization/gui.loc.json', 'Examples/Schulbeispiele/index.json', 'Examples/Unterricht/index.json'
 )
 $missing = @($required | Where-Object { -not (Test-Path -LiteralPath (Join-Path $out $_)) })
 if ($missing.Count -gt 0) { throw ('Missing in the package: ' + ($missing -join ', ')) }

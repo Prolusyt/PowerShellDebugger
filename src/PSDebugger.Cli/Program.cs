@@ -103,7 +103,7 @@ internal static class Program
             case "compare": case "vergleichen": case "diff":
                 return rest.Count < 2 ? Usage() : Commands.Compare(rest[0], rest[1], o);
             case "examples": case "beispiele":
-                return Commands.Examples(o);
+                return Commands.Examples(o, string.Join(' ', rest));
             case "engines": case "versions":
                 return Engines(o);
             case "version": case "--version":
@@ -159,7 +159,7 @@ internal static class Program
               pipeline "<Code>" [--observe]                  Pipeline-Stufen anzeigen
               wildcard <Muster> <Text…>    -like testen   ·   regex <Muster> <Text…>   -match testen
               path <Pfad>                  Pfad erklären   ·   compare <a.ps1> <b.ps1>  Skripte vergleichen
-              examples                     Schulbeispiele   ·   engines   PowerShell-Versionen
+              examples [Suche]             Beispiele        ·   engines   PowerShell-Versionen
 
             Optionen: --json  --lang de|en  --engine 5.1|7  --target 5.1|7|both  --no-school  --brief  --no-color  --yes
             Dateipfade dürfen Leerzeichen enthalten (in Anführungszeichen) – Drag & Drop ins Konsolenfenster funktioniert.
@@ -179,7 +179,7 @@ internal static class Program
               pipeline "<code>" [--observe]                  show pipeline stages
               wildcard <pattern> <text…>   test -like   ·   regex <pattern> <text…>   test -match
               path <path>                  explain a path   ·   compare <a.ps1> <b.ps1>  compare scripts
-              examples                     school examples   ·   engines   PowerShell versions
+              examples [search]            examples          ·   engines   PowerShell versions
 
             Options: --json  --lang de|en  --engine 5.1|7  --target 5.1|7|both  --no-school  --brief  --no-color  --yes
             Paths may contain spaces (in quotes) – drag and drop into the console window works.

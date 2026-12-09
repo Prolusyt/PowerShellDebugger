@@ -158,6 +158,20 @@ not yet observed by the author).
 * Not tested automatically: real keyboard input (the shortcut dispatch is exercised only through the
   action registry), mouse interaction (Ctrl+click, drag in the tree), and the look of the new panels.
 
+## Lesson examples (exercise sheets 04/05, Survival Guide)
+
+* 20 new examples with 44 scripts in `Examples/Unterricht`. All 92 example scripts of both
+  collections are regression tests: every exercise with mistakes must report its expected rule,
+  model solutions must not report unexpected errors or warnings (Linux, all passing).
+* `ExampleCatalogTests`: loading both collections, filters (source, kind, level, topic, safety),
+  search in titles and code, and a check that service/process/execution-policy commands in the
+  lesson examples always carry `-WhatIf`.
+* Not run: the lesson scripts themselves on Windows (they are only analysed; the Windows acceptance
+  job analyses every example file).
+* Found while writing them: `if ($a == 1)` also produced a confusing "unknown command =" warning
+  next to the correct PSD1008 – fixed; the analyser does not report `myAdd(4, 5)` (calling a
+  function with parentheses and commas) – known gap.
+
 ## Manual GUI checklist (for a person on Windows 11)
 
 Not executed yet (the automated self-test only covers "every window opens"). Each line: do → expect.

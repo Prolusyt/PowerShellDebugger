@@ -1,0 +1,1393 @@
+{
+  "schemaVersion": 1,
+  "collection": {
+    "de": "Unterricht (Übungsblätter und Survival Guide)",
+    "en": "Lessons (exercise sheets and Survival Guide)"
+  },
+  "order": 2,
+  "sources": {
+    "UE04": {
+      "de": "Übungsblatt 04 – Windows PowerShell I",
+      "en": "Exercise sheet 04 – Windows PowerShell I"
+    },
+    "UE05": {
+      "de": "Übungsblatt 05 – Windows PowerShell II",
+      "en": "Exercise sheet 05 – Windows PowerShell II"
+    },
+    "SG": {
+      "de": "PowerShell Survival Guide",
+      "en": "PowerShell Survival Guide"
+    }
+  },
+  "examples": [
+    {
+      "id": "ue04-01-prozesse",
+      "folder": "UE04-01-Prozesse",
+      "source": "UE04",
+      "level": 1,
+      "exercise": {
+        "de": "Aufgabe 1 a–h",
+        "en": "Task 1 a–h"
+      },
+      "title": {
+        "de": "Prozesse abfragen, sortieren, beenden",
+        "en": "Query, sort and stop processes"
+      },
+      "description": {
+        "de": "Hilfe holen, Prozesse anzeigen, nach Speicher sortieren, Get-Member, Pfad der Programmdatei und ein grafischer Prozesskiller mit Out-GridView -PassThru (nur -WhatIf).",
+        "en": "Getting help, listing processes, sorting by memory, Get-Member, the executable path and a graphical process killer with Out-GridView -PassThru (-WhatIf only)."
+      },
+      "topics": [
+        "a-get-help",
+        "g-get-process",
+        "g-sort-by-memory",
+        "d-get-member",
+        "g-process-path",
+        "d-out-gridview-passthru"
+      ],
+      "files": [
+        {
+          "file": "Prozesse-Abfragen.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Musterlösung 1 a–g",
+            "en": "Model solution 1 a–g"
+          },
+          "description": {
+            "de": "Get-Help, Get-Process, Sort-Object, Get-Member, Path.",
+            "en": "Get-Help, Get-Process, Sort-Object, Get-Member, Path."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": []
+        },
+        {
+          "file": "Prozesskiller.ps1",
+          "kind": "usage",
+          "title": {
+            "de": "Prozesskiller (1 h)",
+            "en": "Process killer (1 h)"
+          },
+          "description": {
+            "de": "Out-GridView -PassThru | Stop-Process -WhatIf – ausgewählte Prozesse werden nur simuliert beendet.",
+            "en": "Out-GridView -PassThru | Stop-Process -WhatIf – selected processes are only stopped in simulation."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "whatif",
+            "interactive"
+          ],
+          "expectedDiagnostics": [],
+          "parameters": {
+            "Name": "Max Mustermann"
+          }
+        },
+        {
+          "file": "Prozesse_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: Format-Table in der Mitte",
+            "en": "Mistake: Format-Table in the middle"
+          },
+          "description": {
+            "de": "Nach Format-Table gibt es keine Prozess-Objekte mehr.",
+            "en": "After Format-Table there are no process objects any more."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": [
+            "PSD5001"
+          ]
+        },
+        {
+          "file": "Prozesse_Fehler2.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: > statt -gt",
+            "en": "Mistake: > instead of -gt"
+          },
+          "description": {
+            "de": "> ist eine Umleitung in eine Datei, kein Vergleich.",
+            "en": "> redirects to a file, it is not a comparison."
+          },
+          "suggestedMode": "static",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": [
+            "PSD6003"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ue04-02-dateisystem",
+      "folder": "UE04-02-Dateisystem",
+      "source": "UE04",
+      "level": 1,
+      "exercise": {
+        "de": "Aufgabe 2 a–d",
+        "en": "Task 2 a–d"
+      },
+      "title": {
+        "de": "Dateisystem: versteckte Dateien, größte Dateien, Suche",
+        "en": "File system: hidden files, largest files, search"
+      },
+      "description": {
+        "de": "Get-ChildItem -Force, Mitglieder von Datei- und Ordnerobjekten, die 10 größten Dateien und eine rekursive Suche nach großen .jpg-Dateien.",
+        "en": "Get-ChildItem -Force, members of file and folder objects, the 10 largest files and a recursive search for large .jpg files."
+      },
+      "topics": [
+        "f-get-childitem",
+        "f-recurse-force-file-directory",
+        "f-sort-by-size",
+        "f-large-files",
+        "b-size-units"
+      ],
+      "files": [
+        {
+          "file": "Dateisystem.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Musterlösung 2 a–d",
+            "en": "Model solution 2 a–d"
+          },
+          "description": {
+            "de": "Nur lesend.",
+            "en": "Read-only."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": []
+        },
+        {
+          "file": "Dateisystem_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: Größe ohne Einheit",
+            "en": "Mistake: size without unit"
+          },
+          "description": {
+            "de": "1.2 sind 1,2 Byte, nicht 1,2 MiB.",
+            "en": "1.2 means 1.2 bytes, not 1.2 MiB."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": [
+            "PSD6008"
+          ]
+        },
+        {
+          "file": "Dateisystem_Fehler2.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: Tippfehler im Parameter",
+            "en": "Mistake: misspelled parameter"
+          },
+          "description": {
+            "de": "Sort-Object kennt -Decending nicht.",
+            "en": "Sort-Object has no -Decending."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": [
+            "PSD2002"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ue04-03-provider",
+      "folder": "UE04-03-Provider",
+      "source": "UE04",
+      "level": 2,
+      "exercise": {
+        "de": "Aufgabe 3 a–c",
+        "en": "Task 3 a–c"
+      },
+      "title": {
+        "de": "Provider, Laufwerke und automatische Variablen",
+        "en": "Providers, drives and automatic variables"
+      },
+      "description": {
+        "de": "Get-PSDrive und Get-PSProvider, freier Platz auf C:, das Laufwerk Variable: und die Bedeutung von $HOME, $?, $PID, $PWD, $_ und $PSVersionTable.",
+        "en": "Get-PSDrive and Get-PSProvider, free space on C:, the Variable: drive and the meaning of $HOME, $?, $PID, $PWD, $_ and $PSVersionTable."
+      },
+      "topics": [
+        "j-providers",
+        "j-get-psdrive",
+        "j-free-disk-space",
+        "j-variable-provider",
+        "b-home-pid",
+        "b-last-status",
+        "b-dollar-underscore",
+        "b-psversiontable"
+      ],
+      "files": [
+        {
+          "file": "Provider-und-Variablen.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Musterlösung 3 a–c",
+            "en": "Model solution 3 a–c"
+          },
+          "description": {
+            "de": "Nur lesend; Push-/Pop-Location.",
+            "en": "Read-only; Push-/Pop-Location."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": []
+        },
+        {
+          "file": "Provider_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: Tippfehler im Parameter",
+            "en": "Mistake: misspelled parameter"
+          },
+          "description": {
+            "de": "Get-PSDrive kennt -PSProvidr nicht.",
+            "en": "Get-PSDrive has no -PSProvidr."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": [
+            "PSD2002"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ue04-04-netzwerk",
+      "folder": "UE04-04-Netzwerk",
+      "source": "UE04",
+      "level": 1,
+      "exercise": {
+        "de": "Aufgabe 4 a–c",
+        "en": "Task 4 a–c"
+      },
+      "title": {
+        "de": "Netzwerk: IP-Adressen und DNS-Server",
+        "en": "Network: IP addresses and DNS servers"
+      },
+      "description": {
+        "de": "Get-NetIPAddress mit -AddressFamily IPv4, nur die Adressen ausgeben und Get-DnsClientServerAddress.",
+        "en": "Get-NetIPAddress with -AddressFamily IPv4, printing only the addresses, and Get-DnsClientServerAddress."
+      },
+      "topics": [
+        "k-get-netipaddress",
+        "k-addressfamily",
+        "k-get-dnsclientserveraddress",
+        "d-select-expandproperty"
+      ],
+      "files": [
+        {
+          "file": "Netzwerk.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Musterlösung 4 a–c",
+            "en": "Model solution 4 a–c"
+          },
+          "description": {
+            "de": "Nur lesend.",
+            "en": "Read-only."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": []
+        },
+        {
+          "file": "Netzwerk_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: ungültiger Wert",
+            "en": "Mistake: invalid value"
+          },
+          "description": {
+            "de": "-AddressFamily kennt IPv4 und IPv6, nicht IP4.",
+            "en": "-AddressFamily accepts IPv4 and IPv6, not IP4."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": [
+            "PSD2004"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ue04-05-diverses",
+      "folder": "UE04-05-Diverses",
+      "source": "UE04",
+      "level": 1,
+      "exercise": {
+        "de": "Aufgabe 5 a–c",
+        "en": "Task 5 a–c"
+      },
+      "title": {
+        "de": "Rechnen, String-Multiplikation, 1-MiB-Datei",
+        "en": "Arithmetic, string multiplication, 1 MiB file"
+      },
+      "description": {
+        "de": "Kreisumfang mit eigenem Pi (Ergebnis: 42), \"hip, hip, hurra\" mit String-Multiplikation und eine Datei mit genau 1 MiB Inhalt.",
+        "en": "Circumference with a home-made pi (result: 42), \"hip, hip, hurra\" with string multiplication and a file of exactly 1 MiB."
+      },
+      "topics": [
+        "b-variables",
+        "b-arithmetic-operators",
+        "b-math-class",
+        "b-string-multiplication",
+        "f-out-file",
+        "f-encoding",
+        "b-size-units"
+      ],
+      "files": [
+        {
+          "file": "Kreisumfang-42.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Kreisumfang (5 a)",
+            "en": "Circumference (5 a)"
+          },
+          "description": {
+            "de": "Variablen, Rechnen, [math]::Round.",
+            "en": "Variables, arithmetic, [math]::Round."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": []
+        },
+        {
+          "file": "Hip-Hurra.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "hip, hip, hurra (5 b)",
+            "en": "hip, hip, hurra (5 b)"
+          },
+          "description": {
+            "de": "String-Multiplikation.",
+            "en": "String multiplication."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": []
+        },
+        {
+          "file": "Datei-1MiB.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "1-MiB-Datei (5 c)",
+            "en": "1 MiB file (5 c)"
+          },
+          "description": {
+            "de": "Schreibt 1mb.txt in den Übungsordner unter %TEMP%.",
+            "en": "Writes 1mb.txt into the practice folder under %TEMP%."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "writes"
+          ],
+          "expectedDiagnostics": []
+        },
+        {
+          "file": "Diverses_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: Tippfehler im Variablennamen",
+            "en": "Mistake: misspelled variable"
+          },
+          "description": {
+            "de": "Eine Variable wird anders geschrieben als angelegt.",
+            "en": "A variable is spelled differently from where it was set."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": [
+            "PSD3002"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ue04-06-datum",
+      "folder": "UE04-06-Datum",
+      "source": "UE04",
+      "level": 2,
+      "exercise": {
+        "de": "Aufgabe 6 a–d",
+        "en": "Task 6 a–d"
+      },
+      "title": {
+        "de": "Datum und Uhrzeit, neue Dateien verschieben",
+        "en": "Date and time, moving new files"
+      },
+      "description": {
+        "de": "Get-Date, AddHours und New-TimeSpan, Dateien der letzten Stunde finden und in einen Ordner NeueDateien verschieben (nur im Übungsordner unter %TEMP%).",
+        "en": "Get-Date, AddHours and New-TimeSpan, finding files of the last hour and moving them into a folder NeueDateien (only in the practice folder under %TEMP%)."
+      },
+      "topics": [
+        "l-get-date",
+        "l-add-methods",
+        "l-timespan",
+        "l-date-comparison",
+        "l-lastwritetime",
+        "l-recent-files",
+        "f-move-item",
+        "d-foreach-object"
+      ],
+      "files": [
+        {
+          "file": "Datum.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Musterlösung 6 a–c",
+            "en": "Model solution 6 a–c"
+          },
+          "description": {
+            "de": "Nur lesend.",
+            "en": "Read-only."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": []
+        },
+        {
+          "file": "Neue-Dateien-verschieben.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Neue Dateien verschieben (6 d)",
+            "en": "Move new files (6 d)"
+          },
+          "description": {
+            "de": "Legt einen Testordner unter %TEMP% an und verschiebt dort.",
+            "en": "Creates a test folder under %TEMP% and moves files there."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "writes"
+          ],
+          "expectedDiagnostics": []
+        },
+        {
+          "file": "Datum_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: Methode heißt anders",
+            "en": "Mistake: wrong method name"
+          },
+          "description": {
+            "de": "DateTime hat AddHours, nicht AddHour.",
+            "en": "DateTime has AddHours, not AddHour."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": [
+            "PSD5005"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ue04-07-funktionen",
+      "folder": "UE04-07-Funktionen",
+      "source": "UE04",
+      "level": 2,
+      "exercise": {
+        "de": "Aufgabe 7 a–c",
+        "en": "Task 7 a–c"
+      },
+      "title": {
+        "de": "Funktionen, Skriptargumente, Ausführungsrichtlinie",
+        "en": "Functions, script arguments, execution policy"
+      },
+      "description": {
+        "de": "yes als Skript mit $args, die Ausführungsrichtlinie anzeigen (ändern nur mit -WhatIf) und eine Funktion, die zu früh aufgerufen wird.",
+        "en": "yes as a script using $args, showing the execution policy (changing it with -WhatIf only) and a function that is called too early."
+      },
+      "topics": [
+        "i-function",
+        "i-args",
+        "i-yes-function",
+        "a-execution-policy",
+        "a-run-scripts"
+      ],
+      "files": [
+        {
+          "file": "yes-mit-args.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "yes mit $args (7 c)",
+            "en": "yes with $args (7 c)"
+          },
+          "description": {
+            "de": "Endlosschleife – im Debugger mit Stopp beenden.",
+            "en": "Endless loop – stop it in the debugger."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly",
+            "endless"
+          ],
+          "expectedDiagnostics": [
+            "PSD7001"
+          ]
+        },
+        {
+          "file": "Ausfuehrungsrichtlinie.ps1",
+          "kind": "usage",
+          "title": {
+            "de": "Ausführungsrichtlinie (7 c i)",
+            "en": "Execution policy (7 c i)"
+          },
+          "description": {
+            "de": "Get-ExecutionPolicy -List; Set-ExecutionPolicy nur mit -WhatIf.",
+            "en": "Get-ExecutionPolicy -List; Set-ExecutionPolicy with -WhatIf only."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "whatif"
+          ],
+          "expectedDiagnostics": []
+        },
+        {
+          "file": "Funktionen_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: Aufruf vor der Definition",
+            "en": "Mistake: called before it is defined"
+          },
+          "description": {
+            "de": "Ein Skript wird von oben nach unten gelesen.",
+            "en": "A script is read from top to bottom."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": [
+            "PSD2008"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ue04-08-registry",
+      "folder": "UE04-08-Registry",
+      "source": "UE04",
+      "level": 2,
+      "exercise": {
+        "de": "Aufgabe 8",
+        "en": "Task 8"
+      },
+      "title": {
+        "de": "Registry: HKCU: und HideFileExt lesen",
+        "en": "Registry: HKCU: and reading HideFileExt"
+      },
+      "description": {
+        "de": "Das Registry-Laufwerk HKCU:, den Wert HideFileExt lesen und erklären, warum ausgeblendete Dateiendungen gefährlich sind. Explorer-Neustart nur mit -WhatIf.",
+        "en": "The HKCU: registry drive, reading HideFileExt and why hidden file extensions are dangerous. Restarting Explorer with -WhatIf only."
+      },
+      "topics": [
+        "m-registry-basics",
+        "j-registry-provider",
+        "m-get-itemproperty",
+        "m-hidefileext-read",
+        "m-safe-inspection"
+      ],
+      "files": [
+        {
+          "file": "Registry-Laufwerk.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "HideFileExt lesen",
+            "en": "Read HideFileExt"
+          },
+          "description": {
+            "de": "Liest nur; ändern zeigt Schulbeispiele › 07-Registry.",
+            "en": "Read-only; changing is shown in School examples › 07-Registry."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly",
+            "whatif"
+          ],
+          "expectedDiagnostics": []
+        }
+      ]
+    },
+    {
+      "id": "ue05-01-dienste-filtern",
+      "folder": "UE05-01-Dienste-filtern",
+      "source": "UE05",
+      "level": 1,
+      "exercise": {
+        "de": "Aufgabe 1–3",
+        "en": "Tasks 1–3"
+      },
+      "title": {
+        "de": "Dienste mit Platzhaltern und Where-Object filtern",
+        "en": "Filtering services with wildcards and Where-Object"
+      },
+      "description": {
+        "de": "Was ist ein Dienst? Dienste nach Namensmustern filtern – einmal direkt bei Get-Service (-Name, -Exclude, [h-m]*), einmal mit Where-Object (-like, -match).",
+        "en": "What is a service? Filtering services by name patterns – directly with Get-Service (-Name, -Exclude, [h-m]*) and with Where-Object (-like, -match)."
+      },
+      "topics": [
+        "h-what-is-service",
+        "h-services-vs-daemons",
+        "h-get-service",
+        "h-wildcard-filter",
+        "e-wildcards",
+        "e-wildcard-ranges-sets",
+        "e-include-exclude",
+        "e-like",
+        "e-match"
+      ],
+      "files": [
+        {
+          "file": "Dienste-filtern.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Musterlösung 3 a–d (beide Wege)",
+            "en": "Model solution 3 a–d (both ways)"
+          },
+          "description": {
+            "de": "Nur lesend.",
+            "en": "Read-only."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": []
+        },
+        {
+          "file": "Dienste_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: Platzhalter bei -match",
+            "en": "Mistake: wildcard with -match"
+          },
+          "description": {
+            "de": "\"p*\" ist bei -match ein regulärer Ausdruck und passt auf alles.",
+            "en": "\"p*\" is a regular expression for -match and matches everything."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": [
+            "PSD6005"
+          ]
+        },
+        {
+          "file": "Dienste_Fehler2.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: -contains bei Text",
+            "en": "Mistake: -contains on text"
+          },
+          "description": {
+            "de": "-contains sucht in Listen, nicht in Zeichenketten.",
+            "en": "-contains searches lists, not strings."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": [
+            "PSD6004"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ue05-02-dienste-steuern",
+      "folder": "UE05-02-Dienste-steuern",
+      "source": "UE05",
+      "level": 2,
+      "exercise": {
+        "de": "Aufgabe 5–7",
+        "en": "Tasks 5–7"
+      },
+      "title": {
+        "de": "Alias, Dienste stoppen und neu starten (Simulation)",
+        "en": "Alias, stopping and restarting services (simulation)"
+      },
+      "description": {
+        "de": "Set-Alias, Stop-Service für *pool* und ein Service-Starter mit Out-GridView -PassThru | Restart-Service – alles nur mit -WhatIf. Die Druckwarteschlange wird nie automatisch angefasst.",
+        "en": "Set-Alias, Stop-Service for *pool* and a service starter with Out-GridView -PassThru | Restart-Service – all with -WhatIf only. The print spooler is never touched automatically."
+      },
+      "topics": [
+        "a-set-alias",
+        "h-stop-service",
+        "h-restart-service",
+        "h-out-gridview-service",
+        "d-out-gridview-passthru",
+        "h-pipeline-management"
+      ],
+      "files": [
+        {
+          "file": "Dienste-steuern.ps1",
+          "kind": "usage",
+          "title": {
+            "de": "Alias, Stop/Restart mit -WhatIf",
+            "en": "Alias, stop/restart with -WhatIf"
+          },
+          "description": {
+            "de": "Stop-Service und Restart-Service nur simuliert.",
+            "en": "Stop-Service and Restart-Service only simulated."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "whatif",
+            "interactive"
+          ],
+          "expectedDiagnostics": [],
+          "parameters": {
+            "Familienname": "Mustermann"
+          }
+        },
+        {
+          "file": "Dienste-steuern_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: Parametername auf Deutsch",
+            "en": "Mistake: parameter name in German"
+          },
+          "description": {
+            "de": "Out-GridView kennt -Title, nicht -Titel.",
+            "en": "Out-GridView has -Title, not -Titel."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "whatif",
+            "interactive"
+          ],
+          "expectedDiagnostics": [
+            "PSD2002"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ue05-03-checklogfile",
+      "folder": "UE05-03-checkLogfile",
+      "source": "UE05",
+      "level": 3,
+      "exercise": {
+        "de": "Aufgabe 9 (Bonus + Superbonus)",
+        "en": "Task 9 (bonus + super bonus)"
+      },
+      "title": {
+        "de": "checkLogfile: Logdatei überwachen",
+        "en": "checkLogfile: watching a log file"
+      },
+      "description": {
+        "de": "Eine Logdatei periodisch nach einem Suchbegriff durchsuchen und nur neue Treffer melden – rot auf der Konsole oder per E-Mail. Mit Hilfsskript, das eine Test-Logdatei erzeugt.",
+        "en": "Searching a log file periodically and reporting only new matches – in red on the console or by e-mail. Includes a helper that creates a test log file."
+      },
+      "topics": [
+        "i-param",
+        "i-default-values",
+        "c-while",
+        "n-start-sleep",
+        "f-get-content",
+        "f-add-content"
+      ],
+      "files": [
+        {
+          "file": "Testlog-erzeugen.ps1",
+          "kind": "usage",
+          "title": {
+            "de": "Test-Logdatei erzeugen",
+            "en": "Create a test log file"
+          },
+          "description": {
+            "de": "Schreibt app.log in den Übungsordner unter %TEMP%.",
+            "en": "Writes app.log into the practice folder under %TEMP%."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "writes"
+          ],
+          "expectedDiagnostics": [],
+          "parameters": {
+            "NeueZeilen": 3
+          }
+        },
+        {
+          "file": "checkLogfile.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Musterlösung mit Superbonus",
+            "en": "Model solution with super bonus"
+          },
+          "description": {
+            "de": "Meldet nur neue Treffer; E-Mail nur mit -email.",
+            "en": "Reports only new matches; e-mail only with -email."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly",
+            "network"
+          ],
+          "expectedDiagnostics": [],
+          "parameters": {
+            "logfile": "$env:TEMP\\PSDebugger-Uebung\\app.log",
+            "MaxDurchlaeufe": 3
+          }
+        },
+        {
+          "file": "checkLogfile_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: Tippfehler im Parameter",
+            "en": "Mistake: misspelled parameter"
+          },
+          "description": {
+            "de": "Select-String kennt -Patern nicht.",
+            "en": "Select-String has no -Patern."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": [
+            "PSD2002"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sg-01-hilfe",
+      "folder": "SG-01-Hilfe-und-Objekte",
+      "source": "SG",
+      "level": 1,
+      "exercise": {
+        "de": "Grundlagen: Wichtige und hilfreiche Cmdlets",
+        "en": "Basics: important and helpful cmdlets"
+      },
+      "title": {
+        "de": "Hilfe, Befehle, Aliase und Get-Member",
+        "en": "Help, commands, aliases and Get-Member"
+      },
+      "description": {
+        "de": "Get-Help, Get-Command, Get-Alias und Get-Member – die Überlebensregeln: Hilfe holen und Objekte nach Eigenschaften und Methoden befragen.",
+        "en": "Get-Help, Get-Command, Get-Alias and Get-Member – the survival rules: getting help and asking objects for their properties and methods."
+      },
+      "topics": [
+        "a-get-help",
+        "a-get-command",
+        "a-get-alias",
+        "d-get-member",
+        "j-get-psdrive"
+      ],
+      "files": [
+        {
+          "file": "Hilfe-Alias-Member.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Beispiele aus dem Handout",
+            "en": "Examples from the handout"
+          },
+          "description": {
+            "de": "Nur lesend.",
+            "en": "Read-only."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": []
+        }
+      ]
+    },
+    {
+      "id": "sg-02-grundlagen",
+      "folder": "SG-02-Grundlagen",
+      "source": "SG",
+      "level": 1,
+      "exercise": {
+        "de": "Grundlagen: Variablen, Pipeline, Ein-/Ausgabe",
+        "en": "Basics: variables, pipeline, input/output"
+      },
+      "title": {
+        "de": "Variablen, Pipeline, Ausgabe und Eingabe",
+        "en": "Variables, pipeline, output and input"
+      },
+      "description": {
+        "de": "Befehlslisten, Kommentare, Variablen, String-Multiplikation, Pipeline, Write-Host, Read-Host, Out-File und die allgemeinen Parameter -ErrorAction und -WhatIf.",
+        "en": "Command lists, comments, variables, string multiplication, pipeline, Write-Host, Read-Host, Out-File and the common parameters -ErrorAction and -WhatIf."
+      },
+      "topics": [
+        "b-variables",
+        "b-string-multiplication",
+        "d-pipeline-operator",
+        "d-sort-object",
+        "f-out-file",
+        "a-parameters"
+      ],
+      "files": [
+        {
+          "file": "Variablen-Pipeline-Ausgabe.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Variablen, Pipeline, Ausgabe",
+            "en": "Variables, pipeline, output"
+          },
+          "description": {
+            "de": "Nur lesend.",
+            "en": "Read-only."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": []
+        },
+        {
+          "file": "Eingabe-und-Datei.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Read-Host und Out-File",
+            "en": "Read-Host and Out-File"
+          },
+          "description": {
+            "de": "Fragt nach einem Namen; schreibt in den Übungsordner unter %TEMP%.",
+            "en": "Asks for a name; writes into the practice folder under %TEMP%."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "writes",
+            "interactive",
+            "whatif"
+          ],
+          "expectedDiagnostics": []
+        }
+      ]
+    },
+    {
+      "id": "sg-03-text",
+      "folder": "SG-03-Text-und-Dateien",
+      "source": "SG",
+      "level": 2,
+      "exercise": {
+        "de": "Grundlagen: Dateien und Text",
+        "en": "Basics: files and text"
+      },
+      "title": {
+        "de": "Get-Content, Where-Object, Select-String, -replace",
+        "en": "Get-Content, Where-Object, Select-String, -replace"
+      },
+      "description": {
+        "de": "Textdateien zeilenweise lesen, filtern, mit regulären Ausdrücken suchen und Dateien per -replace umbenennen (Umbenennen nur mit -WhatIf).",
+        "en": "Reading text files line by line, filtering, searching with regular expressions and renaming files with -replace (renaming with -WhatIf only)."
+      },
+      "topics": [
+        "f-get-content",
+        "d-where-object",
+        "d-foreach-object",
+        "e-match",
+        "f-rename-item"
+      ],
+      "files": [
+        {
+          "file": "Text-und-Dateien.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Beispiele aus dem Handout",
+            "en": "Examples from the handout"
+          },
+          "description": {
+            "de": "Testdateien unter %TEMP%; Umbenennen nur simuliert.",
+            "en": "Test files under %TEMP%; renaming only simulated."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "writes",
+            "whatif"
+          ],
+          "expectedDiagnostics": []
+        }
+      ]
+    },
+    {
+      "id": "sg-04-ablauf",
+      "folder": "SG-04-Ablaufsteuerung",
+      "source": "SG",
+      "level": 1,
+      "exercise": {
+        "de": "Ablaufsteuerung",
+        "en": "Flow control"
+      },
+      "title": {
+        "de": "if, switch, Schleifen und Operatoren",
+        "en": "if, switch, loops and operators"
+      },
+      "description": {
+        "de": "Vergleichs- und logische Operatoren, if/else, switch mit break, for, while, do/until und foreach – plus die Tippfehler, die im Handout-Beispiel selbst stecken.",
+        "en": "Comparison and logical operators, if/else, switch with break, for, while, do/until and foreach – plus the typos in the handout example itself."
+      },
+      "topics": [
+        "c-if",
+        "c-switch",
+        "c-for",
+        "c-while",
+        "c-do-while-until",
+        "c-foreach-statement",
+        "b-comparison-operators",
+        "b-logical-operators",
+        "e-case-sensitivity"
+      ],
+      "files": [
+        {
+          "file": "Ablaufsteuerung.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Alle Beispiele, korrigiert",
+            "en": "All examples, corrected"
+          },
+          "description": {
+            "de": "Nur lesend.",
+            "en": "Read-only."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": []
+        },
+        {
+          "file": "Handout-Tippfehler_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler aus dem Handout: fehlende }",
+            "en": "Mistake from the handout: missing }"
+          },
+          "description": {
+            "de": "Das foreach-Beispiel aus dem Handout ist nicht lesbar.",
+            "en": "The foreach example from the handout cannot be parsed."
+          },
+          "suggestedMode": "static",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": [
+            "PSD1002"
+          ]
+        },
+        {
+          "file": "Ablaufsteuerung_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: == statt -eq",
+            "en": "Mistake: == instead of -eq"
+          },
+          "description": {
+            "de": "PowerShell vergleicht mit -eq.",
+            "en": "PowerShell compares with -eq."
+          },
+          "suggestedMode": "static",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": [
+            "PSD1008"
+          ]
+        },
+        {
+          "file": "Ablaufsteuerung_Fehler2.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: Countdown endet nie",
+            "en": "Mistake: countdown never ends"
+          },
+          "description": {
+            "de": "Die Schleifenbedingung ändert sich nie.",
+            "en": "The loop condition never changes."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly",
+            "endless"
+          ],
+          "expectedDiagnostics": [
+            "PSD7002"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sg-05-funktionen",
+      "folder": "SG-05-Funktionen-Arrays-Hashtables",
+      "source": "SG",
+      "level": 2,
+      "exercise": {
+        "de": "Diverses: Funktionen, Variablen, Arrays, Hash-Tabellen",
+        "en": "Misc: functions, variables, arrays, hash tables"
+      },
+      "title": {
+        "de": "Funktionen, $args, Arrays und Hash-Tabellen",
+        "en": "Functions, $args, arrays and hash tables"
+      },
+      "description": {
+        "de": "Funktionen mit Parametern und Standardwerten, Aufruf über Reihenfolge oder Namen, $args, vordefinierte Variablen, Arrays und Hash-Tabellen.",
+        "en": "Functions with parameters and default values, calling by position or by name, $args, predefined variables, arrays and hash tables."
+      },
+      "topics": [
+        "i-function",
+        "i-default-values",
+        "i-positional-parameters",
+        "i-named-parameters",
+        "i-args",
+        "b-arrays",
+        "b-array-index"
+      ],
+      "files": [
+        {
+          "file": "Funktionen-Arrays-Hashtables.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Beispiele aus dem Handout",
+            "en": "Examples from the handout"
+          },
+          "description": {
+            "de": "Nur lesend.",
+            "en": "Read-only."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": []
+        },
+        {
+          "file": "Funktionsaufruf_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: Variable falsch geschrieben",
+            "en": "Mistake: misspelled variable"
+          },
+          "description": {
+            "de": "Im Funktionskörper heißt der Parameter anders als in param(). (Abgekürzte Parameternamen wie -log beim Aufruf sind dagegen erlaubt.)",
+            "en": "The body spells the parameter differently from param(). (Abbreviated parameter names like -log in the call are fine.)"
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": [
+            "PSD3002"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sg-06-registry-net-com",
+      "folder": "SG-06-Registry-NET-COM",
+      "source": "SG",
+      "level": 3,
+      "exercise": {
+        "de": "Erweiterungen: Registry, .NET, COM",
+        "en": "Extensions: registry, .NET, COM"
+      },
+      "title": {
+        "de": "Registry lesen, .NET-Methoden, COM-Objekte",
+        "en": "Reading the registry, .NET methods, COM objects"
+      },
+      "description": {
+        "de": "Registry als Laufwerk, String-Methoden – mit der Stolperfalle .Replace() gegen -replace aus dem Handout –, Ereignisprotokoll lesen und Shell.Application per COM.",
+        "en": "The registry as a drive, string methods – including the .Replace() vs. -replace pitfall from the handout –, reading the event log and Shell.Application via COM."
+      },
+      "topics": [
+        "m-registry-basics",
+        "m-get-itemproperty",
+        "b-string-methods",
+        "i-methods",
+        "e-regex-vs-wildcards"
+      ],
+      "files": [
+        {
+          "file": "Registry-NET-COM.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Beispiele aus dem Handout, korrigiert",
+            "en": "Examples from the handout, corrected"
+          },
+          "description": {
+            "de": "Liest nur; das COM-Beispiel öffnet einen Ordner-Dialog.",
+            "en": "Read-only; the COM example opens a folder dialog."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly",
+            "interactive"
+          ],
+          "expectedDiagnostics": []
+        }
+      ]
+    },
+    {
+      "id": "sg-07-eventlog",
+      "folder": "SG-07-Ereignisprotokoll",
+      "source": "SG",
+      "level": 3,
+      "exercise": {
+        "de": "Erweiterungen: Windows-Ereignisprotokoll",
+        "en": "Extensions: Windows event log"
+      },
+      "title": {
+        "de": "Ereignisprotokoll schreiben und lesen",
+        "en": "Writing and reading the event log"
+      },
+      "description": {
+        "de": "New-EventLog, Write-EventLog und Get-EventLog. Ohne -Wirklich zeigt das Skript nur an, was es tun würde; mit -Wirklich wird (als Administrator) eine Quelle registriert.",
+        "en": "New-EventLog, Write-EventLog and Get-EventLog. Without -Wirklich the script only shows what it would do; with -Wirklich it registers a source (as administrator)."
+      },
+      "topics": [
+        "n-event-log-concepts",
+        "n-new-eventlog",
+        "n-write-eventlog",
+        "n-event-viewer"
+      ],
+      "files": [
+        {
+          "file": "Ereignisprotokoll.ps1",
+          "kind": "usage",
+          "title": {
+            "de": "Eventlog (Simulation ohne -Wirklich)",
+            "en": "Event log (simulation without -Wirklich)"
+          },
+          "description": {
+            "de": "Mit -Wirklich wird die Systemkonfiguration geändert.",
+            "en": "With -Wirklich the system configuration is changed."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "system",
+            "whatif"
+          ],
+          "expectedDiagnostics": [
+            "PSD8010"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sg-08-cim-format",
+      "folder": "SG-08-CIM-und-Formatierung",
+      "source": "SG",
+      "level": 2,
+      "exercise": {
+        "de": "Anhang: CIM, Formatierung",
+        "en": "Appendix: CIM, formatting"
+      },
+      "title": {
+        "de": "CIM-Abfragen und der -f Operator",
+        "en": "CIM queries and the -f operator"
+      },
+      "description": {
+        "de": "Get-CimClass und Get-CimInstance (Laufwerke, CPU-Last) sowie Zeichenketten formatieren mit -f und ToString().",
+        "en": "Get-CimClass and Get-CimInstance (disks, CPU load), and formatting strings with -f and ToString()."
+      },
+      "topics": [
+        "n-get-ciminstance",
+        "n-win32-processor",
+        "n-cpu-load",
+        "j-win32-logicaldisk",
+        "l-tostring-format"
+      ],
+      "files": [
+        {
+          "file": "CIM-und-Formatierung.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Beispiele aus dem Handout",
+            "en": "Examples from the handout"
+          },
+          "description": {
+            "de": "Nur lesend.",
+            "en": "Read-only."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "readonly"
+          ],
+          "expectedDiagnostics": []
+        }
+      ]
+    },
+    {
+      "id": "sg-09-web-profil",
+      "folder": "SG-09-Web-Profil-Protokoll",
+      "source": "SG",
+      "level": 3,
+      "exercise": {
+        "de": "Anhang: Web, Profile, Protokoll",
+        "en": "Appendix: web, profiles, transcript"
+      },
+      "title": {
+        "de": "Invoke-WebRequest, Profile und Start-Transcript",
+        "en": "Invoke-WebRequest, profiles and Start-Transcript"
+      },
+      "description": {
+        "de": "Zeigt die Profil-Startdateien, schreibt ein Sitzungsprotokoll nach %TEMP% und lädt nur mit -Herunterladen eine Webseite.",
+        "en": "Shows the profile start-up files, writes a session transcript to %TEMP% and downloads a web page only with -Herunterladen."
+      },
+      "topics": [
+        "f-out-file",
+        "i-param"
+      ],
+      "files": [
+        {
+          "file": "Web-Profil-Protokoll.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Beispiele aus dem Handout",
+            "en": "Examples from the handout"
+          },
+          "description": {
+            "de": "Download nur mit -Herunterladen.",
+            "en": "Download only with -Herunterladen."
+          },
+          "suggestedMode": "practice",
+          "safety": [
+            "writes",
+            "network"
+          ],
+          "expectedDiagnostics": []
+        }
+      ]
+    }
+  ]
+}

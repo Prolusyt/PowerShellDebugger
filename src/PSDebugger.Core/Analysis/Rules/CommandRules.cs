@@ -1,4 +1,4 @@
-using System.Management.Automation.Language;
+﻿using System.Management.Automation.Language;
 using System.Text.RegularExpressions;
 using PSDebugger.Core.Metadata;
 using PSDebugger.Core.Model;
@@ -143,6 +143,7 @@ internal static class CommandRules
         if (ctx.Options.KnownLocalCommands.Contains(name)) return;
         if (Is(name, "elif", "elsif", "elsf", "elseiff", "else-if", "fi", "then", "done", "esac", "param", "else", "elseif", "catch", "finally")) return; // syntax rules / broken if chain
         if (name.Contains('$')) return; // PSD3004
+        if (!name.Any(char.IsLetterOrDigit)) return; // "=", "==", "!=" … are reported by the syntax rules (PSD1008)
         var first = cmd.CommandElements[0];
         if (first is not StringConstantExpressionAst { StringConstantType: StringConstantType.BareWord } && cmd.InvocationOperator == TokenKind.Unknown) return;
 

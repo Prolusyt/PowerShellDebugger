@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Serialization;
 using PSDebugger.Core;
 using PSDebugger.Core.Analysis;
@@ -429,25 +429,40 @@ internal static class Commands
         return ExitFindings;
     }
 
-    public static int Examples(CliOptions o)
+    /// <summary>All example collections; optional search words filter title, topic, source and code.</summary>
+    public static int Examples(CliOptions o, string query = "")
     {
-        var index = Path.Combine(DataPaths.ExamplesDirectory, "Schulbeispiele", "index.json");
-        if (!File.Exists(index)) { Ui.Error(Loc.Pick("Beispiele nicht gefunden: ", "Examples not found: ") + index); return ExitUsage; }
-        using var doc = JsonDocument.Parse(File.ReadAllText(index));
-        if (o.Json) { Console.WriteLine(doc.RootElement.GetRawText()); return ExitOk; }
-        Ui.Title(Loc.Pick("Schulbeispiele", "School examples"));
-        foreach (var ex in doc.RootElement.GetProperty("examples").EnumerateArray())
+        var catalog = PSDebugger.Core.Examples.ExampleCatalog.Load();
+        if (catalog.Collections.Count == 0) { Ui.Error(Loc.Pick("Beispiele nicht gefunden: ", "Examples not found: ") + DataPaths.ExamplesDirectory); return ExitUsage; }
+        var filter = new PSDebugger.Core.Examples.ExampleFilter { Query = query };
+        var files = catalog.Filter(filter).ToList();
+        var lang = Loc.Language;
+        if (o.Json)
         {
-            var folder = ex.GetProperty("folder").GetString();
-            var title = ex.TryGetProperty("title", out var t) ? (t.ValueKind == JsonValueKind.Object ? t.GetProperty(Loc.Language == AppLanguage.English ? "en" : "de").GetString() : t.GetString()) : folder;
-            Ui.Line($"  {folder}  {title}", ConsoleColor.White);
-            foreach (var f in ex.GetProperty("files").EnumerateArray())
+            var list = files.Select(f => new
             {
-                var kind = f.GetProperty("kind").GetString();
-                Ui.Line($"      {Path.Combine(DataPaths.ExamplesDirectory, "Schulbeispiele", folder!, f.GetProperty("file").GetString()!)}  ({kind})",
-                    kind == "correct" ? ConsoleColor.Green : ConsoleColor.Gray);
+                collection = f.Example.Collection.Id, example = f.Example.Id, source = f.Example.Source, exercise = f.Example.Exercise.Get(lang),
+                level = f.Example.Level, title = f.Title.Get(lang), kind = f.Kind, safety = f.Safety, path = f.FullPath,
+            });
+            Console.WriteLine(JsonSerializer.Serialize(list, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+            return ExitOk;
+        }
+        foreach (var collection in catalog.Collections)
+        {
+            var inCollection = files.Where(f => f.Example.Collection == collection).ToList();
+            if (inCollection.Count == 0) continue;
+            Ui.Title(collection.Title.Get(lang));
+            foreach (var group in inCollection.GroupBy(f => f.Example))
+            {
+                var ex = group.Key;
+                var src = ex.Source.Length > 0 ? $"  [{ex.Source}{(ex.Exercise.De.Length > 0 ? " " + ex.Exercise.Get(lang) : "")}]" : "";
+                Ui.Line($"  {ex.Folder}  {ex.Title.Get(lang)}{src}", ConsoleColor.White);
+                foreach (var f in group)
+                    Ui.Line($"      {f.FullPath}  ({f.Kind}{(f.Safety.Count > 0 ? ", " + string.Join("/", f.Safety) : "")})",
+                        f.Kind == "correct" ? ConsoleColor.Green : f.Kind == "broken" ? ConsoleColor.Yellow : ConsoleColor.Gray);
             }
         }
+        if (files.Count == 0) Ui.Info(Loc.Pick("Kein Beispiel passt zur Suche.", "No example matches the search."));
         return ExitOk;
     }
 }

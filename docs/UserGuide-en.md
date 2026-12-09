@@ -111,7 +111,11 @@ comparison of your expected output with the real one.
 
 * **Explain** (F8) in three levels; **Pipeline** view (static types per stage; *Observe* runs
   only that pipeline after confirmation and shows the real objects); **Help** (F1) and
-  **Command reference** (Shift+F1) offline; **Examples** with deliberately broken variants.
+  **Command reference** (Shift+F1) offline; **Examples** (two collections, 28 examples, 92
+  scripts): school examples with deliberately broken variants, and lesson examples for exercise
+  sheets 04/05 and the PowerShell Survival Guide. Search (optionally in the code) and filter by
+  collection, source, topic, kind, level and safety (read-only, -WhatIf simulation, writes to a test
+  folder, changes the system, network, endless loop, or "safe only"); `examples <search>` in the CLI.
 * Tools: wildcard/regex tester, safe expression evaluator, pipeline builder, object inspector,
   path helper, script compare, exports (analysis text/HTML, explanation, run log text/HTML).
 

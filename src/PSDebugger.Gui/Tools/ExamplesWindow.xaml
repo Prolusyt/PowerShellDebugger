@@ -3,40 +3,84 @@
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               xmlns:t="clr-namespace:PSDebugger.Gui.Tools"
               xmlns:l="clr-namespace:PSDebugger.Gui.Localization"
-              Title="{l:T tools.ex.title}" Width="1060" Height="720"
-              FocusManager.FocusedElement="{Binding ElementName=ExampleList}">
+              Title="{l:T tools.ex.title}" Width="1180" Height="780"
+              FocusManager.FocusedElement="{Binding ElementName=SearchBox}">
     <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="320" MinWidth="220" />
+            <ColumnDefinition Width="360" MinWidth="240" />
             <ColumnDefinition Width="8" />
             <ColumnDefinition Width="*" MinWidth="360" />
         </Grid.ColumnDefinitions>
 
+        <!-- search and filters -->
+        <StackPanel Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,10">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="{l:T tools.ex.filter.reset}" Click="OnResetFilters" Margin="8,0,0,0" />
+                <CheckBox x:Name="SearchCode" DockPanel.Dock="Right" IsChecked="True" Content="{l:T tools.ex.searchCode}" VerticalAlignment="Center" Margin="10,0,0,0"
+                          Click="OnFilterChanged" ToolTip="{l:T tools.ex.searchCodeTip}" />
+                <Grid>
+                    <TextBox x:Name="SearchBox" TextChanged="OnSearchChanged" Padding="6,4" AutomationProperties.Name="{l:T tools.ex.search}" />
+                    <TextBlock x:Name="SearchHint" Text="{l:T tools.ex.search}" Style="{StaticResource Subtle}" Margin="9,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" />
+                </Grid>
+            </DockPanel>
+            <WrapPanel Margin="0,8,0,0">
+                <TextBlock Text="{l:T tools.ex.filter.collection}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <ComboBox x:Name="CollectionFilter" MinWidth="150" Margin="0,0,12,4" SelectionChanged="OnFilterChanged" DisplayMemberPath="Label" />
+                <TextBlock Text="{l:T tools.ex.filter.source}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <ComboBox x:Name="SourceFilter" MinWidth="170" Margin="0,0,12,4" SelectionChanged="OnFilterChanged" DisplayMemberPath="Label" />
+                <TextBlock Text="{l:T tools.ex.filter.topic}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <ComboBox x:Name="TopicFilter" MinWidth="170" MaxWidth="260" Margin="0,0,12,4" SelectionChanged="OnFilterChanged" DisplayMemberPath="Label" />
+                <TextBlock Text="{l:T tools.ex.filter.kind}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <ComboBox x:Name="KindFilter" MinWidth="140" Margin="0,0,12,4" SelectionChanged="OnFilterChanged" DisplayMemberPath="Label" />
+                <TextBlock Text="{l:T tools.ex.filter.level}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <ComboBox x:Name="LevelFilter" MinWidth="120" Margin="0,0,12,4" SelectionChanged="OnFilterChanged" DisplayMemberPath="Label" />
+                <TextBlock Text="{l:T tools.ex.filter.safety}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <ComboBox x:Name="SafetyFilter" MinWidth="190" Margin="0,0,12,4" SelectionChanged="OnFilterChanged" DisplayMemberPath="Label" />
+            </WrapPanel>
+        </StackPanel>
+
         <!-- examples -->
-        <DockPanel Grid.Column="0">
+        <DockPanel Grid.Row="1" Grid.Column="0">
             <TextBlock DockPanel.Dock="Top" Style="{StaticResource SubHeading}" Margin="0,0,0,4" Text="{l:T tools.ex.examples}" />
-            <TextBlock DockPanel.Dock="Bottom" x:Name="LoadInfo" Style="{StaticResource Subtle}" Margin="0,6,0,0" />
-            <ListBox x:Name="ExampleList" SelectionChanged="OnExampleSelected" AutomationProperties.Name="{l:T tools.ex.examples}">
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <StackPanel Margin="2,4">
-                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding ShortDescription}" Style="{StaticResource Subtle}" FontSize="12" Margin="0,2,0,0" />
-                            <TextBlock Text="{Binding FileInfo}" Style="{StaticResource Subtle}" FontSize="11" Margin="0,2,0,0" />
-                        </StackPanel>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+            <TextBlock DockPanel.Dock="Bottom" x:Name="LoadInfo" Style="{StaticResource Subtle}" Margin="0,6,0,0" TextWrapping="Wrap" />
+            <Grid>
+                <ListBox x:Name="ExampleList" SelectionChanged="OnExampleSelected" AutomationProperties.Name="{l:T tools.ex.examples}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="2,4">
+                                <WrapPanel>
+                                    <Border Style="{StaticResource Badge}" Background="{DynamicResource Bg.Info}">
+                                        <TextBlock Text="{Binding SourceShort}" FontSize="11" FontWeight="SemiBold" />
+                                    </Border>
+                                    <Border Style="{StaticResource Badge}" Background="{DynamicResource Bg.Panel}">
+                                        <TextBlock Text="{Binding LevelLabel}" FontSize="11" />
+                                    </Border>
+                                </WrapPanel>
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                <TextBlock Text="{Binding ShortDescription}" Style="{StaticResource Subtle}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding MatchInfo}" Style="{StaticResource Subtle}" FontSize="11" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock x:Name="NoMatchHint" Text="{l:T tools.ex.noMatch}" Style="{StaticResource Subtle}" TextWrapping="Wrap" Margin="12" Visibility="Collapsed" />
+            </Grid>
         </DockPanel>
 
-        <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Width="8" Background="Transparent" Focusable="False" />
+        <GridSplitter Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" Width="8" Background="Transparent" Focusable="False" />
 
         <!-- details -->
-        <DockPanel Grid.Column="2">
+        <DockPanel Grid.Row="1" Grid.Column="2">
             <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                 <TextBlock x:Name="ExampleTitle" Style="{StaticResource Heading}" TextWrapping="Wrap" />
+                <TextBlock x:Name="ExampleSource" Style="{StaticResource Subtle}" TextWrapping="Wrap" Margin="0,0,0,4" />
                 <TextBlock x:Name="ExampleDescription" TextWrapping="Wrap" />
-                <TextBlock x:Name="ExampleTopics" Style="{StaticResource Subtle}" Margin="0,4,0,0" />
+                <TextBlock x:Name="ExampleTopics" Style="{StaticResource Subtle}" Margin="0,4,0,0" TextWrapping="Wrap" />
             </StackPanel>
 
             <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
@@ -50,13 +94,14 @@
             <TabControl x:Name="Tabs">
                 <TabItem Header="{l:T tools.ex.files}">
                     <DockPanel>
-                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Subtle}" Margin="8,6,8,4" Text="{l:T tools.ex.filesHint}" />
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Subtle}" Margin="8,6,8,4" Text="{l:T tools.ex.filesHint}" TextWrapping="Wrap" />
                         <ListBox x:Name="FileList" BorderThickness="0" MouseDoubleClick="OnFileDoubleClick" KeyDown="OnFileKeyDown"
-                                 SelectionChanged="OnFileSelected" AutomationProperties.Name="{l:T tools.ex.files}">
+                                 SelectionChanged="OnFileSelected" AutomationProperties.Name="{l:T tools.ex.files}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Margin="4,5">
-                                        <StackPanel Orientation="Horizontal">
+                                        <WrapPanel>
                                             <Border>
                                                 <Border.Style>
                                                     <Style TargetType="Border" BasedOn="{StaticResource Badge}">
@@ -73,16 +118,34 @@
                                                 </Border.Style>
                                                 <TextBlock Text="{Binding KindLabel}" FontSize="11" FontWeight="SemiBold" />
                                             </Border>
+                                            <Border>
+                                                <Border.Style>
+                                                    <Style TargetType="Border" BasedOn="{StaticResource Badge}">
+                                                        <Setter Property="Background" Value="{DynamicResource Bg.Panel}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ChangesSystem}" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource Bg.Error}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock Text="{Binding SafetyLabel}" FontSize="11" />
+                                            </Border>
                                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
-                                        </StackPanel>
+                                        </WrapPanel>
                                         <TextBlock Text="{Binding FileName}" FontFamily="{StaticResource CodeFont}" Foreground="{DynamicResource Fg.Subtle}" Margin="0,3,0,0" />
                                         <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,2,0,0" />
-                                        <TextBlock Text="{Binding Details}" Style="{StaticResource Subtle}" FontSize="12" Margin="0,2,0,0" />
+                                        <TextBlock Text="{Binding Details}" Style="{StaticResource Subtle}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
                     </DockPanel>
+                </TabItem>
+                <TabItem Header="{l:T tools.ex.preview}">
+                    <TextBox x:Name="PreviewBox" IsReadOnly="True" TextWrapping="NoWrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                             VerticalContentAlignment="Top" BorderThickness="0" Padding="10,8" FontFamily="{StaticResource CodeFont}"
+                             AutomationProperties.Name="{l:T tools.ex.preview}" />
                 </TabItem>
                 <TabItem Header="{l:T tools.ex.readme}">
                     <TextBox x:Name="ReadmeBox" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"

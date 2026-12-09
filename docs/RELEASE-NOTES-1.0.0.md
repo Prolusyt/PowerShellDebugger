@@ -59,6 +59,9 @@ Checksums (SHA256): in the `.sha256` file next to each download.
 - Estimated output without running, and expected-vs-actual comparison
 - Explain mode in three levels, pipeline visualizer (static types vs. observed objects),
   offline command reference, school examples with deliberately broken variants
+- Lesson examples for exercise sheets 04 and 05 and the PowerShell Survival Guide (20 examples,
+  44 scripts), searchable (also in the code) and filterable by collection, source, topic, kind,
+  level and safety
 
 **IDE features (IntelliJ-style)**
 - Switchable keymap: Standard (Visual Studio / VS Code) or IntelliJ / JetBrains

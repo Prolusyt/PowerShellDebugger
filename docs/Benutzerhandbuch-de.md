@@ -174,8 +174,18 @@ Ergebnis nur, wenn sich dadurch nachweislich nur Leerraum und Einrückung änder
 * **Hilfe** (F1): Erklärung zum Befehl oder Begriff am Cursor, offline.
 * **Befehlsreferenz** (Umschalt+F1): Befehle mit Beschreibung, Parametern, Beispielen;
   Beispiele lassen sich in den Editor einfügen.
-* **Beispiele**: Schulbeispiele mit absichtlich fehlerhaften Varianten
-  (`*_Fehler1.ps1` …) – öffnen, analysieren, Fehler finden, korrigieren.
+* **Beispiele** (Extras › Beispiele): zwei Sammlungen mit zusammen 28 Beispielen und 92 Skripten –
+  die *Schulbeispiele* mit absichtlich fehlerhaften Varianten (`*_Fehler1.ps1` …) und die Sammlung
+  *Unterricht* mit Lösungen zu **Übungsblatt 04** (Windows PowerShell I), **Übungsblatt 05**
+  (Windows PowerShell II) und den Beispielen aus dem **PowerShell Survival Guide** (dort inklusive
+  der Tippfehler, die im Handout selbst stecken). Filtern lässt sich nach
+  * Suchtext (Titel, Thema, Befehl – auf Wunsch auch im Code, z. B. `Get-NetIPAddress`),
+  * Sammlung, Quelle (UE04, UE05, Survival Guide), Thema, Art (Musterlösung / Übung mit Fehlern /
+    Verwendung), Stufe (1–3) und Sicherheit (*nur lesend*, *Simulation (-WhatIf)*, *schreibt in
+    Testordner*, *ändert das System*, *Netzwerk*, *Endlosschleife* oder „nur sichere“).
+  Die Vorschau zeigt den Code, ohne ihn zu öffnen. Beispiele, die etwas verändern würden, stehen nur
+  mit `-WhatIf` da oder arbeiten in `%TEMP%\PSDebugger-Uebung`. In der Konsole:
+  `PowerShellDebugger-CLI examples Get-Service` listet passende Beispiele.
 
 ## 9. Extras
 
