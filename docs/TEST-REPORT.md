@@ -275,6 +275,11 @@ not yet observed by the author).
   (→ 42), keeps `$x` (`$x * 2` → 82) and refuses code with a syntax error; an exercise opens as an unsaved copy,
   is not solved as given, gives a hint and accepts the model solution; flash cards with a temporary progress file;
   the templates window offers the selection; the analysis PDF is produced in memory.
+* Windows CI run 48406013208 (with all programs, powershell.exe and pwsh.exe blocked by the firewall): 413/413
+  tests with Windows PowerShell 5.1 and with PowerShell 7, acceptance 16/16 (folder and single-file), all these
+  self-test steps passed in **both** builds (PSScriptAnalyzer merged 2 findings, console returned 42 and 82, PDF
+  4 KB). The previous run 48405565549 showed that the single-file build lacked the bundled modules (the step was
+  skipped); fixed in the same release by bundling `Modules` into the .exe and making the step fail without them.
 * Not tested automatically: running/debugging Pester tests and recording coverage **through the GUI** (the run
   dialog is modal; the worker side is covered by the tests above), mouse clicks on the ▶ margin, the history
   buttons during a real debug session.
