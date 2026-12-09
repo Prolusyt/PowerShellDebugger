@@ -130,6 +130,7 @@ public partial class MainWindow
             Check(bytes != null && Encoding.ASCII.GetString(bytes, 0, 8) == "%PDF-1.4", "no PDF produced");
             SelfTestLog.Add($"      {bytes!.Length / 1024} KB PDF");
         });
+        await RunRoundThreeSelfTest(step, sync);
     }
 
     /// <summary>

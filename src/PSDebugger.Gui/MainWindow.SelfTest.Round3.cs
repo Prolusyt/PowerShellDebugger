@@ -1,0 +1,261 @@
+using System.IO;
+using System.Text;
+using System.Windows.Input;
+using PSDebugger.Core.Examples;
+using PSDebugger.Core.Execution;
+using PSDebugger.Core.Export;
+using PSDebugger.Core.IO;
+using PSDebugger.Core.Knowledge;
+using PSDebugger.Core.Learning;
+using PSDebugger.Core.Localization;
+using PSDebugger.Gui.Dialogs;
+using PSDebugger.Gui.Views;
+
+namespace PSDebugger.Gui;
+
+/// <summary>
+/// Self-test steps for the third round of features. Files are only written into disposable folders
+/// under %TEMP% (deleted afterwards), statistics and profiles use temporary files, the user's settings
+/// are not saved (SaveSettingsQuietly does nothing during the self-test). Runs happen in practice mode
+/// and only compute numbers.
+/// </summary>
+public partial class MainWindow
+{
+    private async Task RunRoundThreeSelfTest(Func<string, Func<Task>, Task> step, Func<Action, Task> sync)
+    {
+        void Check(bool ok, string what) { if (!ok) throw new InvalidOperationException(what); }
+        var tmp = Path.Combine(Path.GetTempPath(), "psdbg-selftest-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(tmp);
+        MistakeStatsFileForTest = Path.Combine(tmp, "mistake-stats.json");
+        ParameterWindow.ProfilesFileForTest = Path.Combine(tmp, "param-profiles.json");
+        var historyFile = Path.Combine(tmp, "Verlauf.ps1");
+        try
+        {
+            await step("round 3: local history (file in a disposable folder)", () => sync(() =>
+            {
+                var before = Settings.LocalHistory;
+                Settings.LocalHistory = true;
+                try
+                {
+                    File.WriteAllText(historyFile, "'eins'\r\n", new UTF8Encoding(true));
+                    OpenFile(historyFile);
+                    var doc = Current!;
+                    Check(doc.Path == historyFile, "file not opened");
+                    doc.ReplaceText("'zwei'\r\n");
+                    Check(SaveDocument(doc, null), "first save failed");
+                    doc.ReplaceText("'drei'\r\n");
+                    Check(SaveDocument(doc, null), "second save failed");
+                    var list = LocalHistory.List(historyFile);
+                    Check(list.Count == 3, "expected 3 versions (original + 2 saves), got " + list.Count);
+                    Check(list[2].Label == LocalHistory.LabelOriginal && list[2].ReadText().Contains("eins"), "the original was not kept");
+                    var w = OpenLocalHistory()!;
+                    Check(w.Count == 3, "history window lists " + w.Count);
+                    w.Select(2);
+                    Check(w.RestoreSelected(), "restore failed");
+                    Check(doc.Text.Contains("eins") && doc.IsDirty, "editor does not show the restored version");
+                    Check(File.ReadAllText(historyFile).Contains("drei"), "restoring changed the file on disk");
+                    doc.Editor.Undo();
+                    Check(doc.Text.Contains("drei"), "restore is not one undo step");
+                    w.Close();
+                    _docs.Remove(doc);
+                    SelfTestLog.Add("      3 versions, restored into the editor only, undo works");
+                }
+                finally
+                {
+                    Settings.LocalHistory = before;
+                    LocalHistory.Clear(historyFile);
+                }
+            }));
+
+            await step("round 3: mistake statistics (temporary file)", async () =>
+            {
+                var exercise = ExampleCatalog.Load().Files.First(f => f.File == "Get-MyService_Fehler1.ps1");
+                var before = Settings.MistakeStatistics;
+                Settings.MistakeStatistics = true;
+                try
+                {
+                    DocumentTab? d = null;
+                    await sync(() => d = NewDocument(exercise.Code)); // a normal document with the same mistakes
+                    await RecordMistakesForTestAsync();
+                    var stats = MistakeStatistics.Load(MistakeStatsFileForTest);
+                    Check(stats.Total > 0, "nothing counted");
+                    Check(exercise.ExpectedDiagnostics.Any(r => stats.Counts.ContainsKey(r)), "the known mistake was not counted: " + string.Join(",", stats.Counts.Keys));
+                    await RecordMistakesForTestAsync();
+                    Check(MistakeStatistics.Load(MistakeStatsFileForTest).Total == stats.Total, "counted twice on the same day");
+                    await sync(() =>
+                    {
+                        var w = OpenMistakeStats();
+                        Check(w.RowCount > 0, "statistics window is empty");
+                        w.Close();
+                        _docs.Remove(d!);
+                    });
+                    SelfTestLog.Add($"      {stats.Total} count(s): {string.Join(", ", stats.Top(3).Select(kv => kv.Key + "×" + kv.Value))}");
+                }
+                finally { Settings.MistakeStatistics = before; }
+            });
+
+            await step("round 3: learning path (bundled data valid)", () => sync(() =>
+            {
+                var problems = LearningPath.Default.Validate(KnowledgeBase.Default, ExampleCatalog.Load());
+                Check(problems.Count == 0, "learning path: " + string.Join("; ", problems));
+                var readBefore = Settings.ReadTopics.ToList();
+                try
+                {
+                    var w = OpenLearningPath();
+                    Check(w.LessonCount >= 10 && w.SelectedLesson != null, "no lessons");
+                    var topic = w.SelectedLesson!.Topics[0];
+                    w.MarkRead(topic, true);
+                    Check(Settings.ReadTopics.Contains(topic), "topic not marked as read");
+                    w.MarkRead(topic, false);
+                    Check(!Settings.ReadTopics.Contains(topic), "topic not unmarked");
+                    w.Close();
+                    SelfTestLog.Add($"      {w.LessonCount} lessons, next: {w.SelectedLesson!.Id}");
+                }
+                finally { Settings.ReadTopics.Clear(); Settings.ReadTopics.AddRange(readBefore); }
+            }));
+
+            await step("round 3: cheat sheet PDF (in memory)", () => sync(() =>
+            {
+                foreach (var lang in new[] { AppLanguage.German, AppLanguage.English })
+                {
+                    var pdf = CheatSheet.Build(lang);
+                    var bytes = pdf.ToBytes();
+                    Check(Encoding.ASCII.GetString(bytes, 0, 8) == "%PDF-1.4" && pdf.PageCount >= 2, "cheat sheet PDF " + lang);
+                }
+            }));
+
+            await step("round 3: presentation mode and key overlay", () => sync(() =>
+            {
+                var before = Settings.PresentationMode;
+                try
+                {
+                    SetPresentationMode(true);
+                    Check(Math.Abs(PresentationScaleNow - PresentationScale) < 0.001, "not scaled: " + PresentationScaleNow);
+                    ShowKeyOverlay(new Shortcut(Key.F9, ModifierKeys.None));
+                    Check(LastKeyOverlay != null && LastKeyOverlay.StartsWith("F9", StringComparison.Ordinal) && LastKeyOverlay.Length > 4, "overlay: " + LastKeyOverlay);
+                    SelfTestLog.Add("      overlay: " + LastKeyOverlay);
+                    SetPresentationMode(false);
+                    Check(Math.Abs(PresentationScaleNow - 1) < 0.001, "scale not reset");
+                }
+                finally { SetPresentationMode(before); }
+            }));
+
+            await step("round 3: parameter profiles (temporary file)", () => sync(() =>
+            {
+                var script = Path.Combine(tmp, "Profile.ps1");
+                var w = ParameterWindow.CreateForTest(new List<ScriptParameterInfo>
+                {
+                    new() { Name = "Pfad", TypeName = "String", Mandatory = true },
+                    new() { Name = "Rekursiv", IsSwitch = true },
+                    new() { Name = "Passwort", TypeName = "SecureString" },
+                }, script);
+                w.Show();
+                w.SetValueForTest("Pfad", "C:\\Temp");
+                w.SetValueForTest("Rekursiv", "true");
+                w.SetValueForTest("Passwort", "geheim");
+                Check(w.SaveProfile("Test"), "profile not saved");
+                w.SetValueForTest("Pfad", "D:\\");
+                w.SetValueForTest("Rekursiv", "false");
+                Check(w.ApplyProfile("Test"), "profile not applied");
+                Check(w.ValueForTest("Pfad") == "C:\\Temp" && w.ValueForTest("Rekursiv") == "true", "values not restored");
+                Check(w.ValueForTest("Passwort") == "", "the secret value was stored in the profile");
+                Check(!File.ReadAllText(ParameterWindow.ProfilesFileForTest!).Contains("geheim"), "secret written to the profile file");
+                Check(w.ProfileNames.SequenceEqual(new[] { "Test" }), "profile list: " + string.Join(",", w.ProfileNames));
+                w.Close();
+            }));
+
+            await step("round 3: new module (disposable folder)", () => sync(() =>
+            {
+                var projectBefore = Settings.ProjectFolder;
+                try
+                {
+                    var dir = CreateModule(tmp, "SelbsttestModul", "Selbsttest", "Modul aus dem Selbsttest");
+                    Check(dir != null && File.Exists(Path.Combine(dir, "SelbsttestModul.psd1")), "module not created");
+                    Check(Current?.Path?.EndsWith("Get-Greeting.ps1", StringComparison.OrdinalIgnoreCase) == true, "example function not opened");
+                    Check(CreateModule(tmp, "SelbsttestModul", null, null) == null, "an existing folder was not refused");
+                    _docs.Remove(Current!);
+                }
+                finally
+                {
+                    if (projectBefore != null && Directory.Exists(projectBefore)) LoadProject(projectBefore, save: false);
+                    else OnCloseFolder(this, new System.Windows.RoutedEventArgs());
+                }
+            }));
+
+            await RunRoundThreeRunSelfTest(step, sync);
+        }
+        finally
+        {
+            MistakeStatsFileForTest = null;
+            ParameterWindow.ProfilesFileForTest = null;
+            try { Directory.Delete(tmp, recursive: true); } catch { }
+        }
+    }
+
+    /// <summary>Logpoints, restart to cursor and Out-GridView through real runs (practice mode, numbers only).</summary>
+    private async Task RunRoundThreeRunSelfTest(Func<string, Func<Task>, Task> step, Func<Action, Task> sync)
+    {
+        void Check(bool ok, string what) { if (!ok) throw new InvalidOperationException(what); }
+        if ((SelectedEngine ?? EngineLocator.Find(Settings.PreferredEngine)) == null)
+        {
+            await step("round 3 runs: skipped (no PowerShell engine found)", () => Task.CompletedTask);
+            return;
+        }
+        async Task<bool> Until(Func<bool> condition, int seconds = 60)
+        {
+            for (int i = 0; i < seconds * 10 && !condition(); i++) await Task.Delay(100);
+            return condition();
+        }
+        string Output() => _session == null ? "" : string.Concat(_session.Output.ToList().Select(o => o.Text));
+
+        RunChoiceForTest = input => new RunDialogResult { Mode = UiRunMode.Practice, WorkingDirectory = null, TimeLimitSeconds = 120 };
+        try
+        {
+            DocumentTab? doc = null;
+            await step("round 3 runs: logpoint writes and does not stop", async () =>
+            {
+                await sync(() =>
+                {
+                    doc = NewDocument("foreach ($i in 1..3) {\n    $null = $i\n}\n'fertig'\n");
+                    var bp = doc.Editor.Breakpoints.Toggle(2);
+                    doc.Editor.Breakpoints.SetLogMessage(bp, "Runde $i");
+                });
+                await StartRunAsync(debug: true);
+                Check(await Until(() => !IsRunActive || IsPaused), "run did not finish");
+                Check(!IsPaused, "the logpoint stopped the script");
+                Check(await Until(() => Output().Contains("fertig"), 10), "output: " + Output());
+                var o = Output();
+                Check(o.Contains("Runde 1") && o.Contains("Runde 3"), "logpoint messages missing: " + o);
+                SelfTestLog.Add("      " + string.Join(" | ", o.Split('\n').Where(l => l.Contains("Runde")).Select(l => l.Trim())));
+            });
+
+            await step("round 3 runs: restart to cursor stops at the caret line", async () =>
+            {
+                await sync(() => doc!.Editor.Breakpoints.Clear());
+                await RestartAsync(3);
+                Check(await Until(() => IsPaused), "restart did not stop: " + Output());
+                Check(_history.Count > 0 && _history[^1].Line == 3, "stopped on line " + (_history.Count > 0 ? _history[^1].Line : 0));
+                await _session!.ContinueAsync();
+                Check(await Until(() => !IsRunActive), "run did not finish after continue");
+                await sync(() => _docs.Remove(doc!));
+            });
+        }
+        finally { RunChoiceForTest = null; }
+
+        await step("round 3 runs: Out-GridView in the console opens a table", async () =>
+        {
+            await sync(ShowConsole);
+            LastGridWindow = null;
+            Check(await SubmitConsoleAsync("1..5 | ForEach-Object { [pscustomobject]@{ Zahl = $_; Doppelt = $_ * 2 } } | Out-GridView -Title 'Selbsttest'", askOnWarnings: false), "console did not run Out-GridView");
+            Check(await Until(() => LastGridWindow != null, 20), "no table window");
+            await sync(() =>
+            {
+                var g = LastGridWindow!;
+                Check(g.RowCount == 5 && g.ColumnCount == 2, $"table {g.RowCount}×{g.ColumnCount}");
+                g.SetFilter("4");
+                Check(g.RowCount == 2, "filter '4' shows " + g.RowCount + " row(s)");
+                SelfTestLog.Add("      5 rows × 2 columns, filter '4' → 2 rows");
+            });
+        });
+    }
+}

@@ -104,6 +104,9 @@ public partial class MainWindow
             await Step("tool: object inspector", () => Sync(() => OnObjectInspector(this, new RoutedEventArgs())));
             await Step("tool: path helper", () => Sync(() => OnPathHelper(this, new RoutedEventArgs())));
             await Step("tool: compare", () => Sync(() => OnCompare(this, new RoutedEventArgs())));
+            await Step("tool: learning path", () => Sync(() => OpenLearningPath()));
+            await Step("tool: mistake statistics", () => Sync(() => OpenMistakeStats()));
+            await Step("dialog: new module", () => Sync(() => new NewModuleDialog(Path.GetTempPath()) { Owner = this }.ShowDialog()));
             await Step("dialog: find/replace", () => Sync(() => OnReplace(this, new RoutedEventArgs())));
             await Step("dialog: text prompt", () => Sync(() => TextPromptDialog.Ask(this, "Self-test", "Self-test", "1")));
             await Step("dialog: parameters", () => Sync(() => ParameterWindow.Ask(this, new List<ScriptParameterInfo>

@@ -88,6 +88,13 @@ public partial class ParameterWindow : Window
         }
     }
 
+    /// <summary>Self-test: the dialog without ShowDialog, so it can be driven from code.</summary>
+    internal static ParameterWindow CreateForTest(IReadOnlyList<ScriptParameterInfo> parameters, string? scriptPath) => new(parameters, null, scriptPath);
+
+    /// <summary>Self-test: the value currently entered for a parameter.</summary>
+    internal string ValueForTest(string name) => _rows.First(r => r.Info.Name == name).Value;
+    internal void SetValueForTest(string name, string value) => _rows.First(r => r.Info.Name == name).SetValue(value);
+
     // ------------------------------------------------------------------ profiles
 
     public IReadOnlyList<string> ProfileNames => _script != null && _profiles != null ? _profiles.Names(_script) : Array.Empty<string>();
