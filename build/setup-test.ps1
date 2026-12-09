@@ -18,8 +18,8 @@ param(
     [string]$ProgramDir = (Join-Path $PSScriptRoot '..\dist\PowerShellDebugger'),
     [switch]$Force
 )
-$ErrorActionPreference = 'Stop'
-if (-not $env:CI -and -not $env:GITHUB_ACTIONS -and -not $Force) { throw 'Only for disposable CI machines (use -Force to override).' }
+$ErrorActionPreference = 'Continue'   # native stderr must not abort the test (Windows PowerShell 5.1)
+if (-not $env:CI -and -not $env:GITHUB_ACTIONS -and -not $Force) { Write-Error 'Only for disposable CI machines (use -Force to override).'; exit 2 }
 
 $ps51 = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $failures = New-Object System.Collections.Generic.List[string]

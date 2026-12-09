@@ -96,9 +96,22 @@ if ([string]$languageMode -ne 'FullLanguage') {
 # --------------------------------------------------------------------------------------------
 # 1. Execution policy – Windows PowerShell 5.1 and PowerShell 7
 # --------------------------------------------------------------------------------------------
+# Child processes: native stderr must not become a terminating error (Windows PowerShell 5.1), and
+# commands go in as -EncodedCommand, because 5.1 passes embedded quotes to programs incorrectly.
+function Invoke-Native([string]$exe, [string[]]$argList) {
+    $old = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { & $exe @argList 2>&1 | ForEach-Object { [string]$_ } }
+    finally { $ErrorActionPreference = $old }
+}
+function Invoke-PS([string]$exe, [string]$script) {
+    $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($script))
+    Invoke-Native $exe @('-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand', $encoded)
+}
+
 function Get-PolicyInfo([string]$exe) {
-    # A new process with -Command: not subject to the execution policy, and without the Process scope of this one
-    $out = & $exe -NoLogo -NoProfile -NonInteractive -Command 'Get-ExecutionPolicy -List | ForEach-Object { "$($_.Scope)=$($_.ExecutionPolicy)" }; "Effective=$(Get-ExecutionPolicy)"' 2>$null
+    # A new process: -EncodedCommand is not subject to the execution policy, and there is no Process scope from this one
+    $out = Invoke-PS $exe 'Get-ExecutionPolicy -List | ForEach-Object { "$($_.Scope)=$($_.ExecutionPolicy)" }; "Effective=$(Get-ExecutionPolicy)"'
     $map = @{}
     foreach ($line in @($out)) { if ([string]$line -match '^(\w+)=(\w+)$') { $map[$Matches[1]] = $Matches[2] } }
     return $map
@@ -107,7 +120,7 @@ function Get-PolicyInfo([string]$exe) {
 function Set-UserPolicy([string]$exe, [string]$name, [string]$policy) {
     # In a separate process, so no Process-scope setting can override (and confuse) the result
     $cmd = "try { Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy $policy -Force -ErrorAction Stop } catch { if (`$_.FullyQualifiedErrorId -notlike 'ExecutionPolicyOverride*') { Write-Output ('ERROR: ' + `$_.Exception.Message); exit 1 } }"
-    $result = & $exe -NoLogo -NoProfile -NonInteractive -Command $cmd 2>&1
+    $result = Invoke-PS $exe $cmd
     if ($LASTEXITCODE -ne 0) { Warn ("$name : " + ($result -join ' ')); return $false }
     return $true
 }
@@ -209,7 +222,7 @@ try {
     [IO.File]::WriteAllText($testFile, "'PSDEBUGGER-TEST-OK'`r`n", (New-Object System.Text.UTF8Encoding $true))
     foreach ($engine in $engines) {
         if (-not (Test-Path -LiteralPath $engine.Exe)) { continue }
-        $out = & $engine.Exe -NoLogo -NoProfile -NonInteractive -File $testFile 2>&1
+        $out = Invoke-Native $engine.Exe @('-NoLogo', '-NoProfile', '-NonInteractive', '-File', $testFile)
         if (($out -join "`n") -match 'PSDEBUGGER-TEST-OK') { Ok (T "$($engine.Name): Skripte laufen." "$($engine.Name): scripts run.") }
         else { Warn (T "$($engine.Name): Skript wurde blockiert." "$($engine.Name): the script was blocked."); Info (($out | Select-Object -First 2) -join ' '); $problems++ }
     }
