@@ -172,6 +172,22 @@ not yet observed by the author).
   next to the correct PSD1008 – fixed; the analyser does not report `myAdd(4, 5)` (calling a
   function with parentheses and commas) – known gap.
 
+## Short forms (aliases such as gps, gsv, select)
+
+* `ShortFormTests` (9 tests, Linux, all passing): aliases and abbreviated parameters are written out
+  (`gps | sort cpu -desc | select -f 3` → `Get-Process | Sort-Object cpu -Descending | Select-Object -First 3`)
+  and the result parses without errors; full names, strings, comments, `& 'name'`, functions and aliases
+  defined in the script are left alone; parameter aliases (`-ea`, `-wi`) are written out; shortening uses the
+  usual aliases and expanding it again restores the original exactly; the alias list finds `gsv` and
+  `Select-Object`; the analyser reports no error or warning for typical short-form pipelines and still
+  finds property typos behind aliases (`gps | select nmae`).
+* Manual CLI runs (Linux): `aliases gsv`, `aliases Select`, `expand` on an 18-line short-form script
+  (36 aliases + 8 parameters written out, saved as `_ausgeschrieben.ps1`), `shorten -` from standard input,
+  and `expand … --out <original>` refused.
+* GUI self-test step "ide: short forms": expand + one undo, shorten, alias items in the completion list,
+  Alt+Enter on an alias offers "write out short forms", alias table search. Result: see the Windows CI run.
+* Not tested: typing in the real completion popup, the look of the alias table.
+
 ## Manual GUI checklist (for a person on Windows 11)
 
 Not executed yet (the automated self-test only covers "every window opens"). Each line: do → expect.
@@ -195,6 +211,7 @@ Not executed yet (the automated self-test only covers "every window opens"). Eac
 17. File › Open folder → Examples → project tree; double-click a `.ps1` → opens, nothing runs. Alt+7 → structure lists the functions.
 18. Ctrl+click a function call → jumps to its definition; Alt+← returns. Shift+F6 / F2 on a variable → rename, one Ctrl+Z restores.
 19. Type `fe` + Tab → foreach template; Alt+Enter on a finding → menu with "Apply fix".
+20. Type `gsv` → completion shows "gsv → Get-Service"; hover over `gps` → "gps → Get-Process"; Code › Write out short forms → full names, Ctrl+Z restores; Code › Alias table → search "Service".
 
 ## Known gaps
 

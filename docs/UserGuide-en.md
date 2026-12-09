@@ -158,6 +158,31 @@ F8/F7/Shift+F8 step, F9 resume, Ctrl+F8 breakpoint, Alt+F9 run to cursor, Ctrl+F
   are refused, and an existing name in the same scope asks first.
 * **Find in files** and **TODO** (bottom panel) only read files.
 
+## 8b. Short forms (aliases) such as gps, gsv, select
+
+PowerShell has short names (aliases) for many commands: `gps` = `Get-Process`, `gsv` = `Get-Service`,
+`select` = `Select-Object`, `?` / `where` = `Where-Object`, `%` = `ForEach-Object`, `sort`, `ft`, `fl`,
+`ls`/`dir`/`gci`. Parameters may be abbreviated as long as the abbreviation is unique
+(`-desc` = `-Descending`, `-f` = `-First`, `-rec` = `-Recurse`). The program understands all of them:
+
+* **Analysis**: short forms are **not errors**. Typos are still found, e.g. `gps | select nmae` →
+  "Process has no property nmae – did you mean Name". **School Mode** adds a tip with the full name; to use
+  short forms without tips, turn School Mode off (Alt+Enter on an alias › "Stop reporting short forms").
+* **Completion** (Ctrl+Space): `gsv` offers "gsv → Get-Service" (inserts the short form) and
+  "gsv ⇒ write out: Get-Service". Parameter aliases are offered too (`-ea` → `-ErrorAction`).
+* **Hovering** over an alias shows what it stands for; **F1** opens the help for the full command.
+* **Code › Write out short forms** expands all aliases and abbreviated parameters in the script
+  (`gps | sort cpu -desc` → `Get-Process | Sort-Object cpu -Descending`); **Code › Turn commands into short
+  forms** does the opposite for common commands. Both change only the editor text, as one undo step, not the
+  file. Functions and aliases defined in the script itself are left alone.
+* **Code › Alias table** lists every alias of Windows PowerShell 5.1 and PowerShell 7 with a description,
+  searchable by alias, command or text; Enter inserts the short form, Shift+Enter the full name.
+* Console: `aliases gsv`, `expand script.ps1` (saves `script_expanded.ps1`), `shorten script.ps1`
+  (saves `script_short.ps1`). The original is never overwritten.
+
+Some aliases exist only in one version (e.g. `gwmi` only in 5.1) or not on Linux/macOS (`ls`, `ps`, `sort`);
+the alias table shows the version.
+
 ## 9. Console program (CLI)
 
 Without arguments a menu starts. Examples:
@@ -169,6 +194,8 @@ PowerShellDebugger-CLI fix script.ps1 --out script_corrected.ps1
 PowerShellDebugger-CLI debug script.ps1 --break 12 --practice
 PowerShellDebugger-CLI run script.ps1 --engine 5.1 -- -Name Value -Switch
 PowerShellDebugger-CLI help Get-ChildItem
+PowerShellDebugger-CLI aliases gsv
+PowerShellDebugger-CLI expand script.ps1 --out script_long.ps1
 PowerShellDebugger-CLI engines --json
 ```
 

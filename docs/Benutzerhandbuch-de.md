@@ -246,6 +246,35 @@ Strg+F8 Haltepunkt, Alt+F9 bis Cursor, Strg+F2 stoppen, Alt+F8 Ausdrucks-Rechner
 * **Suchen in Dateien** und **TODO** (unten): Treffer bzw. `TODO`/`FIXME`-Kommentare; Doppelklick öffnet
   die Stelle. Dateien werden dabei nur gelesen.
 
+## 9b. Kurzformen (Aliase) wie gps, gsv, select
+
+PowerShell kennt Kurznamen (Aliase) für viele Befehle, z. B. `gps` = `Get-Process`,
+`gsv` = `Get-Service`, `select` = `Select-Object`, `?` / `where` = `Where-Object`,
+`%` = `ForEach-Object`, `sort`, `ft`, `fl`, `ls`/`dir`/`gci`. Auch Parameter dürfen abgekürzt werden,
+solange die Abkürzung eindeutig ist (`-desc` = `-Descending`, `-f` = `-First`, `-rec` = `-Recurse`).
+Das Programm versteht alle diese Kurzformen:
+
+* **Analyse**: Kurzformen sind **keine Fehler**. Tippfehler werden trotzdem gefunden, z. B.
+  `gps | select nmae` → „Process hat keine Eigenschaft nmae – gemeint ist wohl Name“. Im **Schulmodus**
+  erscheint zusätzlich ein Tipp mit dem ausgeschriebenen Namen; wer Kurzformen benutzen will, schaltet den
+  Schulmodus aus (Alt+Eingabe auf einem Alias › „Kurzformen nicht mehr melden“).
+* **Vervollständigung** (Strg+Leertaste): `gsv` zeigt „gsv → Get-Service“ (fügt die Kurzform ein) und
+  „gsv ⇒ ausschreiben: Get-Service“. Bei Parametern werden auch Parameter-Aliase angeboten
+  (`-ea` → `-ErrorAction`).
+* **Maus über einem Alias** zeigt, wofür er steht; **F1** öffnet die Hilfe zum vollen Befehl.
+* **Code › Kurzformen ausschreiben** schreibt im ganzen Skript alle Aliase und abgekürzten Parameter aus
+  (`gps | sort cpu -desc` → `Get-Process | Sort-Object cpu -Descending`), **Code › Befehle in Kurzformen
+  umwandeln** macht das Gegenteil für übliche Befehle. Beides ändert nur den Editor-Inhalt in einem
+  Rückgängig-Schritt (Strg+Z), nicht die Datei. Funktionen und Aliase, die im Skript selbst definiert sind,
+  werden nicht angetastet.
+* **Code › Alias-Tabelle** listet alle Aliase von Windows PowerShell 5.1 und PowerShell 7 mit Beschreibung,
+  durchsuchbar nach Alias, Befehl oder Text; Enter fügt die Kurzform ein, Umschalt+Enter den vollen Namen.
+* Konsole: `aliases gsv`, `expand Skript.ps1` (speichert `Skript_ausgeschrieben.ps1`), `shorten Skript.ps1`
+  (speichert `Skript_kurz.ps1`). Das Original wird nie überschrieben.
+
+Hinweis: Manche Aliase gibt es nur in einer Version (z. B. `gwmi` nur in 5.1) oder unter Linux/macOS nicht
+(`ls`, `ps`, `sort`). Die Alias-Tabelle zeigt die Version an.
+
 ## 10. Konsolenprogramm (CLI)
 
 Ohne Argumente startet ein Menü. Beispiele:
@@ -257,6 +286,8 @@ PowerShellDebugger-CLI fix Skript.ps1 --out Skript_korrigiert.ps1
 PowerShellDebugger-CLI debug Skript.ps1 --break 12 --practice
 PowerShellDebugger-CLI run Skript.ps1 --engine 5.1 -- -Name Wert -Schalter
 PowerShellDebugger-CLI help Get-ChildItem
+PowerShellDebugger-CLI aliases gsv
+PowerShellDebugger-CLI expand Skript.ps1 --out Skript_lang.ps1
 PowerShellDebugger-CLI regex '^\d{4}$' 2024 24
 PowerShellDebugger-CLI engines
 ```

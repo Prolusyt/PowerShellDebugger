@@ -549,7 +549,9 @@ public sealed partial class ScriptEditor
         if (sym.Kind != SymbolKind.Command) return null;
         var meta = CommandDatabase.Default.Get(sym.Name) ?? CommandDatabase.Default.Get(sym.Name, CommandDatabase.V7);
         if (meta == null) return null;
-        var target = meta.AliasOf != null ? " → " + meta.AliasOf : "";
-        return meta.Name + target + (string.IsNullOrEmpty(meta.Synopsis) ? "" : "\n" + meta.Synopsis) + "\n" + Loc.T("ide.hover.moreHelp");
+        // an alias (short form) such as gps or select: say what it stands for
+        bool isAlias = !meta.Name.Equals(sym.Name, StringComparison.OrdinalIgnoreCase);
+        var head = isAlias ? Loc.T("ide.hover.alias", sym.Name, meta.Name) : meta.Name + (meta.AliasOf != null ? " → " + meta.AliasOf : "");
+        return head + (string.IsNullOrEmpty(meta.Synopsis) ? "" : "\n" + meta.Synopsis) + "\n" + Loc.T("ide.hover.moreHelp");
     }
 }

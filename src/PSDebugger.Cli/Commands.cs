@@ -465,4 +465,78 @@ internal static class Commands
         if (files.Count == 0) Ui.Info(Loc.Pick("Kein Beispiel passt zur Suche.", "No example matches the search."));
         return ExitOk;
     }
+
+    // ------------------------------------------------------------------ short forms (aliases)
+
+    /// <summary>aliases [search]: the alias table (gps = Get-Process …).</summary>
+    public static int Aliases(string query, CliOptions o)
+    {
+        var list = PSDebugger.Core.Editing.ShortForms.List(query);
+        if (o.Json)
+        {
+            WriteJson(list.Select(e => new { alias = e.Alias, command = e.Command, synopsis = e.Synopsis, ps51 = e.In51, ps7 = e.In7 }));
+            return ExitOk;
+        }
+        if (list.Count == 0) { Ui.Info(Loc.Pick("Kein Alias passt zur Suche.", "No alias matches the search.")); return ExitOk; }
+        Ui.Title(Loc.Pick("Aliase (Kurzformen) – funktionieren genauso wie der volle Name", "Aliases (short forms) – they work exactly like the full name"));
+        foreach (var e in list.Take(query.Length > 0 ? 60 : 1000))
+        {
+            var ver = e.In51 && e.In7 ? "" : e.In51 ? Loc.Pick("  (nur 5.1)", "  (5.1 only)") : Loc.Pick("  (nur 7)", "  (7 only)");
+            Ui.Line($"  {e.Alias,-8} → {e.Command,-24}{ver}  {Trim(e.Synopsis, 70)}", ConsoleColor.Gray);
+        }
+        if (query.Length > 0 && list.Count > 60) Ui.Detail(Loc.Pick($"… und {list.Count - 60} weitere", $"… and {list.Count - 60} more"));
+        return ExitOk;
+
+        static string Trim(string? s, int n) => string.IsNullOrEmpty(s) ? "" : s.Length <= n ? s : s[..(n - 1)] + "…";
+    }
+
+    /// <summary>expand / shorten: writes the result as a NEW file (or to the console for stdin); the original is never overwritten without --overwrite (then with a .bak backup).</summary>
+    public static int ShortFormsFile(string text, string? path, ScriptDocument? doc, CliOptions o, bool expand)
+    {
+        var edits = expand ? PSDebugger.Core.Editing.ShortForms.ExpandEdits(text) : PSDebugger.Core.Editing.ShortForms.ShortenEdits(text);
+        var result = PSDebugger.Core.Editing.ShortForms.Apply(text, edits);
+        if (o.Json && (path == null || edits.Count == 0))
+        {
+            WriteJson(new { changes = edits.Select(e => new { line = e.Line, kind = e.Kind, from = e.OldText, to = e.NewText }), text = result });
+            return ExitOk;
+        }
+        if (edits.Count == 0)
+        {
+            Ui.Ok(expand ? Loc.Pick("Keine Kurzformen gefunden – alles ist schon ausgeschrieben.", "No short forms found – everything is already written out.")
+                         : Loc.Pick("Keine Befehle mit einer üblichen Kurzform gefunden.", "No commands with a common short form found."));
+            return ExitOk;
+        }
+        if (!o.Json)
+            foreach (var e in edits)
+                Ui.Line($"  {Loc.Pick("Zeile", "Line")} {e.Line,4}:  {e.OldText}  →  {e.NewText}", e.Kind == "parameter" ? ConsoleColor.Gray : ConsoleColor.Cyan);
+        if (path == null)
+        {
+            Console.Write(result);
+            if (!result.EndsWith('\n')) Console.WriteLine();
+            return ExitOk;
+        }
+        var target = o.Overwrite ? path : o.Out ?? Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".",
+            Path.GetFileNameWithoutExtension(path) + (expand ? Loc.Pick("_ausgeschrieben", "_expanded") : Loc.Pick("_kurz", "_short")) + ".ps1");
+        if (!o.Overwrite && Path.GetFullPath(target) == Path.GetFullPath(path))
+        {
+            Ui.Error(Loc.Pick("Das Ergebnis wird nie über das Original gespeichert. Wähle mit --out einen anderen Namen (oder --overwrite, dann mit Sicherung).",
+                "The result is never written over the original. Choose another name with --out (or --overwrite, then with a backup)."));
+            return ExitUsage;
+        }
+        try
+        {
+            if (o.Overwrite && File.Exists(path))
+            {
+                File.Copy(path, path + ".bak", true);
+                Ui.Detail(Loc.Pick("Sicherung des Originals: ", "Backup of the original: ") + path + ".bak");
+            }
+            ScriptFile.Save(target, result, doc?.Encoding is { } enc && enc != ScriptEncoding.Utf8 ? enc : ScriptEncoding.Utf8Bom);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ScriptFileException) { Ui.Error(ex.Message); return ExitUsage; }
+        int names = edits.Count(e => e.Kind != "parameter"), parameters = edits.Count(e => e.Kind == "parameter");
+        if (o.Json) WriteJson(new { changes = edits.Count, output = target });
+        else Ui.Ok((expand ? Loc.Pick($"{names} Alias(e) und {parameters} Parameter ausgeschrieben: ", $"{names} alias(es) and {parameters} parameter(s) written out: ")
+                           : Loc.Pick($"{names} Befehl(e) in Kurzformen umgewandelt: ", $"{names} command(s) turned into short forms: ")) + target);
+        return ExitOk;
+    }
 }

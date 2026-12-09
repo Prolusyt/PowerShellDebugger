@@ -9,14 +9,18 @@ namespace PSDebugger.Gui.Editor;
 
 public sealed class CompletionItem : ICompletionData
 {
-    public CompletionItem(string text, string? description, double priority = 0, string? insert = null)
+    public CompletionItem(string text, string? description, double priority = 0, string? insert = null, string? display = null)
     {
-        Text = text; Description = description; Priority = priority; _insert = insert ?? text;
+        Text = text; Description = description; Priority = priority; _insert = insert ?? text; _display = display;
     }
     private readonly string _insert;
+    private readonly string? _display;
     public ImageSource? Image => null;
     public string Text { get; }
-    public object Content => Text;
+    /// <summary>What the list shows, e.g. "gps  →  Get-Process" for an alias.</summary>
+    public object Content => _display ?? Text;
+    /// <summary>The text inserted when the item is chosen.</summary>
+    public string InsertText => _insert;
     public object? Description { get; }
     public double Priority { get; }
     public void Complete(TextArea textArea, ISegment completionSegment, EventArgs insertionRequestEventArgs)
@@ -80,6 +84,16 @@ public static class CompletionProvider
             // verb-noun commands first: they are what School Mode recommends
             yield return new CompletionItem(c.Name, c.Synopsis ?? c.Module, c.Name.Contains('-') ? 1 : 0);
         }
+        // aliases (short forms) such as gps, gsv, select, ls: typing "gsv" offers the alias itself and the full name
+        foreach (var e in PSDebugger.Core.Editing.ShortForms.List(null, db))
+        {
+            if (!seen.Add("alias:" + e.Alias) || e.Command.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) continue;
+            var desc = PSDebugger.Core.Localization.Loc.Pick($"Alias (Kurzform) für {e.Command}", $"Alias (short form) of {e.Command}")
+                + (string.IsNullOrEmpty(e.Synopsis) ? "" : "\n" + e.Synopsis);
+            yield return new CompletionItem(e.Alias, desc, 0.5, display: e.Alias + "  →  " + e.Command);
+            yield return new CompletionItem(e.Alias, desc, 0.4, insert: e.Command,
+                display: e.Alias + "  ⇒  " + PSDebugger.Core.Localization.Loc.Pick("ausschreiben: ", "write out: ") + e.Command);
+        }
     }
 
     public static IEnumerable<CompletionItem> Parameters(CommandDatabase db, string command)
@@ -92,6 +106,9 @@ public static class CompletionProvider
             var type = p.Switch ? "Switch" : ShortType(p.Type);
             var desc = $"[{type}]{(p.Mandatory ? " *" : "")} {p.Description}".Trim();
             yield return new CompletionItem("-" + p.Name, desc, p.Mandatory ? 2 : 1);
+            // parameter aliases (-s for -Recurse, -ea for -ErrorAction …) complete to the full name
+            foreach (var a in p.Aliases.Where(a => !a.Equals(p.Name, StringComparison.OrdinalIgnoreCase)))
+                yield return new CompletionItem("-" + a, "Alias → -" + p.Name + "\n" + desc, 0, insert: "-" + p.Name, display: "-" + a + "  →  -" + p.Name);
         }
         foreach (var p in CommandDatabase.CommonParameters)
             yield return new CompletionItem("-" + p.Name, p.Description, 0);

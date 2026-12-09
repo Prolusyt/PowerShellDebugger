@@ -153,6 +153,7 @@ public sealed class CommandDatabase
     public bool IsAlias(string name) => _aliases51.ContainsKey(name) || _aliases7.ContainsKey(name);
 
     public IReadOnlyDictionary<string, string> Aliases51 => _aliases51;
+    public IReadOnlyDictionary<string, string> Aliases7 => _aliases7;
 
     public CommandMeta? Get(string name, string version = V51)
     {

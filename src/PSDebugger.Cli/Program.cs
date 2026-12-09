@@ -102,6 +102,15 @@ internal static class Program
                 return rest.Count < 1 ? Usage() : Commands.PathInfo(string.Join(' ', rest), o);
             case "compare": case "vergleichen": case "diff":
                 return rest.Count < 2 ? Usage() : Commands.Compare(rest[0], rest[1], o);
+            case "aliases": case "alias": case "aliase": case "kurzformen":
+                return Commands.Aliases(string.Join(' ', rest), o);
+            case "expand": case "ausschreiben": case "shorten": case "kuerzen": case "kürzen":
+            {
+                var (text, path) = ReadSource(Arg(0), o);
+                if (text == null) return Commands.ExitUsage;
+                ScriptDocument? doc = path != null ? Commands.Load(path, o) : null;
+                return Commands.ShortFormsFile(text, path, doc, o, expand: cmd is "expand" or "ausschreiben");
+            }
             case "examples": case "beispiele":
                 return Commands.Examples(o, string.Join(' ', rest));
             case "engines": case "versions":
@@ -160,6 +169,9 @@ internal static class Program
               wildcard <Muster> <Text…>    -like testen   ·   regex <Muster> <Text…>   -match testen
               path <Pfad>                  Pfad erklären   ·   compare <a.ps1> <b.ps1>  Skripte vergleichen
               examples [Suche]             Beispiele        ·   engines   PowerShell-Versionen
+              aliases [Suche]              Kurzformen (gps = Get-Process, gsv = Get-Service, select = Select-Object …)
+              expand <Datei> [--out neu.ps1]   Kurzformen ausschreiben (gps → Get-Process, -desc → -Descending) als NEUE Datei
+              shorten <Datei> [--out neu.ps1]  Befehle in Kurzformen umwandeln (Get-Process → gps) als NEUE Datei
 
             Optionen: --json  --lang de|en  --engine 5.1|7  --target 5.1|7|both  --no-school  --brief  --no-color  --yes
             Dateipfade dürfen Leerzeichen enthalten (in Anführungszeichen) – Drag & Drop ins Konsolenfenster funktioniert.
@@ -180,6 +192,9 @@ internal static class Program
               wildcard <pattern> <text…>   test -like   ·   regex <pattern> <text…>   test -match
               path <path>                  explain a path   ·   compare <a.ps1> <b.ps1>  compare scripts
               examples [search]            examples          ·   engines   PowerShell versions
+              aliases [search]             short forms (gps = Get-Process, gsv = Get-Service, select = Select-Object …)
+              expand <file> [--out new.ps1]    write out short forms (gps → Get-Process, -desc → -Descending) as a NEW file
+              shorten <file> [--out new.ps1]   turn commands into short forms (Get-Process → gps) as a NEW file
 
             Options: --json  --lang de|en  --engine 5.1|7  --target 5.1|7|both  --no-school  --brief  --no-color  --yes
             Paths may contain spaces (in quotes) – drag and drop into the console window works.

@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using PSDebugger.Core;
 using PSDebugger.Core.Editing;
+using PSDebugger.Core.Localization;
 using PSDebugger.Gui.Dialogs;
 using PSDebugger.Gui.Views;
 
@@ -138,6 +139,32 @@ public partial class MainWindow
             Check(ShortcutHelpText().Contains("Alt+F7"), "IntelliJ keymap not active");
             SetKeymap("Standard");
             Check(ShortcutsOf(_actionById["GoToDeclaration"]).First().Key == System.Windows.Input.Key.F12, "standard keymap not restored");
+        }));
+        await step("ide: short forms (gps/gsv/select) – expand, shorten, undo", () => sync(() =>
+        {
+            const string shortCode = "gps | sort cpu -desc | select -f 3\ngsv | ? status -eq running\n";
+            var sdoc = NewDocument(shortCode);
+            var ed = sdoc.Editor;
+            ApplyShortForms(expand: true);
+            Check(ed.Text == "Get-Process | Sort-Object cpu -Descending | Select-Object -First 3\nGet-Service | Where-Object status -eq running\n", $"expand gave: {ed.Text}");
+            ed.Undo();
+            Check(ed.Text == shortCode, "one undo did not restore the short forms");
+            ed.Document.Text = "Get-Process | Select-Object -First 3\n";
+            ApplyShortForms(expand: false);
+            Check(ed.Text == "gps | select -First 3\n", $"shorten gave: {ed.Text}");
+            var items = PSDebugger.Gui.Editor.CompletionProvider.Commands(PSDebugger.Core.Metadata.CommandDatabase.Default).ToList();
+            Check(items.Any(i => i.Text == "gsv" && i.InsertText == "gsv") && items.Any(i => i.Text == "gsv" && i.InsertText == "Get-Service"), "alias gsv missing in the completion list");
+            ed.CaretOffset = 1;
+            var menu = ShowQuickFixes();
+            Check(menu != null && menu.Items.OfType<MenuItem>().Any(m => (m.Header as string) == Loc.T("ide.cmd.expandShortForms")), "Alt+Enter on an alias offers no 'write out short forms'");
+            menu!.IsOpen = false;
+            ShowAliasTable("gsv");
+            Check(_aliasWindow != null && _aliasWindow.FirstAlias == "gsv", $"alias table search for gsv gave {_aliasWindow?.FirstAlias}");
+            _aliasWindow!.SetSearch("");
+            SelfTestLog.Add($"      {_aliasWindow.RowCount} alias(es) in the table");
+            _aliasWindow.Close();
+            _docs.Remove(sdoc); // never saved
+            DocTabs.SelectedItem = doc;
         }));
         await step("ide: close in-memory document", () => sync(() =>
         {

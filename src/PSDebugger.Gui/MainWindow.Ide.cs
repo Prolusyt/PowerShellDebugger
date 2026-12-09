@@ -114,6 +114,9 @@ public partial class MainWindow
         // code
         Add("OnToggleComment", "gui.cmd.toggleComment", "code", R(OnToggleComment), new[] { K(Key.K, C), K(Key.OemQuestion, C) }, new[] { K(Key.OemQuestion, C), K(Key.Divide, C) }, editorOnly: true);
         Add("OnFormat", "gui.cmd.format", "code", R(OnFormat), new[] { K(Key.L, C | A) });
+        Add("ExpandShortForms", "ide.cmd.expandShortForms", "code", () => ApplyShortForms(expand: true), N(), editorOnly: true);
+        Add("ShortenCommands", "ide.cmd.shortenCommands", "code", () => ApplyShortForms(expand: false), N(), editorOnly: true);
+        Add("AliasTable", "ide.cmd.aliasTable", "code", () => ShowAliasTable(null), N());
         Add("QuickFix", "ide.cmd.quickFix", "code", () => ShowQuickFixes(), new[] { K(Key.OemPeriod, C) }, new[] { K(Key.Enter, A) }, editorOnly: true);
         Add("Templates", "ide.cmd.templates", "code", Ed(e => e.ShowTemplates()), new[] { K(Key.J, C) }, editorOnly: true);
         Add("SurroundWith", "ide.cmd.surround", "code", Ed(e => e.ShowSurroundWith()), new[] { K(Key.T, C | A) }, editorOnly: true);
@@ -250,7 +253,7 @@ public partial class MainWindow
         // Code (IntelliJ: Code + Refactor)
         var code = new MenuItem();
         code.SetBinding(HeaderedItemsControl.HeaderProperty, new System.Windows.Data.Binding("[ide.menu.code]") { Source = Localization.LocSource.Instance });
-        foreach (var id in new[] { "QuickFix", "Rename", null, "Templates", "SurroundWith", "ParameterInfo", "OnHelpAtCaret", null, "OnFormat", "OnToggleComment", null, "FoldCollapse", "FoldExpand", "FoldCollapseAll", "FoldExpandAll" })
+        foreach (var id in new[] { "QuickFix", "Rename", null, "Templates", "SurroundWith", "ParameterInfo", "OnHelpAtCaret", null, "OnFormat", "OnToggleComment", null, "ExpandShortForms", "ShortenCommands", "AliasTable", null, "FoldCollapse", "FoldExpand", "FoldCollapseAll", "FoldExpandAll" })
             code.Items.Add(id == null ? new Separator() : ActionItem(id));
 
         // Navigate
@@ -818,10 +821,81 @@ public partial class MainWindow
             Item(Loc.T("ide.quickfix.help", cmd.name), "", null, () => OnHelpAtCaret(this, new RoutedEventArgs()));
             Item(Loc.T("ide.cmd.parameterInfo"), "", null, ShowParameterInfo);
         }
+        // short forms (aliases such as gps/gsv/select, abbreviated parameters such as -desc)
+        var atCmd = ed.CommandAtCaret();
+        bool shortFormHere = diags.Any(d => d.RuleId is "PSD2009" or "PSD2010")
+            || (atCmd is { } c2 && PSDebugger.Core.Metadata.CommandDatabase.Default.IsAlias(c2.name));
+        if (shortFormHere)
+        {
+            Item(Loc.T("ide.cmd.expandShortForms"), "\uE70F", "Sev.Success", () => ApplyShortForms(expand: true));
+            if (atCmd is { } c3 && PSDebugger.Core.Metadata.CommandDatabase.Default.ResolveAlias(c3.name) is { } full)
+                Item(Loc.T("ide.quickfix.aliasTable", c3.name, full), "\uE8EC", null, () => ShowAliasTable(c3.name));
+            if (Settings.SchoolMode)
+                Item(Loc.T("ide.quickfix.allowShortForms"), "\uE7BE", null, () => SetSchoolMode(false));
+        }
         Item(Loc.T("ide.cmd.surround"), "", null, () => ed.ShowSurroundWith());
         if (diags.Count == 0 && sym == null) SetStatus(Loc.T("ide.status.noQuickFix"));
         menu.IsOpen = true;
         return menu;
+    }
+
+    // ================================================================== short forms (aliases, abbreviated parameters)
+
+    /// <summary>Writes out all aliases and abbreviated parameters of the current script (expand), or turns
+    /// common full command names into their usual alias. Changes the editor text only (one undo step), never the file.</summary>
+    private int ApplyShortForms(bool expand)
+    {
+        var doc = Current;
+        if (doc == null) return 0;
+        var ed = doc.Editor;
+        var text = ed.Document.Text;
+        var edits = expand ? ShortForms.ExpandEdits(text) : ShortForms.ShortenEdits(text);
+        if (edits.Count == 0)
+        {
+            SetStatus(Loc.T(expand ? "ide.status.noShortForms" : "ide.status.nothingToShorten"));
+            return 0;
+        }
+        int caret = ed.CaretOffset, delta = 0;
+        ed.Document.BeginUpdate();
+        try
+        {
+            int lastStart = int.MaxValue;
+            foreach (var e in edits.OrderByDescending(e => e.Offset))
+            {
+                if (e.Offset + e.Length > lastStart) continue;
+                ed.Document.Replace(e.Offset, e.Length, e.NewText);
+                if (e.Offset + e.Length <= caret) delta += e.NewText.Length - e.Length;
+                lastStart = e.Offset;
+            }
+        }
+        finally { ed.Document.EndUpdate(); }
+        ed.CaretOffset = Math.Clamp(caret + delta, 0, ed.Document.TextLength);
+        int names = edits.Count(e => e.Kind is "alias" or "command"), parameters = edits.Count(e => e.Kind == "parameter");
+        SetStatus(expand ? Loc.T("ide.status.shortFormsExpanded", names, parameters) : Loc.T("ide.status.commandsShortened", names));
+        _ = AnalyzeAsync(doc, quiet: true);
+        return edits.Count;
+    }
+
+    private AliasWindow? _aliasWindow;
+
+    private void ShowAliasTable(string? query)
+    {
+        if (_aliasWindow == null || !_aliasWindow.IsLoaded)
+        {
+            _aliasWindow = new AliasWindow(InsertAtCaret, cmd => ShowReference(cmd), query) { Owner = this };
+            _aliasWindow.Show();
+        }
+        else if (query != null) _aliasWindow.SetSearch(query);
+        _aliasWindow.Activate();
+    }
+
+    /// <summary>Inserts text at the caret (replacing the selection) of the current editor.</summary>
+    private void InsertAtCaret(string text)
+    {
+        var doc = Current ?? NewDocument();
+        var ed = doc.Editor;
+        ed.Document.Replace(ed.SelectionStart, ed.SelectionLength, text);
+        ed.TextArea.Focus();
     }
 
     private void ShowDiagnosticInList(Diagnostic d)

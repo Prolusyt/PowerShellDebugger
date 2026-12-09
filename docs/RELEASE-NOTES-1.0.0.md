@@ -73,12 +73,20 @@ Checksums (SHA256): in the `.sha256` file next to each download.
 - 28 live templates (Tab after `func`, `fe`, `if`, `try` …), surround with, extend/shrink selection,
   duplicate / delete / move lines, back / forward navigation
 
+**Short forms (aliases)**
+- Aliases such as `gps`, `gsv`, `select`, `?`, `%` and abbreviated parameters such as `-desc`, `-f` are
+  understood everywhere (analysis, explanations, typo checks); School Mode only adds tips
+- Completion offers aliases ("gsv → Get-Service") and parameter aliases; hovering shows what an alias means
+- Code › Write out short forms / Turn commands into short forms (one undo step, editor only), alias table
+  with all aliases of 5.1 and 7; CLI `aliases`, `expand`, `shorten` (always a new file)
+
 **Tools**
 - Wildcard/regex tester, safe expression evaluator, pipeline builder, object inspector,
   path helper, script compare, exports (text/HTML), run log export
 
 **Console version** – `analyze`, `explain`, `fix`, `debug`, `run`, `help`, `reference`,
-`pipeline`, `regex`, `wildcard`, `path`, `compare`, `examples`, `engines`; `--json` output.
+`pipeline`, `regex`, `wildcard`, `path`, `compare`, `examples`, `aliases`, `expand`, `shorten`, `engines`;
+`--json` output.
 
 ## Safety
 

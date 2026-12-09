@@ -522,5 +522,89 @@
  "ide.todo.summary": {
   "de": "{0} TODO/FIXME-Kommentar(e)",
   "en": "{0} TODO/FIXME comment(s)"
+ },
+ "ide.cmd.expandShortForms": {
+  "de": "Kurzformen ausschreiben (gps → Get-Process, -desc → -Descending)",
+  "en": "Write out short forms (gps → Get-Process, -desc → -Descending)"
+ },
+ "ide.cmd.shortenCommands": {
+  "de": "Befehle in Kurzformen umwandeln (Get-Process → gps)",
+  "en": "Turn commands into short forms (Get-Process → gps)"
+ },
+ "ide.cmd.aliasTable": {
+  "de": "Alias-Tabelle (alle Kurzformen) …",
+  "en": "Alias table (all short forms) …"
+ },
+ "ide.quickfix.aliasTable": {
+  "de": "{0} = {1}: in der Alias-Tabelle zeigen",
+  "en": "{0} = {1}: show in the alias table"
+ },
+ "ide.quickfix.allowShortForms": {
+  "de": "Kurzformen nicht mehr melden (Schulmodus aus)",
+  "en": "Stop reporting short forms (School Mode off)"
+ },
+ "ide.hover.alias": {
+  "de": "{0} → {1}  (Alias / Kurzform)",
+  "en": "{0} → {1}  (alias / short form)"
+ },
+ "ide.status.noShortForms": {
+  "de": "Keine Kurzformen gefunden – alle Befehle und Parameter sind schon ausgeschrieben.",
+  "en": "No short forms found – all commands and parameters are already written out."
+ },
+ "ide.status.nothingToShorten": {
+  "de": "Keine Befehle mit einer üblichen Kurzform gefunden.",
+  "en": "No commands with a common short form found."
+ },
+ "ide.status.shortFormsExpanded": {
+  "de": "{0} Alias(e) und {1} Parameter ausgeschrieben – Strg+Z macht es rückgängig. Die Datei wird erst beim Speichern geändert.",
+  "en": "{0} alias(es) and {1} parameter(s) written out – Ctrl+Z undoes it. The file only changes when you save."
+ },
+ "ide.status.commandsShortened": {
+  "de": "{0} Befehl(e) in Kurzformen umgewandelt – Strg+Z macht es rückgängig.",
+  "en": "{0} command(s) turned into short forms – Ctrl+Z undoes it."
+ },
+ "ide.alias.title": {
+  "de": "Alias-Tabelle – Kurzformen",
+  "en": "Alias table – short forms"
+ },
+ "ide.alias.intro": {
+  "de": "Aliase sind Kurznamen für Befehle: gps = Get-Process, gsv = Get-Service, select = Select-Object, ? = Where-Object, % = ForEach-Object. Sie funktionieren genauso wie der volle Name. Suche nach Alias, Befehl oder Beschreibung. Enter oder Doppelklick fügt die Kurzform ein, Umschalt+Enter den vollen Namen.",
+  "en": "Aliases are short names for commands: gps = Get-Process, gsv = Get-Service, select = Select-Object, ? = Where-Object, % = ForEach-Object. They work exactly like the full name. Search by alias, command or description. Enter or double-click inserts the short form, Shift+Enter the full name."
+ },
+ "ide.alias.searchTip": {
+  "de": "z. B. gsv, Service, Prozess",
+  "en": "e.g. gsv, Service, process"
+ },
+ "ide.alias.insertShort": {
+  "de": "Kurzform einfügen",
+  "en": "Insert short form"
+ },
+ "ide.alias.insertFull": {
+  "de": "Vollen Namen einfügen",
+  "en": "Insert full name"
+ },
+ "ide.alias.help": {
+  "de": "Hilfe zum Befehl",
+  "en": "Help for the command"
+ },
+ "ide.alias.colAlias": {
+  "de": "Alias",
+  "en": "Alias"
+ },
+ "ide.alias.colCommand": {
+  "de": "Befehl",
+  "en": "Command"
+ },
+ "ide.alias.colVersions": {
+  "de": "Version",
+  "en": "Version"
+ },
+ "ide.alias.colSynopsis": {
+  "de": "Beschreibung",
+  "en": "Description"
+ },
+ "ide.alias.count": {
+  "de": "{0} Aliase",
+  "en": "{0} aliases"
  }
 }
