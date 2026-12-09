@@ -26,7 +26,17 @@ $ErrorActionPreference = 'Stop'
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
 if (Test-Path -LiteralPath $Report) { Remove-Item -LiteralPath $Report -Force }
 
-$p = Start-Process -FilePath $Exe -ArgumentList @('--selftest', "`"$Report`"") -PassThru
+# simulate a download: the GUI must remove the "downloaded" mark from its own .exe at the first start
+# (so Windows SmartScreen asks only once). Only done on CI runners.
+$simulateDownload = [bool]($env:CI -or $env:GITHUB_ACTIONS)
+if ($simulateDownload) { Set-Content -LiteralPath $Exe -Stream 'Zone.Identifier' -Value "[ZoneTransfer]`r`nZoneId=3" }
+
+# started without the Windows shell (CreateProcess), so no download warning dialog can block the CI run
+$psi = New-Object System.Diagnostics.ProcessStartInfo
+$psi.FileName = $Exe
+$psi.Arguments = "--selftest `"$Report`""
+$psi.UseShellExecute = $false
+$p = [System.Diagnostics.Process]::Start($psi)
 if (-not $p.WaitForExit($TimeoutSeconds * 1000)) {
     $p.Kill()
     throw "GUI self-test did not finish within $TimeoutSeconds s (a dialog may be waiting for input)."
@@ -36,5 +46,11 @@ else { Write-Host "No report written: $Report" }
 if ($p.ExitCode -ne 0) { throw "GUI self-test failed (exit code $($p.ExitCode))." }
 if (-not (Test-Path -LiteralPath $Report) -or -not (Select-String -LiteralPath $Report -Pattern 'RESULT: PASSED' -Quiet)) {
     throw 'GUI self-test: no PASSED result in the report.'
+}
+if ($simulateDownload) {
+    if (Get-Item -LiteralPath $Exe -Stream 'Zone.Identifier' -ErrorAction SilentlyContinue) {
+        throw 'The GUI did not remove the "downloaded" mark from its own .exe (SmartScreen would ask at every start).'
+    }
+    Write-Host 'ok: "downloaded" mark removed from the .exe after the first start'
 }
 Write-Host "GUI self-test passed: $Exe" -ForegroundColor Green

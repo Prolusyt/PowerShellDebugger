@@ -29,6 +29,7 @@ public partial class App : Application
         }
 
         Settings = AppSettings.Load();
+        if (Settings.RememberStartApproval) PSDebugger.Core.IO.StartApproval.RememberForRunningProgram();
         Loc.SetLanguage(Settings.Language);
         ThemeManager.Apply(Settings.Theme);
         try { PSDebugger.Core.Execution.PracticeEnvironment.CleanupOld(TimeSpan.FromDays(2)); } catch { /* best effort */ }

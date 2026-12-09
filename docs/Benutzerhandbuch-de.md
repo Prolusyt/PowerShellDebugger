@@ -20,6 +20,10 @@ PowerShell 7 wird verwendet, wenn es installiert ist.
 
 Falls Windows SmartScreen beim ersten Start warnt: Das Programm ist nicht signiert.
 „Weitere Informationen“ → „Trotzdem ausführen“ – nur, wenn du der Quelle vertraust.
+Das musst du nur **einmal** tun: Beim ersten erlaubten Start entfernt das Programm die
+„Aus dem Internet heruntergeladen“-Markierung von seiner **eigenen** .exe-Datei, danach startet es ohne
+Nachfrage. Andere Dateien und Windows-Einstellungen werden dabei nicht verändert. Abschalten:
+Einstellung `RememberStartApproval` auf `false` (settings.json).
 
 ## 2. Die Oberfläche
 

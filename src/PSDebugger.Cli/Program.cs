@@ -18,6 +18,7 @@ internal static class Program
         {
             var settings = AppSettings.Load();
             Loc.Language = settings.Language;
+            if (settings.RememberStartApproval) StartApproval.RememberForRunningProgram();
         }
         catch { /* defaults */ }
 

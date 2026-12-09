@@ -38,6 +38,9 @@ public sealed class AppSettings
     public bool ShowInformationStream { get; set; } = true;
     /// <summary>Ask before running a script for real (default on).</summary>
     public bool ConfirmRealExecution { get; set; } = true;
+    /// <summary>After the first allowed start, remove the "downloaded" mark from the running program
+    /// file so Windows SmartScreen does not ask again at every start (default on).</summary>
+    public bool RememberStartApproval { get; set; } = true;
     public string? LastWorkingDirectory { get; set; }
     public List<string> RecentFiles { get; set; } = new();
     public string? ExplainLevel { get; set; } = "Beginner";

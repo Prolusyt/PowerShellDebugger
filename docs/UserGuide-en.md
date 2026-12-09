@@ -17,7 +17,10 @@ used when it is installed. The interface is German by default – switch with th
 3. No installation needed. Settings are stored in `%LOCALAPPDATA%\PowerShellDebugger`, or in
    portable mode in a folder `UserData` next to the program.
 
-The program is not code-signed; SmartScreen may warn on first start.
+The program is not code-signed; SmartScreen may warn on first start ("More info" › "Run anyway").
+You only do this **once**: at the first allowed start the program removes the "downloaded from the
+internet" mark from its **own** .exe, so later starts do not ask again. No other file and no Windows
+setting is changed. To switch this off, set `RememberStartApproval` to `false` in settings.json.
 
 ## 2. Layout
 

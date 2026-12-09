@@ -50,9 +50,12 @@ try {
     Check ((& $ps51 -NoProfile -NonInteractive -Command 'Get-ExecutionPolicy') -eq 'Restricted') 'effective policy is Restricted (simulated fresh PC)'
 
     $cli = Join-Path $prog 'PowerShellDebugger-CLI.exe'
+    Mark $cli
     & $cli run $script --engine 5.1 --yes --no-color *> (Join-Path $work 'run-before.txt')
     $rcBefore = $LASTEXITCODE
     Check ($rcBefore -eq 3) "before setup: run is blocked (exit $rcBefore)"
+    Check (-not (IsMarked $cli)) 'first start removed the "downloaded" mark from the running .exe (SmartScreen asks only once)'
+    Check (IsMarked (Join-Path $prog 'PowerShellDebugger.exe')) 'the other program file was not touched by that start'
 
     # --- check mode changes nothing
     & $ps51 -NoProfile -ExecutionPolicy Bypass -File (Join-Path $prog 'Ausfuehrung-einrichten.ps1') -Pruefen *> (Join-Path $work 'check.txt')

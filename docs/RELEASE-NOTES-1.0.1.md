@@ -13,7 +13,9 @@ default, English available. No installation, no administrator rights, no interne
 | `SHA256SUMS.txt` | SHA-256 checksums of both ZIPs and of every file in them |
 
 Extract the ZIP, then start `PowerShellDebugger.exe`. The programs are not signed, so Windows SmartScreen
-may warn on the first start: "More info" › "Run anyway".
+may warn on the first start: "More info" › "Run anyway". This is needed only once per program file: after the
+first allowed start the program removes the "downloaded" mark from its own .exe (nothing else), so later
+starts do not ask again.
 On a freshly installed PC, scripts may not run yet (execution policy `Restricted`): double-click
 **`Ausfuehrung-einrichten.cmd`** once – it allows scripts for your user only (RemoteSigned), asks before every
 change, needs no administrator rights and can be undone with `Ausfuehrung-einrichten.cmd -Rueckgaengig`.
