@@ -31,6 +31,9 @@ German user interface by default, English available.
 | Debugger extras | values shown in the code while paused, step history (go back through earlier stops – a recording, not reverse execution), line coverage (green/red with hit counts), interactive console tab that keeps variables |
 | Tests and PSScriptAnalyzer | Pester 6.3 and PSScriptAnalyzer 1.25 bundled offline: ▶ run/debug single tests from the margin, Tests tab; PSScriptAnalyzer findings merged into the list with fixes |
 | Exercises and quiz | open broken examples as exercises (a copy) with "Check solution", step-by-step hints and model solution; flash-card quiz on commands and aliases (Leitner boxes); own code templates |
+| History and debugging | local history (a version on every save, compare, restore into the editor), logpoints (◆, write instead of stop), restart to cursor (PowerShell has no "set next statement"), `Out-GridView` as a sortable/filterable table inside the program |
+| Learning path and statistics | 12 lessons with topics and checked exercises, statistics of your most frequent mistakes (local only) with matching exercises, printable cheat sheet (PDF) |
+| Presentation, profiles, modules | presentation mode (30 % bigger, key overlay), named parameter profiles per script (secrets are not stored), "New PowerShell module" (manifest, Public/Private, Pester test) |
 | Short forms | aliases such as `gps`, `gsv`, `select`, `?`, `%` and abbreviated parameters (`-desc`) are understood; alias completion and hover, write out / shorten short forms, alias table, CLI `aliases` / `expand` / `shorten` |
 | Tools | wildcard/regex tester, safe expression evaluator, pipeline builder, object inspector, path helper, working-directory selector, script compare, exports (text/HTML/PDF), run log export (text/HTML/PDF) |
 

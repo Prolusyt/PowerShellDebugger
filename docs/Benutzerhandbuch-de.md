@@ -391,6 +391,51 @@ Benutzerordner.
 **PDF-Export** – **Datei › Exportieren › Analyse als PDF / Laufprotokoll als PDF**. Das PDF wird im Programm
 selbst erzeugt (keine Zusatzsoftware, kein Internet).
 
+## 9g. Verlauf, Logpoints, Tabellen, Lernpfad und mehr
+
+**Lokaler Verlauf** – Bei jedem Speichern legt das Programm eine Kopie der Datei im Benutzerordner ab
+(`LocalHistory`, nur auf diesem PC; höchstens 100 Versionen bzw. 30 Tage je Datei, die neuesten 10 bleiben immer).
+Vor dem ersten Speichern einer vorhandenen Datei wird auch das **Original** gesichert. **Datei › Lokaler Verlauf …**
+zeigt alle Versionen mit +/−-Zeilen und Unterschied zum Editor. **Diese Version in den Editor holen** ändert nur den
+Editor (Strg+Z macht es rückgängig) – die Datei wird erst beim Speichern überschrieben.
+
+**Logpoints** – Rechtsklick auf einen Haltepunkt › **In Logpoint umwandeln** (oder **Logpoint hinzufügen**):
+Statt anzuhalten schreibt das Skript eine Nachricht in die Ausgabe, z. B. `◆ [Zeile 2] Runde 3`. Variablen wie `$i`
+oder `$($x.Name)` werden eingesetzt, eine Bedingung ist möglich. Im Rand als ◆ zu sehen.
+
+**Neu starten bis zum Cursor** (Strg+Umschalt+F10) – PowerShell kann die **nächste Anweisung nicht direkt
+festlegen** (das gibt es dort nicht). Stattdessen startet das Skript neu und hält an der Cursorzeile an. Alles davor
+läuft dabei noch einmal – auch Befehle, die etwas ändern.
+
+**Out-GridView als Tabelle** – `… | Out-GridView` öffnet im Programm ein Tabellenfenster (sortieren per Klick auf
+die Spalte, Filterfeld). Mit `-PassThru` werden **alle** Objekte weitergegeben – eine Auswahl wie im echten
+Out-GridView ist nicht möglich. Höchstens 10 000 Zeilen und 30 Spalten werden angezeigt.
+
+**Lernpfad** – **Extras › Lernpfad …**: 12 Lektionen von „Erste Schritte“ bis „Überwachung“. Jede Lektion hat
+Themen zum Lesen (öffnen die Referenz), oft ein Beispiel und Übungen mit Kontrolle. **Weiter lernen** springt zur
+ersten unfertigen Lektion. Der Fortschritt bleibt auf diesem PC.
+
+**Meine häufigsten Fehler** – **Extras › Meine häufigsten Fehler …**: zählt beim Speichern und bei **Analysieren**,
+welche Fehler und Warnungen in **deinen** Skripten vorkommen (jeder höchstens einmal pro Skript und Tag; Übungen und
+mitgelieferte Beispiele zählen nicht). Zu jedem Fehler gibt es **Erklärung** und **Üben** (passende Übung). Die Daten
+(`mistake-stats.json`) bleiben auf dem PC; abschaltbar im Fenster, **Zurücksetzen** löscht sie.
+
+**Spickzettel** – **Hilfe › Spickzettel als PDF speichern …**: die wichtigsten Befehle und Regeln auf wenigen Seiten
+zum Ausdrucken, in der eingestellten Sprache.
+
+**Präsentationsmodus** – **Ansicht › Präsentationsmodus**: alles 30 % größer, und gedrückte Tastenkürzel werden
+groß eingeblendet (z. B. „F9   Haltepunkt umschalten“) – für Beamer und Bildschirmaufnahmen.
+
+**Parameter-Profile** – Im Parameter-Fenster eines gespeicherten Skripts: **Als Profil speichern …** merkt sich die
+Werte unter einem Namen (z. B. „Test“), die Liste **Profil** füllt sie wieder ein. Gespeichert unverschlüsselt in
+`param-profiles.json`; geheime Werte (SecureString, PSCredential, Namen wie Passwort/Token) werden **nicht**
+gespeichert.
+
+**Neues PowerShell-Modul** – **Datei › Neues PowerShell-Modul …** legt in einem **neuen** Ordner ein Modul an:
+Manifest (`.psd1`), Modul (`.psm1`, lädt `Public\` und `Private\`), eine Beispielfunktion, einen Pester-Test und
+eine README. Vorhandene Ordner werden nie überschrieben. Danach ist der Ordner als Projekt geöffnet; **Debuggen ›
+Tests ausführen** prüft das Modul.
+
 ## 10. Konsolenprogramm (CLI)
 
 Ohne Argumente startet ein Menü. Beispiele:

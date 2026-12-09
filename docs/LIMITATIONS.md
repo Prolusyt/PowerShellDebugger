@@ -55,6 +55,18 @@ in the program (Help → Limitations) and in the run confirmation dialog.
   script fulfils the task. A warning scanner cannot guarantee that a script is safe.
 * The **PDF export** uses the built-in PDF fonts (Helvetica, Courier) with Windows-1252 characters; characters
   outside that set (e.g. emoji, Cyrillic) appear as "?".
+* **Set next statement does not exist in PowerShell.** "Restart to cursor" runs the script again from the start
+  and stops at the caret line; everything before that line runs again, including side effects.
+* **Logpoints** expand the message with `$ExecutionContext.InvokeCommand.ExpandString`, so `$(...)` in the message
+  runs that code (like a watch expression written by the user).
+* **Out-GridView** is replaced by a table inside the program while a script or the console runs. `-PassThru` and
+  `-OutputMode` pass **all** objects on (no row selection); at most 10 000 rows, 30 columns and 500 characters per cell.
+* **Local history** keeps at most 100 versions / 30 days per file (the newest 10 always), skips files over about 1 MB
+  of text, and exists only on this PC – it is not a backup.
+* **Mistake statistics** count findings of the static analysis, not runtime errors, and only when saving or
+  analyzing explicitly.
+* **Parameter profiles** are stored unencrypted; parameters that look secret are left out, but other values are
+  stored as typed.
 
 ## Platforms
 

@@ -63,6 +63,12 @@ Tests tab with results; PSScriptAnalyzer findings merged into the normal list wi
 and the model solution; a flash-card quiz on commands and aliases (Leitner boxes); own code templates; PDF export
 of the analysis report and the run log.
 
+**Third round** – local history (versions on every save, compare, restore into the editor), logpoints,
+restart to cursor (PowerShell has no "set next statement"), Out-GridView as an in-app table with sort and filter,
+a learning path with 12 lessons, statistics of your most frequent mistakes (local only) with matching exercises,
+a printable cheat sheet (PDF), presentation mode with key overlay, named parameter profiles per script, and
+"New PowerShell module" (manifest, Public/Private, Pester test).
+
 **Completely offline, verified** – the program never needs the internet, not even on the first start. Every
 build now fails if the program or its libraries contain network code, and on Windows all acceptance checks, both
 GUI self-tests and the setup test run with the programs, powershell.exe and pwsh.exe blocked by the firewall.
