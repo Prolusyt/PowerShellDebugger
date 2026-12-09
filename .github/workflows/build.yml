@@ -46,16 +46,35 @@ jobs:
         env:
           PSDEBUGGER_TEST_ENGINE: pwsh
         run: dotnet test tests/PSDebugger.Tests -c Release --nologo --logger "trx;LogFileName=windows-ps7.trx"
-      - name: Package (portable ZIP)
+      - name: Package (portable ZIP + single-file .exe)
         shell: pwsh
-        run: ./build/package.ps1 -SkipTests
+        run: ./build/package.ps1 -SkipTests -SingleFile
       - name: Acceptance checks (CLI + worker; run by Windows PowerShell 5.1)
         shell: powershell
         run: ./build/acceptance-windows.ps1
-      - name: Acceptance report in the job summary
+      - name: Acceptance checks with the single-file CLI
+        shell: powershell
+        run: |
+          $exe = Get-ChildItem dist -Filter 'PowerShellDebugger-CLI-*-win-x64.exe' | Select-Object -First 1
+          ./build/acceptance-windows.ps1 -CliPath $exe.FullName -Report dist/acceptance-report-singlefile.md
+      - name: GUI self-test (folder build)
+        shell: pwsh
+        run: ./build/gui-selftest.ps1 -Exe dist/PowerShellDebugger/PowerShellDebugger.exe -Report dist/gui-selftest.txt
+      - name: GUI self-test (single-file build)
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem dist -Filter 'PowerShellDebugger-*-win-x64.exe' | Where-Object Name -notlike '*-CLI-*' | Select-Object -First 1
+          ./build/gui-selftest.ps1 -Exe $exe.FullName -Report dist/gui-selftest-singlefile.txt
+      - name: Reports in the job summary
         if: always()
         shell: pwsh
-        run: if (Test-Path dist/acceptance-report.md) { Get-Content dist/acceptance-report.md -Raw | Add-Content $env:GITHUB_STEP_SUMMARY }
+        run: |
+          foreach ($f in 'dist/acceptance-report.md', 'dist/acceptance-report-singlefile.md') {
+            if (Test-Path $f) { Get-Content $f -Raw | Add-Content $env:GITHUB_STEP_SUMMARY }
+          }
+          foreach ($f in 'dist/gui-selftest.txt', 'dist/gui-selftest-singlefile.txt') {
+            if (Test-Path $f) { "### $f", '```', (Get-Content $f -Raw), '```' | Add-Content $env:GITHUB_STEP_SUMMARY }
+          }
       - uses: actions/upload-artifact@v4
         continue-on-error: true   # the account's artifact quota can be exhausted
         if: always()
@@ -63,12 +82,14 @@ jobs:
           name: test-results-windows
           path: |
             tests/PSDebugger.Tests/TestResults/*.trx
-            dist/acceptance-report.md
+            dist/acceptance-report*.md
+            dist/gui-selftest*.txt
       - uses: actions/upload-artifact@v4
         continue-on-error: true   # the account's artifact quota can be exhausted
         with:
           name: PowerShellDebugger-portable
           path: |
             dist/*.zip
+            dist/*.exe
             dist/*.sha256
           retention-days: 7

@@ -1,0 +1,127 @@
+using System.IO;
+using System.Text;
+using System.Windows;
+using System.Windows.Threading;
+using PSDebugger.Core;
+using PSDebugger.Core.Execution;
+using PSDebugger.Gui.Dialogs;
+using PSDebugger.Core.Analysis;
+using PSDebugger.Core.Localization;
+using PSDebugger.Core.Settings;
+using PSDebugger.Gui.Services;
+
+namespace PSDebugger.Gui;
+
+/// <summary>
+/// "PowerShellDebugger.exe --selftest [report.txt]": opens the main window, every tool window and
+/// every dialog, analyses an example with errors and switches theme and language - in each state
+/// the windows are rendered, so XAML errors that WPF only reports at run time show up. Nothing is
+/// executed (no script, no PowerShell process), and the user's settings are not saved.
+/// Exit code 0 = no exception, 1 = at least one. Used by the Windows CI job.
+/// </summary>
+public partial class MainWindow
+{
+    internal static bool SelfTestActive { get; private set; }
+    private static readonly List<string> SelfTestLog = new();
+    private static int _selfTestFailures;
+
+    internal static void EnableSelfTest() => SelfTestActive = true;
+
+    internal static void SelfTestRecord(Exception ex)
+    {
+        _selfTestFailures++;
+        SelfTestLog.Add("FAIL  " + ex);
+    }
+
+    internal async void RunSelfTest(string reportPath)
+    {
+        // any window other than this one is closed as soon as it has been rendered; modal
+        // dialogs therefore return "cancelled", exactly as if the user had pressed Escape
+        EventManager.RegisterClassHandler(typeof(Window), LoadedEvent, new RoutedEventHandler((s, _) =>
+        {
+            if (s is Window w && !ReferenceEquals(w, this))
+            {
+                SelfTestLog.Add($"ok    opened {w.GetType().Name} \"{w.Title}\"");
+                w.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => { try { w.Close(); } catch (Exception ex) { SelfTestRecord(ex); } }));
+            }
+        }));
+
+        async Task Step(string name, Func<Task> action)
+        {
+            try
+            {
+                await action();
+                await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                await Task.Delay(150);
+                await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                SelfTestLog.Add("ok    " + name);
+            }
+            catch (Exception ex)
+            {
+                SelfTestRecord(new Exception(name + ": " + ex.Message, ex));
+            }
+        }
+        Task Sync(Action a) { a(); return Task.CompletedTask; }
+
+        await Step("main window shown", () => Task.CompletedTask);
+
+        var example = Path.Combine(DataPaths.ExamplesDirectory, "Schulbeispiele", "01-Get-MyService", "Get-MyService_Fehler1.ps1");
+        await Step("open example " + Path.GetFileName(example), () => Sync(() =>
+        {
+            if (!File.Exists(example)) throw new FileNotFoundException("example missing", example);
+            OpenFile(example);
+        }));
+        await Step("static analysis", async () =>
+        {
+            if (Current == null) throw new InvalidOperationException("no document");
+            var result = await AnalyzeAsync(Current, quiet: false);
+            if (result == null || result.Diagnostics.Count == 0) throw new InvalidOperationException("the example with errors produced no findings");
+            SelfTestLog.Add($"      {result.Diagnostics.Count} finding(s)");
+        });
+
+        foreach (var (theme, lang) in new[] { (ThemeKind.Light, AppLanguage.German), (ThemeKind.Dark, AppLanguage.English), (ThemeKind.Light, AppLanguage.German) })
+        {
+            await Step($"theme {theme}, language {lang}", () => Sync(() =>
+            {
+                ThemeManager.Apply(theme);
+                Loc.SetLanguage(lang);
+                RefreshThemeDependentViews();
+            }));
+            await Step("tool: reference", () => Sync(() => OnReference(this, new RoutedEventArgs())));
+            await Step("tool: examples", () => Sync(() => OnExamples(this, new RoutedEventArgs())));
+            await Step("tool: pattern tester", () => Sync(() => OnPatternTester(this, new RoutedEventArgs())));
+            await Step("tool: evaluator", () => Sync(() => OnEvaluator(this, new RoutedEventArgs())));
+            await Step("tool: pipeline builder", () => Sync(() => OnPipelineBuilder(this, new RoutedEventArgs())));
+            await Step("tool: object inspector", () => Sync(() => OnObjectInspector(this, new RoutedEventArgs())));
+            await Step("tool: path helper", () => Sync(() => OnPathHelper(this, new RoutedEventArgs())));
+            await Step("tool: compare", () => Sync(() => OnCompare(this, new RoutedEventArgs())));
+            await Step("dialog: find/replace", () => Sync(() => OnReplace(this, new RoutedEventArgs())));
+            await Step("dialog: text prompt", () => Sync(() => TextPromptDialog.Ask(this, "Self-test", "Self-test", "1")));
+            await Step("dialog: parameters", () => Sync(() => ParameterWindow.Ask(this, new List<ScriptParameterInfo>
+            {
+                new() { Name = "Name", TypeName = "String", Mandatory = true, HelpMessage = "Self-test" },
+                new() { Name = "Force", IsSwitch = true },
+                new() { Name = "Mode", ValidValues = { "A", "B" } },
+            })));
+            await Step("dialog: run confirmation (practice)", () => Sync(() => RunDialog.Ask(this, new RunDialogInput
+            {
+                Analysis = Current?.Analysis ?? new(), Mode = UiRunMode.Practice, ScriptName = "Self-test.ps1",
+            })));
+            await Step("dialog: run confirmation (real)", () => Sync(() => RunDialog.Ask(this, new RunDialogInput
+            {
+                Analysis = Current?.Analysis ?? new(), Mode = UiRunMode.Real, ScriptName = "Self-test.ps1",
+                WorkingDirectory = Path.GetTempPath(), TimeLimitSeconds = 30,
+            })));
+        }
+
+        // every document is unchanged (the example was only opened), so closing asks nothing
+        var sb = new StringBuilder();
+        sb.AppendLine($"PowerShell Debugger GUI self-test  {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+        sb.AppendLine($"Home: {DataPaths.Home}");
+        sb.AppendLine($"Program folder: {DataPaths.ProgramDirectory}");
+        foreach (var line in SelfTestLog) sb.AppendLine(line);
+        sb.AppendLine(_selfTestFailures == 0 ? "RESULT: PASSED" : $"RESULT: FAILED ({_selfTestFailures})");
+        try { File.WriteAllText(reportPath, sb.ToString(), new UTF8Encoding(true)); } catch { /* report folder not writable */ }
+        Environment.Exit(_selfTestFailures == 0 ? 0 : 1);
+    }
+}

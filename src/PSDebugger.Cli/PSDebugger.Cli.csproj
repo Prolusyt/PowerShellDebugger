@@ -19,4 +19,6 @@
     <ProjectReference Include="..\PSDebugger.Worker\PSDebugger.Worker.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
+  <Import Project="..\..\build\BundleData.targets" />
+
 </Project>

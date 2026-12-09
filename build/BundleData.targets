@@ -1,0 +1,15 @@
+<!--
+  Used only for the single-file build (build/package.ps1 -SingleFile): puts the data folders of the
+  already staged portable distribution ($(BundleRoot)) into the .exe. With
+  IncludeAllContentForSelfExtract they are unpacked together with the program on first start
+  (to %TEMP%\.net\...), where DataPaths finds them next to the extracted program.
+-->
+<Project>
+  <ItemGroup Condition="'$(BundleData)' == 'true' and '$(BundleRoot)' != ''">
+    <Content Include="$(BundleRoot)\KnowledgeBase\**\*" Link="KnowledgeBase\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" CopyToOutputDirectory="Never" />
+    <Content Include="$(BundleRoot)\Data\**\*" Link="Data\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" CopyToOutputDirectory="Never" />
+    <Content Include="$(BundleRoot)\Examples\**\*" Link="Examples\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" CopyToOutputDirectory="Never" />
+    <Content Include="$(BundleRoot)\Documentation\**\*" Link="Documentation\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" CopyToOutputDirectory="Never" />
+    <Content Include="$(BundleRoot)\Worker\PSDebugger.Worker.dll" Link="Worker\PSDebugger.Worker.dll" CopyToPublishDirectory="PreserveNewest" CopyToOutputDirectory="Never" />
+  </ItemGroup>
+</Project>

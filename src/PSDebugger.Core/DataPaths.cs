@@ -61,17 +61,38 @@ public static class DataPaths
     }
 
     /// <summary>
+    /// Folder of the .exe the user started. For the single-file build this differs from
+    /// <see cref="AppContext.BaseDirectory"/>, which is then the extraction folder in %TEMP%.
+    /// </summary>
+    public static string ProgramDirectory
+    {
+        get
+        {
+            var exe = Environment.ProcessPath;
+            var dir = string.IsNullOrEmpty(exe) ? null : Path.GetDirectoryName(exe);
+            // "dotnet PowerShellDebugger.dll" / test hosts: the process is dotnet, not the program
+            if (dir == null || Path.GetFileNameWithoutExtension(exe!).Equals("dotnet", StringComparison.OrdinalIgnoreCase)
+                || Path.GetFileNameWithoutExtension(exe!).StartsWith("testhost", StringComparison.OrdinalIgnoreCase))
+                return AppContext.BaseDirectory;
+            return dir;
+        }
+    }
+
+    /// <summary>
     /// Writable folder for settings, caches and temporary run files. Portable mode (a folder named
-    /// "UserData" next to the program or a file "portable.txt") keeps everything on the USB drive.
+    /// "UserData" or a file "portable.txt" next to the program) keeps everything on the USB drive.
     /// </summary>
     public static string UserDataDirectory
     {
         get
         {
-            string portable = Path.Combine(Home, "UserData");
-            if (Directory.Exists(portable) || File.Exists(Path.Combine(Home, "portable.txt")))
+            foreach (var root in new[] { ProgramDirectory, Home }.Distinct(StringComparer.OrdinalIgnoreCase))
             {
-                try { Directory.CreateDirectory(portable); return portable; } catch { /* read-only medium */ }
+                string portable = Path.Combine(root, "UserData");
+                if (Directory.Exists(portable) || File.Exists(Path.Combine(root, "portable.txt")))
+                {
+                    try { Directory.CreateDirectory(portable); return portable; } catch { /* read-only medium */ }
+                }
             }
             var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             if (string.IsNullOrEmpty(local)) local = Path.GetTempPath();

@@ -198,6 +198,7 @@ public partial class MainWindow : Window
 
     private void SaveSettingsQuietly()
     {
+        if (SelfTestActive) return; // the self-test switches theme and language: never remember that
         try { Settings.Save(); } catch { /* read-only USB stick: settings simply are not remembered */ }
     }
 

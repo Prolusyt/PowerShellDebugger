@@ -24,6 +24,12 @@
 
 .PARAMETER NoZip
     Only create the folder, not the ZIP file.
+
+.PARAMETER SingleFile
+    Additionally build dist\PowerShellDebugger-<version>-win-x64.exe and
+    dist\PowerShellDebugger-CLI-<version>-win-x64.exe: each is one self-contained file with the
+    runtime, the worker and all data inside. On first start it unpacks itself to
+    %TEMP%\.net\<name>\<hash>\ (takes a few seconds once; later starts reuse the folder).
 #>
 [CmdletBinding()]
 param(
@@ -31,6 +37,7 @@ param(
     [string]$Configuration = 'Release',
     [switch]$SkipTests,
     [switch]$NoZip,
+    [switch]$SingleFile,
     [string]$Version
 )
 
@@ -133,6 +140,30 @@ if (-not $NoZip) {
     Set-Content -LiteralPath "$zip.sha256" -Value "$hash  $(Split-Path -Leaf $zip)" -Encoding ASCII
     $sizeMb = [math]::Round((Get-Item -LiteralPath $zip).Length / 1MB, 1)
     Write-Host "    $sizeMb MB, SHA256 $hash"
+}
+
+if ($SingleFile) {
+    # Built from the staged folder above, so the .exe contains exactly the same data and worker.
+    $sfOut = Join-Path $root 'artifacts/singlefile'
+    if (Test-Path -LiteralPath $sfOut) { Remove-Item -LiteralPath $sfOut -Recurse -Force }
+    $sf = $common + @('-p:PublishSingleFile=true', '-p:IncludeAllContentForSelfExtract=true',
+                      '-p:EnableCompressionInSingleFile=true', '-p:BundleData=true', "-p:BundleRoot=$out")
+    $targets = @(
+        @{ Name = 'PowerShellDebugger';     Project = 'src/PSDebugger.Gui/PSDebugger.Gui.csproj' },
+        @{ Name = 'PowerShellDebugger-CLI'; Project = 'src/PSDebugger.Cli/PSDebugger.Cli.csproj' }
+    )
+    foreach ($t in $targets) {
+        $o = Join-Path $sfOut $t.Name
+        Invoke-Step "Single-file $($t.Name).exe" { dotnet publish (Join-Path $root $t.Project) @sf -o $o }
+        $leftovers = @(Get-ChildItem -LiteralPath $o -File | Where-Object { $_.Name -ne "$($t.Name).exe" })
+        if ($leftovers.Count -gt 0) { throw "Single-file publish left extra files: $($leftovers.Name -join ', ')" }
+        $exe = Join-Path $dist "$($t.Name)-$Version-$rid.exe"
+        Copy-Item -LiteralPath (Join-Path $o "$($t.Name).exe") -Destination $exe -Force
+        $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
+        Set-Content -LiteralPath "$exe.sha256" -Value "$hash  $(Split-Path -Leaf $exe)" -Encoding ASCII
+        $sizeMb = [math]::Round((Get-Item -LiteralPath $exe).Length / 1MB, 1)
+        Write-Host "    $exe  ($sizeMb MB, SHA256 $hash)"
+    }
 }
 
 Write-Host ''

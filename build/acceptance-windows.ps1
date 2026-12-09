@@ -27,15 +27,20 @@
 
 .PARAMETER Report
     Markdown output file.
+
+.PARAMETER CliPath
+    Test this CLI executable instead of <PackageDir>\PowerShellDebugger-CLI.exe, e.g. the
+    single-file build dist\PowerShellDebugger-CLI-<version>-win-x64.exe.
 #>
 [CmdletBinding()]
 param(
     [string]$PackageDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist\PowerShellDebugger'),
-    [string]$Report = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist\acceptance-report.md')
+    [string]$Report = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist\acceptance-report.md'),
+    [string]$CliPath
 )
 
 $ErrorActionPreference = 'Stop'
-$cli = Join-Path $PackageDir 'PowerShellDebugger-CLI.exe'
+$cli = if ($CliPath) { $CliPath } else { Join-Path $PackageDir 'PowerShellDebugger-CLI.exe' }
 if (-not (Test-Path -LiteralPath $cli)) { throw "CLI not found: $cli (run build\package.ps1 first)" }
 
 $results = New-Object System.Collections.Generic.List[object]
