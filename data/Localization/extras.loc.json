@@ -524,8 +524,8 @@
   "en": "Shows only rows where a column contains this text."
  },
  "ext.grid.note": {
-  "de": "{0} Objekte, {1} angezeigt. Spaltenkopf anklicken zum Sortieren. Die Tabelle ersetzt Out-GridView innerhalb dieses Programms; mit -PassThru werden alle Objekte weitergereicht (keine Auswahl).",
-  "en": "{0} objects, {1} shown. Click a column header to sort. This table replaces Out-GridView inside this program; with -PassThru all objects are passed on (no selection)."
+  "de": "{0} Objekte, {1} angezeigt. Spaltenkopf anklicken zum Sortieren. Die Tabelle ersetzt Out-GridView innerhalb dieses Programms. -PassThru gibt im echten Modus alle Objekte weiter; im Übungsmodus wählst du die Zeilen per Nummer in der Eingabezeile.",
+  "en": "{0} objects, {1} shown. Click a column header to sort. This table replaces Out-GridView inside this program. -PassThru passes all objects on in real mode; in practice mode you choose the rows by number in the input bar."
  },
  "ext.grid.count": {
   "de": "{0} von {1} Zeilen",

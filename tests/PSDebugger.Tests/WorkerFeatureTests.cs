@@ -213,4 +213,23 @@ public class WorkerFeatureTests
         Assert.Equal(new[] { "N2", "4" }, g.Rows[1]);
         Assert.Equal(3, g.Total);
     }
+
+    [PowerShellFact]
+    public async Task Out_GridView_in_practice_mode_shows_the_table_too()
+    {
+        using var dir = new TempDir();
+        var practiceRoot = Path.Combine(dir.Path, "Uebung");
+        Directory.CreateDirectory(practiceRoot);
+        await using var s = NewSession();
+        var done = await s.RunAsync(new RunOptions
+        {
+            Mode = RunMode.Console, WorkingDirectory = practiceRoot, Practice = true, PracticeRoot = practiceRoot,
+            Code = "1..4 | ForEach-Object { [pscustomobject]@{ Zahl = $_ } } | Out-GridView -Title 'Uebung'",
+        });
+        Assert.Equal(RunStatus.Success, done.Status);
+        var g = s.LastGrid;
+        Assert.NotNull(g);
+        Assert.Equal("Uebung", g!.Title);
+        Assert.Equal(4, g.Rows.Count);
+    }
 }

@@ -380,7 +380,9 @@ function global:Out-GridView {
     begin { $items = New-Object System.Collections.ArrayList }
     process { if ($null -ne $InputObject) { [void]$items.Add($InputObject) } }
     end {
-        __psdbgNote "Out-GridView würde ein Fenster '$Title' mit $($items.Count) Einträgen anzeigen."
+        # the program shows the objects as a table; the list below is for choosing rows (-PassThru)
+        if ($null -ne $global:__psdbgGrid) { $global:__psdbgGrid.Show($Title, $items.ToArray()) }
+        __psdbgNote "Out-GridView: Tabelle '$Title' mit $($items.Count) Einträgen."
         for ($i = 0; $i -lt $items.Count; $i++) {
             $item = $items[$i]
             $label = if ($item.PSObject.Properties['DisplayName']) { "$($item.Name) – $($item.DisplayName) [$($item.Status)]" } elseif ($item.PSObject.Properties['Name']) { [string]$item.Name } else { [string]$item }

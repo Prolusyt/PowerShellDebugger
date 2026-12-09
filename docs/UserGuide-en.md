@@ -300,8 +300,8 @@ Instead the script restarts and stops at the caret line. Everything before it ru
 change something.
 
 **Out-GridView as a table** – `… | Out-GridView` opens a table window inside the program (click a column to sort,
-filter box). With `-PassThru` **all** objects are passed on – selecting rows as in the real Out-GridView is not
-possible. At most 10 000 rows and 30 columns are shown.
+filter box). With `-PassThru` **all** objects are passed on in real mode (no selection in the table); in practice
+mode the input bar asks for the numbers of the rows you want. At most 10 000 rows and 30 columns are shown.
 
 **Learning path** – **Tools › Learning path …**: 12 lessons from "First steps" to "Monitoring". Each lesson has
 topics to read (they open the reference), often an example, and exercises with a check. **Continue learning** jumps

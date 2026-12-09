@@ -408,8 +408,9 @@ festlegen** (das gibt es dort nicht). Stattdessen startet das Skript neu und hä
 läuft dabei noch einmal – auch Befehle, die etwas ändern.
 
 **Out-GridView als Tabelle** – `… | Out-GridView` öffnet im Programm ein Tabellenfenster (sortieren per Klick auf
-die Spalte, Filterfeld). Mit `-PassThru` werden **alle** Objekte weitergegeben – eine Auswahl wie im echten
-Out-GridView ist nicht möglich. Höchstens 10 000 Zeilen und 30 Spalten werden angezeigt.
+die Spalte, Filterfeld). Mit `-PassThru` werden im echten Modus **alle** Objekte weitergegeben (keine Auswahl in
+der Tabelle); im Übungsmodus fragt die Eingabezeile nach den Nummern der gewünschten Zeilen. Höchstens 10 000 Zeilen
+und 30 Spalten werden angezeigt.
 
 **Lernpfad** – **Extras › Lernpfad …**: 12 Lektionen von „Erste Schritte“ bis „Überwachung“. Jede Lektion hat
 Themen zum Lesen (öffnen die Referenz), oft ein Beispiel und Übungen mit Kontrolle. **Weiter lernen** springt zur

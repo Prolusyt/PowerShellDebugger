@@ -60,7 +60,7 @@ in the program (Help → Limitations) and in the run confirmation dialog.
 * **Logpoints** expand the message with `$ExecutionContext.InvokeCommand.ExpandString`, so `$(...)` in the message
   runs that code (like a watch expression written by the user).
 * **Out-GridView** is replaced by a table inside the program while a script or the console runs. `-PassThru` and
-  `-OutputMode` pass **all** objects on (no row selection); at most 10 000 rows, 30 columns and 500 characters per cell.
+  `-OutputMode` pass **all** objects on in real mode (no row selection in the table; practice mode asks for row numbers); at most 10 000 rows, 30 columns and 500 characters per cell.
 * **Local history** keeps at most 100 versions / 30 days per file (the newest 10 always), skips files over about 1 MB
   of text, and exists only on this PC – it is not a backup.
 * **Mistake statistics** count findings of the static analysis, not runtime errors, and only when saving or

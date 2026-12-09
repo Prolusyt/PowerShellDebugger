@@ -56,7 +56,6 @@ public partial class MainWindow
                     Check(File.ReadAllText(historyFile).Contains("drei"), "restoring changed the file on disk");
                     doc.Editor.Undo();
                     Check(doc.Text.Contains("drei"), "restore is not one undo step");
-                    w.Close();
                     _docs.Remove(doc);
                     SelfTestLog.Add("      3 versions, restored into the editor only, undo works");
                 }
@@ -232,9 +231,9 @@ public partial class MainWindow
             await step("round 3 runs: restart to cursor stops at the caret line", async () =>
             {
                 await sync(() => doc!.Editor.Breakpoints.Clear());
-                await RestartAsync(3);
+                await RestartAsync(2);
                 Check(await Until(() => IsPaused), "restart did not stop: " + Output());
-                Check(_history.Count > 0 && _history[^1].Line == 3, "stopped on line " + (_history.Count > 0 ? _history[^1].Line : 0));
+                Check(_history.Count > 0 && _history[^1].Line == 2, "stopped on line " + (_history.Count > 0 ? _history[^1].Line : 0));
                 await _session!.ContinueAsync();
                 Check(await Until(() => !IsRunActive), "run did not finish after continue");
                 await sync(() => _docs.Remove(doc!));
