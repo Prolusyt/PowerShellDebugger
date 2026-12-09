@@ -188,7 +188,7 @@ if ($SingleFile) {
         if (Test-Path -LiteralPath $bundle) { Remove-Item -LiteralPath $bundle -Recurse -Force }
         New-Item -ItemType Directory -Path $bundle -Force | Out-Null
         foreach ($t in $targets) { Copy-Item -LiteralPath (Join-Path $dist "$($t.Name)-$Version-$rid.exe") -Destination (Join-Path $bundle "$($t.Name).exe") }
-        foreach ($f in 'Ausfuehrung-einrichten.cmd', 'Ausfuehrung-einrichten.ps1', 'README.txt') {
+        foreach ($f in 'Ausfuehrung-einrichten.cmd', 'Ausfuehrung-einrichten.ps1', 'README.txt', 'THIRD-PARTY-NOTICES.md') {
             if (Test-Path -LiteralPath (Join-Path $out $f)) { Copy-Item -LiteralPath (Join-Path $out $f) -Destination $bundle }
         }
         $notes = Join-Path $root "docs/RELEASE-NOTES-$Version.md"
