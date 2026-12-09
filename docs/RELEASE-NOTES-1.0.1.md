@@ -48,6 +48,10 @@ the properties of the piped objects (Status, Name …), after `-` the unused par
 documentation with syntax and Microsoft examples ("Insert" / "Copy", nothing runs) and "Open Microsoft docs";
 F1 in the list opens the docs. View › Suggestions while typing turns it off.
 
+**Middle-click auto-scroll** – press the mouse wheel in the editor, documentation, lists or output and move
+the mouse: the further away, the faster it scrolls (as in browsers). Any click or Esc stops. View › Middle-click
+auto-scroll turns it off.
+
 **Setup without administrator rights** – `Ausfuehrung-einrichten.cmd` (see above).
 
 **SmartScreen asks only once** – after the first allowed start ("Run anyway") the program removes the
@@ -55,7 +59,7 @@ F1 in the list opens the docs. View › Suggestions while typing turns it off.
 
 ## Verification
 
-- 386 automated tests on Linux (PowerShell 7) and Windows (Windows PowerShell 5.1 and PowerShell 7).
+- 392 automated tests on Linux (PowerShell 7) and Windows (Windows PowerShell 5.1 and PowerShell 7).
 - Windows acceptance checks of the console program (folder and single-file build).
 - GUI self-test on Windows: both builds start, every window opens, the IDE and short-form features run on an
   in-memory document.

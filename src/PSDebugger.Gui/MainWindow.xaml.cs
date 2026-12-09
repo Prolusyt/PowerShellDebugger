@@ -467,6 +467,14 @@ public partial class MainWindow : Window
         SaveSettingsQuietly();
     }
 
+    private void OnAutoScroll(object sender, RoutedEventArgs e)
+    {
+        Settings.MiddleClickAutoScroll = AutoScrollItem.IsChecked;
+        PSDebugger.Gui.Services.AutoScroll.Enabled = Settings.MiddleClickAutoScroll;
+        if (!Settings.MiddleClickAutoScroll) PSDebugger.Gui.Services.AutoScroll.Stop();
+        SaveSettingsQuietly();
+    }
+
     private void OnAutoSuggest(object sender, RoutedEventArgs e)
     {
         Settings.AutoSuggest = AutoSuggestItem.IsChecked;
@@ -492,6 +500,7 @@ public partial class MainWindow : Window
         WordWrapItem.IsChecked = Settings.WordWrap;
         LineNumbersItem.IsChecked = Settings.ShowLineNumbers;
         AutoSuggestItem.IsChecked = Settings.AutoSuggest;
+        AutoScrollItem.IsChecked = Settings.MiddleClickAutoScroll;
         SchoolModeItem.IsChecked = Settings.SchoolMode;
         SchoolModeToggle.IsChecked = Settings.SchoolMode;
         AnalyzeLiveItem.IsChecked = Settings.AnalyzeWhileTyping;

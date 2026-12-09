@@ -328,6 +328,15 @@ ausgeführt – die Vorschläge kommen aus den Offline-Daten und aus der Analyse
 Grenzen: Eigenschaften werden nur vorgeschlagen, wenn der Typ ohne Ausführen erkennbar ist (z. B. aus dem
 Befehl am Anfang der Pipeline). Bei eigenen Funktionen oder unbekannten Objekten kommen nur Parameter.
 
+## 9e. Schnell scrollen mit der mittleren Maustaste
+
+Wie im Browser: **Mausrad einmal drücken** (Mittelklick) im Editor, in der Microsoft-Doku, in Listen oder in der
+Ausgabe. Es erscheint ein kleiner Kreis mit Pfeilen. Jetzt die Maus nach oben oder unten bewegen – je weiter vom
+Kreis weg, desto schneller läuft der Text. Beenden: beliebiger Klick, Esc, eine Taste oder das Mausrad drehen.
+Man kann die mittlere Taste auch **gedrückt halten und ziehen**; beim Loslassen hört es auf.
+Es wird nur die Ansicht bewegt – Text, Cursor und Auswahl bleiben, ausgeführt wird nichts.
+Ausschalten: **Ansicht › Mittelklick-Autoscroll**.
+
 ## 10. Konsolenprogramm (CLI)
 
 Ohne Argumente startet ein Menü. Beispiele:

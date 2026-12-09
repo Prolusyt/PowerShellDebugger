@@ -209,6 +209,26 @@ public partial class MainWindow
             ed.Text = before; // restore; nothing was executed
             Check(ed.Text == before, "test text not restored");
         }));
+        await step("ide: middle-click auto-scroll (scrolls only the view)", () => sync(() =>
+        {
+            var ed = doc!.Editor;
+            var before = ed.Text;
+            ed.Text = string.Join("\n", Enumerable.Range(1, 400).Select(i => $"# Zeile {i}"));
+            ed.ScrollToHome();
+            ed.UpdateLayout();
+            var sv = PSDebugger.Gui.Services.AutoScroll.FindScrollable(ed.TextArea.TextView);
+            Check(sv != null, "no scrollable view found for the editor");
+            Check(PSDebugger.Gui.Services.AutoScroll.Start(sv!, new Point(60, 60), captureMouse: false), "auto-scroll did not start");
+            Check(!PSDebugger.Gui.Services.AutoScroll.StepForTest(new Point(60, 66), 0.1), "scrolled inside the dead zone");
+            Check(PSDebugger.Gui.Services.AutoScroll.StepForTest(new Point(60, 260), 0.1) && sv!.VerticalOffset > 0, "did not scroll down");
+            var down = sv!.VerticalOffset;
+            Check(PSDebugger.Gui.Services.AutoScroll.StepForTest(new Point(60, 0), 0.05) && sv.VerticalOffset < down, "did not scroll back up");
+            SelfTestLog.Add($"      scrolled to {down:0} px in 0.1 s, back to {sv.VerticalOffset:0} px");
+            PSDebugger.Gui.Services.AutoScroll.Stop();
+            Check(!PSDebugger.Gui.Services.AutoScroll.IsActive, "auto-scroll did not stop");
+            Check(ed.Text.StartsWith("# Zeile 1\n", StringComparison.Ordinal), "text was changed by scrolling");
+            ed.Text = before;
+        }));
         await step("ide: close in-memory document", () => sync(() =>
         {
             Check(doc!.Text == sample, "test document text was not restored");

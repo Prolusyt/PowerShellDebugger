@@ -678,5 +678,9 @@
  "ide.suggest.value": {
   "de": "Möglicher Wert für {0}",
   "en": "Possible value for {0}"
+ },
+ "ide.cmd.autoScroll": {
+  "de": "Mittelklick-Autoscroll (Mausrad drücken, dann Maus bewegen)",
+  "en": "Middle-click auto-scroll (press the wheel, then move the mouse)"
  }
 }

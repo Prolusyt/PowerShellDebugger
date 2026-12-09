@@ -233,6 +233,14 @@ not yet observed by the author).
   line and nothing runs; text restored.
 * Not tested: the timing and feel of the popups while typing by hand, mouse hover.
 
+## Middle-click auto-scroll
+
+* 6 unit tests (`AutoScrollMathTests`): dead zone, direction, faster further away, upper limit, per axis.
+* GUI self-test step: 400-line in-memory document, scroll viewer of the editor found, no scrolling inside the
+  dead zone, scrolls down and back up, stops, text unchanged.
+* Not tested: real mouse input (middle click, cursor shapes, hold-and-drag) – the self-test drives the scrolling
+  step directly; this is item 23 of the manual checklist.
+
 ## Manual GUI checklist (for a person on Windows 11)
 
 Not executed yet (the automated self-test only covers "every window opens"). Each line: do → expect.
@@ -259,6 +267,7 @@ Not executed yet (the automated self-test only covers "every window opens"). Eac
 20. Type `gsv` → completion shows "gsv → Get-Service"; hover over `gps` → "gps → Get-Process"; Code › Write out short forms → full names, Ctrl+Z restores; Code › Alias table → search "Service".
 21. Ctrl+F1 on `Get-ChildItem` → Microsoft documentation window shows its 5.1 page; switch version to 7.6 → same command in 7.6; click a link to an about_ topic → opens offline; Alt+← back; "Insert into editor" on an example → code in the editor, nothing runs; a link to learn.microsoft.com/dotnet asks before opening the browser.
 22. Type `Get-Service | ` → command list with Where-Object/Select-Object first; type `select ` → Status, Name, DisplayName …; type `-` → parameters; choose `-ErrorAction` → values Stop, Continue …; in the list press F1 → Microsoft docs open; Ctrl+Q on `Get-Service` → quick documentation with examples; "Insert" → example in a new line, nothing runs; Esc closes; View › Suggestions while typing off → no automatic list.
+23. Long script: middle click in the editor → circle with arrows; move the mouse down → scrolls, faster further away; left click → stops, caret did not move. Same in the Microsoft documentation window. Hold the middle button and drag → releasing stops. View › Middle-click auto-scroll off → middle click does nothing.
 
 ## Known gaps
 

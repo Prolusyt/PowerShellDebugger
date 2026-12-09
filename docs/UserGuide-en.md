@@ -230,6 +230,14 @@ come from the offline data and from analysing the code.
 Limits: properties are only suggested when the type can be known without running anything (e.g. from the
 command at the start of the pipeline). For your own functions or unknown objects only parameters are shown.
 
+## 8e. Fast scrolling with the middle mouse button
+
+As in web browsers: **press the mouse wheel once** (middle click) in the editor, the Microsoft docs, lists or the
+output. A small circle with arrows appears. Now move the mouse up or down – the further from the circle, the
+faster it scrolls. Stop with any click, Esc, any key or by turning the wheel. You can also **hold the middle
+button and drag**; releasing it stops. Only the view moves – text, caret and selection stay, nothing is run.
+Turn off: **View › Middle-click auto-scroll**.
+
 ## 9. Console program (CLI)
 
 Without arguments a menu starts. Examples:

@@ -32,6 +32,8 @@ public partial class App : Application
         if (Settings.RememberStartApproval) PSDebugger.Core.IO.StartApproval.RememberForRunningProgram();
         Loc.SetLanguage(Settings.Language);
         ThemeManager.Apply(Settings.Theme);
+        AutoScroll.Enabled = Settings.MiddleClickAutoScroll;
+        AutoScroll.Install();
         try { PSDebugger.Core.Execution.PracticeEnvironment.CleanupOld(TimeSpan.FromDays(2)); } catch { /* best effort */ }
 
         var window = new MainWindow();

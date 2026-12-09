@@ -55,6 +55,8 @@ public sealed class AppSettings
     public bool AutoClosePairs { get; set; } = true;
     /// <summary>Show suggestions automatically while typing (commands after "| ", parameters, values, properties).</summary>
     public bool AutoSuggest { get; set; } = true;
+    /// <summary>Middle mouse button starts auto-scroll (as in web browsers).</summary>
+    public bool MiddleClickAutoScroll { get; set; } = true;
     public bool HighlightOccurrences { get; set; } = true;
     public List<string> RecentFolders { get; set; } = new();
 
