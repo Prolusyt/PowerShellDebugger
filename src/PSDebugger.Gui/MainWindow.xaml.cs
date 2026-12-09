@@ -45,11 +45,12 @@ public partial class MainWindow : Window
         DragOver += OnDragOver;
         Closing += OnClosing;
         Loc.LanguageChanged += (_, _) => Dispatcher.Invoke(OnLanguageChanged);
-        Loaded += (_, _) => LocalizeGestures();
+        Loaded += (_, _) => { LocalizeGestures(); UpdateGestureTexts(); };
         ThemeManager.ThemeChanged += (_, _) => RefreshThemeDependentViews();
 
         InitDebugUi();
         InitAnalysisUi();
+        InitIde();
         SyncMenuChecks();
         BuildRecentMenu();
         BuildEncodingMenu();
@@ -76,6 +77,7 @@ public partial class MainWindow : Window
         editor.VariableHover += OnVariableHover;
         editor.ZoomChanged += (_, _) => { Settings.EditorFontSize = editor.FontSize; foreach (var d in _docs) d.Editor.FontSize = editor.FontSize; };
         editor.ContextMenu = BuildEditorContextMenu(doc);
+        AttachIde(doc);
         _docs.Add(doc);
         DocTabs.SelectedItem = doc;
         _ = AnalyzeAsync(doc, quiet: true);
@@ -440,6 +442,8 @@ public partial class MainWindow : Window
     private void OnLanguageChanged()
     {
         LocalizeGestures();
+        UpdateGestureTexts();
+        RefreshStructure();
         SyncMenuChecks();
         FillCombos();
         // analysis texts come from the rule files in the selected language: analyse again
@@ -497,48 +501,8 @@ public partial class MainWindow : Window
     {
         base.OnPreviewKeyDown(e);
         if (e.Handled) return;
-        var key = e.Key == Key.System ? e.SystemKey : e.Key;
-        var mods = Keyboard.Modifiers;
-        bool ctrl = mods.HasFlag(ModifierKeys.Control), shift = mods.HasFlag(ModifierKeys.Shift), alt = mods.HasFlag(ModifierKeys.Alt);
-        bool inEditor = Keyboard.FocusedElement is DependencyObject fe && Current != null && IsDescendant(Current.Editor, fe);
-        RoutedEventHandler? action = (key, ctrl, shift, alt) switch
-        {
-            (Key.N, true, false, false) => OnNew,
-            (Key.O, true, false, false) => OnOpen,
-            (Key.S, true, false, false) => OnSave,
-            (Key.S, true, true, false) => OnSaveAs,
-            (Key.W, true, false, false) => OnCloseTab,
-            (Key.F4, true, false, false) => OnCloseTab,
-            (Key.V, true, true, false) => OnPasteAsNew,
-            (Key.H, true, false, false) => OnReplace,
-            (Key.G, true, false, false) => OnGoToLine,
-            (Key.L, true, false, true) => OnFormat,
-            (Key.K, true, false, false) when inEditor => OnToggleComment,
-            (Key.OemQuestion, true, false, false) when inEditor => OnToggleComment,
-            (Key.F7, false, false, false) => OnAnalyze,
-            (Key.F8, false, false, false) => OnExplain,
-            (Key.F1, false, false, false) => OnHelpAtCaret,
-            (Key.F1, false, true, false) => OnReference,
-            (Key.F5, false, false, false) => IsPaused ? OnContinue : OnDebugStart,
-            (Key.F5, true, false, false) => OnRunNoDebug,
-            (Key.F5, false, true, false) => OnStop,
-            (Key.F5, true, true, false) => OnRestart,
-            (Key.F9, false, false, false) => OnToggleBreakpoint,
-            (Key.F10, false, false, false) => OnStepOver,
-            (Key.F10, true, false, false) => OnRunToCursor,
-            (Key.F11, false, false, false) => OnStepInto,
-            (Key.F11, false, true, false) => OnStepOut,
-            (Key.Pause, true, false, false) => OnPause,
-            (Key.Cancel, true, false, false) => OnPause,
-            (Key.Tab, true, false, false) => (_, _) => CycleTabs(+1),
-            (Key.Tab, true, true, false) => (_, _) => CycleTabs(-1),
-            _ => null,
-        };
-        if (action != null)
-        {
-            action(this, new RoutedEventArgs());
-            e.Handled = true;
-        }
+        // all shortcuts come from the action registry (MainWindow.Ide.cs), for the active keymap
+        if (DispatchShortcut(e)) e.Handled = true;
     }
 
     private void CycleTabs(int dir)
@@ -566,6 +530,8 @@ public partial class MainWindow : Window
         if (doc.Analysis != null && doc.AnalyzedVersion == doc.TextVersion) ShowAnalysis(doc, doc.Analysis);
         else _ = AnalyzeAsync(doc, quiet: true);
         RefreshBreakpointList();
+        RefreshStructure();
+        if (BottomTabs.SelectedItem == TodoTab && TodoScopeFile.IsChecked == true) RefreshTodos();
         Dispatcher.BeginInvoke(() => doc.Editor.TextArea.Focus(), System.Windows.Threading.DispatcherPriority.Input);
     }
 
@@ -662,7 +628,7 @@ public partial class MainWindow : Window
     }
 
     private void OnShortcuts(object sender, RoutedEventArgs e) =>
-        MessageBox.Show(this, Loc.T("gui.help.shortcuts"), Loc.T("gui.cmd.shortcuts"), MessageBoxButton.OK, MessageBoxImage.Information);
+        MessageBox.Show(this, ShortcutHelpText(), Loc.T("gui.cmd.shortcuts"), MessageBoxButton.OK, MessageBoxImage.Information);
 
     private void OnLimitations(object sender, RoutedEventArgs e) =>
         MessageBox.Show(this, Loc.T("gui.help.limitations"), Loc.T("gui.cmd.limitations"), MessageBoxButton.OK, MessageBoxImage.Information);

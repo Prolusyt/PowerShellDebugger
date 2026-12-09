@@ -16,7 +16,7 @@ namespace PSDebugger.Gui.Editor;
 /// The PowerShell code editor: highlighting, line numbers, breakpoint margin, diagnostics,
 /// current statement, bracket matching, completion, zoom and search.
 /// </summary>
-public sealed class ScriptEditor : TextEditor
+public sealed partial class ScriptEditor : TextEditor
 {
     private readonly TextSegmentCollection<DiagnosticMarker> _markers;
     private readonly ExecutionRenderer _exec = new();
@@ -60,6 +60,7 @@ public sealed class ScriptEditor : TextEditor
         MouseHoverStopped += (_, _) => { if (_hoverTip != null) _hoverTip.IsOpen = false; };
         PreviewMouseWheel += OnPreviewMouseWheel;
         PreviewKeyDown += OnPreviewKeyDown;
+        InitIde();
         ApplyTheme();
         ThemeManager.ThemeChanged += (_, _) => ApplyTheme();
     }
@@ -98,6 +99,7 @@ public sealed class ScriptEditor : TextEditor
         TextArea.TextView.CurrentLineBorder = new Pen(Brushes.Transparent, 0);
         TextArea.Caret.CaretBrush = ThemeManager.Brush("Fg.Default");
         EditorHighlighting.ApplyTheme();
+        ApplyIdeTheme();
         TextArea.TextView.Redraw();
         _bpMargin.InvalidateVisual();
     }
@@ -123,6 +125,7 @@ public sealed class ScriptEditor : TextEditor
         DiagnosticLineSeverities = lines;
         TextArea.TextView.Redraw();
         _bpMargin.InvalidateVisual();
+        MarkersChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public IEnumerable<Diagnostic> DiagnosticsAt(int offset) =>
@@ -194,6 +197,7 @@ public sealed class ScriptEditor : TextEditor
 
     private void OnTextEntering(object sender, TextCompositionEventArgs e)
     {
+        if (IdeTextEntering(e)) return;
         if (_completion != null && e.Text.Length > 0 && !char.IsLetterOrDigit(e.Text[0]) && e.Text[0] is not '-' and not '_' and not ':')
         {
             // a non-word character confirms only on Tab/Enter, otherwise just closes
@@ -208,6 +212,7 @@ public sealed class ScriptEditor : TextEditor
             var line = Document.GetLineByOffset(CaretOffset);
             if (Document.GetText(line).Trim() == e.Text) _indent.Dedent(Document, line);
         }
+        IdeTextEntered(e);
         if (_completion == null && e.Text.Length == 1 && (char.IsLetter(e.Text[0]) || e.Text[0] is '-' or '$'))
             ShowCompletion(automatic: true);
     }
@@ -231,12 +236,17 @@ public sealed class ScriptEditor : TextEditor
             items = items.Where(i => i.Text.StartsWith(typed, StringComparison.OrdinalIgnoreCase)).ToList();
         }
         catch { return; }
-        if (!items.Any()) return;
+        // live templates at the start of a statement (IntelliJ lists them with the completions)
+        var templates = kind == CompletionProvider.Kind.Command
+            ? PSDebugger.Core.Editing.LiveTemplates.All.Where(t => t.Abbreviation.StartsWith(typed, StringComparison.OrdinalIgnoreCase)).ToList()
+            : new List<PSDebugger.Core.Editing.LiveTemplate>();
+        if (!items.Any() && templates.Count == 0) return;
         _completion = new CompletionWindow(TextArea) { StartOffset = start, CloseWhenCaretAtBeginning = true, MinWidth = 260 };
         _completion.SetResourceReference(BackgroundProperty, "Bg.Panel");
         _completion.SetResourceReference(ForegroundProperty, "Fg.Default");
         foreach (var i in items.OrderByDescending(i => i.Priority).ThenBy(i => i.Text, StringComparer.OrdinalIgnoreCase).Take(400))
             _completion.CompletionList.CompletionData.Add(i);
+        foreach (var t in templates) _completion.CompletionList.CompletionData.Add(new TemplateCompletionItem(this, t));
         _completion.CompletionList.SelectItem(typed);
         _completion.Closed += (_, _) => _completion = null;
         _completion.Show();
@@ -244,6 +254,7 @@ public sealed class ScriptEditor : TextEditor
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (IdeKeyDown(e)) return;
         if (e.Key == Key.Space && Keyboard.Modifiers == ModifierKeys.Control)
         {
             ShowCompletion(automatic: false);
@@ -310,6 +321,7 @@ public sealed class ScriptEditor : TextEditor
         var diags = DiagnosticsAt(offset).ToList();
         var text = string.Join("\n", diags.Select(d => $"{PSDebugger.Core.Export.Labels.Severity(d.Severity)}: {d.Title}"));
         var word = VariableAt(offset);
+        if (text.Length == 0 && word == null && CommandHoverText(offset) is { } cmdText) text = cmdText;
         if (text.Length > 0) ShowTip(text);
         if (word != null && VariableHover != null)
         {

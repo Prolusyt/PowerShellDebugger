@@ -60,6 +60,16 @@ Checksums (SHA256): in the `.sha256` file next to each download.
 - Explain mode in three levels, pipeline visualizer (static types vs. observed objects),
   offline command reference, school examples with deliberately broken variants
 
+**IDE features (IntelliJ-style)**
+- Switchable keymap: Standard (Visual Studio / VS Code) or IntelliJ / JetBrains
+- Search everywhere (Shift, Shift), go to file / symbol, find action, recent files
+- Go to declaration (also Ctrl+click), find usages, scope-aware rename as one undo step
+- Alt+Enter / Ctrl+. quick fixes and intentions, parameter info, quick documentation
+- Project tree (open folder; opening a file never runs it), structure view, find in files, TODO view
+- Code folding, highlighted usages, auto-closed brackets, breadcrumbs, error stripe
+- 28 live templates (Tab after `func`, `fe`, `if`, `try` …), surround with, extend/shrink selection,
+  duplicate / delete / move lines, back / forward navigation
+
 **Tools**
 - Wildcard/regex tester, safe expression evaluator, pipeline builder, object inspector,
   path helper, script compare, exports (text/HTML), run log export

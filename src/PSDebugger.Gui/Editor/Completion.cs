@@ -23,6 +23,24 @@ public sealed class CompletionItem : ICompletionData
         => textArea.Document.Replace(completionSegment, _insert);
 }
 
+/// <summary>A live template in the completion list: choosing it inserts the expanded template.</summary>
+public sealed class TemplateCompletionItem : ICompletionData
+{
+    private readonly ScriptEditor _editor;
+    public TemplateCompletionItem(ScriptEditor editor, PSDebugger.Core.Editing.LiveTemplate template, double priority = -1)
+    {
+        _editor = editor; Template = template; Priority = priority;
+    }
+    public PSDebugger.Core.Editing.LiveTemplate Template { get; }
+    public ImageSource? Image => null;
+    public string Text => Template.Abbreviation;
+    public object Content => Template.Abbreviation + "  —  " + Template.Description;
+    public object? Description => Template.Body.Replace("$END$", "").Replace("$SELECTION$", "");
+    public double Priority { get; }
+    public void Complete(TextArea textArea, ISegment completionSegment, EventArgs insertionRequestEventArgs)
+        => _editor.InsertTemplate(Template, completionSegment.Offset, completionSegment.Length);
+}
+
 /// <summary>Command, parameter and variable completion from the local offline metadata (nothing is executed).</summary>
 public static class CompletionProvider
 {

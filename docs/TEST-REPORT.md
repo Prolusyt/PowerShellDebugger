@@ -144,6 +144,20 @@ not yet observed by the author).
 | 34 | Safe analysis of service/registry commands | ✔ Linux · ✔ Windows | practice mode simulates services; acceptance S01/S02 on Windows: real Spooler state and HideFileExt value unchanged |
 | 35 | GUI responsiveness | ✗ unverified | analysis runs on a background thread (debounced), worker in a separate process, tool windows load off the UI thread – **not measured** |
 
+## IDE features (added after 1.0.0 pre-release feedback)
+
+* Core engine (`CodeNavigator`, `LiveTemplates`, `ProjectSearch`): 20 unit tests (outline, folds,
+  scope-aware occurrences and rename, refusal of automatic variables and module commands,
+  expand selection, breadcrumbs, templates, find in files, TODOs) – run on Linux, all passing.
+* GUI: the self-test (`--selftest`) additionally opens a project folder (the Examples folder,
+  listing only), fills the structure view, and on an unsaved in-memory document runs go to
+  declaration, back/forward, find usages, rename + one undo, expand selection, line operations
+  + undo, the Alt+Enter menu, the TODO view, parameter info and template popups, every quick-open
+  mode, the find-in-files dialog and a search, and the keymap switch. Nothing is saved or run.
+  Whether these steps pass on Windows is reported by the CI run – see the job summary.
+* Not tested automatically: real keyboard input (the shortcut dispatch is exercised only through the
+  action registry), mouse interaction (Ctrl+click, drag in the tree), and the look of the new panels.
+
 ## Manual GUI checklist (for a person on Windows 11)
 
 Not executed yet (the automated self-test only covers "every window opens"). Each line: do → expect.
@@ -163,6 +177,10 @@ Not executed yet (the automated self-test only covers "every window opens"). Eac
 13. Tools menu → each tool window opens and closes with Escape.
 14. Ctrl+Alt+L on badly indented code → formatted, Ctrl+Z restores.
 15. Close with a running script → question; after closing no `powershell.exe` worker remains (Task Manager).
+16. View › Keymap › IntelliJ → Help › Keyboard shortcuts lists Ctrl+B, Alt+F7, Shift+F6; double Shift opens Search everywhere.
+17. File › Open folder → Examples → project tree; double-click a `.ps1` → opens, nothing runs. Alt+7 → structure lists the functions.
+18. Ctrl+click a function call → jumps to its definition; Alt+← returns. Shift+F6 / F2 on a variable → rename, one Ctrl+Z restores.
+19. Type `fe` + Tab → foreach template; Alt+Enter on a finding → menu with "Apply fix".
 
 ## Known gaps
 

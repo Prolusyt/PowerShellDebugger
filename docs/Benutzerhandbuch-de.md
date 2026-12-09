@@ -189,6 +189,53 @@ Ergebnis nur, wenn sich dadurch nachweislich nur Leerraum und Einrückung änder
 | Skripte vergleichen | zwei Fassungen nebeneinander, z. B. Editor gegen gespeicherte Datei |
 | Export | Analyse (Text/HTML), Erklärung (Text), Ausführungsprotokoll (Text/HTML) |
 
+## 9a. IDE-Funktionen (wie IntelliJ)
+
+Der Editor arbeitet wie eine IDE. Die Tastenbelegung lässt sich unter **Ansicht › Tastenbelegung**
+zwischen **Standard** (Visual Studio / VS Code) und **IntelliJ / JetBrains** umschalten;
+**Hilfe › Tastenkürzel** zeigt immer die aktive Belegung.
+
+| Funktion | Standard | IntelliJ |
+|---|---|---|
+| Überall suchen (Dateien, Symbole, Aktionen) | Umschalt, Umschalt | Umschalt, Umschalt |
+| Gehe zu Datei / Symbol / Aktion suchen | Strg+P / Strg+Umschalt+O / Strg+Umschalt+P | Strg+Umschalt+N / Strg+Alt+Umschalt+N / Strg+Umschalt+A |
+| Zuletzt verwendete Dateien | Strg+E | Strg+E |
+| Gehe zur Deklaration (auch Strg+Klick) | F12 | Strg+B |
+| Verwendungen suchen | Umschalt+F12 | Alt+F7 |
+| Umbenennen (Variable/Funktion, gültigkeitsbereichsgenau) | F2 | Umschalt+F6 |
+| Schnellkorrekturen und Aktionen | Strg+. | Alt+Eingabe |
+| Nächster / vorheriger Befund | F4 / Umschalt+F4 | F2 / Umschalt+F2 |
+| Zurück / Vorwärts | Alt+← / Alt+→ | Strg+Alt+← / Strg+Alt+→ |
+| Auswahl erweitern / verkleinern | Umschalt+Alt+→ / ← | Strg+W / Strg+Umschalt+W |
+| Zeile löschen | Strg+Umschalt+K | Strg+Y |
+| Zeile/Auswahl duplizieren | Strg+D | Strg+D |
+| Zeile verschieben | Alt+Umschalt+↑/↓ | Alt+Umschalt+↑/↓ |
+| Code-Vorlagen / Umgeben mit | Strg+J / Strg+Alt+T | Strg+J / Strg+Alt+T |
+| Parameter-Info / Schnelle Doku | Strg+Umschalt+Leertaste / F1 | Strg+P / Strg+Q |
+| In Dateien suchen | Strg+Umschalt+F | Strg+Umschalt+F |
+| Projekt / Struktur / Suchen / TODO | Alt+1 / Alt+7 / Alt+3 / Alt+6 | gleich |
+| Einklappen / Ausklappen (alles: +Umschalt) | Strg+Num − / Strg+Num + | gleich |
+
+In der IntelliJ-Belegung folgen auch Ausführen und Debuggen JetBrains: Umschalt+F9 debuggen,
+Umschalt+F10 ausführen, F8/F7/Umschalt+F8 Schritt über/hinein/heraus, F9 fortsetzen,
+Strg+F8 Haltepunkt, Alt+F9 bis Cursor, Strg+F2 stoppen, Alt+F8 Ausdrucks-Rechner.
+
+* **Projekt** (links): *Datei › Ordner öffnen …* zeigt einen Ordner als Baum. Doppelklick öffnet eine
+  Datei – **ausgeführt wird dabei nie etwas**. Kontextmenü: neue Datei, neuer Ordner (bestehende
+  Dateien werden nie überschrieben), in diesem Ordner suchen, Pfad kopieren, im Explorer zeigen.
+  Löschen und Umbenennen von Dateien gibt es absichtlich nicht.
+* **Struktur**: Funktionen, Parameter, Klassen, Methoden und `#region`-Bereiche; Klick springt hin.
+* **Editor**: Code-Faltung, Hervorheben aller Vorkommen unter dem Cursor, automatisches Schließen von
+  Klammern und Anführungszeichen, Navigationsleiste (Breadcrumbs) unter dem Editor, Fehlerstreifen
+  rechts neben der Bildlaufleiste (Klick springt zum Befund).
+* **Code-Vorlagen**: Kürzel tippen und Tab drücken, z. B. `func`, `fe`, `if`, `try`, `param`, `fo`,
+  `pso`, `switch`, `region` (28 Vorlagen). Strg+J zeigt alle.
+* **Umbenennen** ändert nur den Editor-Inhalt (nicht die Datei) in einem einzigen Rückgängig-Schritt.
+  Automatische Variablen wie `$_` und Befehle aus Modulen werden nicht umbenannt. Gibt es den neuen
+  Namen im selben Gültigkeitsbereich schon, wird vorher nachgefragt.
+* **Suchen in Dateien** und **TODO** (unten): Treffer bzw. `TODO`/`FIXME`-Kommentare; Doppelklick öffnet
+  die Stelle. Dateien werden dabei nur gelesen.
+
 ## 10. Konsolenprogramm (CLI)
 
 Ohne Argumente startet ein Menü. Beispiele:

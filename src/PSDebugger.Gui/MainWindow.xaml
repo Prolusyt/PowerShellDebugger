@@ -1,4 +1,4 @@
-<Window x:Class="PSDebugger.Gui.MainWindow"
+﻿<Window x:Class="PSDebugger.Gui.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:PSDebugger.Gui.Localization"
@@ -24,13 +24,16 @@
         <!-- ================================================================== menu -->
         <Menu DockPanel.Dock="Top" x:Name="MainMenu">
             <MenuItem Header="{l:T gui.menu.file}">
-                <MenuItem Header="{l:T gui.cmd.new}" InputGestureText="Strg+N" Click="OnNew" />
-                <MenuItem Header="{l:T gui.cmd.open}" InputGestureText="Strg+O" Click="OnOpen" />
+                <MenuItem Tag="OnNew" Header="{l:T gui.cmd.new}" InputGestureText="Strg+N" Click="OnNew" />
+                <MenuItem Tag="OnOpen" Header="{l:T gui.cmd.open}" InputGestureText="Strg+O" Click="OnOpen" />
+                <MenuItem Header="{l:T ide.cmd.openFolder}" Click="OnOpenFolder" />
+                <MenuItem x:Name="RecentFoldersMenu" Header="{l:T ide.cmd.recentFolders}" />
+                <MenuItem Header="{l:T ide.cmd.closeFolder}" Click="OnCloseFolder" />
                 <MenuItem x:Name="RecentMenu" Header="{l:T gui.cmd.recent}" />
-                <MenuItem Header="{l:T gui.cmd.pasteAsNew}" InputGestureText="Strg+Umschalt+V" Click="OnPasteAsNew" />
+                <MenuItem Tag="OnPasteAsNew" Header="{l:T gui.cmd.pasteAsNew}" InputGestureText="Strg+Umschalt+V" Click="OnPasteAsNew" />
                 <Separator />
-                <MenuItem Header="{l:T gui.cmd.save}" InputGestureText="Strg+S" Click="OnSave" />
-                <MenuItem Header="{l:T gui.cmd.saveAs}" InputGestureText="Strg+Umschalt+S" Click="OnSaveAs" />
+                <MenuItem Tag="OnSave" Header="{l:T gui.cmd.save}" InputGestureText="Strg+S" Click="OnSave" />
+                <MenuItem Tag="OnSaveAs" Header="{l:T gui.cmd.saveAs}" InputGestureText="Strg+Umschalt+S" Click="OnSaveAs" />
                 <MenuItem Header="{l:T gui.cmd.reload}" Click="OnReload" />
                 <MenuItem x:Name="EncodingMenu" Header="{l:T gui.cmd.encoding}" />
                 <Separator />
@@ -43,27 +46,27 @@
                     <MenuItem Header="{l:T gui.cmd.exportRunHtml}" Click="OnExportRunHtml" />
                 </MenuItem>
                 <Separator />
-                <MenuItem Header="{l:T gui.cmd.closeTab}" InputGestureText="Strg+W" Click="OnCloseTab" />
+                <MenuItem Tag="OnCloseTab" Header="{l:T gui.cmd.closeTab}" InputGestureText="Strg+W" Click="OnCloseTab" />
                 <MenuItem Header="{l:T gui.cmd.exit}" Click="OnExit" />
             </MenuItem>
-            <MenuItem Header="{l:T gui.menu.edit}">
-                <MenuItem Header="{l:T gui.cmd.undo}" InputGestureText="Strg+Z" Click="OnUndo" />
-                <MenuItem Header="{l:T gui.cmd.redo}" InputGestureText="Strg+Y" Click="OnRedo" />
+            <MenuItem x:Name="EditMenu" Header="{l:T gui.menu.edit}">
+                <MenuItem Tag="OnUndo" Header="{l:T gui.cmd.undo}" InputGestureText="Strg+Z" Click="OnUndo" />
+                <MenuItem Tag="OnRedo" Header="{l:T gui.cmd.redo}" InputGestureText="Strg+Y" Click="OnRedo" />
                 <Separator />
-                <MenuItem Header="{l:T gui.cmd.cut}" InputGestureText="Strg+X" Click="OnCut" />
-                <MenuItem Header="{l:T gui.cmd.copy}" InputGestureText="Strg+C" Click="OnCopy" />
-                <MenuItem Header="{l:T gui.cmd.paste}" InputGestureText="Strg+V" Click="OnPaste" />
-                <MenuItem Header="{l:T gui.cmd.selectAll}" InputGestureText="Strg+A" Click="OnSelectAll" />
+                <MenuItem Tag="OnCut" Header="{l:T gui.cmd.cut}" InputGestureText="Strg+X" Click="OnCut" />
+                <MenuItem Tag="OnCopy" Header="{l:T gui.cmd.copy}" InputGestureText="Strg+C" Click="OnCopy" />
+                <MenuItem Tag="OnPaste" Header="{l:T gui.cmd.paste}" InputGestureText="Strg+V" Click="OnPaste" />
+                <MenuItem Tag="OnSelectAll" Header="{l:T gui.cmd.selectAll}" InputGestureText="Strg+A" Click="OnSelectAll" />
                 <Separator />
-                <MenuItem Header="{l:T gui.cmd.find}" InputGestureText="Strg+F" Click="OnFind" />
-                <MenuItem Header="{l:T gui.cmd.replace}" InputGestureText="Strg+H" Click="OnReplace" />
-                <MenuItem Header="{l:T gui.cmd.goToLine}" InputGestureText="Strg+G" Click="OnGoToLine" />
+                <MenuItem Tag="OnFind" Header="{l:T gui.cmd.find}" InputGestureText="Strg+F" Click="OnFind" />
+                <MenuItem Tag="OnReplace" Header="{l:T gui.cmd.replace}" InputGestureText="Strg+H" Click="OnReplace" />
+                <MenuItem Tag="OnGoToLine" Header="{l:T gui.cmd.goToLine}" InputGestureText="Strg+G" Click="OnGoToLine" />
                 <Separator />
-                <MenuItem Header="{l:T gui.cmd.format}" InputGestureText="Strg+Alt+L" Click="OnFormat" />
-                <MenuItem Header="{l:T gui.cmd.toggleComment}" InputGestureText="Strg+K" Click="OnToggleComment" />
-                <MenuItem Header="{l:T gui.cmd.complete}" InputGestureText="Strg+Leertaste" Click="OnComplete" />
+                <MenuItem Tag="OnFormat" Header="{l:T gui.cmd.format}" InputGestureText="Strg+Alt+L" Click="OnFormat" />
+                <MenuItem Tag="OnToggleComment" Header="{l:T gui.cmd.toggleComment}" InputGestureText="Strg+K" Click="OnToggleComment" />
+                <MenuItem Tag="OnComplete" Header="{l:T gui.cmd.complete}" InputGestureText="Strg+Leertaste" Click="OnComplete" />
             </MenuItem>
-            <MenuItem Header="{l:T gui.menu.view}">
+            <MenuItem x:Name="ViewMenu" Header="{l:T gui.menu.view}">
                 <MenuItem x:Name="ThemeLightItem" Header="{l:T gui.cmd.themeLight}" IsCheckable="True" Click="OnThemeLight" />
                 <MenuItem x:Name="ThemeDarkItem" Header="{l:T gui.cmd.themeDark}" IsCheckable="True" Click="OnThemeDark" />
                 <MenuItem x:Name="ThemeSystemItem" Header="{l:T gui.cmd.themeSystem}" IsCheckable="True" Click="OnThemeSystem" />
@@ -71,18 +74,18 @@
                 <MenuItem x:Name="LangDeItem" Header="Deutsch" IsCheckable="True" Click="OnLangDe" />
                 <MenuItem x:Name="LangEnItem" Header="English" IsCheckable="True" Click="OnLangEn" />
                 <Separator />
-                <MenuItem Header="{l:T gui.cmd.zoomIn}" InputGestureText="Strg++" Click="OnZoomIn" />
-                <MenuItem Header="{l:T gui.cmd.zoomOut}" InputGestureText="Strg+-" Click="OnZoomOut" />
-                <MenuItem Header="{l:T gui.cmd.zoomReset}" InputGestureText="Strg+0" Click="OnZoomReset" />
+                <MenuItem Tag="OnZoomIn" Header="{l:T gui.cmd.zoomIn}" InputGestureText="Strg++" Click="OnZoomIn" />
+                <MenuItem Tag="OnZoomOut" Header="{l:T gui.cmd.zoomOut}" InputGestureText="Strg+-" Click="OnZoomOut" />
+                <MenuItem Tag="OnZoomReset" Header="{l:T gui.cmd.zoomReset}" InputGestureText="Strg+0" Click="OnZoomReset" />
                 <MenuItem x:Name="WordWrapItem" Header="{l:T gui.cmd.wordWrap}" IsCheckable="True" Click="OnWordWrap" />
                 <MenuItem x:Name="LineNumbersItem" Header="{l:T gui.cmd.lineNumbers}" IsCheckable="True" Click="OnLineNumbers" />
             </MenuItem>
             <MenuItem Header="{l:T gui.menu.analyze}">
-                <MenuItem Header="{l:T gui.cmd.analyze}" InputGestureText="F7" Click="OnAnalyze" />
-                <MenuItem Header="{l:T gui.cmd.explain}" InputGestureText="F8" Click="OnExplain" />
+                <MenuItem Tag="OnAnalyze" Header="{l:T gui.cmd.analyze}" InputGestureText="F7" Click="OnAnalyze" />
+                <MenuItem Tag="OnExplain" Header="{l:T gui.cmd.explain}" InputGestureText="F8" Click="OnExplain" />
                 <MenuItem Header="{l:T gui.cmd.pipelineAtCaret}" Click="OnPipelineAtCaret" />
                 <MenuItem Header="{l:T gui.cmd.estimateOutput}" Click="OnEstimate" />
-                <MenuItem Header="{l:T gui.cmd.helpAtCaret}" InputGestureText="F1" Click="OnHelpAtCaret" />
+                <MenuItem Tag="OnHelpAtCaret" Header="{l:T gui.cmd.helpAtCaret}" InputGestureText="F1" Click="OnHelpAtCaret" />
                 <Separator />
                 <MenuItem x:Name="SchoolModeItem" Header="{l:T gui.cmd.schoolMode}" IsCheckable="True" Click="OnSchoolMode" />
                 <MenuItem x:Name="AnalyzeLiveItem" Header="{l:T gui.cmd.analyzeLive}" IsCheckable="True" Click="OnAnalyzeLive" />
@@ -93,17 +96,17 @@
                 </MenuItem>
             </MenuItem>
             <MenuItem Header="{l:T gui.menu.debug}">
-                <MenuItem Header="{l:T gui.cmd.debugStart}" InputGestureText="F5" Click="OnDebugStart" />
-                <MenuItem Header="{l:T gui.cmd.runNoDebug}" InputGestureText="Strg+F5" Click="OnRunNoDebug" />
-                <MenuItem Header="{l:T gui.cmd.pause}" InputGestureText="Strg+Pause" Click="OnPause" />
-                <MenuItem Header="{l:T gui.cmd.continue}" InputGestureText="F5" Click="OnContinue" />
-                <MenuItem Header="{l:T gui.cmd.stepInto}" InputGestureText="F11" Click="OnStepInto" />
-                <MenuItem Header="{l:T gui.cmd.stepOver}" InputGestureText="F10" Click="OnStepOver" />
-                <MenuItem Header="{l:T gui.cmd.stepOut}" InputGestureText="Umschalt+F11" Click="OnStepOut" />
-                <MenuItem Header="{l:T gui.cmd.stop}" InputGestureText="Umschalt+F5" Click="OnStop" />
-                <MenuItem Header="{l:T gui.cmd.restart}" InputGestureText="Strg+Umschalt+F5" Click="OnRestart" />
+                <MenuItem Tag="OnDebugStart" Header="{l:T gui.cmd.debugStart}" InputGestureText="F5" Click="OnDebugStart" />
+                <MenuItem Tag="OnRunNoDebug" Header="{l:T gui.cmd.runNoDebug}" InputGestureText="Strg+F5" Click="OnRunNoDebug" />
+                <MenuItem Tag="OnPause" Header="{l:T gui.cmd.pause}" InputGestureText="Strg+Pause" Click="OnPause" />
+                <MenuItem Tag="OnContinue" Header="{l:T gui.cmd.continue}" InputGestureText="F5" Click="OnContinue" />
+                <MenuItem Tag="OnStepInto" Header="{l:T gui.cmd.stepInto}" InputGestureText="F11" Click="OnStepInto" />
+                <MenuItem Tag="OnStepOver" Header="{l:T gui.cmd.stepOver}" InputGestureText="F10" Click="OnStepOver" />
+                <MenuItem Tag="OnStepOut" Header="{l:T gui.cmd.stepOut}" InputGestureText="Umschalt+F11" Click="OnStepOut" />
+                <MenuItem Tag="OnStop" Header="{l:T gui.cmd.stop}" InputGestureText="Umschalt+F5" Click="OnStop" />
+                <MenuItem Tag="OnRestart" Header="{l:T gui.cmd.restart}" InputGestureText="Strg+Umschalt+F5" Click="OnRestart" />
                 <Separator />
-                <MenuItem Header="{l:T gui.cmd.toggleBreakpoint}" InputGestureText="F9" Click="OnToggleBreakpoint" />
+                <MenuItem Tag="OnToggleBreakpoint" Header="{l:T gui.cmd.toggleBreakpoint}" InputGestureText="F9" Click="OnToggleBreakpoint" />
                 <MenuItem Header="{l:T gui.cmd.commandBreakpoint}" Click="OnCommandBreakpoint" />
                 <MenuItem Header="{l:T gui.cmd.variableBreakpoint}" Click="OnVariableBreakpoint" />
                 <MenuItem Header="{l:T gui.cmd.clearBreakpoints}" Click="OnClearBreakpoints" />
@@ -122,7 +125,7 @@
                 <MenuItem Header="{l:T gui.cmd.resetPractice}" Click="OnResetPractice" />
             </MenuItem>
             <MenuItem Header="{l:T gui.menu.tools}">
-                <MenuItem Header="{l:T gui.cmd.reference}" InputGestureText="Umschalt+F1" Click="OnReference" />
+                <MenuItem Tag="OnReference" Header="{l:T gui.cmd.reference}" InputGestureText="Umschalt+F1" Click="OnReference" />
                 <MenuItem Header="{l:T gui.cmd.examples}" Click="OnExamples" />
                 <Separator />
                 <MenuItem Header="{l:T gui.cmd.patternTester}" Click="OnPatternTester" />
@@ -219,13 +222,38 @@
                 <RowDefinition x:Name="BottomRow" Height="280" MinHeight="90" />
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="LeftColumn" Width="250" MinWidth="0" />
+                <ColumnDefinition x:Name="LeftSplitterColumn" Width="5" />
                 <ColumnDefinition Width="*" MinWidth="300" />
                 <ColumnDefinition Width="5" />
                 <ColumnDefinition x:Name="RightColumn" Width="440" MinWidth="240" />
             </Grid.ColumnDefinitions>
 
-            <!-- editor tabs (left) -->
-            <Grid Grid.Row="0" Grid.Column="0">
+            <!-- tool windows (left): project and structure, like IntelliJ -->
+            <TabControl x:Name="LeftTabs" Grid.Row="0" Grid.Column="0" BorderThickness="0">
+                <TabItem x:Name="ProjectTab" Header="{l:T ide.tab.project}">
+                    <DockPanel>
+                        <WrapPanel DockPanel.Dock="Top" Margin="4,2">
+                            <Button Style="{StaticResource ToolButton}" Click="OnOpenFolder" ToolTip="{l:T ide.cmd.openFolder}"><TextBlock Style="{StaticResource Glyph}" Text="&#xE8DA;" /></Button>
+                            <Button Style="{StaticResource ToolButton}" Click="OnRefreshProject" ToolTip="{l:T ide.project.refresh}"><TextBlock Style="{StaticResource Glyph}" Text="&#xE72C;" /></Button>
+                            <Button Style="{StaticResource ToolButton}" Click="OnCollapseProject" ToolTip="{l:T ide.project.collapse}"><TextBlock Style="{StaticResource Glyph}" Text="&#xE8C4;" /></Button>
+                            <Button Style="{StaticResource ToolButton}" Click="OnRevealCurrentFile" ToolTip="{l:T ide.project.reveal}"><TextBlock Style="{StaticResource Glyph}" Text="&#xE81D;" /></Button>
+                        </WrapPanel>
+                        <TextBlock x:Name="ProjectHint" DockPanel.Dock="Top" Margin="10,6" TextWrapping="Wrap" Style="{StaticResource Subtle}" Text="{l:T ide.project.empty}" />
+                        <TreeView x:Name="ProjectTree" BorderThickness="0" MouseDoubleClick="OnProjectDoubleClick" KeyDown="OnProjectKeyDown" />
+                    </DockPanel>
+                </TabItem>
+                <TabItem x:Name="StructureTab" Header="{l:T ide.tab.structure}">
+                    <DockPanel>
+                        <TextBlock x:Name="StructureHint" DockPanel.Dock="Top" Margin="10,6" TextWrapping="Wrap" Style="{StaticResource Subtle}" Text="{l:T ide.structure.empty}" />
+                        <TreeView x:Name="StructureTree" BorderThickness="0" MouseDoubleClick="OnStructureActivate" KeyDown="OnStructureKeyDown" />
+                    </DockPanel>
+                </TabItem>
+            </TabControl>
+            <GridSplitter x:Name="LeftSplitter" Grid.Row="0" Grid.Column="1" Width="5" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext" Background="{DynamicResource Bg.Window}" />
+
+            <!-- editor tabs -->
+            <Grid Grid.Row="0" Grid.Column="2">
                 <TabControl x:Name="DocTabs" SelectionChanged="OnDocTabChanged" BorderThickness="0">
                     <TabControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type v:DocumentTab}">
@@ -239,7 +267,7 @@
                     </TabControl.ItemTemplate>
                     <TabControl.ContentTemplate>
                         <DataTemplate DataType="{x:Type v:DocumentTab}">
-                            <ContentControl Content="{Binding Editor}" />
+                            <ContentControl Content="{Binding View}" />
                         </DataTemplate>
                     </TabControl.ContentTemplate>
                 </TabControl>
@@ -258,10 +286,10 @@
                 </Border>
             </Grid>
 
-            <GridSplitter Grid.Row="0" Grid.Column="1" Width="5" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext" Background="{DynamicResource Bg.Window}" />
+            <GridSplitter Grid.Row="0" Grid.Column="3" Width="5" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext" Background="{DynamicResource Bg.Window}" />
 
             <!-- analysis & explanation (right) -->
-            <TabControl x:Name="RightTabs" Grid.Row="0" Grid.Column="2" BorderThickness="0">
+            <TabControl x:Name="RightTabs" Grid.Row="0" Grid.Column="4" BorderThickness="0">
                 <!-- analysis -->
                 <TabItem x:Name="AnalysisTab">
                     <TabItem.Header><TextBlock x:Name="AnalysisTabHeader" Text="{l:T gui.tab.analysis}" /></TabItem.Header>
@@ -398,10 +426,10 @@
                 </TabItem>
             </TabControl>
 
-            <GridSplitter Grid.Row="1" Grid.ColumnSpan="3" Height="5" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext" Background="{DynamicResource Bg.Window}" />
+            <GridSplitter Grid.Row="1" Grid.ColumnSpan="5" Height="5" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext" Background="{DynamicResource Bg.Window}" />
 
             <!-- output & debugging (bottom) -->
-            <Grid Grid.Row="2" Grid.ColumnSpan="3">
+            <Grid Grid.Row="2" Grid.ColumnSpan="5">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
@@ -594,6 +622,32 @@
                                 </ScrollViewer>
                             </DockPanel>
                         </Grid>
+                    </TabItem>
+
+                    <!-- find results / usages (IntelliJ "Find" tool window) -->
+                    <TabItem x:Name="FindTab">
+                        <TabItem.Header><TextBlock x:Name="FindTabHeader" Text="{l:T ide.tab.find}" /></TabItem.Header>
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="6,3">
+                                <Button DockPanel.Dock="Right" Content="{l:T ide.find.again}" Click="OnFindInFiles" />
+                                <TextBlock x:Name="FindSummary" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                            <TreeView x:Name="FindTree" BorderThickness="0" FontFamily="{StaticResource CodeFont}" FontSize="12.5" MouseDoubleClick="OnFindActivate" KeyDown="OnFindKeyDown" />
+                        </DockPanel>
+                    </TabItem>
+
+                    <!-- TODO comments -->
+                    <TabItem x:Name="TodoTab">
+                        <TabItem.Header><TextBlock x:Name="TodoTabHeader" Text="TODO" /></TabItem.Header>
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,3">
+                                <RadioButton x:Name="TodoScopeFile" Content="{l:T ide.todo.file}" IsChecked="True" Margin="0,0,10,0" Click="OnTodoRefresh" />
+                                <RadioButton x:Name="TodoScopeProject" Content="{l:T ide.todo.project}" Margin="0,0,10,0" Click="OnTodoRefresh" />
+                                <Button Content="{l:T gui.vars.refresh}" Click="OnTodoRefresh" />
+                                <TextBlock x:Name="TodoSummary" Margin="12,0" VerticalAlignment="Center" Style="{StaticResource Subtle}" />
+                            </StackPanel>
+                            <TreeView x:Name="TodoTree" BorderThickness="0" MouseDoubleClick="OnFindActivate" KeyDown="OnFindKeyDown" />
+                        </DockPanel>
                     </TabItem>
 
                     <!-- status -->

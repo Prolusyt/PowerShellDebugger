@@ -42,6 +42,17 @@ public sealed class AppSettings
     public List<string> RecentFiles { get; set; } = new();
     public string? ExplainLevel { get; set; } = "Beginner";
 
+    // IDE
+    /// <summary>"Standard" (Visual Studio / ISE / VS Code keys) or "IntelliJ" (IntelliJ IDEA keys).</summary>
+    public string Keymap { get; set; } = "Standard";
+    public string? ProjectFolder { get; set; }
+    public bool ShowLeftPanel { get; set; } = true;
+    public double LeftPanelWidth { get; set; } = 250;
+    public bool ShowBreadcrumbs { get; set; } = true;
+    public bool AutoClosePairs { get; set; } = true;
+    public bool HighlightOccurrences { get; set; } = true;
+    public List<string> RecentFolders { get; set; } = new();
+
     public double WindowWidth { get; set; } = 1400;
     public double WindowHeight { get; set; } = 900;
     public bool WindowMaximized { get; set; }

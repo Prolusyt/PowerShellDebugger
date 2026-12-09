@@ -1,0 +1,137 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using PSDebugger.Core;
+using PSDebugger.Core.Editing;
+using PSDebugger.Gui.Dialogs;
+using PSDebugger.Gui.Views;
+
+namespace PSDebugger.Gui;
+
+/// <summary>Self-test steps for the IDE features. Works on an unsaved in-memory document only; no file is written.</summary>
+public partial class MainWindow
+{
+    private async Task RunIdeSelfTest(Func<string, Func<Task>, Task> step, Func<Action, Task> sync)
+    {
+        void Check(bool ok, string what) { if (!ok) throw new InvalidOperationException(what); }
+
+        await step("ide: project folder = Examples (listing only)", () => sync(() =>
+        {
+            LoadProject(DataPaths.ExamplesDirectory);
+            Check(ProjectTree.Items.Count == 1, "project tree has no root");
+            var root = (TreeViewItem)ProjectTree.Items[0];
+            Check(root.Items.Count > 0 && root.Items[0] is TreeViewItem { Tag: string }, "project root was not filled");
+            _projectFiles = null;
+            Check(ProjectFiles().Count > 0, "no files found in the examples folder");
+            SelfTestLog.Add($"      {ProjectFiles().Count} file(s) in the project");
+        }));
+        await step("ide: reveal current file in project tree", () => sync(() => OnRevealCurrentFile(this, new RoutedEventArgs())));
+
+        await step("ide: structure view", () => sync(() =>
+        {
+            Current!.Editor.GetNavigator();
+            ShowLeftTab(StructureTab);
+            RefreshStructure();
+            Check(StructureTree.Items.Count > 0, "structure view is empty for the example");
+        }));
+
+        const string sample = "function Get-Info {\n    param([string]$Pfad)\n    $anzahl = 0\n    foreach ($f in Get-ChildItem $Pfad) { $anzahl++ }\n    # TODO: Ausgabe verbessern\n    $anzahl\n}\n$anzahl = 5\nGet-Info -Pfad C:\\Temp\n";
+        DocumentTab? doc = null;
+        await step("ide: new in-memory document", () => sync(() =>
+        {
+            doc = NewDocument(sample);
+            Check(ReferenceEquals(Current, doc), "new document is not active");
+        }));
+        await step("ide: go to declaration", () => sync(() =>
+        {
+            doc!.Editor.CaretOffset = sample.LastIndexOf("Get-Info", StringComparison.Ordinal) + 2;
+            GoToDeclaration(doc);
+            Check(doc.Editor.TextArea.Caret.Line == 1, $"declaration jump ended on line {doc.Editor.TextArea.Caret.Line}");
+        }));
+        await step("ide: back / forward", () => sync(() =>
+        {
+            NavigateHistory(back: true);
+            Check(doc!.Editor.TextArea.Caret.Line == 9, $"back ended on line {doc.Editor.TextArea.Caret.Line}");
+            NavigateHistory(back: false);
+        }));
+        await step("ide: find usages", () => sync(() =>
+        {
+            doc!.Editor.CaretOffset = sample.IndexOf("$anzahl", StringComparison.Ordinal) + 2;
+            FindUsages();
+            var node = FindTree.Items.OfType<TreeViewItem>().FirstOrDefault();
+            Check(node != null && node.Items.Count == 3, $"expected 3 usages of $anzahl inside the function, got {node?.Items.Count}");
+        }));
+        await step("ide: rename (in memory, one undo step)", () => sync(() =>
+        {
+            var ed = doc!.Editor;
+            ed.CaretOffset = sample.IndexOf("$anzahl", StringComparison.Ordinal) + 2;
+            var result = ed.GetNavigator().Rename(ed.CaretOffset, "zaehler");
+            Check(result.Ok && result.Edits.Count == 3, $"rename produced {result.Edits.Count} edit(s)");
+            using (ed.Document.RunUpdate())
+                foreach (var edit in result.Edits.OrderByDescending(x => x.StartOffset))
+                    ed.Document.Replace(edit.StartOffset, edit.Length, edit.NewText);
+            Check(ed.Text.Contains("$zaehler++") && ed.Text.Contains("$anzahl = 5"), "rename changed the wrong scope");
+            ed.Undo();
+            Check(ed.Text == sample, "one undo did not restore the text");
+        }));
+        await step("ide: expand selection / duplicate / move line + undo", () => sync(() =>
+        {
+            var ed = doc!.Editor;
+            ed.CaretOffset = sample.IndexOf("Get-ChildItem", StringComparison.Ordinal) + 3;
+            ed.ExpandSelection();
+            Check(ed.SelectedText == "Get-ChildItem", $"expand selection gave \"{ed.SelectedText}\"");
+            ed.ShrinkSelection();
+            ed.DuplicateLineOrSelection();
+            ed.MoveLines(+1);
+            while (ed.CanUndo) ed.Undo();
+            Check(ed.Text == sample, "undo did not restore the text");
+        }));
+        await step("ide: Alt+Enter menu", () => sync(() =>
+        {
+            doc!.Editor.CaretOffset = sample.IndexOf("$Pfad", StringComparison.Ordinal) + 2;
+            var menu = ShowQuickFixes();
+            Check(menu != null && menu.Items.Count > 0, "quick-fix menu is empty");
+            menu!.IsOpen = false;
+        }));
+        await step("ide: TODO view", () => sync(() =>
+        {
+            BottomTabs.SelectedItem = TodoTab;
+            TodoScopeFile.IsChecked = true;
+            RefreshTodos();
+            Check(TodoTree.Items.Count == 1, "TODO comment not found");
+        }));
+        await step("ide: templates and parameter info popups", () => sync(() =>
+        {
+            var ed = doc!.Editor;
+            ed.CaretOffset = sample.IndexOf("Get-ChildItem", StringComparison.Ordinal) + 3;
+            ed.ShowParameterInfo();
+            ed.ClosePopup();
+            ed.ShowTemplates();
+        }));
+        await step("ide: quick open (all modes)", () => sync(() =>
+        {
+            foreach (var m in new[] { QuickOpenMode.All, QuickOpenMode.Files, QuickOpenMode.Symbols, QuickOpenMode.Actions, QuickOpenMode.Recent })
+                ShowQuickOpen(m);
+            Check(QuickOpenWindow.Score("gms", "Get-MyService") > 0, "fuzzy match failed");
+        }));
+        await step("ide: find in files dialog + search", async () =>
+        {
+            FindInFilesDialog.Ask(this, DataPaths.ExamplesDirectory, "Get-Service", false, false, false);
+            var hits = await Task.Run(() => ProjectSearch.FindInFiles(DataPaths.ExamplesDirectory, "Get-Service", false, false, false));
+            Check(hits.Count > 0, "no matches for Get-Service in the examples");
+            SelfTestLog.Add($"      {hits.Count} match(es) for Get-Service");
+        });
+        await step("ide: keymap IntelliJ <-> Standard", () => sync(() =>
+        {
+            SetKeymap("IntelliJ");
+            Check(ShortcutHelpText().Contains("Alt+F7"), "IntelliJ keymap not active");
+            SetKeymap("Standard");
+            Check(ShortcutsOf(_actionById["GoToDeclaration"]).First().Key == System.Windows.Input.Key.F12, "standard keymap not restored");
+        }));
+        await step("ide: close in-memory document", () => sync(() =>
+        {
+            Check(doc!.Text == sample, "test document text was not restored");
+            _docs.Remove(doc); // never saved: it only existed in memory
+        }));
+    }
+}

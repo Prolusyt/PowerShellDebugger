@@ -79,6 +79,8 @@ public partial class MainWindow
             SelfTestLog.Add($"      {result.Diagnostics.Count} finding(s)");
         });
 
+        await RunIdeSelfTest(Step, Sync);
+
         foreach (var (theme, lang) in new[] { (ThemeKind.Light, AppLanguage.German), (ThemeKind.Dark, AppLanguage.English), (ThemeKind.Light, AppLanguage.German) })
         {
             await Step($"theme {theme}, language {lang}", () => Sync(() =>
@@ -86,6 +88,12 @@ public partial class MainWindow
                 ThemeManager.Apply(theme);
                 Loc.SetLanguage(lang);
                 RefreshThemeDependentViews();
+            }));
+            await Step("ide: side panel (project + structure)", () => Sync(() =>
+            {
+                ShowLeftTab(ProjectTab);
+                ShowLeftTab(StructureTab);
+                UpdateGestureTexts();
             }));
             await Step("tool: reference", () => Sync(() => OnReference(this, new RoutedEventArgs())));
             await Step("tool: examples", () => Sync(() => OnExamples(this, new RoutedEventArgs())));

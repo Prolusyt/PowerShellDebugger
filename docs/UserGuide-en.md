@@ -115,6 +115,45 @@ comparison of your expected output with the real one.
 * Tools: wildcard/regex tester, safe expression evaluator, pipeline builder, object inspector,
   path helper, script compare, exports (analysis text/HTML, explanation, run log text/HTML).
 
+## 8a. IDE features (IntelliJ-style)
+
+The editor works like an IDE. *View › Keymap* switches between **Standard** (Visual Studio /
+VS Code) and **IntelliJ / JetBrains**; *Help › Keyboard shortcuts* always lists the active keymap.
+
+| Feature | Standard | IntelliJ |
+|---|---|---|
+| Search everywhere (files, symbols, actions) | Shift, Shift | Shift, Shift |
+| Go to file / symbol / find action | Ctrl+P / Ctrl+Shift+O / Ctrl+Shift+P | Ctrl+Shift+N / Ctrl+Alt+Shift+N / Ctrl+Shift+A |
+| Recent files | Ctrl+E | Ctrl+E |
+| Go to declaration (also Ctrl+click) | F12 | Ctrl+B |
+| Find usages | Shift+F12 | Alt+F7 |
+| Rename (scope-aware) | F2 | Shift+F6 |
+| Quick fixes and intentions | Ctrl+. | Alt+Enter |
+| Next / previous finding | F4 / Shift+F4 | F2 / Shift+F2 |
+| Back / forward | Alt+← / Alt+→ | Ctrl+Alt+← / Ctrl+Alt+→ |
+| Extend / shrink selection | Shift+Alt+→ / ← | Ctrl+W / Ctrl+Shift+W |
+| Delete line / duplicate / move line | Ctrl+Shift+K / Ctrl+D / Alt+Shift+↑↓ | Ctrl+Y / Ctrl+D / Alt+Shift+↑↓ |
+| Live templates / surround with | Ctrl+J / Ctrl+Alt+T | Ctrl+J / Ctrl+Alt+T |
+| Parameter info / quick documentation | Ctrl+Shift+Space / F1 | Ctrl+P / Ctrl+Q |
+| Find in files | Ctrl+Shift+F | Ctrl+Shift+F |
+| Project / Structure / Find / TODO | Alt+1 / Alt+7 / Alt+3 / Alt+6 | same |
+| Fold / unfold (all: add Shift) | Ctrl+Num − / Ctrl+Num + | same |
+
+With the IntelliJ keymap, run and debug follow JetBrains too (Shift+F9 debug, Shift+F10 run,
+F8/F7/Shift+F8 step, F9 resume, Ctrl+F8 breakpoint, Alt+F9 run to cursor, Ctrl+F2 stop).
+
+* **Project** panel: *File › Open folder …* shows a folder as a tree. Double-click opens a file –
+  **it never runs it**. New file / new folder never overwrite existing files; there is deliberately
+  no delete or rename of files.
+* **Structure** panel: functions, parameters, classes, methods and `#region`s; click to jump.
+* **Editor**: code folding, highlighted usages, auto-closed brackets and quotes, breadcrumbs, and an
+  error stripe next to the scroll bar.
+* **Live templates**: type an abbreviation and press Tab (`func`, `fe`, `if`, `try`, `param`, `fo`,
+  `pso`, `switch`, `region`, … 28 in total).
+* **Rename** changes only the editor text, as one undo step; automatic variables and module commands
+  are refused, and an existing name in the same scope asks first.
+* **Find in files** and **TODO** (bottom panel) only read files.
+
 ## 9. Console program (CLI)
 
 Without arguments a menu starts. Examples:

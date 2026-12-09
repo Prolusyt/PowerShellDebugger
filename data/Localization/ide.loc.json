@@ -1,0 +1,526 @@
+{
+ "ide.category.analyze": {
+  "de": "Analyse",
+  "en": "Analysis"
+ },
+ "ide.category.code": {
+  "de": "Code",
+  "en": "Code"
+ },
+ "ide.category.debug": {
+  "de": "Ausführen / Debuggen",
+  "en": "Run / debug"
+ },
+ "ide.category.edit": {
+  "de": "Bearbeiten",
+  "en": "Edit"
+ },
+ "ide.category.file": {
+  "de": "Datei",
+  "en": "File"
+ },
+ "ide.category.navigate": {
+  "de": "Navigieren",
+  "en": "Navigate"
+ },
+ "ide.category.tools": {
+  "de": "Werkzeuge",
+  "en": "Tools"
+ },
+ "ide.category.view": {
+  "de": "Ansicht",
+  "en": "View"
+ },
+ "ide.cmd.autoPairs": {
+  "de": "Klammern und Anführungszeichen automatisch schließen",
+  "en": "Auto-close brackets and quotes"
+ },
+ "ide.cmd.back": {
+  "de": "Zurück",
+  "en": "Back"
+ },
+ "ide.cmd.breadcrumbs": {
+  "de": "Navigationsleiste (Breadcrumbs) anzeigen",
+  "en": "Show breadcrumbs"
+ },
+ "ide.cmd.closeFolder": {
+  "de": "Ordner schließen",
+  "en": "Close folder"
+ },
+ "ide.cmd.deleteLine": {
+  "de": "Zeile löschen",
+  "en": "Delete line"
+ },
+ "ide.cmd.duplicate": {
+  "de": "Zeile/Auswahl duplizieren",
+  "en": "Duplicate line or selection"
+ },
+ "ide.cmd.expandSelection": {
+  "de": "Auswahl erweitern",
+  "en": "Extend selection"
+ },
+ "ide.cmd.findAction": {
+  "de": "Aktion suchen …",
+  "en": "Find action …"
+ },
+ "ide.cmd.findInFiles": {
+  "de": "In Dateien suchen …",
+  "en": "Find in files …"
+ },
+ "ide.cmd.findUsages": {
+  "de": "Verwendungen suchen",
+  "en": "Find usages"
+ },
+ "ide.cmd.findWindow": {
+  "de": "Fenster „Suchen“",
+  "en": "Find tool window"
+ },
+ "ide.cmd.foldCollapse": {
+  "de": "Block einklappen",
+  "en": "Collapse block"
+ },
+ "ide.cmd.foldCollapseAll": {
+  "de": "Alles einklappen",
+  "en": "Collapse all"
+ },
+ "ide.cmd.foldExpand": {
+  "de": "Block ausklappen",
+  "en": "Expand block"
+ },
+ "ide.cmd.foldExpandAll": {
+  "de": "Alles ausklappen",
+  "en": "Expand all"
+ },
+ "ide.cmd.forward": {
+  "de": "Vorwärts",
+  "en": "Forward"
+ },
+ "ide.cmd.goToDeclaration": {
+  "de": "Gehe zur Deklaration",
+  "en": "Go to declaration"
+ },
+ "ide.cmd.goToFile": {
+  "de": "Gehe zu Datei …",
+  "en": "Go to file …"
+ },
+ "ide.cmd.goToSymbol": {
+  "de": "Gehe zu Symbol …",
+  "en": "Go to symbol …"
+ },
+ "ide.cmd.keymap": {
+  "de": "Tastenbelegung",
+  "en": "Keymap"
+ },
+ "ide.cmd.moveLineDown": {
+  "de": "Zeile nach unten verschieben",
+  "en": "Move line down"
+ },
+ "ide.cmd.moveLineUp": {
+  "de": "Zeile nach oben verschieben",
+  "en": "Move line up"
+ },
+ "ide.cmd.nextError": {
+  "de": "Nächster Befund",
+  "en": "Next finding"
+ },
+ "ide.cmd.nextTab": {
+  "de": "Nächster Tab",
+  "en": "Next tab"
+ },
+ "ide.cmd.occurrences": {
+  "de": "Vorkommen unter dem Cursor hervorheben",
+  "en": "Highlight usages under the caret"
+ },
+ "ide.cmd.openFolder": {
+  "de": "Ordner öffnen …",
+  "en": "Open folder …"
+ },
+ "ide.cmd.parameterInfo": {
+  "de": "Parameter-Info",
+  "en": "Parameter info"
+ },
+ "ide.cmd.prevError": {
+  "de": "Vorheriger Befund",
+  "en": "Previous finding"
+ },
+ "ide.cmd.prevTab": {
+  "de": "Vorheriger Tab",
+  "en": "Previous tab"
+ },
+ "ide.cmd.projectWindow": {
+  "de": "Fenster „Projekt“",
+  "en": "Project tool window"
+ },
+ "ide.cmd.quickFix": {
+  "de": "Schnellkorrekturen und Aktionen …",
+  "en": "Quick fixes and intentions …"
+ },
+ "ide.cmd.recentFiles": {
+  "de": "Zuletzt verwendete Dateien …",
+  "en": "Recent files …"
+ },
+ "ide.cmd.recentFolders": {
+  "de": "Zuletzt geöffnete Ordner",
+  "en": "Recent folders"
+ },
+ "ide.cmd.rename": {
+  "de": "Umbenennen …",
+  "en": "Rename …"
+ },
+ "ide.cmd.searchEverywhere": {
+  "de": "Überall suchen",
+  "en": "Search everywhere"
+ },
+ "ide.cmd.shrinkSelection": {
+  "de": "Auswahl verkleinern",
+  "en": "Shrink selection"
+ },
+ "ide.cmd.structureWindow": {
+  "de": "Fenster „Struktur“",
+  "en": "Structure tool window"
+ },
+ "ide.cmd.surround": {
+  "de": "Umgeben mit …",
+  "en": "Surround with …"
+ },
+ "ide.cmd.templates": {
+  "de": "Code-Vorlage einfügen …",
+  "en": "Insert live template …"
+ },
+ "ide.cmd.todoWindow": {
+  "de": "Fenster „TODO“",
+  "en": "TODO tool window"
+ },
+ "ide.cmd.toggleLeftPanel": {
+  "de": "Seitenleiste (Projekt/Struktur) anzeigen",
+  "en": "Show side panel (project/structure)"
+ },
+ "ide.cmd.viewBreakpoints": {
+  "de": "Haltepunkte anzeigen",
+  "en": "View breakpoints"
+ },
+ "ide.crumbs.jump": {
+  "de": "Zum Anfang dieses Blocks springen",
+  "en": "Jump to the start of this block"
+ },
+ "ide.crumbs.script": {
+  "de": "Skript",
+  "en": "Script"
+ },
+ "ide.find.again": {
+  "de": "Neue Suche …",
+  "en": "New search …"
+ },
+ "ide.find.badRegex": {
+  "de": "Ungültiger regulärer Ausdruck: {0}",
+  "en": "Invalid regular expression: {0}"
+ },
+ "ide.find.definition": {
+  "de": "Definition",
+  "en": "definition"
+ },
+ "ide.find.folder": {
+  "de": "Ordner:",
+  "en": "Folder:"
+ },
+ "ide.find.limit": {
+  "de": "(Trefferlimit erreicht – Suche eingrenzen)",
+  "en": "(result limit reached – narrow the search)"
+ },
+ "ide.find.matchCase": {
+  "de": "Groß-/Kleinschreibung",
+  "en": "Match case"
+ },
+ "ide.find.noFolder": {
+  "de": "Für die Suche in Dateien wird ein Ordner gebraucht. Jetzt einen Ordner öffnen?",
+  "en": "Find in files needs a folder. Open a folder now?"
+ },
+ "ide.find.note": {
+  "de": "Die Dateien werden nur gelesen, nichts wird geändert oder ausgeführt. Ordner wie .git, bin, obj und node_modules sowie Binärdateien und Dateien über 2 MB werden übersprungen.",
+  "en": "Files are only read; nothing is changed or run. Folders such as .git, bin, obj and node_modules, binary files and files over 2 MB are skipped."
+ },
+ "ide.find.query": {
+  "de": "Suchen nach:",
+  "en": "Search for:"
+ },
+ "ide.find.regex": {
+  "de": "Regulärer Ausdruck",
+  "en": "Regular expression"
+ },
+ "ide.find.search": {
+  "de": "Suchen",
+  "en": "Search"
+ },
+ "ide.find.searching": {
+  "de": "Suche „{0}“ in {1} …",
+  "en": "Searching for \"{0}\" in {1} …"
+ },
+ "ide.find.summary": {
+  "de": "„{0}“: {1} Treffer in {2} Datei(en) unter {3}",
+  "en": "\"{0}\": {1} match(es) in {2} file(s) under {3}"
+ },
+ "ide.find.usagesSummary": {
+  "de": "Verwendungen von {0}: {1} in {2}",
+  "en": "Usages of {0}: {1} in {2}"
+ },
+ "ide.find.wholeWord": {
+  "de": "Ganzes Wort",
+  "en": "Whole word"
+ },
+ "ide.help.keymap": {
+  "de": "Tastenkürzel – aktive Belegung: {0} (umstellen unter Ansicht › Tastenbelegung)",
+  "en": "Keyboard shortcuts – active keymap: {0} (change under View › Keymap)"
+ },
+ "ide.hover.moreHelp": {
+  "de": "F1 / Strg+Q: vollständige Hilfe",
+  "en": "F1 / Ctrl+Q: full help"
+ },
+ "ide.keymap.intellij": {
+  "de": "IntelliJ / JetBrains",
+  "en": "IntelliJ / JetBrains"
+ },
+ "ide.keymap.standard": {
+  "de": "Standard (Visual Studio / VS Code)",
+  "en": "Standard (Visual Studio / VS Code)"
+ },
+ "ide.menu.code": {
+  "de": "_Code",
+  "en": "_Code"
+ },
+ "ide.menu.navigate": {
+  "de": "_Navigieren",
+  "en": "_Navigate"
+ },
+ "ide.paramInfo.local": {
+  "de": "(Funktion aus diesem Skript)",
+  "en": "(function defined in this script)"
+ },
+ "ide.project.collapse": {
+  "de": "Alle Ordner einklappen",
+  "en": "Collapse all folders"
+ },
+ "ide.project.copyPath": {
+  "de": "Pfad kopieren",
+  "en": "Copy path"
+ },
+ "ide.project.empty": {
+  "de": "Kein Ordner geöffnet. Datei › Ordner öffnen … zeigt einen Ordner hier als Projekt an. Dateien werden nur aufgelistet – nichts wird automatisch ausgeführt.",
+  "en": "No folder open. File › Open folder … shows a folder here as a project. Files are only listed – nothing runs automatically."
+ },
+ "ide.project.exists": {
+  "de": "Die Datei existiert bereits und wird nicht überschrieben:\n{0}",
+  "en": "The file already exists and will not be overwritten:\n{0}"
+ },
+ "ide.project.findInFolder": {
+  "de": "In diesem Ordner suchen …",
+  "en": "Find in this folder …"
+ },
+ "ide.project.invalidName": {
+  "de": "Ungültiger Name: {0}",
+  "en": "Invalid name: {0}"
+ },
+ "ide.project.missing": {
+  "de": "Der Ordner existiert nicht: {0}",
+  "en": "The folder does not exist: {0}"
+ },
+ "ide.project.newFile": {
+  "de": "Neue Skriptdatei …",
+  "en": "New script file …"
+ },
+ "ide.project.newFilePrompt": {
+  "de": "Name der neuen Datei in {0}:",
+  "en": "Name of the new file in {0}:"
+ },
+ "ide.project.newFolder": {
+  "de": "Neuer Ordner …",
+  "en": "New folder …"
+ },
+ "ide.project.newFolderPrompt": {
+  "de": "Name des neuen Ordners in {0}:",
+  "en": "Name of the new folder in {0}:"
+ },
+ "ide.project.notInProject": {
+  "de": "Die aktuelle Datei liegt nicht im geöffneten Ordner.",
+  "en": "The current file is not inside the open folder."
+ },
+ "ide.project.open": {
+  "de": "Öffnen (nicht ausführen)",
+  "en": "Open (does not run)"
+ },
+ "ide.project.refresh": {
+  "de": "Aktualisieren",
+  "en": "Refresh"
+ },
+ "ide.project.reveal": {
+  "de": "Aktuelle Datei im Baum zeigen",
+  "en": "Show the current file in the tree"
+ },
+ "ide.project.showInExplorer": {
+  "de": "Im Explorer zeigen",
+  "en": "Show in Explorer"
+ },
+ "ide.project.unreadable": {
+  "de": "Nicht lesbar: {0}",
+  "en": "Cannot read: {0}"
+ },
+ "ide.quick.actions": {
+  "de": "Aktionen",
+  "en": "Actions"
+ },
+ "ide.quick.all": {
+  "de": "Alles",
+  "en": "All"
+ },
+ "ide.quick.files": {
+  "de": "Dateien",
+  "en": "Files"
+ },
+ "ide.quick.hint": {
+  "de": "↑/↓ auswählen · Eingabe öffnen · Tab wechselt die Kategorie · Esc schließt. Teilbuchstaben genügen (z. B. „gms“ für Get-MyService). Eine Datei wird nur geöffnet, nie ausgeführt.",
+  "en": "↑/↓ select · Enter open · Tab switches category · Esc closes. Partial letters are enough (e.g. \"gms\" for Get-MyService). A file is only opened, never run."
+ },
+ "ide.quick.recent": {
+  "de": "Zuletzt",
+  "en": "Recent"
+ },
+ "ide.quick.symbols": {
+  "de": "Symbole",
+  "en": "Symbols"
+ },
+ "ide.quickfix.apply": {
+  "de": "Korrektur anwenden: {0}",
+  "en": "Apply fix: {0}"
+ },
+ "ide.quickfix.explain": {
+  "de": "Befund anzeigen: {0}",
+  "en": "Show finding: {0}"
+ },
+ "ide.quickfix.help": {
+  "de": "Hilfe zu {0}",
+  "en": "Help for {0}"
+ },
+ "ide.quickfix.rename": {
+  "de": "{0} umbenennen …",
+  "en": "Rename {0} …"
+ },
+ "ide.rename.automatic": {
+  "de": "{0} ist eine automatische Variable von PowerShell und kann nicht umbenannt werden.",
+  "en": "{0} is a PowerShell automatic variable and cannot be renamed."
+ },
+ "ide.rename.done": {
+  "de": "{0} → {1}: {2} Stelle(n) geändert. Strg+Z macht alles in einem Schritt rückgängig.",
+  "en": "{0} → {1}: {2} place(s) changed. Ctrl+Z undoes everything in one step."
+ },
+ "ide.rename.exists": {
+  "de": "{0} gibt es in diesem Gültigkeitsbereich bereits. Nach dem Umbenennen wären beide nicht mehr zu unterscheiden. Trotzdem umbenennen?",
+  "en": "{0} already exists in this scope. After renaming, both could no longer be told apart. Rename anyway?"
+ },
+ "ide.rename.invalidFunction": {
+  "de": "„{0}“ ist kein gültiger Funktionsname.",
+  "en": "\"{0}\" is not a valid function name."
+ },
+ "ide.rename.invalidVariable": {
+  "de": "„{0}“ ist kein gültiger Variablenname (Buchstaben, Ziffern, _ ; optional script:/global:).",
+  "en": "\"{0}\" is not a valid variable name (letters, digits, _ ; optionally script:/global:)."
+ },
+ "ide.rename.noSymbol": {
+  "de": "An dieser Stelle steht keine Variable und keine Funktion.",
+  "en": "There is no variable or function at this position."
+ },
+ "ide.rename.notLocal": {
+  "de": "{0} ist ein Befehl, der nicht in diesem Skript definiert ist, und kann hier nicht umbenannt werden.",
+  "en": "{0} is a command that is not defined in this script and cannot be renamed here."
+ },
+ "ide.rename.prompt": {
+  "de": "Neuer Name für {0} ({1} Vorkommen in diesem Gültigkeitsbereich). Die Datei wird nicht gespeichert; Strg+Z macht die Änderung rückgängig.",
+  "en": "New name for {0} ({1} occurrence(s) in this scope). The file is not saved; Ctrl+Z undoes the change."
+ },
+ "ide.status.commandHelp": {
+  "de": "{0} ist nicht in diesem Skript definiert – Hilfe wird angezeigt.",
+  "en": "{0} is not defined in this script – showing its help."
+ },
+ "ide.status.declaration": {
+  "de": "Deklaration in Zeile {0}",
+  "en": "Declaration on line {0}"
+ },
+ "ide.status.keymap": {
+  "de": "Tastenbelegung: {0}",
+  "en": "Keymap: {0}"
+ },
+ "ide.status.noBack": {
+  "de": "Kein früherer Ort.",
+  "en": "No earlier location."
+ },
+ "ide.status.noCommand": {
+  "de": "Kein Befehl am Cursor.",
+  "en": "No command at the caret."
+ },
+ "ide.status.noDefinition": {
+  "de": "Keine Definition von {0} in diesem Skript gefunden.",
+  "en": "No definition of {0} found in this script."
+ },
+ "ide.status.noFindings": {
+  "de": "Keine Befunde in dieser Datei.",
+  "en": "No findings in this file."
+ },
+ "ide.status.noForward": {
+  "de": "Kein späterer Ort.",
+  "en": "No later location."
+ },
+ "ide.status.noQuickFix": {
+  "de": "Hier gibt es keine Schnellkorrektur.",
+  "en": "No quick fix here."
+ },
+ "ide.status.noSymbol": {
+  "de": "Am Cursor steht keine Variable und keine Funktion.",
+  "en": "No variable or function at the caret."
+ },
+ "ide.stripe.item": {
+  "de": "Zeile {0}: {1}",
+  "en": "Line {0}: {1}"
+ },
+ "ide.stripe.line": {
+  "de": "Zeile {0}",
+  "en": "Line {0}"
+ },
+ "ide.stripe.summary": {
+  "de": "{0} Fehler, {1} Warnungen – klicken springt zur Stelle",
+  "en": "{0} error(s), {1} warning(s) – click to jump"
+ },
+ "ide.structure.empty": {
+  "de": "Keine Funktionen, Klassen oder Regionen in dieser Datei.",
+  "en": "No functions, classes or regions in this file."
+ },
+ "ide.structure.line": {
+  "de": "Zeile {0}",
+  "en": "Line {0}"
+ },
+ "ide.tab.find": {
+  "de": "Suchen",
+  "en": "Find"
+ },
+ "ide.tab.project": {
+  "de": "Projekt",
+  "en": "Project"
+ },
+ "ide.tab.structure": {
+  "de": "Struktur",
+  "en": "Structure"
+ },
+ "ide.todo.file": {
+  "de": "Aktuelle Datei",
+  "en": "Current file"
+ },
+ "ide.todo.noProject": {
+  "de": "Kein Ordner geöffnet (Datei › Ordner öffnen …).",
+  "en": "No folder open (File › Open folder …)."
+ },
+ "ide.todo.project": {
+  "de": "Ganzes Projekt",
+  "en": "Whole project"
+ },
+ "ide.todo.summary": {
+  "de": "{0} TODO/FIXME-Kommentar(e)",
+  "en": "{0} TODO/FIXME comment(s)"
+ }
+}

@@ -149,3 +149,25 @@ public sealed class BracketRenderer : IBackgroundRenderer
         return quote != '\0';
     }
 }
+
+/// <summary>Highlights every occurrence of the symbol at the caret (definitions in a second colour).</summary>
+public sealed class OccurrenceRenderer : IBackgroundRenderer
+{
+    public IReadOnlyList<(int start, int length, bool definition)> Ranges { get; set; } = Array.Empty<(int, int, bool)>();
+    public KnownLayer Layer => KnownLayer.Background;
+
+    public void Draw(TextView textView, DrawingContext dc)
+    {
+        if (Ranges.Count < 2 || !textView.VisualLinesValid || textView.VisualLines.Count == 0) return;
+        int len = textView.Document.TextLength;
+        var use = ThemeManager.Brush("Editor.Occurrence");
+        var def = ThemeManager.Brush("Editor.OccurrenceDef");
+        foreach (var (start, length, definition) in Ranges)
+        {
+            if (start < 0 || start + length > len || length <= 0) continue;
+            var seg = new TextSegment { StartOffset = start, Length = length };
+            foreach (var r in BackgroundGeometryBuilder.GetRectsForSegment(textView, seg))
+                dc.DrawRoundedRectangle(definition ? def : use, null, new Rect(r.Location, new Size(r.Width, r.Height)), 2, 2);
+        }
+    }
+}

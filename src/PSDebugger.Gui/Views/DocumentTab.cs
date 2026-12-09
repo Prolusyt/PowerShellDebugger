@@ -30,6 +30,9 @@ public sealed class DocumentTab : Observable
     }
 
     public ScriptEditor Editor { get; }
+    private EditorHost? _view;
+    /// <summary>The editor with error stripe and breadcrumb bar (what the tab shows).</summary>
+    public EditorHost View => _view ??= new EditorHost(Editor);
     public ScriptEncoding Encoding { get; set; }
     public string UntitledName { get; }
     public DispatcherTimer AnalysisTimer { get; }
