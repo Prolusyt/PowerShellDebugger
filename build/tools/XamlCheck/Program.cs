@@ -15,13 +15,23 @@ foreach (var p in paths)
 {
     try { var a = mlc.LoadFromAssemblyPath(p); all.AddRange(a.GetTypes().Where(t => t.IsPublic || t.IsNestedPublic)); } catch { }
 }
+string[] WpfNamespaces = new[]
+{
+    "System.Windows", "System.Windows.Controls", "System.Windows.Controls.Primitives", "System.Windows.Documents",
+    "System.Windows.Shapes", "System.Windows.Media", "System.Windows.Media.Animation", "System.Windows.Media.Effects",
+    "System.Windows.Data", "System.Windows.Input", "System.Windows.Navigation", "System.Windows.Shell",
+};
 Type Find(string name)
 {
     name = name.Trim();
     if (name.StartsWith("{x:Type")) name = name.Substring(7).TrimEnd('}').Trim();
     if (name.Contains(':')) name = name.Split(':')[1];
-    var c = all.Where(t => t.Name == name).ToList();
-    return c.FirstOrDefault(t => t.Namespace != null && t.Namespace.StartsWith("System.Windows")) ?? c.FirstOrDefault();
+    // the CLR namespaces behind the WPF XAML namespace, in the order WPF resolves them; nested types
+    // and Windows Forms (e.g. VisualStyleElement+Window) are never XAML element types
+    var c = all.Where(t => t.Name == name && !t.IsNested).ToList();
+    foreach (var ns in WpfNamespaces)
+        if (c.FirstOrDefault(t => t.Namespace == ns) is { } hit) return hit;
+    return c.FirstOrDefault(t => t.Namespace != null && !t.Namespace.StartsWith("System.Windows.Forms")) ?? c.FirstOrDefault();
 }
 bool HasDp(Type t, string prop)
 {
