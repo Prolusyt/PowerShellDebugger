@@ -127,4 +127,45 @@ public class MoreFixesTests
         }
         finally { Loc.Language = old; }
     }
+
+    [Theory]
+    [InlineData("$o = [pscustomobject]@{ A = 1 }\n$o | Add-Member -MemberType MemberSet -Name PSStandardMembers -Value $m -Force\n")]
+    [InlineData("$o = [pscustomobject]@{ A = 1 }\n$o | Add-Member -MemberType PropertySet -Name Kurz -Value @('A')\n")]
+    public void Add_member_accepts_member_set_and_property_set(string code)
+    {
+        Assert.DoesNotContain(Analyzer.Default.Analyze(code).Diagnostics, d => d.RuleId == "PSD2004");
+    }
+
+    [Fact]
+    public void Get_item_on_a_registry_path_in_a_variable_is_not_a_file()
+    {
+        var code = "$path = 'HKCU:\\Software\\Microsoft'\n$key = Get-Item -Path $path\nif ($key.Property -contains 'X') { 'ja' }\n";
+        Assert.DoesNotContain(Analyzer.Default.Analyze(code).Diagnostics, d => d.RuleId == "PSD5005");
+    }
+
+    [Fact]
+    public void Global_variables_set_outside_the_script_are_not_reported()
+    {
+        var code = "if ($null -ne $global:MeinWert) { $global:MeinWert.Show() }\n";
+        Assert.DoesNotContain(Analyzer.Default.Analyze(code).Diagnostics, d => d.RuleId is "PSD3001" or "PSD3002");
+    }
+
+    [Fact]
+    public void Knowledge_base_examples_use_WhatIf_only_where_it_exists()
+    {
+        // the analyzer reports an unknown parameter (PSD2002) for -WhatIf on commands without it
+        var kb = PSDebugger.Core.Knowledge.KnowledgeBase.Default;
+        var bad = new List<string>();
+        foreach (var t in kb.Topics.Values)
+        {
+            var codes = new List<string>();
+            if (t.Example?.Code is { Length: > 0 } c) codes.Add(c);
+            codes.AddRange(t.MoreExamples.Select(e => e.Code).Where(x => !string.IsNullOrEmpty(x)));
+            codes.AddRange(t.CommonMistakes.Select(m => m.Right).Where(x => !string.IsNullOrEmpty(x)));
+            foreach (var code in codes.Where(x => x.Contains("-WhatIf", StringComparison.OrdinalIgnoreCase)))
+                foreach (var d in Analyzer.Default.Analyze(code).Diagnostics.Where(d => d.RuleId == "PSD2002" && d.Fragment.Contains("WhatIf", StringComparison.OrdinalIgnoreCase)))
+                    bad.Add(t.Id + ": " + code);
+        }
+        Assert.True(bad.Count == 0, string.Join("\n", bad));
+    }
 }

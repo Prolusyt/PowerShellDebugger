@@ -629,12 +629,12 @@
         "de": "Bevor ein Skript mit Write-EventLog schreiben kann, muss seine Quelle (Source) bei Windows registriert sein. Das machst du einmalig mit New-EventLog -LogName Application -Source 'MeinSkript' – und dafür brauchst du Administratorrechte. Danach kann das Skript auch ohne Admin-Rechte in das Application-Protokoll schreiben. New-EventLog gibt es nur in Windows PowerShell 5.1.",
         "en": "Before a script can write with Write-EventLog, its source must be registered with Windows. Do that once with New-EventLog -LogName Application -Source 'MeinSkript' – and you need administrator rights for that. Afterwards the script can write to the Application log even without admin rights. New-EventLog exists only in Windows PowerShell 5.1."
       },
-      "syntax": "New-EventLog -LogName <Protokoll> -Source <Quelle> [-WhatIf]",
+      "syntax": "New-EventLog -LogName <Protokoll> -Source <Quelle>",
       "example": {
-        "code": "New-EventLog -LogName Application -Source 'MeinSkript' -WhatIf",
+        "code": "# einmalig, in einer Administrator-PowerShell:\nNew-EventLog -LogName Application -Source 'MeinSkript'",
         "explanation": {
-          "de": "Zeigt nur, dass die Quelle 'MeinSkript' im Protokoll Application angelegt würde. Ohne -WhatIf nur in einer Admin-PowerShell und nur einmal nötig.",
-          "en": "Only shows that the source 'MeinSkript' would be created in the Application log. Without -WhatIf only in an admin PowerShell and needed only once."
+          "de": "Registriert die Quelle 'MeinSkript' im Protokoll Application – nur in einer Admin-PowerShell und nur einmal nötig. Achtung: New-EventLog hat KEIN -WhatIf. Zum gefahrlosen Ansehen nimm Get-Command New-EventLog -Syntax.",
+          "en": "Registers the source 'MeinSkript' in the Application log – only in an admin PowerShell and needed only once. Note: New-EventLog has NO -WhatIf. To look at it safely, use Get-Command New-EventLog -Syntax."
         }
       },
       "parameters": [
@@ -651,19 +651,12 @@
             "de": "Name der neuen Quelle, z. B. 'MeinSkript'.",
             "en": "Name of the new source, e.g. 'MeinSkript'."
           }
-        },
-        {
-          "name": "-WhatIf",
-          "description": {
-            "de": "Simulation ohne Änderung.",
-            "en": "Simulation without change."
-          }
         }
       ],
       "commonMistakes": [
         {
           "wrong": "Write-EventLog -LogName Application -Source 'MeinSkript' -EventId 1000 -Message 'Test'   # Quelle nie registriert",
-          "right": "New-EventLog -LogName Application -Source 'MeinSkript' -WhatIf",
+          "right": "New-EventLog -LogName Application -Source 'MeinSkript'   # einmalig, als Administrator",
           "explanation": {
             "de": "Ohne registrierte Quelle meldet Write-EventLog 'The source name \"MeinSkript\" does not exist on computer \"localhost\"'.",
             "en": "Without a registered source Write-EventLog reports 'The source name \"MeinSkript\" does not exist on computer \"localhost\"'."
@@ -679,10 +672,18 @@
         },
         {
           "wrong": "New-EventLog -LogName 'MeinLog' -Source 'MeinSkript'",
-          "right": "New-EventLog -LogName Application -Source 'MeinSkript' -WhatIf",
+          "right": "New-EventLog -LogName Application -Source 'MeinSkript'   # einmalig, als Administrator",
           "explanation": {
             "de": "Mit einem neuen LogName legst du ein ganz neues Protokoll an. Für Übungen reicht das vorhandene Application-Protokoll.",
             "en": "A new LogName creates a whole new log. For practice the existing Application log is enough."
+          }
+        },
+        {
+          "wrong": "New-EventLog -LogName Application -Source 'MeinSkript' -WhatIf",
+          "right": "Get-Command New-EventLog -Syntax",
+          "explanation": {
+            "de": "New-EventLog unterstützt -WhatIf nicht. PowerShell meldet „Es wurde kein Parameter gefunden, der dem Parameternamen 'WhatIf' entspricht“. Get-Command … -Syntax zeigt die Parameter, ohne etwas zu ändern.",
+            "en": "New-EventLog does not support -WhatIf. PowerShell reports 'A parameter cannot be found that matches parameter name 'WhatIf''. Get-Command … -Syntax shows the parameters without changing anything."
           }
         }
       ],
@@ -691,8 +692,8 @@
         "en": "Without admin rights: error (access denied / security error). With admin rights no output – the source is registered afterwards. The cmdlet doesn't exist in PowerShell 7."
       },
       "schoolNote": {
-        "de": "Am Schulrechner ohne Admin-Rechte kannst du die Quelle nicht anlegen. Bitte deine Lehrkraft, das einmalig zu tun – oder übe mit -WhatIf.",
-        "en": "On a school computer without admin rights you can't create the source. Ask your teacher to do it once – or practice with -WhatIf."
+        "de": "Am Schulrechner ohne Admin-Rechte kannst du die Quelle nicht anlegen. Bitte deine Lehrkraft, das einmalig zu tun. Ein -WhatIf zum Ausprobieren gibt es bei New-EventLog nicht.",
+        "en": "On a school computer without admin rights you can't create the source. Ask your teacher to do it once. New-EventLog has no -WhatIf for trying it out."
       },
       "related": [
         "n-write-eventlog",

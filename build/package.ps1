@@ -144,8 +144,9 @@ if ($missing.Count -gt 0) { throw ('Missing in the package: ' + ($missing -join 
 Get-ChildItem -LiteralPath $out -Recurse -Filter '*.json' |
     Where-Object { $_.FullName -notmatch '[\\/](runtimes|ref)[\\/]' -and $_.Name -notmatch '\.(deps|runtimeconfig)\.json$' } |
     ForEach-Object {
-        try { $null = Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json }
-        catch { throw "Invalid JSON: $($_.FullName)" }
+        $jsonFile = $_
+        try { $null = Get-Content -LiteralPath $jsonFile.FullName -Raw -Encoding UTF8 | ConvertFrom-Json }
+        catch { throw "Invalid JSON: $($jsonFile.FullName) - $($_.Exception.Message)" }
     }
 
 # offline: no network code in the program or its libraries (static metadata check, nothing is run)

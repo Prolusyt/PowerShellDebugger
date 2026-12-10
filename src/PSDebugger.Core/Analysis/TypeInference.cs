@@ -356,11 +356,10 @@ public sealed class TypeInference
             case "get-item":
             {
                 var path = args.Named("Path") ?? args.Named("LiteralPath") ?? args.Positional(0);
-                if (path is StringConstantExpressionAst or ExpandableStringExpressionAst)
-                {
-                    var t = path.Extent.Text.Trim('"', '\'');
-                    if (System.Text.RegularExpressions.Regex.IsMatch(t, @"^(HK\w*|Registry|Env|Cert|Alias|Function|Variable|WSMan):", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) return null;
-                }
+                // registry, certificates, … are not files: HKCU:\…, also via $pfad = 'HKCU:\…'
+                var pathText = path is StringConstantExpressionAst or ExpandableStringExpressionAst ? path.Extent.Text.Trim('"', '\'')
+                    : path is VariableExpressionAst ? Rules.RuleHelpers.StaticString(_ctx, path) : null;
+                if (pathText != null && System.Text.RegularExpressions.Regex.IsMatch(pathText, @"^(HK\w*|Registry|Env|Cert|Alias|Function|Variable|WSMan)::?", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) return null;
                 else if (path != null && !hasInput && !(path is VariableExpressionAst)) { }
                 if (args.Has("File")) return Known("System.IO.FileInfo", raw + " -File");
                 // Get-Item C:\x.txt: a single, wildcard-free path with a file extension is almost certainly a file

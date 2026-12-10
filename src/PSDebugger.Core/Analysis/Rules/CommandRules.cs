@@ -54,6 +54,8 @@ internal static class CommandRules
     /// <summary>Allowed values of string parameters that the docs do not list (provider-specific).</summary>
     private static readonly Dictionary<(string Cmd, string Param), string[]> ExtraValues = new()
     {
+        // the documentation lists only six values, but MemberSet and PropertySet work too (e.g. PSStandardMembers)
+        [("Add-Member", "MemberType")] = new[] { "AliasProperty", "CodeMethod", "CodeProperty", "NoteProperty", "ScriptMethod", "ScriptProperty", "MemberSet", "PropertySet" },
         [("New-Item", "ItemType")] = new[] { "File", "Directory", "SymbolicLink", "Junction", "HardLink" },
         [("Get-ChildItem", "Attributes")] = Array.Empty<string>(),
         [("Set-ItemProperty", "Type")] = new[] { "String", "ExpandString", "Binary", "DWord", "MultiString", "QWord", "Unknown" },

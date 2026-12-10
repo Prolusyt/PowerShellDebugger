@@ -53,6 +53,7 @@ internal static class VariableRules
             var name = Unqualified(v.VariablePath.UserPath);
             if (name.Length == 0 || Automatic.Contains(name) || defined.Contains(name)) continue;
             if (v.VariablePath.IsDriveQualified && !v.VariablePath.IsVariable) continue; // $env:..., $function:...
+            if (v.VariablePath.IsGlobal) continue;   // $global:x can be set outside the script (profile, console, another script)
             if (!reported.Add(name)) continue;
             var all = uses.Where(u => Unqualified(u.VariablePath.UserPath).Equals(name, StringComparison.OrdinalIgnoreCase)).ToList();
             // $a?.Name / $a?[0]: '?' belongs to the variable name; the null-conditional operator needs ${a}?.Name

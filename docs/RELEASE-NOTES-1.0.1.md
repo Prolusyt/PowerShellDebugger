@@ -31,6 +31,11 @@ then the explanation; the console program prints it the same way. More findings 
 mistakes are now detected: `if (Test-Path $x = $false)` ("=" becomes an argument of the command – fix:
 `-not (Test-Path $x)`) and `"$datei.FullName"` (only the variable is inserted – fix: `"$($datei.FullName)"`).
 
+**Fewer false alarms** – `Add-Member -MemberType MemberSet/PropertySet` is no longer reported as invalid,
+`Get-Item $pfad` with a registry path in a variable is no longer treated as a file, and `$global:` variables (which
+can be set outside the script) are no longer reported as "never assigned". The reference example for
+`New-EventLog` no longer uses `-WhatIf` (the cmdlet does not support it); a test now checks every reference example.
+
 **Large output no longer freezes the window** – a script that writes tens of thousands of lines (e.g. every file
 in Documents) used to make the window stop responding. Output is now shown in batches (the last 20,000 lines),
 and the error list keeps the first 500 errors while still counting all of them.
@@ -91,7 +96,7 @@ GUI self-tests and the setup test run with the programs, powershell.exe and pwsh
 
 ## Verification
 
-- 446 automated tests on Linux (PowerShell 7) and Windows (Windows PowerShell 5.1 and PowerShell 7).
+- 451 automated tests on Linux (PowerShell 7) and Windows (Windows PowerShell 5.1 and PowerShell 7).
 - Windows acceptance checks of the console program (folder and single-file build).
 - GUI self-test on Windows: both builds start, every window opens, the IDE and short-form features run on an
   in-memory document.
