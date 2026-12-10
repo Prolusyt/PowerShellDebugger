@@ -85,6 +85,7 @@ public sealed class HowToWindow : Window
         DockPanel.SetDock(bottom, Dock.Bottom);
         detail.Children.Add(bottom);
         _code.SetResourceReference(StyleProperty, "CodeBox");
+        _code.VerticalContentAlignment = VerticalAlignment.Top;
         _code.SetResourceReference(FontFamilyProperty, "CodeFont");
         detail.Children.Add(_code);
         Grid.SetColumn(detail, 2);

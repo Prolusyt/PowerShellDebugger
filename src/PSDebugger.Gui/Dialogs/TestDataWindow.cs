@@ -81,6 +81,7 @@ public sealed class TestDataWindow : Window
         root.Children.Add(bottom);
 
         _listing.SetResourceReference(StyleProperty, "CodeBox");
+        _listing.VerticalContentAlignment = VerticalAlignment.Top;
         _listing.SetResourceReference(FontFamilyProperty, "CodeFont");
         root.Children.Add(_listing);
         Content = root;
