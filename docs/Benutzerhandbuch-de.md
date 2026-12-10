@@ -98,14 +98,11 @@ Die Analyse läuft beim Tippen automatisch (abschaltbar: Analyse → Beim Tippen
   zeigen betroffene Zeilen.
 * Die Liste rechts lässt sich nach Art filtern (Syntaxfehler, Laufzeitfehler, Logikfehler,
   mögliche Probleme, Stil, Sicherheit, Kompatibilität).
-* Ein Klick auf einen Befund springt zur Stelle und zeigt die **Erklärung in sieben Teilen**:
-  1. Wo (Zeile, Spalte, betroffener Ausschnitt)
-  2. Ursprünglicher Code
-  3. Was der Code tun soll
-  4. Warum es falsch ist
-  5. So korrigierst du es
-  6. Korrigierter Code
-  7. Warum die Korrektur funktioniert
+* Ein Klick auf einen Befund springt zur Stelle. Ganz oben steht die **Lösung**: was zu tun ist,
+  vorher/nachher (rot/grün) und der Knopf **Korrektur anwenden** (ein Rückgängig-Schritt, Strg+Z).
+  Gibt es keine automatische Korrektur, steht das dort, und **Zur Stelle springen** bringt dich hin.
+  Darunter folgt die **Erklärung**: Wo (Zeile, Spalte, Ausschnitt), was der Code tun soll, warum es
+  falsch ist und warum die Korrektur funktioniert. Die Konsolenversion zeigt die Lösung ebenfalls zuerst.
 * **Mögliche Probleme** sind als solche gekennzeichnet – sie hängen von Daten und Umgebung ab.
 * **Schulmodus** (Standard: an) zeigt zusätzliche Stil- und Lernhinweise, z. B. ausgeschriebene
   Befehlsnamen statt Aliasse.

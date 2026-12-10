@@ -1285,8 +1285,8 @@
         "en": "A script runs from top to bottom. The function {command} is only defined in line {defLine}. At this call PowerShell does not know it yet and reports that {command} is not recognized."
       },
       "howToFix": {
-        "de": "Verschiebe die Funktionsdefinition (function {command} ...) an den Anfang des Skripts, vor den ersten Aufruf.",
-        "en": "Move the function definition (function {command} ...) to the start of the script, before the first call."
+        "de": "Verschiebe die Funktionsdefinition (function {command} { … }) nach oben, vor den ersten Aufruf.",
+        "en": "Move the function definition (function {command} { … }) up, before the first call."
       },
       "fixExplanation": {
         "de": "Wenn die Definition zuerst ausgeführt wird, ist die Funktion bekannt, sobald sie aufgerufen wird.",
@@ -1559,6 +1559,30 @@
           "fixExplanation": {
             "de": "Eine eigene Zeile für die Zuweisung macht klar, was passiert, und die Bedingung bleibt ein reiner Test.",
             "en": "A separate line for the assignment makes clear what happens, and the condition stays a pure test."
+          }
+        },
+        "commandArg": {
+          "severity": "Error",
+          "category": "RuntimeError",
+          "title": {
+            "de": "{op} hinter {command} ist kein Vergleich – {command} bekommt „{op}“ als Wert",
+            "en": "{op} after {command} is not a comparison – {command} receives '{op}' as a value"
+          },
+          "intent": {
+            "de": "Hier soll geprüft werden, ob das Ergebnis von {command} gleich {right} ist.",
+            "en": "This is meant to check whether the result of {command} equals {right}."
+          },
+          "why": {
+            "de": "Bei einem Befehl wie {command} ist alles hinter dem Befehlsnamen ein Argument – auch {op} und {right}. PowerShell versucht, „{op}“ an einen Parameter von {command} zu übergeben, und bricht mit einem Fehler ab („Es wurde kein Positionsparameter gefunden, der das Argument '{op}' akzeptiert“). Die Bedingung wird also gar nicht geprüft. Zum Vergleichen gibt es -eq, und der Befehl muss dafür in Klammern stehen.",
+            "en": "With a command like {command}, everything after the command name is an argument – including {op} and {right}. PowerShell tries to pass '{op}' to a parameter of {command} and stops with an error ('A positional parameter cannot be found that accepts argument '{op}''). So the condition is never checked. To compare, use -eq, and the command must be in parentheses."
+          },
+          "howToFix": {
+            "de": "Schreibe: {fixed}",
+            "en": "Write: {fixed}"
+          },
+          "fixExplanation": {
+            "de": "Die Klammern führen den Befehl zuerst aus; mit dem Ergebnis wird dann verglichen. Bei $false liest sich -not ( … ) einfacher: „wenn NICHT …“.",
+            "en": "The parentheses run the command first; its result is then compared. With $false, -not ( … ) reads more simply: 'if NOT …'."
           }
         }
       }
@@ -1836,6 +1860,24 @@
       "fixExplanation": {
         "de": "Format-Befehle sind nur für die Anzeige gedacht. Steht {format} am Ende, wird zuerst gefiltert und verarbeitet und erst dann formatiert.",
         "en": "Format commands are only meant for display. With {format} at the end, the data is filtered and processed first and formatted last."
+      },
+      "variants": {
+        "move": {
+          "howToFix": {
+            "de": "Stelle {format} ans Ende der Pipeline – erst {next}, dann formatieren.",
+            "en": "Put {format} at the end of the pipeline – first {next}, then format."
+          }
+        },
+        "remove": {
+          "howToFix": {
+            "de": "Entferne {format} aus der Pipeline – danach folgt {next}, das die echten Objekte braucht. Zum Auswählen von Eigenschaften verwendest du Select-Object.",
+            "en": "Remove {format} from the pipeline – {next} follows and needs the real objects. To pick properties, use Select-Object."
+          },
+          "fixExplanation": {
+            "de": "Format-Befehle sind nur für die Bildschirmanzeige gedacht. Ohne {format} bekommt {next} die ursprünglichen Objekte.",
+            "en": "Format commands are only meant for the screen. Without {format}, {next} gets the original objects."
+          }
+        }
       }
     },
     "PSD5002": {
@@ -2044,6 +2086,18 @@
       "fixExplanation": {
         "de": "In einer foreach-Schleife heißt das aktuelle Element so, wie du es in der Klammer benennst – nicht $_.",
         "en": "In a foreach loop the current element has the name you give it in the parentheses – not $_."
+      },
+      "variants": {
+        "foreachLoop": {
+          "howToFix": {
+            "de": "Ersetze {name} durch die Schleifenvariable {loopVar}.",
+            "en": "Replace {name} with the loop variable {loopVar}."
+          },
+          "fixExplanation": {
+            "de": "In foreach (… in …) heißt das aktuelle Element so, wie du es in der Klammer benennst – hier {loopVar}, nicht {name}. {name} gibt es nur in Blöcken wie ForEach-Object { }.",
+            "en": "In foreach (… in …) the current element has the name you give it in the parentheses – here {loopVar}, not {name}. {name} only exists in blocks such as ForEach-Object { }."
+          }
+        }
       }
     },
     "PSD5007": {
@@ -2152,6 +2206,31 @@
       "fixExplanation": {
         "de": "-ExpandProperty gibt nur die Werte der Eigenschaft zurück. Damit kann direkt gerechnet oder verglichen werden.",
         "en": "-ExpandProperty returns only the property values. You can calculate or compare with them directly."
+      }
+    },
+    "PSD5009": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kbTopic": "b-string-interpolation",
+      "title": {
+        "de": "In \"…{expr}…\" wird nur {var} eingesetzt – .{prop} bleibt Text",
+        "en": "In \"…{expr}…\" only {var} is inserted – .{prop} stays text"
+      },
+      "intent": {
+        "de": "Hier soll der Wert von {expr} in den Text eingesetzt werden.",
+        "en": "The value of {expr} is meant to be inserted into the text."
+      },
+      "why": {
+        "de": "In einem Text in doppelten Anführungszeichen setzt PowerShell nur die Variable {var} ein. Der Punkt und {prop} gehören nicht mehr dazu und werden als normaler Text ausgegeben – du siehst z. B. „C:\\Ordner\\datei.txt.{prop}“ statt des Werts.",
+        "en": "In a double-quoted string PowerShell only inserts the variable {var}. The dot and {prop} are no longer part of it and are printed as plain text – e.g. you see 'C:\\folder\\file.txt.{prop}' instead of the value."
+      },
+      "howToFix": {
+        "de": "Schreibe $({expr}) – mit $( ) wird der ganze Ausdruck eingesetzt.",
+        "en": "Write $({expr}) – with $( ) the whole expression is inserted."
+      },
+      "fixExplanation": {
+        "de": "$( … ) ist ein Unterausdruck: PowerShell rechnet den Inhalt aus und setzt das Ergebnis in den Text ein. Das brauchst du für Eigenschaften, Indizes und Rechnungen in Strings.",
+        "en": "$( … ) is a subexpression: PowerShell evaluates its content and inserts the result into the text. You need it for properties, indexes and calculations inside strings."
       }
     },
     "PSD6001": {

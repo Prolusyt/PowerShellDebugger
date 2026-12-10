@@ -71,9 +71,10 @@ Scripts with syntax errors are not started.
 ## 4. Analysis
 
 Runs while you type (can be switched off) or with **F7**. Red = error, yellow = warning,
-blue = hint. Click a finding to jump to it and read the **seven-part explanation**: where,
-original code, what it is trying to do, why it is wrong, how to fix it, corrected code, why the
-correction works. "Possible problem" findings are labelled as such. **School Mode** (on by
+blue = hint. Click a finding to jump to it. The **solution** comes first: what to do, before/after
+(red/green) and an **Apply correction** button (one undo step); if there is no automatic fix, it says so.
+Below it the **explanation**: where, what the code is trying to do, why it is wrong and why the
+correction works. The console program also prints the solution first. "Possible problem" findings are labelled as such. **School Mode** (on by
 default) adds style and learning hints. **Target PowerShell** (5.1 / 7 / both) controls
 compatibility findings.
 

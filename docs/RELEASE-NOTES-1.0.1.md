@@ -24,6 +24,17 @@ Check a download: `Get-FileHash .\PowerShellDebugger-1.0.1-win-x64.zip` and comp
 
 ## New since 1.0.0
 
+**Solution first** – a finding now starts with the solution (what to do, before/after, **Apply correction**),
+then the explanation; the console program prints it the same way. More findings can be corrected automatically:
+`$_` inside `foreach (…)` becomes the loop variable, `Format-Table` in the middle of a pipeline is moved to the end
+(removed only before Export/Out commands), and a function called before its definition is moved up. Two
+mistakes are now detected: `if (Test-Path $x = $false)` ("=" becomes an argument of the command – fix:
+`-not (Test-Path $x)`) and `"$datei.FullName"` (only the variable is inserted – fix: `"$($datei.FullName)"`).
+
+**Large output no longer freezes the window** – a script that writes tens of thousands of lines (e.g. every file
+in Documents) used to make the window stop responding. Output is now shown in batches (the last 20,000 lines),
+and the error list keeps the first 500 errors while still counting all of them.
+
 **IDE features (IntelliJ-style)** – switchable keymap (Standard or IntelliJ), search everywhere (Shift, Shift),
 go to file / symbol / action, go to declaration (Ctrl+click), find usages, scope-aware rename, Alt+Enter quick
 fixes, project tree, structure view, find in files, TODO view, folding, breadcrumbs, error stripe, 28 live templates.
@@ -80,7 +91,7 @@ GUI self-tests and the setup test run with the programs, powershell.exe and pwsh
 
 ## Verification
 
-- 433 automated tests on Linux (PowerShell 7) and Windows (Windows PowerShell 5.1 and PowerShell 7).
+- 446 automated tests on Linux (PowerShell 7) and Windows (Windows PowerShell 5.1 and PowerShell 7).
 - Windows acceptance checks of the console program (folder and single-file build).
 - GUI self-test on Windows: both builds start, every window opens, the IDE and short-form features run on an
   in-memory document.

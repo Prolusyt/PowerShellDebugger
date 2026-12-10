@@ -179,6 +179,7 @@ Used by Explain-Script mode and the pipeline visualizer.
 | PSD5006 | `$_` used outside a pipeline block | PotentialProblem |
 | PSD5007 | `Write-Host` output piped / assigned | LikelyLogicError |
 | PSD5008 | `Select-Object Prop` result used as plain value (needs `-ExpandProperty`) | PotentialProblem |
+| PSD5009 | `"$var.Prop"` in a string (needs `$($var.Prop)`) | LikelyLogicError |
 | PSD6001 | String compared numerically (e.g. `Read-Host` result) | LikelyLogicError |
 | PSD6002 | Constant conversion that always fails (`[int]"abc"`) | RuntimeError (predicted) |
 | PSD6003 | `>` / `<` used as comparison (is redirection) | LikelyLogicError |

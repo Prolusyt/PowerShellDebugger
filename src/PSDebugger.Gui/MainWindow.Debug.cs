@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Threading;
 using Microsoft.Win32;
 using PSDebugger.Core;
 using PSDebugger.Core.Analysis;
@@ -29,6 +30,8 @@ public enum UiRunMode { Static, Practice, Real }
 public partial class MainWindow
 {
     private const int MaxOutputLines = 20_000;
+    private const int MaxErrorItems = 500;
+    private int _errorCount;
 
     private DebugSession? _session;
     private DocumentTab? _runDoc;
@@ -39,7 +42,11 @@ public partial class MainWindow
     private DateTime _runStarted;
     private InputRequest? _pendingInput;
     private int? _timeLimitSeconds = 300;
-    private readonly ObservableCollection<OutputLine> _output = new();
+    private readonly RangeObservableCollection<OutputLine> _output = new();
+    /// <summary>Lines waiting to be shown: added in batches (a script writing thousands of lines must not freeze the window).</summary>
+    private readonly List<OutputLine> _pendingOutput = new();
+    private DispatcherTimer? _outputTimer;
+    private int _outputLineCount;   // shown lines without status lines
     private readonly ObservableCollection<RuntimeErrorItem> _errors = new();
     private readonly ObservableCollection<WatchItem> _watches = new();
     private readonly ObservableCollection<VariableNode> _variables = new();
@@ -53,7 +60,7 @@ public partial class MainWindow
 
     private bool IsRunActive => _session != null && _session.State is SessionState.Running or SessionState.Paused or SessionState.WaitingForInput or SessionState.StartingWorker or SessionState.Stopping;
     private bool IsPaused => _session?.State == SessionState.Paused;
-    private bool HasRunOutput => _output.Any(o => o.Stream != "status");
+    private bool HasRunOutput { get { FlushPendingOutput(); return _outputLineCount > 0; } }
     private EngineInfo? SelectedEngine => EngineCombo.SelectedItem is ComboBoxItem { Tag: EngineInfo e } ? e : null;
     private UiRunMode SelectedMode => ModeCombo.SelectedIndex switch { 1 => UiRunMode.Practice, 2 => UiRunMode.Real, _ => UiRunMode.Static };
 
@@ -501,6 +508,7 @@ public partial class MainWindow
     private void OnRunCompleted(CompletedInfo c)
     {
         FlushPartialOutput();
+        FlushPendingOutput();
         foreach (var d in _docs) d.Editor.ClearExecution();
         HideInput();
         var label = Labels.Status(c.Status);
@@ -592,11 +600,36 @@ public partial class MainWindow
             OutputStreams.Debug => Loc.T("gui.out.prefixDebug"),
             _ => "",
         };
-        if (_output.Count >= MaxOutputLines) _output.RemoveAt(0);
-        _output.Add(new OutputLine(stream, prefix + text));
-        OutputTabHeader.Text = Loc.T("gui.tab.output") + $" ({_output.Count(o => o.Stream != "status")})";
+        _pendingOutput.Add(new OutputLine(stream, prefix + text));
+        if (_outputTimer == null)
+        {
+            _outputTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher) { Interval = TimeSpan.FromMilliseconds(100) };
+            _outputTimer.Tick += (_, _) => FlushPendingOutput();
+        }
+        if (!_outputTimer.IsEnabled) _outputTimer.Start();
+    }
+
+    /// <summary>Shows the waiting lines at once: one list update and one scroll instead of one per line.</summary>
+    private void FlushPendingOutput()
+    {
+        _outputTimer?.Stop();
+        if (_pendingOutput.Count == 0) return;
+        var add = _pendingOutput.Count > MaxOutputLines ? _pendingOutput.GetRange(_pendingOutput.Count - MaxOutputLines, MaxOutputLines) : _pendingOutput.ToList();
+        int dropped = _pendingOutput.Count - add.Count;
+        _pendingOutput.Clear();
+        int remove = Math.Max(0, _output.Count + add.Count - MaxOutputLines);
+        for (int i = 0; i < remove; i++) if (_output[i].Stream != "status") _outputLineCount--;
+        _outputLineCount += add.Count(o => o.Stream != "status");
+        _output.ReplaceRange(remove, add);
+        if (remove + dropped > 0 && !_outputTrimNoted)
+        {
+            _outputTrimNoted = true;
+            SetStatus(Loc.T("gui.out.trimmed", MaxOutputLines));
+        }
+        OutputTabHeader.Text = Loc.T("gui.tab.output") + $" ({_outputLineCount})";
         if (OutputList.Items.Count > 0) OutputList.ScrollIntoView(OutputList.Items[^1]);
     }
+    private bool _outputTrimNoted;
 
     private void AppendStatus(string text) => AddLine("status", "› " + text);
 
@@ -605,27 +638,36 @@ public partial class MainWindow
         if (sender is TextBlock tb && tb.Tag is string key) tb.SetResourceReference(TextBlock.ForegroundProperty, key);
     }
 
-    private string ActualOutputText() => string.Join("\n", _output
+    private string ActualOutputText() => string.Join("\n", FlushedOutput()
         .Where(o => o.Stream is OutputStreams.Host or OutputStreams.Information or OutputStreams.Process)
         .Select(o => o.Text));
 
     private void OnCopyOutput(object sender, RoutedEventArgs e)
     {
+        FlushPendingOutput();
         var lines = OutputList.SelectedItems.Count > 1 ? OutputList.SelectedItems.Cast<OutputLine>() : _outputView!.Cast<OutputLine>();
         CopyToClipboard(string.Join(Environment.NewLine, lines.Select(l => l.Text)));
     }
 
+    private IEnumerable<OutputLine> FlushedOutput() { FlushPendingOutput(); return _output; }
+
     private void OnClearOutput(object sender, RoutedEventArgs e)
     {
+        _pendingOutput.Clear();
+        _outputLineCount = 0;
         _output.Clear();
         OutputTabHeader.Text = Loc.T("gui.tab.output");
     }
 
     private void ClearRunViews()
     {
+        _pendingOutput.Clear();
+        _outputLineCount = 0;
+        _outputTrimNoted = false;
         _output.Clear();
         _partial.Clear();
         _errors.Clear();
+        _errorCount = 0;
         _variables.Clear();
         ErrorDetail.Text = "";
         ErrorsTabHeader.Text = Loc.T("gui.tab.errors");
@@ -639,9 +681,14 @@ public partial class MainWindow
 
     private void OnRuntimeError(RuntimeErrorInfo err)
     {
-        var explanation = RuntimeErrorExplainer.Default.Explain(err, _runDoc?.Text, _runDoc?.Path);
-        _errors.Add(new RuntimeErrorItem(err, explanation));
-        ErrorsTabHeader.Text = Loc.T("gui.tab.errors") + $" ({_errors.Count})";
+        // thousands of identical errors (e.g. "access denied" while listing a whole drive) must not freeze the window
+        _errorCount++;
+        if (_errors.Count < MaxErrorItems)
+        {
+            var explanation = RuntimeErrorExplainer.Default.Explain(err, _runDoc?.Text, _runDoc?.Path);
+            _errors.Add(new RuntimeErrorItem(err, explanation));
+        }
+        ErrorsTabHeader.Text = Loc.T("gui.tab.errors") + $" ({_errorCount})";
         AddLine(OutputStreams.HostError, (err.Line > 0 ? Loc.T("gui.common.lineN", err.Line) + ": " : "") + err.Message);
     }
 

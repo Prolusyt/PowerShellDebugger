@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text;
 using System.Windows.Input;
+using System.Windows.Threading;
 using PSDebugger.Core.Examples;
 using PSDebugger.Core.Execution;
 using PSDebugger.Core.Export;
@@ -236,6 +237,37 @@ public partial class MainWindow
                 Check(_history.Count > 0 && _history[^1].Line == 2, "stopped on line " + (_history.Count > 0 ? _history[^1].Line : 0));
                 await _session!.ContinueAsync();
                 Check(await Until(() => !IsRunActive), "run did not finish after continue");
+                await sync(() => _docs.Remove(doc!));
+            });
+
+            await step("big output: 30000 lines do not freeze the window", async () =>
+            {
+                await sync(() => doc = NewDocument("foreach ($n in 1..30000) { Write-Host \"Zeile $n\" }\n'fertig'\n"));
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                long worstTick = 0;
+                bool done = false;
+                var probe = Task.Run(async () =>
+                {
+                    // measure how long the UI thread needs to answer while the output arrives
+                    while (!done && sw.Elapsed < TimeSpan.FromSeconds(150))
+                    {
+                        var t = System.Diagnostics.Stopwatch.StartNew();
+                        await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Input);
+                        worstTick = Math.Max(worstTick, t.ElapsedMilliseconds);
+                        await Task.Delay(50);
+                    }
+                });
+                await StartRunAsync(debug: false);
+                bool finished = await Until(() => !IsRunActive, 120);
+                done = true;
+                await probe;
+                Check(finished, "run did not finish");
+                int shown = 0, count = 0;
+                await sync(() => { FlushPendingOutput(); shown = _output.Count; count = _outputLineCount; });
+                Check(count > MaxOutputLines - 10 && count <= MaxOutputLines, $"shown lines {count} (expected about {MaxOutputLines})");
+                Check(shown <= MaxOutputLines, "list longer than the limit: " + shown);
+                Check(worstTick < 3000, $"window blocked for {worstTick} ms");
+                SelfTestLog.Add($"      {sw.ElapsedMilliseconds} ms · {count} lines shown · longest UI block {worstTick} ms");
                 await sync(() => _docs.Remove(doc!));
             });
         }

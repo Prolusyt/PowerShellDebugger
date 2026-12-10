@@ -102,7 +102,7 @@ internal static class CommandRules
             if (isFunction && ctx.FunctionAsts.TryGetValue(name, out var fdef) && cmd.Extent.StartOffset < fdef.Extent.StartOffset
                 && cmd.Parent?.Parent is not null && !InsideFunction(cmd))
             {
-                ctx.Report("PSD2008", cmd.CommandElements[0].Extent, A(("command", name), ("defLine", fdef.Extent.StartLineNumber.ToString())));
+                ctx.Report("PSD2008", cmd.CommandElements[0].Extent, A(("command", name), ("defLine", fdef.Extent.StartLineNumber.ToString())), MoveFunctionUpEdit(ctx, fdef));
             }
 
             // School Mode: aliases
@@ -114,6 +114,50 @@ internal static class CommandRules
 
             if (meta.HasParameterInfo) CheckParameters(ctx, cmd, meta, isFunction);
         }
+    }
+
+    /// <summary>
+    /// Moves a top-level function definition in front of the top-level statement that contains its first call.
+    /// All calls of the same function get the same edits, so applying several of them moves it only once.
+    /// </summary>
+    private static List<TextEdit> MoveFunctionUpEdit(AnalysisContext ctx, FunctionDefinitionAst fdef)
+    {
+        var none = new List<TextEdit>();
+        var text = ctx.Script.Text;
+        if (fdef.Parent is not NamedBlockAst block || fdef.Parent.Parent is not ScriptBlockAst { Parent: null }) return none;
+        var firstCall = Commands(ctx)
+            .Where(c => fdef.Name.Equals(c.GetCommandName(), StringComparison.OrdinalIgnoreCase) && c.Extent.StartOffset < fdef.Extent.StartOffset && !InsideFunction(c))
+            .OrderBy(c => c.Extent.StartOffset).FirstOrDefault();
+        if (firstCall == null) return none;
+        Ast stmt = firstCall;
+        while (stmt.Parent != null && stmt.Parent != block) stmt = stmt.Parent;
+        if (stmt.Parent != block) return none;
+
+        int LineStart(int offset) { while (offset > 0 && text[offset - 1] != '\n') offset--; return offset; }
+        int insertAt = LineStart(stmt.Extent.StartOffset);
+        int defStart = LineStart(fdef.Extent.StartOffset);
+        if (text[defStart..fdef.Extent.StartOffset].Trim().Length > 0) return none;      // something else before "function" on that line
+        int defEnd = fdef.Extent.EndOffset;
+        int lineEnd = text.IndexOf('\n', defEnd);
+        if (lineEnd < 0) lineEnd = text.Length;
+        if (text[defEnd..lineEnd].Trim().Length > 0) return none;                          // something else after the closing brace
+        int removeEnd = lineEnd < text.Length ? lineEnd + 1 : lineEnd;
+        string nl = text.Contains("\r\n") ? "\r\n" : "\n";
+        // take one blank line after the definition with it
+        int next = removeEnd;
+        while (next < text.Length && (text[next] == ' ' || text[next] == '\t')) next++;
+        if (next < text.Length && (text[next] == '\n' || text[next] == '\r')) removeEnd = text.IndexOf('\n', next) + 1;
+        if (removeEnd <= 0) removeEnd = text.Length;
+        // a definition at the very end without a newline: also remove the line break in front of it
+        if (lineEnd >= text.Length && defStart > 0 && text[defStart - 1] == '\n')
+            defStart -= defStart > 1 && text[defStart - 2] == '\r' ? 2 : 1;
+        if (defStart <= insertAt) return none;
+        var defText = text[LineStart(fdef.Extent.StartOffset)..defEnd];
+        return new List<TextEdit>
+        {
+            new(insertAt, 0, defText + nl + nl),
+            new(defStart, removeEnd - defStart, ""),
+        };
     }
 
     private static bool InsideFunction(Ast a)

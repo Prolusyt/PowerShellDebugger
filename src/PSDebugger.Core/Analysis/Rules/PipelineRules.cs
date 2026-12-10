@@ -37,7 +37,11 @@ internal static class PipelineRules
                 // PSD5001: Format-* in the middle of a pipeline
                 if (Is(name, FormatCommands) && i < els.Count - 1 && els[i + 1] is CommandAst next && !Is(CanonicalName(ctx, next), FormatConsumers))
                 {
-                    ctx.Report("PSD5001", cmd.Extent, A(("format", name), ("next", CanonicalName(ctx, next) ?? next.Extent.Text)), CleanPipeEdit(ctx, p, i));
+                    // move Format-* to the end when only processing follows (Sort/Where/Select …);
+                    // remove it when the data is exported or written afterwards (formatting data would end up in the file)
+                    bool keepForDisplay = i > 0 && els.Skip(i + 1).All(e => e is CommandAst c && CanonicalName(ctx, c) is { } n && !IsSinkCommand(n));
+                    ctx.Report("PSD5001", cmd.Extent, A(("format", name), ("next", CanonicalName(ctx, next) ?? next.Extent.Text), ("variant", keepForDisplay ? "move" : "remove")),
+                        keepForDisplay ? MovePipeEdit(p, i) : CleanPipeEdit(ctx, p, i));
                 }
 
                 // PSD5007: Write-Host in a pipeline / assigned
@@ -108,7 +112,33 @@ internal static class PipelineRules
         {
             if (v.VariablePath.UserPath != "_" && !v.VariablePath.UserPath.Equals("PSItem", StringComparison.OrdinalIgnoreCase)) continue;
             if (HasDollarUnderscoreContext(v)) continue;
-            ctx.Report("PSD5006", v.Extent, A(("name", v.Extent.Text)));
+            // inside foreach ($datei in $dateien) { … $_ … } the current element is the loop variable
+            if (EnclosingForeachVariable(v) is { } loopVar)
+                ctx.Report("PSD5006", v.Extent, A(("name", v.Extent.Text), ("loopVar", "$" + loopVar), ("variant", "foreachLoop")),
+                    new[] { AnalysisContext.Replace(v.Extent, "$" + loopVar) });
+            else
+                ctx.Report("PSD5006", v.Extent, A(("name", v.Extent.Text)));
+        }
+
+        // PSD5009: "$datei.FullName" – in a string only the variable is inserted, ".FullName" stays text
+        foreach (var str in ctx.Script.FindAll<ExpandableStringExpressionAst>())
+        {
+            if (str.StringConstantType == StringConstantType.BareWord) continue;
+            foreach (var v in str.NestedExpressions.OfType<VariableExpressionAst>())
+            {
+                if (v.Extent.Text.StartsWith("${", StringComparison.Ordinal) || v.Splatted) continue;
+                var after = ctx.Script.Text.Substring(v.Extent.EndOffset, Math.Min(64, str.Extent.EndOffset - v.Extent.EndOffset));
+                var m = System.Text.RegularExpressions.Regex.Match(after, @"^\.([A-Za-z_][A-Za-z0-9_]*)(?![A-Za-z0-9_(])");
+                if (!m.Success) continue;
+                var prop = m.Groups[1].Value;
+                var known = types.OfExpression(v)?.HasProperty(prop);
+                if (known == false) continue;                                    // e.g. "$name.txt" – a file name, not a property
+                if (known == null && !CommonStringProperties.Contains(prop)) continue;
+                int end = v.Extent.EndOffset + m.Length;
+                var expr = ctx.Script.Text[v.Extent.StartOffset..end];
+                ctx.Report("PSD5009", v.Extent.StartOffset, end, A(("expr", expr), ("var", v.Extent.Text), ("prop", prop)),
+                    new[] { new TextEdit(v.Extent.StartOffset, end - v.Extent.StartOffset, "$(" + expr + ")") });
+            }
         }
 
         // PSD5008: Select-Object -Property X used like a plain value
@@ -128,6 +158,43 @@ internal static class PipelineRules
         int start = els[index - 1].Extent.EndOffset;
         int end = els[index].Extent.EndOffset;
         return new List<TextEdit> { new(start, end - start, "") };
+    }
+
+    /// <summary>Properties that are almost always meant when they follow a variable in a string (type unknown).</summary>
+    private static readonly HashSet<string> CommonStringProperties = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "FullName", "Name", "Length", "Count", "Id", "Status", "DisplayName", "ProcessName", "LastWriteTime", "CreationTime",
+        "Extension", "BaseName", "DirectoryName", "StartType", "CPU", "WorkingSet64", "Path", "Message", "Exception", "Value", "Key",
+    };
+
+    private static bool IsSinkCommand(string name) =>
+        name.StartsWith("Export-", StringComparison.OrdinalIgnoreCase) || name.StartsWith("ConvertTo-", StringComparison.OrdinalIgnoreCase)
+        || name.StartsWith("Out-", StringComparison.OrdinalIgnoreCase) || name.StartsWith("Format-", StringComparison.OrdinalIgnoreCase)
+        || Is(name, "Set-Content", "Add-Content", "Tee-Object", "Write-Host", "Write-Output");
+
+    /// <summary>Moves " | Format-Table …" from the middle to the end of the pipeline.</summary>
+    private static List<TextEdit> MovePipeEdit(PipelineAst p, int index)
+    {
+        var els = p.PipelineElements;
+        int start = els[index - 1].Extent.EndOffset;
+        int end = els[index].Extent.EndOffset;
+        return new List<TextEdit>
+        {
+            new(start, end - start, ""),
+            new(els[^1].Extent.EndOffset, 0, " | " + els[index].Extent.Text),
+        };
+    }
+
+    /// <summary>Name of the loop variable when <paramref name="v"/> is in the body of a foreach statement (not inside a function).</summary>
+    private static string? EnclosingForeachVariable(Ast v)
+    {
+        for (var a = v.Parent; a != null; a = a.Parent)
+        {
+            if (a is FunctionDefinitionAst) return null;
+            if (a is ForEachStatementAst fe && fe.Body.Extent.StartOffset <= v.Extent.StartOffset && v.Extent.EndOffset <= fe.Body.Extent.EndOffset)
+                return fe.Variable.VariablePath.UserPath;
+        }
+        return null;
     }
 
     private static bool HasDollarUnderscoreContext(Ast v)

@@ -110,9 +110,8 @@ internal static class Commands
             Ui.Write("    " + label + ": ", ConsoleColor.White);
             Ui.Line(text, col);
         }
-        Part(Loc.Pick("Was der Code tun soll", "What the code tries to do"), d.Intent, ConsoleColor.Cyan);
-        Part(Loc.Pick("Warum", "Why"), d.Why, ConsoleColor.Cyan);
-        Part(Loc.Pick("So behebst du es", "How to fix"), d.HowToFix, ConsoleColor.Cyan);
+        // the solution first, the explanation after it
+        Part("✔ " + Loc.Pick("Lösung", "Solution"), d.HowToFix, ConsoleColor.Green);
         if (!string.IsNullOrWhiteSpace(d.CorrectedCode))
         {
             Ui.Line("    " + Loc.Pick("Korrektur", "Correction") + ":", ConsoleColor.White);
@@ -123,6 +122,9 @@ internal static class Commands
                 Ui.Line("      " + l, l.Kind switch { DiffKind.Removed => ConsoleColor.Red, DiffKind.Added => ConsoleColor.Green, _ => ConsoleColor.Gray });
             }
         }
+        else Ui.Detail("    " + Loc.Pick("(Keine automatische Korrektur – bitte von Hand ändern.)", "(No automatic fix – please change it by hand.)"));
+        Part(Loc.Pick("Was der Code tun soll", "What the code tries to do"), d.Intent, ConsoleColor.Cyan);
+        Part(Loc.Pick("Warum", "Why"), d.Why, ConsoleColor.Cyan);
         Part(Loc.Pick("Warum das funktioniert", "Why the fix works"), d.FixExplanation, ConsoleColor.Gray);
         if (d.KbTopic != null && KnowledgeBase.Default.GetTopic(d.KbTopic) is { } t)
             Ui.Detail("    " + Loc.Pick("Mehr dazu: ", "More: ") + $"reference {t.Id}  ({t.Title.Get(Loc.Language)})");

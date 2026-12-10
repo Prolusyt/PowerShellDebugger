@@ -1610,5 +1610,21 @@
  "gui.help.openMsDocs": {
   "de": "Microsoft-Doku",
   "en": "Microsoft docs"
+ },
+ "gui.out.trimmed": {
+  "de": "Sehr viel Ausgabe: Es werden nur die letzten {0} Zeilen angezeigt. Ältere Zeilen wurden aus der Liste entfernt.",
+  "en": "A lot of output: only the last {0} lines are shown. Older lines were removed from the list."
+ },
+ "gui.detail.solution": {
+  "de": "Lösung",
+  "en": "Solution"
+ },
+ "gui.detail.noAutoFix": {
+  "de": "Hier gibt es keine automatische Korrektur – ändere die Stelle von Hand (Zur Stelle springen).",
+  "en": "There is no automatic fix here – change the code by hand (Go to location)."
+ },
+ "gui.detail.explanation": {
+  "de": "Erklärung",
+  "en": "Explanation"
  }
 }

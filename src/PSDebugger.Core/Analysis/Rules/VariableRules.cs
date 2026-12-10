@@ -107,6 +107,25 @@ internal static class VariableRules
                 new[] { new TextEdit(es.Extent.StartOffset, m.Groups[1].Length, "") });
         }
 
+        // PSD3005 (commandArg): if (Test-Path $ordner = $false) – "=" ends up as an argument of the command
+        foreach (var cond in Conditions(root))
+        {
+            if (cond is not PipelineAst { PipelineElements.Count: 1 } pl || pl.PipelineElements[0] is not CommandAst cmd) continue;
+            var els = cmd.CommandElements;
+            int eq = -1;
+            for (int i = 1; i < els.Count; i++)
+                if (els[i] is StringConstantExpressionAst { StringConstantType: StringConstantType.BareWord, Value: "=" or "==" }) { eq = i; break; }
+            if (eq < 2 || eq != els.Count - 2) continue;
+            var left = ctx.Script.Text[cmd.Extent.StartOffset..els[eq - 1].Extent.EndOffset];
+            var right = els[eq + 1].Extent.Text;
+            string fixedText = right.Equals("$false", StringComparison.OrdinalIgnoreCase) ? "-not (" + left + ")"
+                : right.Equals("$true", StringComparison.OrdinalIgnoreCase) ? "(" + left + ")"
+                : "(" + left + ") -eq " + right;
+            ctx.Report("PSD3005", cmd.Extent, A(("left", "(" + left + ")"), ("right", right), ("command", cmd.GetCommandName() ?? ""), ("op", els[eq].Extent.Text),
+                    ("fixed", fixedText), ("variant", "commandArg")),
+                new[] { AnalysisContext.Replace(cmd.Extent, fixedText) });
+        }
+
         // PSD3005: assignment in a condition
         foreach (var cond in Conditions(root))
         {

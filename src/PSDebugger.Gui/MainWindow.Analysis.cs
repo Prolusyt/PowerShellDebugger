@@ -243,39 +243,60 @@ public partial class MainWindow
             else
                 target.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 2) });
         }
-        Section("gui.detail.where", Loc.T("gui.detail.whereText", d.Line, d.Column, d.Fragment));
-        Section("gui.detail.original", d.OriginalCode, code: true);
-        Section("gui.detail.intent", d.Intent);
-        Section("gui.detail.why", d.Why);
-        Section("gui.detail.how", d.HowToFix);
-        Section("gui.detail.corrected", d.CorrectedCode, code: true);
-        Section("gui.detail.fixWorks", d.FixExplanation);
+        // 1) the solution first – nobody should have to search for it
+        var solution = new Border
+        {
+            Background = ThemeManager.Brush("Bg.PanelAlt"), BorderBrush = ThemeManager.Brush("Sev.Success"), BorderThickness = new Thickness(2, 0, 0, 0),
+            CornerRadius = new CornerRadius(4), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, 0, 0, 10),
+        };
+        var sp = new StackPanel();
+        sp.Children.Add(new TextBlock { Text = "✔ " + Loc.T("gui.detail.solution"), FontWeight = FontWeights.SemiBold, FontSize = 13.5, Foreground = ThemeManager.Brush("Sev.Success"), Margin = new Thickness(0, 0, 0, 4) });
+        if (!string.IsNullOrWhiteSpace(d.HowToFix))
+            sp.Children.Add(new TextBlock { Text = d.HowToFix, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
+        bool hasCorrected = !string.IsNullOrEmpty(d.CorrectedCode);
+        if (hasCorrected) sp.Children.Add(BuildDiffView(d.OriginalCode, d.CorrectedCode));
+        else if (!d.HasFix)
+            sp.Children.Add(new TextBlock { Text = Loc.T("gui.detail.noAutoFix"), FontStyle = FontStyles.Italic, FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Foreground = ThemeManager.Brush("Fg.Subtle") });
 
-        if (!withActions) return;
-        var actions = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
-        Button Act(string key, Action a, bool accent = false)
+        var actions = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
+        Button Act(string key, Action a, bool accent = false, Panel? into = null)
         {
             var b = new Button { Margin = new Thickness(0, 0, 6, 6) };
             b.SetBinding(ContentProperty, new System.Windows.Data.Binding($"[{key}]") { Source = Localization.LocSource.Instance });
             if (accent) b.Style = (Style)FindResource("AccentButton");
             b.Click += (_, _) => a();
-            actions.Children.Add(b);
+            (into ?? actions).Children.Add(b);
             return b;
         }
-        Act("gui.detail.goTo", () => GoToDiagnostic(d, focusEditor: true));
-        if (d.HasFix)
+        if (withActions)
         {
-            Act("gui.fix.applyOne", () => _ = ApplyFixesAsync(new[] { d }), accent: true);
+            if (d.HasFix) Act("gui.fix.applyOne", () => _ = ApplyFixesAsync(new[] { d }), accent: true);
+            Act("gui.detail.goTo", () => GoToDiagnostic(d, focusEditor: true), accent: !d.HasFix);
+            if (hasCorrected) Act("gui.fix.copyLine", () => CopyToClipboard(d.CorrectedCode));
+            sp.Children.Add(actions);
+        }
+        solution.Child = sp;
+        target.Children.Add(solution);
+
+        // 2) the explanation below
+        target.Children.Add(new TextBlock { Text = Loc.T("gui.detail.explanation"), FontWeight = FontWeights.SemiBold, FontSize = 13, Margin = new Thickness(0, 2, 0, 2), Foreground = ThemeManager.Brush("Fg.Subtle") });
+        Section("gui.detail.where", Loc.T("gui.detail.whereText", d.Line, d.Column, d.Fragment));
+        if (!hasCorrected) Section("gui.detail.original", d.OriginalCode, code: true);
+        Section("gui.detail.intent", d.Intent);
+        Section("gui.detail.why", d.Why);
+        Section("gui.detail.fixWorks", d.FixExplanation);
+
+        if (!withActions) return;
+        var more = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
+        if (d.HasFix)
             Act("gui.detail.showFix", () =>
             {
                 RightTabs.SelectedItem = FixTab;
                 FixList.SelectedItem = _fixItems.FirstOrDefault(f => ReferenceEquals(f.Diagnostic, d));
-            });
-        }
-        if (!string.IsNullOrEmpty(d.CorrectedCode)) Act("gui.fix.copyLine", () => CopyToClipboard(d.CorrectedCode));
-        if (!string.IsNullOrEmpty(d.KbTopic)) Act("gui.detail.learnMore", () => ShowReference(d.KbTopic));
-        Act("gui.detail.copyAll", () => CopyToClipboard(Exporter.DiagnosticText(d)));
-        target.Children.Add(actions);
+            }, into: more);
+        if (!string.IsNullOrEmpty(d.KbTopic)) Act("gui.detail.learnMore", () => ShowReference(d.KbTopic), into: more);
+        Act("gui.detail.copyAll", () => CopyToClipboard(Exporter.DiagnosticText(d)), into: more);
+        target.Children.Add(more);
     }
 
     private void CopyToClipboard(string text)
