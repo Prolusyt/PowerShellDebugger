@@ -215,6 +215,7 @@ public partial class MainWindow
                     foreach (CollectionViewGroup g in groups!) SelfTestLog.Add($"      [{g.Name}] {g.ItemCount}");
                     SelfTestLog.Add("      first: " + _diagItems[0].LineText + " " + _diagItems[0].Title + " → " + _diagItems[0].ShortFix);
                     SelfTestScreenshot(RightTabs, "analysis-panel");
+                    SelfTestScreenshot((FrameworkElement)Content, "main-window");
                 });
                 await sync(() => OnFixAllFindings(this, new RoutedEventArgs()));
                 await Task.Delay(300);

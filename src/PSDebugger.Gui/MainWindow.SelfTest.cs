@@ -44,7 +44,14 @@ public partial class MainWindow
             element.UpdateLayout();
             int w = Math.Max(1, (int)Math.Ceiling(element.ActualWidth)), h = Math.Max(1, (int)Math.Ceiling(element.ActualHeight));
             var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap(w, h, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
-            bmp.Render(element);
+            // a child element is drawn at its offset inside the window: draw it through a brush at (0,0)
+            var dv = new System.Windows.Media.DrawingVisual();
+            using (var dc = dv.RenderOpen())
+            {
+                dc.DrawRectangle(ThemeManager.Brush("Bg.Window"), null, new Rect(0, 0, w, h));
+                dc.DrawRectangle(new System.Windows.Media.VisualBrush(element), null, new Rect(0, 0, w, h));
+            }
+            bmp.Render(dv);
             var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
             enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
             using var ms = new MemoryStream();
