@@ -380,3 +380,18 @@ Not executed yet (the automated self-test only covers "every window opens"). Eac
   19,998 output lines, the window never blocked for more than 74 ms (before: one full list count and scroll per line).
 * The fixed demo script was run with PowerShell 7 on Linux against a disposable test folder.
 * **Not tested:** the new solution panel by hand in the GUI (only built and opened by the self-test).
+
+## Test helpers: submission check, autosave, test-data folder, how-do-I search (CI run 48628141758)
+
+* 480/480 automated tests with Windows PowerShell 5.1 and PowerShell 7. New: submission check (good script passes
+  all 10 points; header, short forms, untyped parameters, `C:\Users\…` paths, PS 7-only syntax, umlauts without BOM,
+  unsaved and untested scripts are reported; inserted header parses), autosave (backups of a crashed session are
+  found, a running or cleanly closed session is not, discard refuses foreign folders), test-data folder (created,
+  refilled, deleted only inside its parent, also with a read-only file), how-do-I search (60 recipes analysed for
+  5.1 and 7 without errors or warnings, 14 typical German/English questions find the right recipe among the first
+  three), and a worker that had to be killed on stop is replaced on the next run.
+* GUI self-test, both builds: submission check on a file in a disposable folder (short forms written out, header
+  inserted as one undo step, file saved with BOM), how-do-I search inserts a snippet as one undo step, test-data
+  folder created/refilled/deleted in a disposable folder, autosave writes and removes backups and restores a
+  simulated crashed session as an unsaved tab. Screenshots of the three new windows were checked.
+* **Not tested:** a real crash of the GUI followed by a restart (only simulated), and the new windows by hand.
