@@ -29,6 +29,24 @@ public sealed class DiagnosticItem : Observable
     public DiagnosticItem(Diagnostic d) { Diagnostic = d; }
     public Diagnostic Diagnostic { get; }
     public string Location => $"{Diagnostic.Line}:{Diagnostic.Column}";
+    /// <summary>0 = must be fixed (errors), 1 = should be checked (warnings), 2 = tips.</summary>
+    public int GroupOrder => Diagnostic.Severity switch { Severity.Error => 0, Severity.Warning => 1, _ => 2 };
+    public string GroupTitle => Loc.T(GroupOrder switch { 0 => "gui.diag.groupMust", 1 => "gui.diag.groupShould", _ => "gui.diag.groupTips" });
+    public string LineText => Loc.T("gui.diag.line", Diagnostic.Line);
+    /// <summary>The first sentence of the solution, shown right in the list.</summary>
+    public string ShortFix
+    {
+        get
+        {
+            var h = (Diagnostic.HowToFix ?? "").Replace('\n', ' ').Trim();
+            var m = System.Text.RegularExpressions.Regex.Match(h, @"^(.+?[.!?])(\s|$)");
+            if (m.Success) h = m.Groups[1].Value;
+            return h.Length > 140 ? h[..139] + "…" : h;
+        }
+    }
+    public System.Windows.Visibility ShortFixVisibility => string.IsNullOrWhiteSpace(Diagnostic.HowToFix) ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
+    public System.Windows.Visibility FixBadgeVisibility => Diagnostic.HasFix ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+    public string ToolTipText => $"{Labels.Severity(Diagnostic.Severity)} · {Labels.Category(Diagnostic.Category)} · {Diagnostic.RuleId} · {Location}";
     public string Title => Diagnostic.Title;
     public string SeverityText => Labels.Severity(Diagnostic.Severity);
     public string CategoryText => Labels.Category(Diagnostic.Category);

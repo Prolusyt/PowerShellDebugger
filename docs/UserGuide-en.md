@@ -71,7 +71,10 @@ Scripts with syntax errors are not started.
 ## 4. Analysis
 
 Runs while you type (can be switched off) or with **F7**. Red = error, yellow = warning,
-blue = hint. Click a finding to jump to it. The **solution** comes first: what to do, before/after
+blue = hint. The top of the **Analysis** tab says in one sentence what was found and how much can be
+fixed automatically, with a **Fix all …** button (errors and warnings, one undo step). The list is grouped
+into **Must be fixed**, **Should be checked** and **Notes and tips**; each entry shows the line, the
+problem and (→) the short solution; ✔ means "can be fixed automatically". Click a finding to jump to it. The **solution** comes first: what to do, before/after
 (red/green) and an **Apply correction** button (one undo step); if there is no automatic fix, it says so.
 Below it the **explanation**: where, what the code is trying to do, why it is wrong and why the
 correction works. The console program also prints the solution first. "Possible problem" findings are labelled as such. **School Mode** (on by

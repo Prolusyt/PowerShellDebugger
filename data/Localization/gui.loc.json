@@ -1626,5 +1626,77 @@
  "gui.detail.explanation": {
   "de": "Erklärung",
   "en": "Explanation"
+ },
+ "gui.diag.groupMust": {
+  "de": "Muss behoben werden",
+  "en": "Must be fixed"
+ },
+ "gui.diag.groupShould": {
+  "de": "Sollte geprüft werden",
+  "en": "Should be checked"
+ },
+ "gui.diag.groupTips": {
+  "de": "Hinweise und Tipps",
+  "en": "Notes and tips"
+ },
+ "gui.diag.line": {
+  "de": "Zeile {0}",
+  "en": "Line {0}"
+ },
+ "gui.diag.fixable": {
+  "de": "Automatisch korrigierbar",
+  "en": "Can be fixed automatically"
+ },
+ "gui.diag.filterErrors": {
+  "de": "Fehler anzeigen/ausblenden – das Skript bricht hier wahrscheinlich ab",
+  "en": "Show/hide errors – the script probably stops here"
+ },
+ "gui.diag.filterWarnings": {
+  "de": "Warnungen anzeigen/ausblenden – läuft, macht aber wahrscheinlich etwas anderes als gedacht",
+  "en": "Show/hide warnings – runs, but probably does something other than intended"
+ },
+ "gui.diag.filterInfo": {
+  "de": "Hinweise anzeigen/ausblenden – mögliche Probleme, hängen von Daten und Umgebung ab",
+  "en": "Show/hide notes – possible problems that depend on data and environment"
+ },
+ "gui.diag.filterHints": {
+  "de": "Tipps anzeigen/ausblenden – Stil und Lesbarkeit",
+  "en": "Show/hide tips – style and readability"
+ },
+ "gui.diag.sumClean": {
+  "de": "Keine Fehler oder Warnungen gefunden.",
+  "en": "No errors or warnings found."
+ },
+ "gui.diag.sumTips": {
+  "de": "{0} Hinweise/Tipps zum Verbessern – unten in der Liste.",
+  "en": "{0} notes/tips for improvement – in the list below."
+ },
+ "gui.diag.sumFound": {
+  "de": "{0} Fehler und {1} Warnungen gefunden",
+  "en": "{0} errors and {1} warnings found"
+ },
+ "gui.diag.sumAllFixable": {
+  "de": "Alle lassen sich automatisch korrigieren.",
+  "en": "All of them can be fixed automatically."
+ },
+ "gui.diag.sumSomeFixable": {
+  "de": "{0} davon lassen sich automatisch korrigieren, {1} musst du von Hand ändern.",
+  "en": "{0} of them can be fixed automatically, {1} must be changed by hand."
+ },
+ "gui.diag.sumNoneFixable": {
+  "de": "Keiner davon lässt sich automatisch korrigieren – ändere die Stellen von Hand.",
+  "en": "None of them can be fixed automatically – change them by hand."
+ },
+ "gui.diag.sumHowTo": {
+  "de": "Klick auf einen Eintrag zeigt die Lösung.",
+  "en": "Click an entry to see the solution."
+ },
+ "gui.diag.fixAll": {
+  "de": "Alle {0} korrigieren",
+  "en": "Fix all {0}"
+ },
+ "gui.analysis.scannerLimitShort": {
+  "de": "Die Analyse kann nicht garantieren, dass das Skript fehlerfrei oder sicher ist.",
+  "en": "The analysis cannot guarantee that the script is free of errors or safe."
  }
 }

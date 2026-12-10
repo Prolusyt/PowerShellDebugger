@@ -31,6 +31,9 @@ then the explanation; the console program prints it the same way. More findings 
 mistakes are now detected: `if (Test-Path $x = $false)` ("=" becomes an argument of the command – fix:
 `-not (Test-Path $x)`) and `"$datei.FullName"` (only the variable is inserted – fix: `"$($datei.FullName)"`).
 
+**Clearer analysis list** – a one-sentence summary with a **Fix all** button, the findings grouped into "must be
+fixed", "should be checked" and "notes and tips", and every entry shows its line and the short solution.
+
 **Fewer false alarms** – `Add-Member -MemberType MemberSet/PropertySet` is no longer reported as invalid,
 `Get-Item $pfad` with a registry path in a variable is no longer treated as a file, and `$global:` variables (which
 can be set outside the script) are no longer reported as "never assigned". The reference example for

@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Media;
 using Microsoft.Win32;
@@ -32,6 +33,8 @@ public partial class MainWindow
     private void InitAnalysisUi()
     {
         DiagnosticList.ItemsSource = _diagItems;
+        // grouped: "must be fixed" / "should be checked" / "tips"
+        CollectionViewSource.GetDefaultView(_diagItems).GroupDescriptions.Add(new PropertyGroupDescription(nameof(DiagnosticItem.GroupTitle)));
         FixList.ItemsSource = _fixItems;
         FillCombos();
     }
@@ -108,7 +111,8 @@ public partial class MainWindow
             Severity.Information => FilterInfo.IsChecked == true,
             _ => FilterHints.IsChecked == true,
         });
-        foreach (var d in visible) _diagItems.Add(new DiagnosticItem(d));
+        foreach (var item in visible.Select(d => new DiagnosticItem(d)).OrderBy(i => i.GroupOrder).ThenBy(i => i.Diagnostic.Line).ThenBy(i => i.Diagnostic.Column))
+            _diagItems.Add(item);
 
         int errors = result.Diagnostics.Count(d => d.Severity == Severity.Error);
         int warnings = result.Diagnostics.Count(d => d.Severity == Severity.Warning);
@@ -120,6 +124,7 @@ public partial class MainWindow
         CountHints.Text = hints.ToString();
         AnalysisTabHeader.Text = Loc.T("gui.tab.analysis") + (errors + warnings > 0 ? $" ({errors + warnings})" : "");
         StatusAnalysis.Text = Loc.T("gui.status.analysis", errors, warnings, infos + hints);
+        ShowAnalysisSummary(result, errors, warnings, infos + hints);
         NoFindings.Text = result.Diagnostics.Count == 0 ? Loc.T("gui.analysis.clean") : Loc.T("gui.analysis.filtered");
         NoFindings.Visibility = _diagItems.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
@@ -134,6 +139,40 @@ public partial class MainWindow
         if (reselect != null) DiagnosticList.SelectedItem = reselect;
         else if (DetailPanel.Children.Count == 0 || selectedRule != null) ShowDetailPlaceholder(result);
         foreach (var n in result.Notes) SetStatus(n);
+    }
+
+    /// <summary>One sentence at the top: what was found, how much can be fixed automatically, and a button for it.</summary>
+    private void ShowAnalysisSummary(AnalysisResult result, int errors, int warnings, int tips)
+    {
+        int fixable = result.Diagnostics.Count(d => d.HasFix && d.Severity is Severity.Error or Severity.Warning);
+        string brush;
+        if (errors + warnings == 0)
+        {
+            AnalysisSummary.Text = "✔ " + Loc.T("gui.diag.sumClean");
+            AnalysisSummaryDetail.Text = tips > 0 ? Loc.T("gui.diag.sumTips", tips) : Loc.T("gui.analysis.scannerLimitShort");
+            brush = "Sev.Success";
+        }
+        else
+        {
+            AnalysisSummary.Text = Loc.T("gui.diag.sumFound", errors, warnings);
+            var detail = fixable == errors + warnings ? Loc.T("gui.diag.sumAllFixable")
+                : fixable > 0 ? Loc.T("gui.diag.sumSomeFixable", fixable, errors + warnings - fixable)
+                : Loc.T("gui.diag.sumNoneFixable");
+            if (result.ParseErrorCount > 0) detail = Loc.T("gui.analysis.cannotRun") + " " + detail;
+            AnalysisSummaryDetail.Text = detail + " " + Loc.T("gui.diag.sumHowTo");
+            brush = errors > 0 ? "Sev.Error" : "Sev.Warning";
+        }
+        AnalysisSummaryBox.BorderBrush = ThemeManager.Brush(brush);
+        FixAllButton.Content = Loc.T("gui.diag.fixAll", fixable);
+        FixAllButton.Visibility = fixable > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void OnFixAllFindings(object sender, RoutedEventArgs e)
+    {
+        if (Current?.Analysis is not { } a) return;
+        var list = a.Diagnostics.Where(d => d.HasFix && d.Severity is Severity.Error or Severity.Warning).ToList();
+        if (list.Count == 0) return;
+        _ = ApplyFixesAsync(list);
     }
 
     private void ShowDetailPlaceholder(AnalysisResult result)
@@ -153,6 +192,8 @@ public partial class MainWindow
         FixPreview.Children.Clear();
         StatusAnalysis.Text = "";
         CountErrors.Text = CountWarnings.Text = CountInfo.Text = CountHints.Text = "0";
+        AnalysisSummary.Text = AnalysisSummaryDetail.Text = "";
+        FixAllButton.Visibility = Visibility.Collapsed;
     }
 
     private void OnFilterChanged(object sender, RoutedEventArgs e) { if (Current?.Analysis is { } a) ShowAnalysis(Current, a); }

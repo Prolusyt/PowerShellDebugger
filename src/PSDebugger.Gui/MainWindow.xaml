@@ -324,23 +324,49 @@
                             <RowDefinition Height="5" />
                             <RowDefinition Height="1.3*" MinHeight="80" />
                         </Grid.RowDefinitions>
-                        <WrapPanel Margin="6,4">
-                            <ToggleButton x:Name="FilterErrors" IsChecked="True" Click="OnFilterChanged"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" FontSize="12" Text="&#xEA39;" Foreground="{DynamicResource Sev.Error}" /><TextBlock x:Name="CountErrors" Margin="4,0,0,0" /></StackPanel></ToggleButton>
-                            <ToggleButton x:Name="FilterWarnings" IsChecked="True" Click="OnFilterChanged"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" FontSize="12" Text="&#xE7BA;" Foreground="{DynamicResource Sev.Warning}" /><TextBlock x:Name="CountWarnings" Margin="4,0,0,0" /></StackPanel></ToggleButton>
-                            <ToggleButton x:Name="FilterInfo" IsChecked="True" Click="OnFilterChanged"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" FontSize="12" Text="&#xE946;" Foreground="{DynamicResource Sev.Info}" /><TextBlock x:Name="CountInfo" Margin="4,0,0,0" /></StackPanel></ToggleButton>
-                            <ToggleButton x:Name="FilterHints" IsChecked="True" Click="OnFilterChanged"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" FontSize="12" Text="&#xE82F;" Foreground="{DynamicResource Sev.Hint}" /><TextBlock x:Name="CountHints" Margin="4,0,0,0" /></StackPanel></ToggleButton>
-                        </WrapPanel>
+                        <StackPanel Margin="6,6,6,2">
+                            <!-- summary in plain words + fix everything -->
+                            <Border x:Name="AnalysisSummaryBox" CornerRadius="5" Padding="10,7" Margin="0,0,0,6" Background="{DynamicResource Bg.PanelAlt}" BorderThickness="2,0,0,0" BorderBrush="{DynamicResource Border.Default}">
+                                <DockPanel>
+                                    <Button x:Name="FixAllButton" DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Margin="8,0,0,0" VerticalAlignment="Center" Click="OnFixAllFindings" Visibility="Collapsed" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock x:Name="AnalysisSummary" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" />
+                                        <TextBlock x:Name="AnalysisSummaryDetail" FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource Fg.Subtle}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <WrapPanel>
+                                <ToggleButton x:Name="FilterErrors" IsChecked="True" Click="OnFilterChanged" ToolTip="{l:T gui.diag.filterErrors}"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" FontSize="12" Text="&#xEA39;" Foreground="{DynamicResource Sev.Error}" /><TextBlock x:Name="CountErrors" Margin="4,0,0,0" /></StackPanel></ToggleButton>
+                                <ToggleButton x:Name="FilterWarnings" IsChecked="True" Click="OnFilterChanged" ToolTip="{l:T gui.diag.filterWarnings}"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" FontSize="12" Text="&#xE7BA;" Foreground="{DynamicResource Sev.Warning}" /><TextBlock x:Name="CountWarnings" Margin="4,0,0,0" /></StackPanel></ToggleButton>
+                                <ToggleButton x:Name="FilterInfo" IsChecked="True" Click="OnFilterChanged" ToolTip="{l:T gui.diag.filterInfo}"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" FontSize="12" Text="&#xE946;" Foreground="{DynamicResource Sev.Info}" /><TextBlock x:Name="CountInfo" Margin="4,0,0,0" /></StackPanel></ToggleButton>
+                                <ToggleButton x:Name="FilterHints" IsChecked="True" Click="OnFilterChanged" ToolTip="{l:T gui.diag.filterHints}"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" FontSize="12" Text="&#xE82F;" Foreground="{DynamicResource Sev.Hint}" /><TextBlock x:Name="CountHints" Margin="4,0,0,0" /></StackPanel></ToggleButton>
+                            </WrapPanel>
+                        </StackPanel>
                         <ListBox x:Name="DiagnosticList" Grid.Row="1" BorderThickness="0" SelectionChanged="OnDiagnosticSelected" MouseDoubleClick="OnDiagnosticDoubleClick"
-                                 VirtualizingPanel.IsVirtualizing="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.IsVirtualizingWhenGrouping="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.GroupStyle>
+                                <GroupStyle>
+                                    <GroupStyle.HeaderTemplate>
+                                        <DataTemplate>
+                                            <TextBlock FontWeight="SemiBold" FontSize="12" Margin="4,8,0,3" Foreground="{DynamicResource Fg.Subtle}">
+                                                <Run Text="{Binding Name, Mode=OneWay}" /><Run Text=" (" /><Run Text="{Binding ItemCount, Mode=OneWay}" /><Run Text=")" />
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </GroupStyle.HeaderTemplate>
+                                </GroupStyle>
+                            </ListBox.GroupStyle>
                             <ListBox.ItemTemplate>
                                 <DataTemplate DataType="{x:Type v:DiagnosticItem}">
-                                    <DockPanel Margin="0,2">
-                                        <TextBlock DockPanel.Dock="Left" Style="{StaticResource Glyph}" FontSize="13" Text="{Binding Glyph}" Foreground="{Binding SeverityBrush}" Margin="2,1,8,0" VerticalAlignment="Top" />
-                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Location}" Foreground="{DynamicResource Fg.Subtle}" Margin="8,0,2,0" VerticalAlignment="Top" />
+                                    <DockPanel Margin="0,3" ToolTip="{Binding ToolTipText}">
+                                        <TextBlock DockPanel.Dock="Left" Style="{StaticResource Glyph}" FontSize="13" Text="{Binding Glyph}" Foreground="{Binding SeverityBrush}" Margin="2,2,6,0" VerticalAlignment="Top" />
+                                        <Border DockPanel.Dock="Left" Background="{DynamicResource Bg.PanelAlt}" CornerRadius="3" Padding="5,1" Margin="0,0,8,0" VerticalAlignment="Top" MinWidth="58">
+                                            <TextBlock Text="{Binding LineText}" FontSize="11.5" Foreground="{DynamicResource Fg.Subtle}" HorizontalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock DockPanel.Dock="Right" Text="✔" Foreground="{DynamicResource Sev.Success}" Margin="6,1,2,0" VerticalAlignment="Top" Visibility="{Binding FixBadgeVisibility}" ToolTip="{l:T gui.diag.fixable}" />
                                         <StackPanel>
                                             <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
-                                            <TextBlock Foreground="{DynamicResource Fg.Subtle}" FontSize="11">
-                                                <Run Text="{Binding CategoryText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding RuleId, Mode=OneWay}" />
+                                            <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Fg.Subtle}" Visibility="{Binding ShortFixVisibility}" Margin="0,1,0,0">
+                                                <Run Text="→ " Foreground="{DynamicResource Sev.Success}" /><Run Text="{Binding ShortFix, Mode=OneWay}" />
                                             </TextBlock>
                                         </StackPanel>
                                     </DockPanel>

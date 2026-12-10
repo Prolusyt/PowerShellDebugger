@@ -96,6 +96,11 @@ Die Analyse läuft beim Tippen automatisch (abschaltbar: Analyse → Beim Tippen
 
 * Rote Wellenlinie = Fehler, gelb = Warnung, blau = Hinweis. Farbige Striche am linken Rand
   zeigen betroffene Zeilen.
+* Oben im Tab **Analyse** steht in einem Satz, was gefunden wurde und wie viel sich automatisch
+  korrigieren lässt, mit dem Knopf **Alle … korrigieren** (Fehler und Warnungen, ein Rückgängig-Schritt).
+* Die Liste ist in Gruppen geteilt: **Muss behoben werden** (Fehler), **Sollte geprüft werden**
+  (Warnungen), **Hinweise und Tipps**. Jeder Eintrag zeigt die Zeile, das Problem und darunter
+  (→) gleich die Kurz-Lösung; ✔ heißt „automatisch korrigierbar“.
 * Die Liste rechts lässt sich nach Art filtern (Syntaxfehler, Laufzeitfehler, Logikfehler,
   mögliche Probleme, Stil, Sicherheit, Kompatibilität).
 * Ein Klick auf einen Befund springt zur Stelle. Ganz oben steht die **Lösung**: was zu tun ist,

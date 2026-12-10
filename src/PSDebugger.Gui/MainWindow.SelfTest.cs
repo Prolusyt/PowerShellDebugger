@@ -33,8 +33,32 @@ public partial class MainWindow
         SelfTestLog.Add("FAIL  " + ex);
     }
 
+    /// <summary>
+    /// Renders a part of the window into a PNG next to the report and puts it into the report as base64
+    /// (one line, "PNG name data"), so a reviewer can look at the panel without access to the machine.
+    /// </summary>
+    private void SelfTestScreenshot(FrameworkElement element, string name)
+    {
+        try
+        {
+            element.UpdateLayout();
+            int w = Math.Max(1, (int)Math.Ceiling(element.ActualWidth)), h = Math.Max(1, (int)Math.Ceiling(element.ActualHeight));
+            var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap(w, h, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+            bmp.Render(element);
+            var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
+            using var ms = new MemoryStream();
+            enc.Save(ms);
+            if (_selfTestReportPath != null) File.WriteAllBytes(Path.ChangeExtension(_selfTestReportPath, null) + "-" + name + ".png", ms.ToArray());
+            SelfTestLog.Add($"PNG {name} {Convert.ToBase64String(ms.ToArray())}");
+        }
+        catch (Exception ex) { SelfTestLog.Add($"      (screenshot {name} failed: {ex.Message})"); }
+    }
+    private static string? _selfTestReportPath;
+
     internal async void RunSelfTest(string reportPath)
     {
+        _selfTestReportPath = reportPath;
         // any window other than this one is closed as soon as it has been rendered; modal
         // dialogs therefore return "cancelled", exactly as if the user had pressed Escape
         EventManager.RegisterClassHandler(typeof(Window), LoadedEvent, new RoutedEventHandler((s, _) =>

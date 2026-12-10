@@ -1,4 +1,7 @@
 using System.IO;
+using PSDebugger.Core.Model;
+using System.Windows.Data;
+using System.Windows;
 using System.Text;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -181,6 +184,52 @@ public partial class MainWindow
                     else OnCloseFolder(this, new System.Windows.RoutedEventArgs());
                 }
             }));
+
+            await step("analysis panel: summary, groups, fix all", async () =>
+            {
+                DocumentTab? doc = null;
+                await sync(() => doc = NewDocument(string.Join("\n", new[]
+                {
+                    "param([string]$Ordner = \"$HOME\\Documents\")",
+                    "if (Test-Path $ordner = $false) { exit }",
+                    "$dateien = gci -Path $Ordner -Recurce -File",
+                    "$summe = 0",
+                    "foreach ($datei in $dateien) {",
+                    "    Write-Host \"Datei: $datei.FullName  ($($_.Length) Bytes)\"",
+                    "    $summe += $datei.Lenght",
+                    "    if ($datei.Length > 1MB) { 'gross' }",
+                    "}",
+                    "for ($i = 0; $i -le $dateien.Count; $i++) { $dateien[$i].Name }",
+                    "$dateien | Format-Table Name, FullName | Sort-Object Length",
+                }) + "\n"));
+                await AnalyzeAsync(doc!, quiet: false);
+                await sync(() =>
+                {
+                    var groups = CollectionViewSource.GetDefaultView(_diagItems).Groups;
+                    Check(groups != null && groups.Count >= 2, "findings are not grouped");
+                    Check(FixAllButton.Visibility == Visibility.Visible, "no 'fix all' button");
+                    Check(!string.IsNullOrEmpty(AnalysisSummary.Text), "no summary");
+                    Check(_diagItems.All(i => i.ShortFix.Length > 0), "an entry has no short solution");
+                    DiagnosticList.SelectedIndex = 0;
+                    SelfTestLog.Add("      " + AnalysisSummary.Text + " · " + AnalysisSummaryDetail.Text);
+                    foreach (CollectionViewGroup g in groups!) SelfTestLog.Add($"      [{g.Name}] {g.ItemCount}");
+                    SelfTestLog.Add("      first: " + _diagItems[0].LineText + " " + _diagItems[0].Title + " → " + _diagItems[0].ShortFix);
+                    SelfTestScreenshot(RightTabs, "analysis-panel");
+                });
+                await sync(() => OnFixAllFindings(this, new RoutedEventArgs()));
+                await Task.Delay(300);
+                var after = await AnalyzeAsync(doc!, quiet: true);
+                Check(after != null && !after.Diagnostics.Any(d => d.Severity is Severity.Error or Severity.Warning),
+                    "after 'fix all': " + string.Join("; ", after?.Diagnostics.Where(d => d.Severity is Severity.Error or Severity.Warning).Select(d => d.Line + " " + d.RuleId) ?? Array.Empty<string>()));
+                await sync(() =>
+                {
+                    Check(FixAllButton.Visibility == Visibility.Collapsed, "'fix all' still visible");
+                    SelfTestLog.Add("      after fix all: " + AnalysisSummary.Text);
+                    doc!.Editor.Undo();
+                    Check(doc.Text.Contains("-Recurce"), "'fix all' is not one undo step");
+                    _docs.Remove(doc);
+                });
+            });
 
             await RunRoundThreeRunSelfTest(step, sync);
         }
