@@ -24,6 +24,13 @@ Check a download: `Get-FileHash .\PowerShellDebugger-1.0.1-win-x64.zip` and comp
 
 ## New since 1.0.0
 
+**Help for tests and hand-ins (offline)** – **Submission check** (Ctrl+Shift+F7): syntax for 5.1, analysis,
+short forms, comment header with name/date/task, typed parameters, no `C:\Users\…` paths, UTF-8 with BOM for umlauts,
+saved and tested – as a green/yellow/red list with fix buttons. **Automatic backup** of unsaved texts every 30
+seconds (program data folder only) with recovery after a crash. **Test-data folder** per click with sample files
+(sizes, dates, extensions, CSV/JSON/XML, special names and attributes), refill and delete. **How do I …?**: type a
+task in your own words and insert matching code from about 60 recipes, the reference examples and the cheat sheet.
+
 **Solution first** – a finding now starts with the solution (what to do, before/after, **Apply correction**),
 then the explanation; the console program prints it the same way. More findings can be corrected automatically:
 `$_` inside `foreach (…)` becomes the loop variable, `Format-Table` in the middle of a pipeline is moved to the end
@@ -99,7 +106,7 @@ GUI self-tests and the setup test run with the programs, powershell.exe and pwsh
 
 ## Verification
 
-- 451 automated tests on Linux (PowerShell 7) and Windows (Windows PowerShell 5.1 and PowerShell 7).
+- 479 automated tests on Linux (PowerShell 7) and Windows (Windows PowerShell 5.1 and PowerShell 7).
 - Windows acceptance checks of the console program (folder and single-file build).
 - GUI self-test on Windows: both builds start, every window opens, the IDE and short-form features run on an
   in-memory document.

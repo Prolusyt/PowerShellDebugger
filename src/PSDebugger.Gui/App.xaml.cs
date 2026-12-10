@@ -47,6 +47,8 @@ public partial class App : Application
             if (File.Exists(path)) window.OpenFile(path);
         }
         if (selfTestReport != null) { window.RunSelfTest(selfTestReport); return; }
+        // texts of a session that crashed: offered, never written to the original files automatically
+        window.OfferRecovery();
         if (window.DocumentCount == 0) window.NewDocument();
     }
 

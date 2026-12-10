@@ -52,6 +52,7 @@ public partial class MainWindow : Window
         InitExtras();
         InitAnalysisUi();
         InitIde();
+        InitExam();
         SyncMenuChecks();
         BuildRecentMenu();
         BuildEncodingMenu();
@@ -202,6 +203,7 @@ public partial class MainWindow : Window
         Settings.WindowMaximized = WindowState == WindowState.Maximized;
         if (WindowState == WindowState.Normal) { Settings.WindowWidth = Width; Settings.WindowHeight = Height; }
         SaveSettingsQuietly();
+        ShutdownAutoSave();
         ShutdownDebugger();
         ShutdownExtras();
     }

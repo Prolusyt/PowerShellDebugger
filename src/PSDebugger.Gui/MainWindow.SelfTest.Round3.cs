@@ -232,6 +232,7 @@ public partial class MainWindow
                 });
             });
 
+            await RunExamSelfTest(step, sync);
             await RunRoundThreeRunSelfTest(step, sync);
         }
         finally

@@ -67,6 +67,10 @@ public sealed class AppSettings
     public List<string> ReadTopics { get; set; } = new();
     /// <summary>Keep a copy of every saved version in the user data folder (local history).</summary>
     public bool LocalHistory { get; set; } = true;
+    /// <summary>Back up unsaved editor texts every 30 seconds (only into the user data folder) and offer them after a crash.</summary>
+    public bool AutoSave { get; set; } = true;
+    /// <summary>Last folder created with "Testdaten-Ordner".</summary>
+    public string? LastTestDataFolder { get; set; }
     /// <summary>Count findings per rule for "your most frequent mistakes" (only on this computer).</summary>
     public bool MistakeStatistics { get; set; } = true;
     public bool PresentationMode { get; set; }

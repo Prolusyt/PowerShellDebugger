@@ -39,6 +39,11 @@ public sealed class DocumentTab : Observable
     public AnalysisResult? Analysis { get; set; }
     public int TextVersion { get; private set; }
     public int AnalyzedVersion { get; set; } = -1;
+    /// <summary>Key of this tab's automatic backup (autosave).</summary>
+    public string AutoSaveId { get; } = Guid.NewGuid().ToString("N");
+    /// <summary>TextVersion when the script was last started (submission check: "tested after the last change").</summary>
+    public int? LastRunVersion { get; set; }
+    public bool LastRunHadErrors { get; set; }
     /// <summary>Remembered script parameter values (per document).</summary>
     public Dictionary<string, string> ParameterValues { get; } = new(StringComparer.OrdinalIgnoreCase);
     public string? WorkingDirectory { get; set; }
@@ -67,6 +72,13 @@ public sealed class DocumentTab : Observable
         IsDirty = false;
         Raise(nameof(FileName));
         Raise(nameof(Header));
+    }
+
+    /// <summary>Marks the text as not saved (a restored backup), so closing asks before it is lost.</summary>
+    public void MarkModified()
+    {
+        _savedText = "\u0000(restored)";
+        IsDirty = true;
     }
 
     /// <summary>Replaces the whole text as one undoable step (keeps undo history).</summary>

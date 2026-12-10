@@ -37,8 +37,12 @@ public sealed class PracticeEnvironment : IDisposable
         Populate();
     }
 
-    private void Populate()
+    private void Populate() => PopulateInto(Root);
+
+    /// <summary>Writes the sample files into <paramref name="root"/> (also used by the test-data folder).</summary>
+    internal static void PopulateInto(string root, bool readme = true)
     {
+        var Root = root;
         var utf8 = new UTF8Encoding(true);
 
         // Photos (Move-Dcim): small dummy files with different dates
@@ -78,7 +82,7 @@ public sealed class PracticeEnvironment : IDisposable
         WriteFile(Path.Combine(logs, "app.log"), sb.ToString(), new DateTime(2024, 10, 28), utf8);
         WriteFile(Path.Combine(logs, "alt.log"), "2020-01-01 00:00:00 INFO Start\n", new DateTime(2020, 1, 1), utf8);
 
-        WriteFile(Path.Combine(Root, "LIESMICH.txt"),
+        if (readme) WriteFile(Path.Combine(Root, "LIESMICH.txt"),
             "Dies ist ein Übungsordner des PowerShell Debuggers.\n" +
             "Im Übungsmodus dürfen Skripte Dateien nur hier verändern. Dienste, Prozesse, Registry und\n" +
             "Systembefehle werden simuliert. Der Übungsmodus ist KEINE Sicherheits-Sandbox.\n\n" +
@@ -86,7 +90,7 @@ public sealed class PracticeEnvironment : IDisposable
             DateTime.Now, utf8);
     }
 
-    private static void WriteFile(string path, string content, DateTime date, Encoding enc)
+    internal static void WriteFile(string path, string content, DateTime date, Encoding enc)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, content, enc);
@@ -94,7 +98,7 @@ public sealed class PracticeEnvironment : IDisposable
         File.SetCreationTime(path, date);
     }
 
-    private static void WriteSized(string path, long size, DateTime date)
+    internal static void WriteSized(string path, long size, DateTime date)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         using (var fs = new FileStream(path, FileMode.Create, FileAccess.Write))

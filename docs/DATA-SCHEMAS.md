@@ -135,6 +135,29 @@ Used by Explain-Script mode and the pipeline visualizer.
   For `correct` files this lists nothing of severity error.
 * Example `.ps1` files are saved as **UTF-8 with BOM** (needed by Windows PowerShell 5.1 for umlauts).
 
+## 4a. "How do I …?" recipes — `data/Learning/howto.json`
+
+```json
+{
+  "schemaVersion": 1,
+  "recipes": [
+    {
+      "id": "files-larger-than",
+      "title": { "de": "Dateien größer als 1 MB finden", "en": "Find files larger than 1 MB" },
+      "keywords": ["Größe", "MB", "Length", "-gt"],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'\nGet-ChildItem -Path $Ordner -File -Recurse | ...\n",
+      "explanation": { "de": "…", "en": "…" },
+      "topic": "f-large-files"
+    }
+  ]
+}
+```
+
+`id` must be unique; `topic` (optional) must be a knowledge base topic id. The search also indexes every example
+of the knowledge base and the cheat sheet. A unit test analyses every `code` for Windows PowerShell 5.1 and 7 and
+fails on any error or warning. Example paths start with `C:\Temp\Testdaten`; when the user has a test-data folder,
+inserted snippets point to it instead.
+
 ## 5. Diagnostic rule IDs
 
 | ID | Name | Category |

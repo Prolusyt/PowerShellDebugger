@@ -1,0 +1,1224 @@
+{
+  "schemaVersion": 1,
+  "recipes": [
+    {
+      "id": "files-larger-than",
+      "title": {
+        "de": "Dateien größer als 1 MB finden",
+        "en": "Find files larger than 1 MB"
+      },
+      "keywords": [
+        "Größe",
+        "MB",
+        "groß",
+        "Length",
+        "-gt",
+        "size",
+        "big files"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\nGet-ChildItem -Path $Ordner -File -Recurse |\n    Where-Object { $_.Length -gt 1MB } |\n    Select-Object -Property FullName, @{ Name = 'MB'; Expression = { [math]::Round($_.Length / 1MB, 2) } }\n",
+      "explanation": {
+        "de": "Length ist die Größe in Bytes. 1MB ist eine fertige Zahl (1048576). Achtung: -gt statt > schreiben, > leitet in eine Datei um.",
+        "en": "Length is the size in bytes. 1MB is a built-in number (1048576). Use -gt, not >: > redirects into a file."
+      },
+      "topic": "f-large-files"
+    },
+    {
+      "id": "files-older-than",
+      "title": {
+        "de": "Dateien älter als 30 Tage finden",
+        "en": "Find files older than 30 days"
+      },
+      "keywords": [
+        "alt",
+        "Tage",
+        "Datum",
+        "LastWriteTime",
+        "AddDays",
+        "old files"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\n$Grenze = (Get-Date).AddDays(-30)\nGet-ChildItem -Path $Ordner -File -Recurse |\n    Where-Object { $_.LastWriteTime -lt $Grenze } |\n    Select-Object -Property Name, LastWriteTime\n",
+      "explanation": {
+        "de": "AddDays(-30) rechnet 30 Tage zurück. -lt (kleiner) heißt: früher als die Grenze, also älter.",
+        "en": "AddDays(-30) goes back 30 days. -lt (less than) means earlier than the limit, i.e. older."
+      },
+      "topic": "l-date-comparison"
+    },
+    {
+      "id": "files-by-extension",
+      "title": {
+        "de": "Alle Dateien mit einer bestimmten Endung (*.txt) auflisten",
+        "en": "List all files with a given extension (*.txt)"
+      },
+      "keywords": [
+        "Endung",
+        "Erweiterung",
+        "Filter",
+        "txt",
+        "Extension",
+        "*.txt"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\nGet-ChildItem -Path $Ordner -Filter '*.txt' -File -Recurse |\n    Select-Object -Property Name, DirectoryName\n",
+      "explanation": {
+        "de": "-Filter ist am schnellsten. Für mehrere Endungen: -Include '*.txt', '*.log' zusammen mit -Recurse.",
+        "en": "-Filter is the fastest. For several extensions: -Include '*.txt', '*.log' together with -Recurse."
+      },
+      "topic": "f-filter-extensions"
+    },
+    {
+      "id": "largest-files",
+      "title": {
+        "de": "Die 5 größten Dateien anzeigen",
+        "en": "Show the 5 largest files"
+      },
+      "keywords": [
+        "größte",
+        "Top",
+        "sortieren",
+        "Sort-Object",
+        "largest",
+        "biggest"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\nGet-ChildItem -Path $Ordner -File -Recurse |\n    Sort-Object -Property Length -Descending |\n    Select-Object -First 5 -Property Name, Length\n",
+      "explanation": {
+        "de": "Erst absteigend nach Größe sortieren, dann die ersten 5 nehmen.",
+        "en": "Sort by size in descending order first, then take the first 5."
+      },
+      "topic": "f-sort-by-size"
+    },
+    {
+      "id": "count-files",
+      "title": {
+        "de": "Dateien in einem Ordner zählen",
+        "en": "Count the files in a folder"
+      },
+      "keywords": [
+        "Anzahl",
+        "zählen",
+        "Count",
+        "wie viele",
+        "how many"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\n$dateien = @(Get-ChildItem -Path $Ordner -File -Recurse)\nWrite-Output \"Anzahl Dateien: $($dateien.Count)\"\n",
+      "explanation": {
+        "de": "@( ) macht immer ein Array daraus, so stimmt .Count auch bei 0 oder 1 Datei.",
+        "en": "@( ) always makes an array, so .Count is right even for 0 or 1 file."
+      },
+      "topic": "d-measure-object"
+    },
+    {
+      "id": "folder-size",
+      "title": {
+        "de": "Größe eines Ordners berechnen",
+        "en": "Calculate the size of a folder"
+      },
+      "keywords": [
+        "Ordnergröße",
+        "Summe",
+        "Measure-Object",
+        "Sum",
+        "folder size",
+        "total"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\n$summe = (Get-ChildItem -Path $Ordner -File -Recurse | Measure-Object -Property Length -Sum).Sum\nWrite-Output (\"Ordnergröße: {0:N1} MB\" -f ($summe / 1MB))\n",
+      "explanation": {
+        "de": "Measure-Object -Sum addiert die Length aller Dateien. -f formatiert die Zahl mit einer Nachkommastelle.",
+        "en": "Measure-Object -Sum adds up the Length of all files. -f formats the number with one decimal."
+      },
+      "topic": "d-measure-object"
+    },
+    {
+      "id": "group-by-extension",
+      "title": {
+        "de": "Dateien nach Endung gruppieren und zählen",
+        "en": "Group files by extension and count them"
+      },
+      "keywords": [
+        "gruppieren",
+        "Group-Object",
+        "Endung",
+        "Statistik",
+        "group"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\nGet-ChildItem -Path $Ordner -File -Recurse |\n    Group-Object -Property Extension |\n    Sort-Object -Property Count -Descending |\n    Select-Object -Property Name, Count\n",
+      "explanation": {
+        "de": "Group-Object fasst gleiche Werte zusammen; Count sagt, wie viele es pro Endung gibt.",
+        "en": "Group-Object puts equal values together; Count tells how many there are per extension."
+      },
+      "topic": "d-group-object"
+    },
+    {
+      "id": "create-folder",
+      "title": {
+        "de": "Ordner erstellen, wenn er noch nicht existiert",
+        "en": "Create a folder if it does not exist yet"
+      },
+      "keywords": [
+        "Ordner",
+        "erstellen",
+        "New-Item",
+        "Directory",
+        "Test-Path",
+        "mkdir"
+      ],
+      "code": "$Ziel = 'C:\\Temp\\Testdaten\\Neu'   # Pfad anpassen / adjust the path\nif (-not (Test-Path -Path $Ziel)) {\n    New-Item -Path $Ziel -ItemType Directory | Out-Null\n}\n",
+      "explanation": {
+        "de": "Test-Path prüft vorher, ob der Ordner schon da ist. Out-Null unterdrückt die Ausgabe von New-Item.",
+        "en": "Test-Path checks first whether the folder exists. Out-Null hides the output of New-Item."
+      },
+      "topic": "f-new-item"
+    },
+    {
+      "id": "create-file",
+      "title": {
+        "de": "Neue Textdatei mit Inhalt erstellen",
+        "en": "Create a new text file with content"
+      },
+      "keywords": [
+        "Datei",
+        "erstellen",
+        "schreiben",
+        "Set-Content",
+        "Textdatei"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\Notiz.txt'   # Pfad anpassen / adjust the path\nSet-Content -Path $Datei -Value 'Erste Zeile', 'Zweite Zeile' -Encoding UTF8\n",
+      "explanation": {
+        "de": "Set-Content überschreibt die Datei. -Encoding UTF8 speichert Umlaute richtig (in 5.1 mit BOM).",
+        "en": "Set-Content overwrites the file. -Encoding UTF8 stores umlauts correctly (with BOM in 5.1)."
+      },
+      "topic": "f-set-content"
+    },
+    {
+      "id": "append-line",
+      "title": {
+        "de": "Zeile an eine Datei anhängen",
+        "en": "Append a line to a file"
+      },
+      "keywords": [
+        "anhängen",
+        "Add-Content",
+        "hinzufügen",
+        "Zeile",
+        "append"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\Notiz.txt'   # Pfad anpassen / adjust the path\nAdd-Content -Path $Datei -Value \"$(Get-Date -Format 'yyyy-MM-dd HH:mm') Neuer Eintrag\" -Encoding UTF8\n",
+      "explanation": {
+        "de": "Add-Content hängt am Ende an, statt die Datei zu überschreiben.",
+        "en": "Add-Content appends at the end instead of overwriting the file."
+      },
+      "topic": "f-add-content"
+    },
+    {
+      "id": "read-file-lines",
+      "title": {
+        "de": "Textdatei Zeile für Zeile lesen",
+        "en": "Read a text file line by line"
+      },
+      "keywords": [
+        "lesen",
+        "Get-Content",
+        "Zeilen",
+        "einlesen",
+        "read"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\Dokumente\\Einkaufsliste.txt'   # Pfad anpassen / adjust the path\n$nummer = 0\nforeach ($zeile in Get-Content -Path $Datei -Encoding UTF8) {\n    $nummer++\n    Write-Output \"$nummer`: $zeile\"\n}\n",
+      "explanation": {
+        "de": "Get-Content liefert jede Zeile als eigenen Text. -Raw würde die ganze Datei als einen Text liefern.",
+        "en": "Get-Content returns each line as a separate string. -Raw would return the whole file as one string."
+      },
+      "topic": "f-get-content"
+    },
+    {
+      "id": "search-text-in-files",
+      "title": {
+        "de": "Text in Dateien suchen (z. B. ERROR in Logdateien)",
+        "en": "Search for text in files (e.g. ERROR in log files)"
+      },
+      "keywords": [
+        "Select-String",
+        "grep",
+        "suchen",
+        "Text",
+        "Log",
+        "Muster",
+        "Pattern"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\nGet-ChildItem -Path $Ordner -Filter '*.log' -File -Recurse |\n    Select-String -Pattern 'ERROR' |\n    Select-Object -Property Filename, LineNumber, Line\n",
+      "explanation": {
+        "de": "Select-String ist das grep von PowerShell. -Pattern ist ein regulärer Ausdruck; -SimpleMatch sucht wörtlich.",
+        "en": "Select-String is PowerShell's grep. -Pattern is a regular expression; -SimpleMatch searches literally."
+      },
+      "topic": "f-search-files"
+    },
+    {
+      "id": "count-errors-in-log",
+      "title": {
+        "de": "Fehler in einer Logdatei zählen",
+        "en": "Count the errors in a log file"
+      },
+      "keywords": [
+        "zählen",
+        "ERROR",
+        "Log",
+        "Logdatei",
+        "Select-String",
+        "count"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\Logs\\app.log'   # Pfad anpassen / adjust the path\n$fehler = @(Select-String -Path $Datei -Pattern 'ERROR')\nWrite-Output \"Fehler: $($fehler.Count)\"\n",
+      "explanation": {
+        "de": "Jeder Treffer von Select-String ist eine Zeile; .Count zählt sie.",
+        "en": "Every Select-String match is one line; .Count counts them."
+      },
+      "topic": "f-search-files"
+    },
+    {
+      "id": "copy-files",
+      "title": {
+        "de": "Dateien in einen anderen Ordner kopieren",
+        "en": "Copy files to another folder"
+      },
+      "keywords": [
+        "kopieren",
+        "Copy-Item",
+        "Ziel",
+        "Backup",
+        "Sicherung"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\n$Ziel = Join-Path -Path $Ordner -ChildPath 'Ziel'\nCopy-Item -Path (Join-Path -Path $Ordner -ChildPath 'Dokumente\\*.txt') -Destination $Ziel -WhatIf\n",
+      "explanation": {
+        "de": "-WhatIf zeigt nur, was passieren würde. Wenn es stimmt, -WhatIf entfernen.",
+        "en": "-WhatIf only shows what would happen. Remove -WhatIf when it looks right."
+      },
+      "topic": "f-copy-item"
+    },
+    {
+      "id": "move-files-by-year",
+      "title": {
+        "de": "Fotos nach Jahr in Unterordner verschieben",
+        "en": "Move photos into folders by year"
+      },
+      "keywords": [
+        "verschieben",
+        "Move-Item",
+        "Jahr",
+        "sortieren",
+        "Fotos",
+        "DCIM",
+        "Ordner pro Jahr"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\n$Quelle = Join-Path -Path $Ordner -ChildPath 'DCIM'\n$Ziel = Join-Path -Path $Ordner -ChildPath 'Ziel'\nforeach ($datei in Get-ChildItem -Path $Quelle -File) {\n    $jahrOrdner = Join-Path -Path $Ziel -ChildPath $datei.LastWriteTime.ToString('yyyy')\n    if (-not (Test-Path -Path $jahrOrdner)) {\n        New-Item -Path $jahrOrdner -ItemType Directory | Out-Null\n    }\n    Move-Item -Path $datei.FullName -Destination $jahrOrdner -WhatIf\n}\n",
+      "explanation": {
+        "de": "Für jede Datei wird der Jahresordner bestimmt und bei Bedarf angelegt. Für Monate: ToString('yyyy-MM') (MM groß = Monat).",
+        "en": "For every file the year folder is built and created if needed. For months: ToString('yyyy-MM') (capital MM = month)."
+      },
+      "topic": "l-date-folders"
+    },
+    {
+      "id": "rename-files",
+      "title": {
+        "de": "Mehrere Dateien umbenennen (Präfix davor)",
+        "en": "Rename several files (add a prefix)"
+      },
+      "keywords": [
+        "umbenennen",
+        "Rename-Item",
+        "NewName",
+        "Präfix",
+        "rename"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\nGet-ChildItem -Path (Join-Path -Path $Ordner -ChildPath 'Nummeriert') -Filter '*.txt' -File |\n    Rename-Item -NewName { 'Alt_' + $_.Name } -WhatIf\n",
+      "explanation": {
+        "de": "Der Skriptblock bei -NewName wird für jede Datei ausgeführt; $_ ist die aktuelle Datei.",
+        "en": "The script block of -NewName runs for every file; $_ is the current file."
+      },
+      "topic": "f-rename-item"
+    },
+    {
+      "id": "delete-tmp-files",
+      "title": {
+        "de": "Alle .tmp-Dateien löschen (zuerst mit -WhatIf)",
+        "en": "Delete all .tmp files (first with -WhatIf)"
+      },
+      "keywords": [
+        "löschen",
+        "Remove-Item",
+        "tmp",
+        "aufräumen",
+        "Temp",
+        "delete"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\nGet-ChildItem -Path $Ordner -Filter '*.tmp' -File -Recurse |\n    Remove-Item -WhatIf\n",
+      "explanation": {
+        "de": "Immer zuerst mit -WhatIf prüfen, welche Dateien gelöscht würden. Gelöschte Dateien landen NICHT im Papierkorb.",
+        "en": "Always check with -WhatIf first which files would be deleted. Deleted files do NOT go to the recycle bin."
+      },
+      "topic": "f-remove-item"
+    },
+    {
+      "id": "empty-folders",
+      "title": {
+        "de": "Leere Ordner finden",
+        "en": "Find empty folders"
+      },
+      "keywords": [
+        "leer",
+        "Ordner",
+        "empty",
+        "Directory"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\nGet-ChildItem -Path $Ordner -Directory -Recurse |\n    Where-Object { @(Get-ChildItem -Path $_.FullName -Force).Count -eq 0 } |\n    Select-Object -Property FullName\n",
+      "explanation": {
+        "de": "-Force zählt auch versteckte Dateien mit, sonst gilt ein Ordner mit versteckter Datei als leer.",
+        "en": "-Force also counts hidden files; otherwise a folder with a hidden file would count as empty."
+      },
+      "topic": "f-recurse-force-file-directory"
+    },
+    {
+      "id": "duplicate-files",
+      "title": {
+        "de": "Doppelte Dateien finden (gleicher Inhalt)",
+        "en": "Find duplicate files (same content)"
+      },
+      "keywords": [
+        "doppelt",
+        "Duplikate",
+        "Get-FileHash",
+        "Hash",
+        "gleich"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\nGet-ChildItem -Path $Ordner -File -Recurse |\n    Get-FileHash -Algorithm SHA256 |\n    Group-Object -Property Hash |\n    Where-Object { $_.Count -gt 1 } |\n    ForEach-Object { $_.Group.Path }\n",
+      "explanation": {
+        "de": "Gleicher Hash bedeutet gleicher Inhalt, egal wie die Dateien heißen.",
+        "en": "The same hash means the same content, whatever the files are called."
+      },
+      "topic": "d-group-object"
+    },
+    {
+      "id": "hidden-files",
+      "title": {
+        "de": "Versteckte Dateien anzeigen",
+        "en": "Show hidden files"
+      },
+      "keywords": [
+        "versteckt",
+        "hidden",
+        "Force",
+        "Attribute"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\nGet-ChildItem -Path $Ordner -File -Recurse -Force |\n    Where-Object { $_.Attributes -match 'Hidden' } |\n    Select-Object -Property FullName, Attributes\n",
+      "explanation": {
+        "de": "Ohne -Force zeigt Get-ChildItem versteckte Dateien gar nicht an.",
+        "en": "Without -Force, Get-ChildItem does not show hidden files at all."
+      },
+      "topic": "f-recurse-force-file-directory"
+    },
+    {
+      "id": "file-exists",
+      "title": {
+        "de": "Prüfen, ob eine Datei existiert",
+        "en": "Check whether a file exists"
+      },
+      "keywords": [
+        "existiert",
+        "vorhanden",
+        "Test-Path",
+        "prüfen",
+        "exists"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\LIESMICH.txt'   # Pfad anpassen / adjust the path\nif (Test-Path -Path $Datei -PathType Leaf) {\n    Write-Output 'Datei gefunden.'\n}\nelse {\n    Write-Warning \"Datei fehlt: $Datei\"\n}\n",
+      "explanation": {
+        "de": "-PathType Leaf heißt: muss eine Datei sein (Container = Ordner).",
+        "en": "-PathType Leaf means: must be a file (Container = folder)."
+      },
+      "topic": "f-test-path"
+    },
+    {
+      "id": "newest-file",
+      "title": {
+        "de": "Die neueste Datei in einem Ordner finden",
+        "en": "Find the newest file in a folder"
+      },
+      "keywords": [
+        "neueste",
+        "zuletzt",
+        "geändert",
+        "LastWriteTime",
+        "newest",
+        "latest"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\nGet-ChildItem -Path $Ordner -File -Recurse |\n    Sort-Object -Property LastWriteTime -Descending |\n    Select-Object -First 1 -Property Name, LastWriteTime\n",
+      "explanation": {
+        "de": "Absteigend nach Änderungsdatum sortieren und die erste nehmen.",
+        "en": "Sort by modification date in descending order and take the first."
+      },
+      "topic": "l-recent-files"
+    },
+    {
+      "id": "files-changed-today",
+      "title": {
+        "de": "Heute geänderte Dateien anzeigen",
+        "en": "Show files changed today"
+      },
+      "keywords": [
+        "heute",
+        "geändert",
+        "Datum",
+        "today",
+        "LastWriteTime"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\n$heute = (Get-Date).Date\nGet-ChildItem -Path $Ordner -File -Recurse |\n    Where-Object { $_.LastWriteTime -ge $heute }\n",
+      "explanation": {
+        "de": ".Date ist heute um 00:00 Uhr.",
+        "en": ".Date is today at 00:00."
+      },
+      "topic": "l-lastwritetime"
+    },
+    {
+      "id": "zip-folder",
+      "title": {
+        "de": "Ordner als ZIP packen und wieder entpacken",
+        "en": "Zip a folder and unzip it again"
+      },
+      "keywords": [
+        "zip",
+        "komprimieren",
+        "Compress-Archive",
+        "Expand-Archive",
+        "Archiv"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\n$Zip = Join-Path -Path $Ordner -ChildPath 'Dokumente.zip'\nCompress-Archive -Path (Join-Path -Path $Ordner -ChildPath 'Dokumente') -DestinationPath $Zip -Force\nExpand-Archive -Path $Zip -DestinationPath (Join-Path -Path $Ordner -ChildPath 'Entpackt') -Force\n",
+      "explanation": {
+        "de": "-Force überschreibt ein vorhandenes ZIP bzw. vorhandene Dateien beim Entpacken.",
+        "en": "-Force overwrites an existing ZIP or existing files when extracting."
+      }
+    },
+    {
+      "id": "file-name-parts",
+      "title": {
+        "de": "Dateiname, Endung und Ordner aus einem Pfad holen",
+        "en": "Get file name, extension and folder from a path"
+      },
+      "keywords": [
+        "Dateiname",
+        "Endung",
+        "Pfad",
+        "Split-Path",
+        "BaseName",
+        "Extension"
+      ],
+      "code": "$Pfad = 'C:\\Temp\\Testdaten\\Dokumente\\Noten.csv'\n$datei = Get-Item -Path $Pfad\n$datei.Name            # Noten.csv\n$datei.BaseName        # Noten\n$datei.Extension       # .csv\n$datei.DirectoryName   # C:\\Temp\\Testdaten\\Dokumente\nSplit-Path -Path $Pfad -Leaf\n",
+      "explanation": {
+        "de": "Get-Item liefert ein Dateiobjekt mit fertigen Eigenschaften. Split-Path funktioniert auch, wenn die Datei nicht existiert.",
+        "en": "Get-Item returns a file object with ready-made properties. Split-Path also works when the file does not exist."
+      },
+      "topic": "f-split-path"
+    },
+    {
+      "id": "csv-import-filter",
+      "title": {
+        "de": "CSV-Datei einlesen und filtern",
+        "en": "Read a CSV file and filter it"
+      },
+      "keywords": [
+        "CSV",
+        "Import-Csv",
+        "einlesen",
+        "Tabelle",
+        "Delimiter",
+        "Semikolon"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\Dokumente\\Noten.csv'   # Pfad anpassen / adjust the path\nImport-Csv -Path $Datei -Delimiter ';' |\n    Where-Object { [int]$_.Note -le 2 } |\n    Select-Object -Property Name, Fach, Note\n",
+      "explanation": {
+        "de": "Deutsche CSV-Dateien trennen oft mit Semikolon: -Delimiter ';'. Alle Werte sind Text, darum [int] vor dem Zahlenvergleich.",
+        "en": "German CSV files often use semicolons: -Delimiter ';'. All values are strings, so use [int] before comparing numbers."
+      }
+    },
+    {
+      "id": "csv-export",
+      "title": {
+        "de": "Ergebnis als CSV-Datei speichern (für Excel)",
+        "en": "Save a result as a CSV file (for Excel)"
+      },
+      "keywords": [
+        "CSV",
+        "Export-Csv",
+        "speichern",
+        "Excel",
+        "Tabelle",
+        "export"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\Prozesse.csv'   # Pfad anpassen / adjust the path\nGet-Process |\n    Select-Object -Property Name, Id, WorkingSet64 |\n    Export-Csv -Path $Datei -NoTypeInformation -Delimiter ';' -Encoding UTF8\n",
+      "explanation": {
+        "de": "Erst mit Select-Object die Spalten wählen, dann exportieren. -Delimiter ';' öffnet sich in deutschem Excel richtig. Nie Format-Table vor Export-Csv!",
+        "en": "Choose the columns with Select-Object first, then export. -Delimiter ';' opens correctly in German Excel. Never put Format-Table before Export-Csv!"
+      },
+      "topic": "d-format-must-be-last"
+    },
+    {
+      "id": "csv-add-column",
+      "title": {
+        "de": "CSV einlesen, Spalte berechnen und neu speichern",
+        "en": "Read a CSV, add a calculated column and save it"
+      },
+      "keywords": [
+        "CSV",
+        "Spalte",
+        "berechnen",
+        "Select-Object",
+        "calculated property"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\Daten\\Benutzer.csv'   # Pfad anpassen / adjust the path\nImport-Csv -Path $Datei |\n    Select-Object -Property Vorname, Nachname, @{ Name = 'Benutzername'; Expression = { ($_.Vorname.Substring(0, 1) + $_.Nachname).ToLower() } } |\n    Export-Csv -Path 'C:\\Temp\\Testdaten\\Benutzernamen.csv' -NoTypeInformation -Encoding UTF8\n",
+      "explanation": {
+        "de": "@{ Name = …; Expression = { … } } ist eine berechnete Eigenschaft: eine neue Spalte aus vorhandenen Werten.",
+        "en": "@{ Name = …; Expression = { … } } is a calculated property: a new column built from existing values."
+      },
+      "topic": "d-select-object"
+    },
+    {
+      "id": "json-read",
+      "title": {
+        "de": "JSON-Datei lesen",
+        "en": "Read a JSON file"
+      },
+      "keywords": [
+        "JSON",
+        "ConvertFrom-Json",
+        "einlesen",
+        "lesen"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\Daten\\Produkte.json'   # Pfad anpassen / adjust the path\n$produkte = Get-Content -Path $Datei -Raw -Encoding UTF8 | ConvertFrom-Json\n$produkte | Where-Object { $_.Lager -eq 0 } | Select-Object -Property Name, Preis\n",
+      "explanation": {
+        "de": "-Raw liest die Datei als einen Text; ConvertFrom-Json macht Objekte mit Eigenschaften daraus.",
+        "en": "-Raw reads the file as one string; ConvertFrom-Json turns it into objects with properties."
+      }
+    },
+    {
+      "id": "json-write",
+      "title": {
+        "de": "Daten als JSON-Datei speichern",
+        "en": "Save data as a JSON file"
+      },
+      "keywords": [
+        "JSON",
+        "ConvertTo-Json",
+        "speichern",
+        "export"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\Einstellungen.json'   # Pfad anpassen / adjust the path\n$einstellungen = [PSCustomObject]@{\n    Name    = 'Test'\n    Anzahl  = 3\n    Server  = @('SRV01', 'SRV02')\n}\n$einstellungen | ConvertTo-Json -Depth 3 | Set-Content -Path $Datei -Encoding UTF8\n",
+      "explanation": {
+        "de": "-Depth legt fest, wie tief verschachtelte Objekte gespeichert werden (Standard 2).",
+        "en": "-Depth sets how deep nested objects are stored (default 2)."
+      }
+    },
+    {
+      "id": "xml-read",
+      "title": {
+        "de": "XML-Datei lesen",
+        "en": "Read an XML file"
+      },
+      "keywords": [
+        "XML",
+        "Konfiguration",
+        "lesen",
+        "einlesen"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\Daten\\Konfiguration.xml'   # Pfad anpassen / adjust the path\n[xml]$xml = Get-Content -Path $Datei -Raw -Encoding UTF8\nforeach ($server in $xml.Konfiguration.Server) {\n    Write-Output \"$($server.Name) Port $($server.Port)\"\n}\n",
+      "explanation": {
+        "de": "[xml] wandelt den Text in ein XML-Dokument um; Elemente und Attribute erreicht man mit Punkten.",
+        "en": "[xml] turns the text into an XML document; elements and attributes are reached with dots."
+      }
+    },
+    {
+      "id": "html-report",
+      "title": {
+        "de": "HTML-Bericht erstellen",
+        "en": "Create an HTML report"
+      },
+      "keywords": [
+        "HTML",
+        "Bericht",
+        "ConvertTo-Html",
+        "Report"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\Bericht.html'   # Pfad anpassen / adjust the path\nGet-Service |\n    Select-Object -Property Name, Status |\n    ConvertTo-Html -Title 'Dienste' -PreContent '<h1>Dienste</h1>' |\n    Set-Content -Path $Datei -Encoding UTF8\n",
+      "explanation": {
+        "de": "ConvertTo-Html macht aus Objekten eine HTML-Tabelle. Die Datei kann man im Browser öffnen.",
+        "en": "ConvertTo-Html turns objects into an HTML table. The file opens in a web browser."
+      }
+    },
+    {
+      "id": "sum-average",
+      "title": {
+        "de": "Summe, Durchschnitt, Minimum und Maximum berechnen",
+        "en": "Calculate sum, average, minimum and maximum"
+      },
+      "keywords": [
+        "Summe",
+        "Durchschnitt",
+        "Mittelwert",
+        "Minimum",
+        "Maximum",
+        "Measure-Object",
+        "Statistik"
+      ],
+      "code": "$zahlen = 4, 8, 15, 16, 23, 42\n$statistik = $zahlen | Measure-Object -Sum -Average -Minimum -Maximum\nWrite-Output \"Summe: $($statistik.Sum)  Durchschnitt: $($statistik.Average)  Min: $($statistik.Minimum)  Max: $($statistik.Maximum)\"\n",
+      "explanation": {
+        "de": "Measure-Object rechnet alles auf einmal. Für Eigenschaften von Objekten: Measure-Object -Property Length -Sum.",
+        "en": "Measure-Object calculates everything at once. For object properties: Measure-Object -Property Length -Sum."
+      },
+      "topic": "d-measure-object"
+    },
+    {
+      "id": "custom-object",
+      "title": {
+        "de": "Eigenes Objekt mit Eigenschaften erstellen",
+        "en": "Create your own object with properties"
+      },
+      "keywords": [
+        "Objekt",
+        "PSCustomObject",
+        "Eigenschaften",
+        "Tabelle",
+        "object"
+      ],
+      "code": "$liste = foreach ($i in 1..3) {\n    [PSCustomObject]@{\n        Nummer  = $i\n        Quadrat = $i * $i\n    }\n}\n$liste | Format-Table -AutoSize\n",
+      "explanation": {
+        "de": "[PSCustomObject]@{ } erzeugt ein Objekt; viele davon ergeben eine Tabelle, die man sortieren, filtern und exportieren kann.",
+        "en": "[PSCustomObject]@{ } creates an object; many of them make a table that can be sorted, filtered and exported."
+      },
+      "topic": "d-objects-vs-text"
+    },
+    {
+      "id": "sort-multiple",
+      "title": {
+        "de": "Nach mehreren Eigenschaften sortieren",
+        "en": "Sort by several properties"
+      },
+      "keywords": [
+        "sortieren",
+        "Sort-Object",
+        "mehrere",
+        "Spalten"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\Daten\\Benutzer.csv'   # Pfad anpassen / adjust the path\nImport-Csv -Path $Datei |\n    Sort-Object -Property Klasse, Nachname |\n    Select-Object -Property Klasse, Nachname, Vorname\n",
+      "explanation": {
+        "de": "Zuerst nach Klasse, bei gleicher Klasse nach Nachname.",
+        "en": "First by class, within the same class by last name."
+      },
+      "topic": "d-sort-object"
+    },
+    {
+      "id": "count-values",
+      "title": {
+        "de": "Zählen, wie oft jeder Wert vorkommt",
+        "en": "Count how often each value occurs"
+      },
+      "keywords": [
+        "zählen",
+        "wie oft",
+        "Häufigkeit",
+        "Group-Object",
+        "count"
+      ],
+      "code": "$farben = 'rot', 'blau', 'rot', 'grün', 'rot', 'blau'\n$farben | Group-Object | Sort-Object -Property Count -Descending | Select-Object -Property Name, Count\n",
+      "explanation": {
+        "de": "Group-Object ohne -Property gruppiert nach dem Wert selbst.",
+        "en": "Group-Object without -Property groups by the value itself."
+      },
+      "topic": "d-group-object"
+    },
+    {
+      "id": "running-services",
+      "title": {
+        "de": "Laufende Dienste anzeigen",
+        "en": "Show running services"
+      },
+      "keywords": [
+        "Dienste",
+        "Get-Service",
+        "Running",
+        "laufen",
+        "Status"
+      ],
+      "code": "Get-Service |\n    Where-Object { $_.Status -eq 'Running' } |\n    Sort-Object -Property DisplayName |\n    Select-Object -Property Name, DisplayName\n",
+      "explanation": {
+        "de": "Status ist Running oder Stopped. Nur lesen, nichts wird verändert.",
+        "en": "Status is Running or Stopped. Read-only, nothing is changed."
+      },
+      "topic": "h-get-service"
+    },
+    {
+      "id": "top-processes-memory",
+      "title": {
+        "de": "Prozesse mit dem meisten Arbeitsspeicher anzeigen",
+        "en": "Show the processes using the most memory"
+      },
+      "keywords": [
+        "Prozesse",
+        "Arbeitsspeicher",
+        "RAM",
+        "Speicher",
+        "WorkingSet64",
+        "Get-Process"
+      ],
+      "code": "Get-Process |\n    Sort-Object -Property WorkingSet64 -Descending |\n    Select-Object -First 10 -Property Name, Id, @{ Name = 'MB'; Expression = { [math]::Round($_.WorkingSet64 / 1MB) } }\n",
+      "explanation": {
+        "de": "WorkingSet64 ist der belegte Arbeitsspeicher in Bytes.",
+        "en": "WorkingSet64 is the memory in use, in bytes."
+      },
+      "topic": "g-sort-by-memory"
+    },
+    {
+      "id": "disk-space",
+      "title": {
+        "de": "Freien Speicherplatz der Laufwerke anzeigen",
+        "en": "Show free disk space of the drives"
+      },
+      "keywords": [
+        "Speicherplatz",
+        "Festplatte",
+        "Laufwerk",
+        "frei",
+        "Win32_LogicalDisk",
+        "Get-CimInstance"
+      ],
+      "code": "Get-CimInstance -ClassName Win32_LogicalDisk -Filter 'DriveType = 3' |\n    Select-Object -Property DeviceID,\n        @{ Name = 'FreiGB'; Expression = { [math]::Round($_.FreeSpace / 1GB, 1) } },\n        @{ Name = 'GesamtGB'; Expression = { [math]::Round($_.Size / 1GB, 1) } }\n",
+      "explanation": {
+        "de": "DriveType 3 sind lokale Festplatten. FreeSpace und Size sind in Bytes.",
+        "en": "DriveType 3 means local disks. FreeSpace and Size are in bytes."
+      },
+      "topic": "j-win32-logicaldisk"
+    },
+    {
+      "id": "ping-computer",
+      "title": {
+        "de": "Prüfen, ob ein Computer erreichbar ist (Ping)",
+        "en": "Check whether a computer is reachable (ping)"
+      },
+      "keywords": [
+        "ping",
+        "erreichbar",
+        "Test-Connection",
+        "Netzwerk",
+        "online"
+      ],
+      "code": "$Computer = 'localhost'\nif (Test-Connection -ComputerName $Computer -Count 1 -Quiet) {\n    Write-Output \"$Computer ist erreichbar.\"\n}\nelse {\n    Write-Warning \"$Computer antwortet nicht.\"\n}\n",
+      "explanation": {
+        "de": "-Quiet liefert nur $true oder $false. Auch ohne Internet funktioniert es mit localhost.",
+        "en": "-Quiet returns only $true or $false. Works with localhost even without internet."
+      },
+      "topic": "k-test-connection"
+    },
+    {
+      "id": "os-info",
+      "title": {
+        "de": "Betriebssystem, Version und Startzeit anzeigen",
+        "en": "Show operating system, version and boot time"
+      },
+      "keywords": [
+        "Betriebssystem",
+        "Version",
+        "Windows",
+        "Win32_OperatingSystem",
+        "Systeminfo"
+      ],
+      "code": "Get-CimInstance -ClassName Win32_OperatingSystem |\n    Select-Object -Property Caption, Version, LastBootUpTime\n",
+      "explanation": {
+        "de": "Get-CimInstance liest Systeminformationen (WMI). Nur lesen.",
+        "en": "Get-CimInstance reads system information (WMI). Read-only."
+      },
+      "topic": "n-get-ciminstance"
+    },
+    {
+      "id": "user-folders",
+      "title": {
+        "de": "Benutzerordner ohne festen Pfad verwenden (Desktop, Dokumente)",
+        "en": "Use user folders without a fixed path (Desktop, Documents)"
+      },
+      "keywords": [
+        "Desktop",
+        "Dokumente",
+        "USERPROFILE",
+        "Benutzerordner",
+        "Pfad",
+        "env",
+        "Umgebungsvariable"
+      ],
+      "code": "$desktop = [Environment]::GetFolderPath('Desktop')\n$dokumente = [Environment]::GetFolderPath('MyDocuments')\n$profil = $env:USERPROFILE\nJoin-Path -Path $desktop -ChildPath 'Bericht.txt'\n",
+      "explanation": {
+        "de": "Statt C:\\Users\\Name\\… fest hineinzuschreiben: so funktioniert das Skript auf jedem Computer und bei jedem Benutzer.",
+        "en": "Instead of hard-coding C:\\Users\\Name\\…: this way the script works on every computer and for every user."
+      },
+      "topic": "j-env-variables"
+    },
+    {
+      "id": "script-folder",
+      "title": {
+        "de": "Dateien neben dem Skript verwenden ($PSScriptRoot)",
+        "en": "Use files next to the script ($PSScriptRoot)"
+      },
+      "keywords": [
+        "PSScriptRoot",
+        "Skriptordner",
+        "relativ",
+        "neben dem Skript",
+        "Pfad"
+      ],
+      "code": "$Datei = Join-Path -Path $PSScriptRoot -ChildPath 'daten.csv'\nWrite-Output \"Lese $Datei\"\n",
+      "explanation": {
+        "de": "$PSScriptRoot ist der Ordner, in dem das Skript liegt (nur beim Ausführen als .ps1-Datei gefüllt).",
+        "en": "$PSScriptRoot is the folder the script is in (only set when it runs as a .ps1 file)."
+      },
+      "topic": "b-psscriptroot"
+    },
+    {
+      "id": "event-log-errors",
+      "title": {
+        "de": "Die letzten Fehler aus dem Ereignisprotokoll lesen",
+        "en": "Read the latest errors from the event log"
+      },
+      "keywords": [
+        "Ereignisprotokoll",
+        "Eventlog",
+        "Get-WinEvent",
+        "Fehler",
+        "System",
+        "Event"
+      ],
+      "code": "Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 2 } -MaxEvents 10 |\n    Select-Object -Property TimeCreated, Id, ProviderName, Message\n",
+      "explanation": {
+        "de": "Level 2 sind Fehler (3 = Warnung, 4 = Information). Nur lesen.",
+        "en": "Level 2 means errors (3 = warning, 4 = information). Read-only."
+      },
+      "topic": "n-get-winevent"
+    },
+    {
+      "id": "registry-read",
+      "title": {
+        "de": "Einen Wert aus der Registry lesen",
+        "en": "Read a value from the registry"
+      },
+      "keywords": [
+        "Registry",
+        "Get-ItemProperty",
+        "HKCU",
+        "Registrierung",
+        "lesen"
+      ],
+      "code": "$Schluessel = 'HKCU:\\Control Panel\\Desktop'\nGet-ItemProperty -Path $Schluessel -Name 'WallPaper' |\n    Select-Object -ExpandProperty WallPaper\n",
+      "explanation": {
+        "de": "HKCU: ist der Bereich des angemeldeten Benutzers. Nur lesen; Ändern mit Set-ItemProperty erst nach Sicherung.",
+        "en": "HKCU: is the area of the signed-in user. Read-only; change with Set-ItemProperty only after a backup."
+      },
+      "topic": "m-get-itemproperty"
+    },
+    {
+      "id": "ask-number",
+      "title": {
+        "de": "Zahl vom Benutzer abfragen und prüfen",
+        "en": "Ask the user for a number and check it"
+      },
+      "keywords": [
+        "Read-Host",
+        "Eingabe",
+        "Zahl",
+        "prüfen",
+        "TryParse",
+        "Benutzereingabe"
+      ],
+      "code": "do {\n    $eingabe = Read-Host -Prompt 'Bitte eine Zahl eingeben'\n    $zahl = 0\n    $gueltig = [int]::TryParse($eingabe, [ref]$zahl)\n    if (-not $gueltig) {\n        Write-Warning \"'$eingabe' ist keine Zahl.\"\n    }\n} until ($gueltig)\nWrite-Output \"Doppelt: $($zahl * 2)\"\n",
+      "explanation": {
+        "de": "Read-Host liefert immer Text. TryParse prüft, ob es eine Zahl ist, ohne einen Fehler zu werfen.",
+        "en": "Read-Host always returns text. TryParse checks whether it is a number without throwing an error."
+      },
+      "topic": "c-do-while-until"
+    },
+    {
+      "id": "param-block",
+      "title": {
+        "de": "Skript mit typisierten Parametern (Pflichtparameter, Standardwert)",
+        "en": "Script with typed parameters (mandatory, default value)"
+      },
+      "keywords": [
+        "param",
+        "Parameter",
+        "Mandatory",
+        "Pflicht",
+        "typisiert",
+        "Standardwert",
+        "Argumente"
+      ],
+      "code": "param(\n    [Parameter(Mandatory = $true)]\n    [string]$Pfad,\n\n    [int]$Tage = 30,\n\n    [switch]$Rekursiv\n)\nWrite-Output \"Pfad: $Pfad, Tage: $Tage, Rekursiv: $Rekursiv\"\n",
+      "explanation": {
+        "de": "Der param-Block steht ganz oben. [string]/[int] legt den Typ fest; Mandatory fragt nach, wenn der Wert fehlt; [switch] ist ein Ein/Aus-Schalter.",
+        "en": "The param block is at the very top. [string]/[int] sets the type; Mandatory asks when the value is missing; [switch] is an on/off flag."
+      },
+      "topic": "i-typed-parameters"
+    },
+    {
+      "id": "function-return",
+      "title": {
+        "de": "Eigene Funktion mit Parametern und Rückgabewert",
+        "en": "Own function with parameters and a return value"
+      },
+      "keywords": [
+        "Funktion",
+        "function",
+        "Rückgabe",
+        "return",
+        "Parameter"
+      ],
+      "code": "function Get-Quadrat {\n    param(\n        [Parameter(Mandatory = $true)]\n        [int]$Zahl\n    )\n    return $Zahl * $Zahl\n}\n\n$ergebnis = Get-Quadrat -Zahl 7\nWrite-Output \"7 zum Quadrat: $ergebnis\"\n",
+      "explanation": {
+        "de": "Funktionen müssen VOR dem ersten Aufruf stehen. Aufruf ohne Klammern und Kommas: Get-Quadrat -Zahl 7.",
+        "en": "Functions must be defined BEFORE the first call. Call them without parentheses or commas: Get-Quadrat -Zahl 7."
+      },
+      "topic": "i-function"
+    },
+    {
+      "id": "try-catch",
+      "title": {
+        "de": "Fehler abfangen (try/catch)",
+        "en": "Catch errors (try/catch)"
+      },
+      "keywords": [
+        "try",
+        "catch",
+        "Fehler",
+        "abfangen",
+        "ErrorAction",
+        "Fehlerbehandlung",
+        "Exception"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\gibtsnicht.txt'\ntry {\n    $inhalt = Get-Content -Path $Datei -ErrorAction Stop\n    Write-Output $inhalt\n}\ncatch {\n    Write-Warning \"Konnte $Datei nicht lesen: $($_.Exception.Message)\"\n}\n",
+      "explanation": {
+        "de": "-ErrorAction Stop ist nötig, sonst landen viele Fehler gar nicht im catch. Im catch ist $_ der Fehler.",
+        "en": "-ErrorAction Stop is needed, otherwise many errors never reach catch. Inside catch, $_ is the error."
+      }
+    },
+    {
+      "id": "foreach-files",
+      "title": {
+        "de": "Für jede Datei etwas tun (Schleife)",
+        "en": "Do something for every file (loop)"
+      },
+      "keywords": [
+        "Schleife",
+        "foreach",
+        "jede Datei",
+        "loop",
+        "durchlaufen"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\nforeach ($datei in Get-ChildItem -Path $Ordner -File) {\n    Write-Output \"$($datei.Name) hat $($datei.Length) Bytes\"\n}\n",
+      "explanation": {
+        "de": "In foreach heißt die Variable so, wie man sie nennt ($datei). $_ gibt es nur in der Pipeline (ForEach-Object, Where-Object).",
+        "en": "In foreach the variable is whatever you name it ($datei). $_ only exists in the pipeline (ForEach-Object, Where-Object)."
+      },
+      "topic": "c-foreach-statement"
+    },
+    {
+      "id": "for-count",
+      "title": {
+        "de": "Von 1 bis 10 zählen",
+        "en": "Count from 1 to 10"
+      },
+      "keywords": [
+        "zählen",
+        "for",
+        "Schleife",
+        "1 bis 10",
+        "Zahlen"
+      ],
+      "code": "for ($i = 1; $i -le 10; $i++) {\n    Write-Output $i\n}\n# kürzer: 1..10\n",
+      "explanation": {
+        "de": "-le heißt kleiner oder gleich. 1..10 erzeugt die Zahlen direkt.",
+        "en": "-le means less than or equal. 1..10 creates the numbers directly."
+      },
+      "topic": "c-for"
+    },
+    {
+      "id": "string-replace-split-join",
+      "title": {
+        "de": "Text ersetzen, teilen und zusammenfügen",
+        "en": "Replace, split and join text"
+      },
+      "keywords": [
+        "Text",
+        "ersetzen",
+        "replace",
+        "split",
+        "join",
+        "teilen",
+        "Zeichenkette",
+        "String"
+      ],
+      "code": "$text = 'Anna;Ben;Cem'\n$namen = $text -split ';'\n$namen -join ', '\n$text -replace ';', ' und '\n$text.ToUpper()\n",
+      "explanation": {
+        "de": "-split und -replace arbeiten mit regulären Ausdrücken. Sonderzeichen wie . oder | mit \\ davor schreiben.",
+        "en": "-split and -replace use regular expressions. Escape special characters like . or | with \\."
+      },
+      "topic": "b-string-methods"
+    },
+    {
+      "id": "date-format",
+      "title": {
+        "de": "Datum formatieren (z. B. für Dateinamen)",
+        "en": "Format a date (e.g. for file names)"
+      },
+      "keywords": [
+        "Datum",
+        "Format",
+        "Get-Date",
+        "Zeitstempel",
+        "Dateiname",
+        "timestamp"
+      ],
+      "code": "$stempel = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'\n$Datei = \"Sicherung_$stempel.txt\"\nWrite-Output $Datei\n",
+      "explanation": {
+        "de": "MM = Monat, mm = Minuten, HH = 24-Stunden. Doppelpunkte sind in Dateinamen nicht erlaubt.",
+        "en": "MM = month, mm = minutes, HH = 24-hour. Colons are not allowed in file names."
+      },
+      "topic": "l-date-format"
+    },
+    {
+      "id": "write-log",
+      "title": {
+        "de": "Eigene Logdatei schreiben (Log-Funktion)",
+        "en": "Write your own log file (log function)"
+      },
+      "keywords": [
+        "Log",
+        "Logdatei",
+        "protokollieren",
+        "Funktion",
+        "Add-Content"
+      ],
+      "code": "$LogDatei = 'C:\\Temp\\Testdaten\\skript.log'   # Pfad anpassen / adjust the path\n\nfunction Write-Log {\n    param(\n        [Parameter(Mandatory = $true)]\n        [string]$Text\n    )\n    $zeile = '{0} {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Text\n    Add-Content -Path $LogDatei -Value $zeile -Encoding UTF8\n}\n\nWrite-Log -Text 'Skript gestartet'\n",
+      "explanation": {
+        "de": "Jede Meldung bekommt einen Zeitstempel und wird hinten angehängt.",
+        "en": "Every message gets a timestamp and is appended at the end."
+      },
+      "topic": "f-add-content"
+    },
+    {
+      "id": "menu-switch",
+      "title": {
+        "de": "Auswahlmenü mit switch",
+        "en": "Menu with switch"
+      },
+      "keywords": [
+        "Menü",
+        "Auswahl",
+        "switch",
+        "Read-Host",
+        "Optionen"
+      ],
+      "code": "Write-Output '1 = Dienste', '2 = Prozesse', '3 = Ende'\n$wahl = Read-Host -Prompt 'Auswahl'\nswitch ($wahl) {\n    '1' { Get-Service | Select-Object -First 5 }\n    '2' { Get-Process | Select-Object -First 5 }\n    '3' { Write-Output 'Tschüss' }\n    default { Write-Warning \"Ungültige Auswahl: $wahl\" }\n}\n",
+      "explanation": {
+        "de": "switch vergleicht den Wert mit jedem Fall; default greift, wenn nichts passt.",
+        "en": "switch compares the value with every case; default applies when nothing matches."
+      },
+      "topic": "c-switch"
+    },
+    {
+      "id": "random-number",
+      "title": {
+        "de": "Zufallszahl erzeugen (z. B. Würfel)",
+        "en": "Create a random number (e.g. a die)"
+      },
+      "keywords": [
+        "Zufall",
+        "Get-Random",
+        "Würfel",
+        "random"
+      ],
+      "code": "$wurf = Get-Random -Minimum 1 -Maximum 7\nWrite-Output \"Gewürfelt: $wurf\"\n",
+      "explanation": {
+        "de": "-Maximum ist exklusiv: 7 heißt 1 bis 6.",
+        "en": "-Maximum is exclusive: 7 means 1 to 6."
+      }
+    },
+    {
+      "id": "hashtable",
+      "title": {
+        "de": "Werte unter Namen speichern (Hashtable)",
+        "en": "Store values under names (hashtable)"
+      },
+      "keywords": [
+        "Hashtable",
+        "Schlüssel",
+        "Wert",
+        "Dictionary",
+        "Zuordnung"
+      ],
+      "code": "$noten = @{\n    Anna = 2\n    Ben  = 1\n}\n$noten['Cem'] = 3\nforeach ($name in $noten.Keys) {\n    Write-Output \"$name hat $($noten[$name])\"\n}\n",
+      "explanation": {
+        "de": "Eine Hashtable ordnet Schlüsseln Werte zu. Mit $noten['Name'] liest und setzt man Werte.",
+        "en": "A hashtable maps keys to values. $noten['Name'] reads and sets values."
+      },
+      "topic": "b-arrays"
+    },
+    {
+      "id": "wait-loop",
+      "title": {
+        "de": "Alle paar Sekunden etwas prüfen (Überwachungsschleife)",
+        "en": "Check something every few seconds (monitoring loop)"
+      },
+      "keywords": [
+        "warten",
+        "Start-Sleep",
+        "Schleife",
+        "überwachen",
+        "Pause",
+        "Sekunden"
+      ],
+      "code": "for ($runde = 1; $runde -le 5; $runde++) {\n    $anzahl = @(Get-Process).Count\n    Write-Output \"$(Get-Date -Format 'HH:mm:ss') Prozesse: $anzahl\"\n    Start-Sleep -Seconds 2\n}\n",
+      "explanation": {
+        "de": "Mit einer festen Anzahl Runden endet die Schleife sicher. Start-Sleep wartet zwischen den Prüfungen.",
+        "en": "With a fixed number of rounds the loop ends for sure. Start-Sleep waits between checks."
+      },
+      "topic": "n-monitoring-loop"
+    },
+    {
+      "id": "output-file-utf8",
+      "title": {
+        "de": "Ausgabe in eine Textdatei speichern (mit Umlauten)",
+        "en": "Save output to a text file (with umlauts)"
+      },
+      "keywords": [
+        "Out-File",
+        "Datei",
+        "speichern",
+        "Umlaute",
+        "Encoding",
+        "umleiten"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\Ausgabe.txt'   # Pfad anpassen / adjust the path\nGet-Service | Select-Object -First 5 -Property Name, Status | Out-File -FilePath $Datei -Encoding UTF8\n",
+      "explanation": {
+        "de": "Out-File speichert die Ausgabe so, wie sie am Bildschirm erscheint. -Encoding UTF8 hält Umlaute richtig.",
+        "en": "Out-File saves the output as it looks on screen. -Encoding UTF8 keeps umlauts correct."
+      },
+      "topic": "f-out-file"
+    },
+    {
+      "id": "check-admin",
+      "title": {
+        "de": "Prüfen, ob das Skript als Administrator läuft",
+        "en": "Check whether the script runs as administrator"
+      },
+      "keywords": [
+        "Administrator",
+        "Admin",
+        "Rechte",
+        "elevated",
+        "Als Administrator"
+      ],
+      "code": "$identitaet = [Security.Principal.WindowsIdentity]::GetCurrent()\n$prinzipal = [Security.Principal.WindowsPrincipal]::new($identitaet)\nif ($prinzipal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {\n    Write-Output 'Läuft als Administrator.'\n}\nelse {\n    Write-Warning 'Keine Administratorrechte.'\n}\n",
+      "explanation": {
+        "de": "Nur prüfen: das Skript ändert dadurch keine Rechte.",
+        "en": "Only checks: the script does not change any rights."
+      },
+      "topic": "h-admin-rights"
+    }
+  ]
+}

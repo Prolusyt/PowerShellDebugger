@@ -439,6 +439,51 @@ Manifest (`.psd1`), Modul (`.psm1`, lädt `Public\` und `Private\`), eine Beispi
 eine README. Vorhandene Ordner werden nie überschrieben. Danach ist der Ordner als Projekt geöffnet; **Debuggen ›
 Tests ausführen** prüft das Modul.
 
+## 9h. Hilfen für Tests und Abgaben (offline)
+
+**Abgabe-Check** – **Analyse › Abgabe-Check …** (Strg+Umschalt+F7) prüft das aktuelle Skript vor der Abgabe und
+zeigt eine Liste mit ✔ (in Ordnung), ⚠ (prüfen) und ✖ (muss behoben werden):
+
+| Punkt | Was geprüft wird | Knopf |
+|---|---|---|
+| Syntax | keine Syntaxfehler | In der Analyse zeigen |
+| Windows PowerShell 5.1 | nichts, was nur PowerShell 7 kennt (z. B. `??`, `? :`) | In der Analyse zeigen |
+| Analyse | keine Fehler und Warnungen | In der Analyse zeigen |
+| Kurzformen | keine Aliase (`gci`, `?`) und keine abgekürzten Parameter | **Ausschreiben** |
+| Kommentar-Kopf | Name, Datum und Aufgabe am Anfang, keine offenen Platzhalter `<…>` | **Kopf einfügen** |
+| Parameter | jeder Parameter hat einen Typ (`[string]$Pfad`) | – |
+| Feste Pfade | kein `C:\Users\Name\…` (besser `$env:USERPROFILE`, `[Environment]::GetFolderPath('Desktop')`) | – |
+| Kodierung | Umlaute nur mit UTF-8 **mit BOM** (sonst zeigt 5.1 „GrÃ¶ÃŸe“) | **Als UTF-8 mit BOM speichern** |
+| Gespeichert | Datei gespeichert, keine offenen Änderungen | **Speichern** |
+| Ausprobiert | seit der letzten Änderung ausgeführt, ohne Fehler | **Ausführen …** (normaler Start mit Rückfrage) |
+
+Jeder Knopf ändert nur den Editor in einem Schritt (Strg+Z) bzw. speichert, wenn er so heißt. **Erneut prüfen**
+nach eigenen Änderungen. Wichtig: Der Check prüft nur Formales. Ob die Aufgabe gelöst ist, kann er nicht beurteilen,
+und kein Prüfprogramm kann garantieren, dass ein Skript sicher ist.
+
+**Automatisch sichern** – Alle 30 Sekunden werden ungespeicherte Texte im Datenordner des Programms gesichert
+(`AutoSave`, nur auf diesem PC; **nie** in die Skriptdatei selbst). Beim normalen Beenden werden die Sicherungen
+gelöscht. Stürzt das Programm ab oder geht der PC aus, fragt der nächste Start: **Ja** öffnet die Texte als
+ungespeicherte Tabs (bei vorhandener Datei: Strg+Z zeigt den gespeicherten Stand; die Datei ändert sich erst beim
+Speichern), **Nein** löscht die Sicherungen, **Abbrechen** fragt beim nächsten Start wieder. Abschaltbar unter
+**Datei › Automatisch sichern (alle 30 s)**.
+
+**Testdaten-Ordner** – **Extras › Testdaten-Ordner …** erstellt per Klick einen Wegwerf-Ordner im Temp-Ordner des
+Programms mit Beispieldateien: Größen von 12 KB bis 12 MB, verschiedene Datumswerte und Endungen, `Benutzer.csv`
+(Komma) und `Noten.csv` (Semikolon), `Produkte.json`, `Konfiguration.xml`, Logdateien, Namen mit Leerzeichen und
+Umlauten, eine versteckte und eine schreibgeschützte Datei, Duplikate, `.tmp`-Dateien und ein leerer Ordner.
+Knöpfe: **$Ordner = '…' einfügen**, **Im Explorer öffnen**, **Pfad kopieren**, **Neu befüllen** (nach Verschieben
+oder Löschen alles wiederherstellen), **Neuer Ordner**, **Löschen**. Gelöscht oder neu befüllt werden nur Ordner,
+die hier erstellt wurden. Hinweis: Im Übungsmodus dürfen Skripte nur im eigenen Übungsordner etwas ändern – zum
+Verändern der Testdaten normal ausführen (mit Bestätigung); Lesen geht in beiden Modi.
+
+**Wie mache ich …?** – **Extras › Wie mache ich …?** (Strg+Umschalt+H): Aufgabe in eigenen Worten eintippen,
+z. B. „Dateien größer als 1 MB“, „CSV einlesen“, „Fotos nach Jahr sortieren“, „Zahl abfragen“ oder auf Englisch
+„files bigger than 1MB“. Gesucht wird offline in rund 60 Rezepten, in allen Beispielen der Referenz und im
+Spickzettel; Umlaute, Mehrzahl und ähnliche Wörter (Ordner/Verzeichnis/folder) werden erkannt. **Im Skript
+einfügen** setzt den Code an der Cursor-Position ein (ein Schritt, Strg+Z) – ausgeführt wird nichts. Gibt es einen
+Testdaten-Ordner, zeigen die Beispielpfade gleich auf ihn. Ist im Editor ein Wort markiert, wird danach gesucht.
+
 ## 10. Konsolenprogramm (CLI)
 
 Ohne Argumente startet ein Menü. Beispiele:

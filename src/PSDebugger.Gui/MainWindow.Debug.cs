@@ -298,6 +298,8 @@ public partial class MainWindow
         };
 
         _runDoc = doc;
+        doc.LastRunVersion = doc.TextVersion;
+        doc.LastRunHadErrors = false;
         _runIsDebug = debug;
         _runIsPractice = practice;
         _runIsObservation = observation;
@@ -519,6 +521,7 @@ public partial class MainWindow
         if (_session?.OutputWasTruncated == true) AppendStatus(Loc.T("gui.run.truncated"));
         SetStatus(Loc.T("gui.run.finished", label, FormatDuration(duration)));
         BuildRunStatus(c);
+        if (_runDoc != null) _runDoc.LastRunHadErrors = c.Status != RunStatus.Success || _errors.Count > 0;
         _variables.Clear();
         CallStackGrid.ItemsSource = null;
         VariablesHint.Text = Loc.T("gui.vars.notRunning");

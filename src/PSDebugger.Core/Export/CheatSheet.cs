@@ -134,6 +134,10 @@ public static class CheatSheet
     public static IEnumerable<string> Snippets =>
         Sections.SelectMany(s => s.Entries).Where(e => e.IsCode).SelectMany(e => e.Code.Split("   ", StringSplitOptions.RemoveEmptyEntries));
 
+    /// <summary>Code entries with their German and English descriptions (for the "how do I" search).</summary>
+    public static IEnumerable<(string Code, string De, string En)> Entries =>
+        Sections.SelectMany(s => s.Entries).Where(e => e.IsCode).Select(e => (e.Code, e.De, e.En));
+
     /// <summary>Every text on the sheet in one language; for tests.</summary>
     public static IEnumerable<string> Texts(AppLanguage language) =>
         Sections.SelectMany(s => new[] { language == AppLanguage.English ? s.En : s.De }

@@ -37,6 +37,7 @@
                 <MenuItem Tag="OnSaveAs" Header="{l:T gui.cmd.saveAs}" InputGestureText="Strg+Umschalt+S" Click="OnSaveAs" />
                 <MenuItem Header="{l:T gui.cmd.reload}" Click="OnReload" />
                 <MenuItem Tag="OnLocalHistory" Header="{l:T ext.cmd.localHistory}" Click="OnLocalHistory" />
+                <MenuItem x:Name="AutoSaveItem" Header="{l:T exam.cmd.autoSave}" ToolTip="{l:T exam.cmd.autoSaveTip}" IsCheckable="True" Click="OnAutoSaveToggle" />
                 <MenuItem x:Name="EncodingMenu" Header="{l:T gui.cmd.encoding}" />
                 <Separator />
                 <MenuItem Header="{l:T gui.cmd.export}">
@@ -95,6 +96,7 @@
                 <MenuItem Header="{l:T gui.cmd.estimateOutput}" Click="OnEstimate" />
                 <MenuItem Tag="OnHelpAtCaret" Header="{l:T gui.cmd.helpAtCaret}" InputGestureText="F1" Click="OnHelpAtCaret" />
                 <MenuItem Tag="OnScriptAnalyzer" Header="{l:T ext.cmd.pssa}" Click="OnScriptAnalyzer" />
+                <MenuItem Tag="OnSubmissionCheck" Header="{l:T exam.cmd.submissionCheck}" ToolTip="{l:T exam.cmd.submissionCheckTip}" InputGestureText="Strg+Umschalt+F7" Click="OnSubmissionCheck" />
                 <Separator />
                 <MenuItem x:Name="SchoolModeItem" Header="{l:T gui.cmd.schoolMode}" IsCheckable="True" Click="OnSchoolMode" />
                 <MenuItem x:Name="AnalyzeLiveItem" Header="{l:T gui.cmd.analyzeLive}" IsCheckable="True" Click="OnAnalyzeLive" />
@@ -141,6 +143,9 @@
                 <MenuItem Header="{l:T gui.cmd.resetPractice}" Click="OnResetPractice" />
             </MenuItem>
             <MenuItem Header="{l:T gui.menu.tools}">
+                <MenuItem Tag="OnHowTo" Header="{l:T exam.cmd.howTo}" ToolTip="{l:T exam.cmd.howToTip}" InputGestureText="Strg+Umschalt+H" Click="OnHowTo" />
+                <MenuItem Tag="OnTestData" Header="{l:T exam.cmd.testData}" ToolTip="{l:T exam.cmd.testDataTip}" Click="OnTestData" />
+                <Separator />
                 <MenuItem Tag="OnReference" Header="{l:T gui.cmd.reference}" InputGestureText="Umschalt+F1" Click="OnReference" />
                 <MenuItem Tag="OnMicrosoftDocs" Header="{l:T gui.cmd.msdocs}" InputGestureText="Strg+F1" Click="OnMicrosoftDocs" />
                 <MenuItem Header="{l:T gui.cmd.examples}" Click="OnExamples" />

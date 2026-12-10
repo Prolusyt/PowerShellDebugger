@@ -330,6 +330,35 @@ values (SecureString, PSCredential, names like password/token) are **not** store
 (`.psd1`), module (`.psm1`, loads `Public\` and `Private\`), an example function, a Pester test and a README.
 Existing folders are never overwritten. Afterwards the folder is open as a project; **Debug › Run tests** checks it.
 
+## 8h. Help for tests and hand-ins (offline)
+
+**Submission check** – **Analysis › Submission check …** (Ctrl+Shift+F7) checks the current script before you hand
+it in and shows a list with ✔ (fine), ⚠ (check) and ✖ (must be fixed): syntax; runs on Windows PowerShell 5.1
+(no `??` or `? :`); no errors or warnings from the analysis; no short forms (button **Write out**); a comment header
+with name, date and task and no open `<…>` placeholders (button **Insert header**); every parameter has a type; no
+fixed paths such as `C:\Users\Name\…`; umlauts only with UTF-8 **with BOM** (button **Save as UTF-8 with BOM**);
+saved; run after the last change without errors (button **Run …**, the normal start with its confirmation).
+Buttons change the editor in one step (Ctrl+Z) or save when they say so. The check covers formal points only: it
+cannot judge whether the task is solved, and no checker can guarantee that a script is safe.
+
+**Automatic backup** – every 30 seconds unsaved texts are backed up in the program's data folder (`AutoSave`, this
+PC only; **never** into the script file). A normal exit deletes the backups. After a crash the next start asks:
+**Yes** opens the texts as unsaved tabs (for an existing file Ctrl+Z shows the saved version; the file changes only
+when you save), **No** deletes the backups, **Cancel** asks again next time. Switch it off in **File › Back up
+automatically (every 30 s)**.
+
+**Test-data folder** – **Tools › Test-data folder …** creates a disposable folder in the program's temp folder with
+sample files (12 KB to 12 MB, different dates and extensions, CSV with comma and semicolon, JSON, XML, logs, names
+with spaces and umlauts, a hidden and a read-only file, duplicates, `.tmp` files, an empty folder). Buttons:
+**Insert $Ordner = '…'**, **Open in Explorer**, **Copy path**, **Refill**, **New folder**, **Delete**. Only folders
+created here are ever deleted or refilled. In practice mode scripts may change things only in their own practice
+folder, so run normally (with confirmation) to change the test data; reading works in both modes.
+
+**How do I …?** – **Tools › How do I …?** (Ctrl+Shift+H): describe a task in your own words, e.g. "files bigger than
+1MB", "read CSV", or in German. It searches offline in about 60 recipes, all reference examples and the cheat sheet;
+umlauts, plurals and similar words are recognized. **Insert into script** puts the code at the cursor (one step,
+Ctrl+Z) – nothing is run. When a test-data folder exists, the example paths point to it.
+
 ## 9. Console program (CLI)
 
 Without arguments a menu starts. Examples:

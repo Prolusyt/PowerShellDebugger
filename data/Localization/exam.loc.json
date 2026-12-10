@@ -1,0 +1,434 @@
+﻿{
+ "exam.check.syntax": {
+  "de": "Syntax fehlerfrei",
+  "en": "Syntax without errors"
+ },
+ "exam.check.syntax.ok": {
+  "de": "Der Parser findet keine Syntaxfehler.",
+  "en": "The parser finds no syntax errors."
+ },
+ "exam.check.syntax.fail": {
+  "de": "{0} Syntaxfehler, der erste in Zeile {1}: {2}",
+  "en": "{0} syntax error(s), the first in line {1}: {2}"
+ },
+ "exam.check.ps51": {
+  "de": "Läuft unter Windows PowerShell 5.1",
+  "en": "Runs on Windows PowerShell 5.1"
+ },
+ "exam.check.ps51.ok": {
+  "de": "Keine Befehle oder Schreibweisen, die nur PowerShell 7 kennt.",
+  "en": "No commands or syntax that only PowerShell 7 knows."
+ },
+ "exam.check.ps51.fail": {
+  "de": "{0} Stelle(n) nur für PowerShell 7, z. B. Zeile {1}: {2}",
+  "en": "{0} place(s) only for PowerShell 7, e.g. line {1}: {2}"
+ },
+ "exam.check.findings": {
+  "de": "Keine Fehler und Warnungen der Analyse",
+  "en": "No errors or warnings from the analysis"
+ },
+ "exam.check.findings.ok": {
+  "de": "Die Analyse findet keine Fehler und keine Warnungen.",
+  "en": "The analysis finds no errors and no warnings."
+ },
+ "exam.check.findings.fail": {
+  "de": "{0} Fehler, {1} Warnung(en). Zuerst Zeile {2}: {3}",
+  "en": "{0} error(s), {1} warning(s). First line {2}: {3}"
+ },
+ "exam.check.shortforms": {
+  "de": "Keine Kurzformen (Aliase, abgekürzte Parameter)",
+  "en": "No short forms (aliases, abbreviated parameters)"
+ },
+ "exam.check.shortforms.ok": {
+  "de": "Alle Befehle und Parameter sind ausgeschrieben.",
+  "en": "All commands and parameters are written out."
+ },
+ "exam.check.shortforms.fail": {
+  "de": "{0} Kurzform(en), z. B. {1}. Mit „Ausschreiben“ automatisch ersetzen.",
+  "en": "{0} short form(s), e.g. {1}. \"Write out\" replaces them automatically."
+ },
+ "exam.check.header": {
+  "de": "Kommentar-Kopf mit Name, Datum, Aufgabe",
+  "en": "Comment header with name, date, task"
+ },
+ "exam.check.header.missing": {
+  "de": "Am Anfang des Skripts steht kein Kommentar-Kopf.",
+  "en": "There is no comment header at the top of the script."
+ },
+ "exam.check.header.partial": {
+  "de": "Im Kommentar-Kopf fehlt: {0}",
+  "en": "The comment header is missing: {0}"
+ },
+ "exam.check.header.placeholder": {
+  "de": "Platzhalter im Kopf noch ausfüllen: {0}",
+  "en": "Fill in the placeholder in the header: {0}"
+ },
+ "exam.check.header.ok": {
+  "de": "Name, Datum und Aufgabe stehen im Kopf.",
+  "en": "Name, date and task are in the header."
+ },
+ "exam.header.name": {
+  "de": "Name",
+  "en": "name"
+ },
+ "exam.header.date": {
+  "de": "Datum",
+  "en": "date"
+ },
+ "exam.header.task": {
+  "de": "Aufgabe",
+  "en": "task"
+ },
+ "exam.header.template.task": {
+  "de": "Aufgabe: <Aufgabe kurz beschreiben>",
+  "en": "Task: <describe the task briefly>"
+ },
+ "exam.header.template.description": {
+  "de": "<Was macht das Skript? Welche Eingaben, welche Ausgabe?>",
+  "en": "<What does the script do? Which input, which output?>"
+ },
+ "exam.header.template.name": {
+  "de": "Name:  <Vorname Nachname>",
+  "en": "Name:  <first name last name>"
+ },
+ "exam.header.template.date": {
+  "de": "Datum: {0}",
+  "en": "Date:  {0}"
+ },
+ "exam.check.params": {
+  "de": "Parameter mit Typ ([string], [int], …)",
+  "en": "Parameters with a type ([string], [int], …)"
+ },
+ "exam.check.params.none": {
+  "de": "Das Skript hat keine Parameter.",
+  "en": "The script has no parameters."
+ },
+ "exam.check.params.ok": {
+  "de": "Alle {0} Parameter haben einen Typ.",
+  "en": "All {0} parameters have a type."
+ },
+ "exam.check.params.fail": {
+  "de": "{0} Parameter ohne Typ: {1}. Typ davorschreiben, z. B. [string]$Pfad.",
+  "en": "{0} parameter(s) without a type: {1}. Put a type in front, e.g. [string]$Pfad."
+ },
+ "exam.check.paths": {
+  "de": "Keine festen Benutzerpfade (C:\\Users\\…)",
+  "en": "No fixed user paths (C:\\Users\\…)"
+ },
+ "exam.check.paths.ok": {
+  "de": "Keine Pfade, die nur auf diesem Computer existieren.",
+  "en": "No paths that exist only on this computer."
+ },
+ "exam.check.paths.fail": {
+  "de": "{0} fester Pfad, z. B. {1} (Zeile {2}). Besser $env:USERPROFILE, [Environment]::GetFolderPath('Desktop') oder einen Parameter verwenden.",
+  "en": "{0} fixed path(s), e.g. {1} (line {2}). Better use $env:USERPROFILE, [Environment]::GetFolderPath('Desktop') or a parameter."
+ },
+ "exam.check.encoding": {
+  "de": "Kodierung passt zu den Umlauten",
+  "en": "Encoding matches the umlauts"
+ },
+ "exam.check.encoding.ascii": {
+  "de": "Nur ASCII-Zeichen: jede Kodierung funktioniert.",
+  "en": "ASCII characters only: any encoding works."
+ },
+ "exam.check.encoding.ok": {
+  "de": "UTF-8 mit BOM: Umlaute erscheinen auch in Windows PowerShell 5.1 richtig.",
+  "en": "UTF-8 with BOM: umlauts also appear correctly in Windows PowerShell 5.1."
+ },
+ "exam.check.encoding.fail": {
+  "de": "Gespeichert als {0}, aber das Skript enthält „{1}“ (Zeile {2}). Windows PowerShell 5.1 zeigt das falsch an. Als UTF-8 mit BOM speichern.",
+  "en": "Saved as {0}, but the script contains \"{1}\" (line {2}). Windows PowerShell 5.1 shows it wrongly. Save as UTF-8 with BOM."
+ },
+ "exam.check.saved": {
+  "de": "Gespeichert",
+  "en": "Saved"
+ },
+ "exam.check.saved.never": {
+  "de": "Das Skript wurde noch nie gespeichert.",
+  "en": "The script has never been saved."
+ },
+ "exam.check.saved.dirty": {
+  "de": "Es gibt ungespeicherte Änderungen.",
+  "en": "There are unsaved changes."
+ },
+ "exam.check.saved.ok": {
+  "de": "Gespeichert als {0}.",
+  "en": "Saved as {0}."
+ },
+ "exam.check.tested": {
+  "de": "Nach der letzten Änderung ausprobiert",
+  "en": "Tried after the last change"
+ },
+ "exam.check.tested.ok": {
+  "de": "Das Skript lief mit dem aktuellen Stand ohne Fehler.",
+  "en": "The script ran with the current version without errors."
+ },
+ "exam.check.tested.errors": {
+  "de": "Der letzte Lauf hatte Fehler.",
+  "en": "The last run had errors."
+ },
+ "exam.check.tested.no": {
+  "de": "Seit der letzten Änderung nicht ausgeführt (z. B. im Übungsmodus testen).",
+  "en": "Not run since the last change (e.g. test it in practice mode)."
+ },
+ "exam.common.close": {
+  "de": "Schließen",
+  "en": "Close"
+ },
+ "exam.cmd.submissionCheck": {
+  "de": "Abgabe-Check …",
+  "en": "Submission check …"
+ },
+ "exam.cmd.submissionCheckTip": {
+  "de": "Prüft vor der Abgabe: Syntax für 5.1, Kurzformen, Kommentar-Kopf, Parametertypen, feste Pfade, Kodierung, gespeichert, getestet.",
+  "en": "Checks before handing in: syntax for 5.1, short forms, comment header, parameter types, fixed paths, encoding, saved, tested."
+ },
+ "exam.cmd.howTo": {
+  "de": "Wie mache ich …?",
+  "en": "How do I …?"
+ },
+ "exam.cmd.howToTip": {
+  "de": "Aufgabe in eigenen Worten eingeben und passenden Code finden (offline).",
+  "en": "Describe a task in your own words and find matching code (offline)."
+ },
+ "exam.cmd.testData": {
+  "de": "Testdaten-Ordner …",
+  "en": "Test-data folder …"
+ },
+ "exam.cmd.testDataTip": {
+  "de": "Wegwerf-Ordner mit Beispieldateien zum gefahrlosen Ausprobieren erstellen.",
+  "en": "Create a disposable folder with sample files to try things safely."
+ },
+ "exam.cmd.autoSave": {
+  "de": "Automatisch sichern (alle 30 s)",
+  "en": "Back up automatically (every 30 s)"
+ },
+ "exam.cmd.autoSaveTip": {
+  "de": "Ungespeicherte Texte werden alle 30 Sekunden im Datenordner des Programms gesichert und nach einem Absturz angeboten. Die Skriptdateien selbst werden dabei nie verändert.",
+  "en": "Unsaved texts are backed up every 30 seconds in the program's data folder and offered after a crash. The script files themselves are never changed by this."
+ },
+ "exam.autosave.on": {
+  "de": "Automatisches Sichern ist an.",
+  "en": "Automatic backup is on."
+ },
+ "exam.autosave.off": {
+  "de": "Automatisches Sichern ist aus; die Sicherungen dieser Sitzung wurden entfernt.",
+  "en": "Automatic backup is off; the backups of this session were removed."
+ },
+ "exam.recover.title": {
+  "de": "Ungespeicherte Texte wiederherstellen?",
+  "en": "Restore unsaved texts?"
+ },
+ "exam.recover.message": {
+  "de": "Der PowerShell Debugger wurde beim letzten Mal nicht normal beendet. {0} ungespeicherte(r) Text(e) wurden automatisch gesichert:\n\n{1}\n\nJa = als ungespeicherte Tabs öffnen (die Originaldateien werden erst beim Speichern geändert)\nNein = Sicherungen löschen\nAbbrechen = beim nächsten Start wieder fragen",
+  "en": "The PowerShell Debugger did not end normally last time. {0} unsaved text(s) were backed up automatically:\n\n{1}\n\nYes = open them as unsaved tabs (the original files change only when you save)\nNo = delete the backups\nCancel = ask again at the next start"
+ },
+ "exam.recover.done": {
+  "de": "{0} Text(e) wiederhergestellt. Bitte prüfen und speichern.",
+  "en": "{0} text(s) restored. Please check and save them."
+ },
+ "exam.recover.later": {
+  "de": "Die Sicherungen bleiben erhalten; beim nächsten Start wird wieder gefragt.",
+  "en": "The backups are kept; you will be asked again at the next start."
+ },
+ "exam.sc.title": {
+  "de": "Abgabe-Check",
+  "en": "Submission check"
+ },
+ "exam.sc.header": {
+  "de": "Abgabe-Check: {0}",
+  "en": "Submission check: {0}"
+ },
+ "exam.sc.noDocument": {
+  "de": "Kein Skript geöffnet.",
+  "en": "No script is open."
+ },
+ "exam.sc.allOk": {
+  "de": "Alle {0} Punkte in Ordnung.",
+  "en": "All {0} points are fine."
+ },
+ "exam.sc.score": {
+  "de": "{0} von {1} Punkten in Ordnung · {2} rot · {3} gelb",
+  "en": "{0} of {1} points fine · {2} red · {3} yellow"
+ },
+ "exam.sc.again": {
+  "de": "Erneut prüfen",
+  "en": "Check again"
+ },
+ "exam.sc.line": {
+  "de": "Zeile {0}",
+  "en": "Line {0}"
+ },
+ "exam.sc.note": {
+  "de": "Prüft nur formale Punkte. Ob die Aufgabe gelöst ist, kann das Programm nicht beurteilen, und ein Prüfprogramm kann nicht garantieren, dass ein Skript sicher ist.",
+  "en": "Checks formal points only. The program cannot judge whether the task is solved, and no checker can guarantee that a script is safe."
+ },
+ "exam.sc.action.expand": {
+  "de": "Ausschreiben",
+  "en": "Write out"
+ },
+ "exam.sc.action.header": {
+  "de": "Kopf einfügen",
+  "en": "Insert header"
+ },
+ "exam.sc.action.bom": {
+  "de": "Als UTF-8 mit BOM speichern",
+  "en": "Save as UTF-8 with BOM"
+ },
+ "exam.sc.action.save": {
+  "de": "Speichern",
+  "en": "Save"
+ },
+ "exam.sc.action.run": {
+  "de": "Ausführen …",
+  "en": "Run …"
+ },
+ "exam.sc.action.analysis": {
+  "de": "In der Analyse zeigen",
+  "en": "Show in analysis"
+ },
+ "exam.sc.headerInserted": {
+  "de": "Kommentar-Kopf eingefügt. Platzhalter in <…> ausfüllen (Strg+Z macht es rückgängig).",
+  "en": "Comment header inserted. Fill in the placeholders in <…> (Ctrl+Z undoes it)."
+ },
+ "exam.howto.title": {
+  "de": "Wie mache ich …?",
+  "en": "How do I …?"
+ },
+ "exam.howto.prompt": {
+  "de": "Was möchtest du tun?",
+  "en": "What do you want to do?"
+ },
+ "exam.howto.examples": {
+  "de": "z. B. „Dateien größer als 1 MB“, „CSV einlesen“, „Ordner erstellen“, „Zahl abfragen“, „Fehler abfangen“",
+  "en": "e.g. \"files larger than 1 MB\", \"read CSV\", \"create folder\", \"ask for a number\", \"catch errors\""
+ },
+ "exam.howto.insert": {
+  "de": "Im Skript einfügen",
+  "en": "Insert into script"
+ },
+ "exam.howto.insertTip": {
+  "de": "Fügt den Code an der Cursor-Position ein (ein Schritt, Strg+Z macht es rückgängig). Es wird nichts ausgeführt.",
+  "en": "Inserts the code at the cursor (one step, Ctrl+Z undoes it). Nothing is run."
+ },
+ "exam.howto.copy": {
+  "de": "Kopieren",
+  "en": "Copy"
+ },
+ "exam.howto.more": {
+  "de": "Mehr dazu (Referenz)",
+  "en": "More (reference)"
+ },
+ "exam.howto.none": {
+  "de": "Nichts gefunden. Andere Wörter versuchen, z. B. englische Befehlsnamen oder kürzere Begriffe.",
+  "en": "Nothing found. Try other words, e.g. English command names or shorter terms."
+ },
+ "exam.howto.inserted": {
+  "de": "Eingefügt. Pfade und Werte vor dem Ausführen anpassen.",
+  "en": "Inserted. Adjust paths and values before running."
+ },
+ "exam.howto.copied": {
+  "de": "In die Zwischenablage kopiert.",
+  "en": "Copied to the clipboard."
+ },
+ "exam.howto.copyFailed": {
+  "de": "Die Zwischenablage ist gerade belegt; bitte noch einmal versuchen.",
+  "en": "The clipboard is busy; please try again."
+ },
+ "exam.howto.note": {
+  "de": "Alles offline: eingebaute Rezepte, Beispiele der Referenz und der Spickzettel. Code vor dem Ausführen lesen und anpassen; Befehle, die etwas ändern, zuerst mit -WhatIf oder im Übungsmodus ausprobieren.",
+  "en": "Everything offline: built-in recipes, reference examples and the cheat sheet. Read and adjust code before running it; try commands that change things with -WhatIf or in practice mode first."
+ },
+ "exam.howto.src.recipe": {
+  "de": "Rezept",
+  "en": "recipe"
+ },
+ "exam.howto.src.reference": {
+  "de": "Referenz",
+  "en": "reference"
+ },
+ "exam.howto.src.cheat": {
+  "de": "Spickzettel",
+  "en": "cheat sheet"
+ },
+ "exam.td.title": {
+  "de": "Testdaten-Ordner",
+  "en": "Test-data folder"
+ },
+ "exam.td.intro": {
+  "de": "Ein Wegwerf-Ordner mit Beispieldateien: verschiedene Größen (12 KB bis 12 MB), Datumswerte und Endungen, CSV/JSON/XML-Daten, Namen mit Leerzeichen und Umlauten, eine versteckte und eine schreibgeschützte Datei, Duplikate und ein leerer Ordner. Ideal, um Dateiaufgaben gefahrlos auszuprobieren.",
+  "en": "A disposable folder with sample files: different sizes (12 KB to 12 MB), dates and extensions, CSV/JSON/XML data, names with spaces and umlauts, a hidden and a read-only file, duplicates and an empty folder. Ideal to try file tasks safely."
+ },
+ "exam.td.path": {
+  "de": "Pfad:",
+  "en": "Path:"
+ },
+ "exam.td.insert": {
+  "de": "$Ordner = '…' einfügen",
+  "en": "Insert $Ordner = '…'"
+ },
+ "exam.td.insertTip": {
+  "de": "Fügt eine Zeile mit dem Pfad an der Cursor-Position ins Skript ein.",
+  "en": "Inserts a line with the path at the cursor."
+ },
+ "exam.td.explorer": {
+  "de": "Im Explorer öffnen",
+  "en": "Open in Explorer"
+ },
+ "exam.td.copy": {
+  "de": "Pfad kopieren",
+  "en": "Copy path"
+ },
+ "exam.td.refill": {
+  "de": "Neu befüllen",
+  "en": "Refill"
+ },
+ "exam.td.refillTip": {
+  "de": "Stellt alle Beispieldateien wieder her (nach Verschieben, Umbenennen oder Löschen).",
+  "en": "Restores all sample files (after moving, renaming or deleting)."
+ },
+ "exam.td.new": {
+  "de": "Neuer Ordner",
+  "en": "New folder"
+ },
+ "exam.td.delete": {
+  "de": "Löschen",
+  "en": "Delete"
+ },
+ "exam.td.deleteAsk": {
+  "de": "Den Testdaten-Ordner mit allem Inhalt löschen?\n\n{0}",
+  "en": "Delete the test-data folder and everything in it?\n\n{0}"
+ },
+ "exam.td.created": {
+  "de": "Neuer Testdaten-Ordner erstellt.",
+  "en": "New test-data folder created."
+ },
+ "exam.td.refilled": {
+  "de": "Beispieldateien wiederhergestellt.",
+  "en": "Sample files restored."
+ },
+ "exam.td.deleted": {
+  "de": "Ordner gelöscht.",
+  "en": "Folder deleted."
+ },
+ "exam.td.inserted": {
+  "de": "Zeile im Skript eingefügt.",
+  "en": "Line inserted into the script."
+ },
+ "exam.td.copied": {
+  "de": "Pfad kopiert.",
+  "en": "Path copied."
+ },
+ "exam.td.summary": {
+  "de": "{0} Dateien in {1} Ordnern, zusammen {2}",
+  "en": "{0} files in {1} folders, {2} in total"
+ },
+ "exam.td.error": {
+  "de": "Fehler: {0}",
+  "en": "Error: {0}"
+ },
+ "exam.td.note": {
+  "de": "Der Ordner liegt im Temp-Ordner des Programms; echte Dateien werden nicht angefasst. Gelöscht oder neu befüllt werden nur Ordner, die hier erstellt wurden. Im Übungsmodus dürfen Skripte nur im eigenen Übungsordner etwas ändern: Zum Verändern dieser Testdaten normal ausführen (mit Bestätigung), zum Lesen geht beides.",
+  "en": "The folder is in the program's temp folder; real files are not touched. Only folders created here are ever deleted or refilled. In practice mode scripts may change things only in their own practice folder: to change these test data, run normally (with confirmation); reading works in both modes."
+ }
+}
