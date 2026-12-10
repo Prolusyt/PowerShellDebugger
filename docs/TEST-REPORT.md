@@ -370,3 +370,13 @@ Not executed yet (the automated self-test only covers "every window opens"). Eac
   clicks, keyboard input or GUI-driven runs are automated.
 * The Windows runner is Windows Server without a desktop session; behaviour on Windows 11 with
   real user settings (AppLocker/WDAC policies, SmartScreen, OneDrive-redirected folders) is untested.
+
+## Solution first, more fixes, large output (CI run 48531471083)
+
+* 446/446 automated tests with Windows PowerShell 5.1 and PowerShell 7 (13 new: `$_` in foreach, Format-Table
+  moved/removed, function moved up, `Test-Path $x = $false`, `"$var.Prop"`, no false positives for `"$name.txt"`,
+  demo script: all 8 findings fixable and the fixed script has no errors or warnings).
+* GUI self-test, both builds: a practice run writing 30,000 lines finished in about 7.5 s, the list showed the last
+  19,998 output lines, the window never blocked for more than 74 ms (before: one full list count and scroll per line).
+* The fixed demo script was run with PowerShell 7 on Linux against a disposable test folder.
+* **Not tested:** the new solution panel by hand in the GUI (only built and opened by the self-test).
