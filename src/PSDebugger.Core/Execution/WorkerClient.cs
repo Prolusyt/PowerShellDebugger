@@ -64,7 +64,9 @@ public sealed class WorkerClient : IDisposable, IAsyncDisposable
     public EngineInfo Engine { get; }
     public ReadyInfo Ready { get; private set; } = new();
     public int ProcessId { get; }
-    public bool IsAlive => !_exited.Task.IsCompleted;
+    /// <summary>False as soon as the process exited or <see cref="Kill"/> was called (the exit itself is noticed asynchronously).</summary>
+    public bool IsAlive => !_killed && !_exited.Task.IsCompleted;
+    private volatile bool _killed;
     public Task<WorkerExitInfo> Exited => _exited.Task;
 
     /// <summary>Worker events, in order, on a background thread. Handlers may await requests.</summary>
@@ -386,6 +388,7 @@ public sealed class WorkerClient : IDisposable, IAsyncDisposable
     public void Kill()
     {
         _closing = true;
+        _killed = true;
         KillQuietly(_process);
         try { _pipe.Dispose(); } catch { }
     }

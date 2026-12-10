@@ -228,6 +228,28 @@ public class WorkerIntegrationTests
     }
 
     [PowerShellFact]
+    public async Task A_new_run_works_right_after_the_worker_had_to_be_killed()
+    {
+        using var dir = new TempDir();
+        // the endless loop in "finally" ignores the stop request: the worker process is killed
+        var script = dir.Write("Stur.ps1", """
+            try { while ($true) { Start-Sleep -Milliseconds 50 } }
+            finally { while ($true) { } }
+            """);
+        await using var s = NewSession();
+        await s.StartAsync(new RunOptions { ScriptPath = script, WorkingDirectory = dir.Path });
+        await Task.Delay(1000);
+        var done = await s.StopAsync(TimeSpan.FromSeconds(2)).WaitAsync(Wait);
+        Assert.Equal(RunStatus.Stopped, done!.Status);
+
+        // immediately afterwards (before the exit of the killed process is noticed) a new run starts a new worker
+        var script2 = dir.Write("Ok.ps1", "'nach dem Beenden'");
+        var done2 = await s.RunAsync(new RunOptions { ScriptPath = script2, WorkingDirectory = dir.Path }).WaitAsync(Wait);
+        Assert.Equal(RunStatus.Success, done2.Status);
+        Assert.Contains("nach dem Beenden", AllOutput(s));
+    }
+
+    [PowerShellFact]
     public async Task Pause_stops_a_running_script()
     {
         using var dir = new TempDir();

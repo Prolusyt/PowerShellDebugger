@@ -236,7 +236,10 @@ public sealed class DebugSession : IAsyncDisposable
         catch (TimeoutException)
         {
             // The script ignores the stop request: end the worker process (and its child processes).
-            _worker?.Kill();
+            // detach it at once: the next run starts a fresh worker instead of writing into the closed pipe
+            var killed = _worker;
+            _worker = null;
+            killed?.Kill();
             var info = new CompletedInfo { Status = RunStatus.Stopped, Message = "Der Worker-Prozess wurde beendet, weil das Skript nicht auf Stopp reagiert hat. / The worker process was terminated because the script did not respond to stop." };
             FinishRun(info);
             return info;
