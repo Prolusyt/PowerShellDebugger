@@ -5,9 +5,9 @@
     <LangVersion>9.0</LangVersion>
     <Nullable>disable</Nullable>
     <RootNamespace>PSDebugger.Worker</RootNamespace>
-    <AssemblyVersion>1.1.1.0</AssemblyVersion>
-    <FileVersion>1.1.1.0</FileVersion>
-    <Version>1.1.1</Version>
+    <AssemblyVersion>1.1.2.0</AssemblyVersion>
+    <FileVersion>1.1.2.0</FileVersion>
+    <Version>1.1.2</Version>
     <Description>Worker loaded into Windows PowerShell 5.1 / PowerShell 7 by PowerShell Debugger.</Description>
   </PropertyGroup>
 

@@ -10,7 +10,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>PowerShellDebugger</AssemblyName>
     <RootNamespace>PSDebugger.Gui</RootNamespace>
-    <Version>1.1.1</Version>
+    <Version>1.1.2</Version>
     <Product>PowerShell Debugger</Product>
     <Company>PowerShell Debugger</Company>
     <Description>Offline PowerShell debugger and learning tool</Description>

@@ -203,7 +203,7 @@ public sealed partial class ScriptEditor
     /// <summary>Enter between brackets, Backspace in an empty pair, Tab after a template abbreviation.</summary>
     private bool IdeKeyDown(KeyEventArgs e)
     {
-        if (_completion != null || Keyboard.Modifiers != ModifierKeys.None || IsReadOnly) return false;
+        if (SuggestOpen || Keyboard.Modifiers != ModifierKeys.None || IsReadOnly) return false;
         int caret = CaretOffset;
         if (e.Key == Key.Enter && SelectionLength == 0 && caret > 0 && caret < Document.TextLength)
         {
@@ -283,13 +283,8 @@ public sealed partial class ScriptEditor
     public void ShowTemplates()
     {
         var (start, _) = WordBeforeCaret();
-        _completion?.Close();
-        _completion = new CompletionWindow(TextArea) { StartOffset = start, CloseWhenCaretAtBeginning = false, MinWidth = 380 };
-        _completion.SetResourceReference(BackgroundProperty, "Bg.Panel");
-        _completion.SetResourceReference(ForegroundProperty, "Fg.Default");
-        foreach (var t in LiveTemplates.All) _completion.CompletionList.CompletionData.Add(new TemplateCompletionItem(this, t));
-        _completion.Closed += (_, _) => _completion = null;
-        _completion.Show();
+        CloseCompletion();
+        OpenSuggestions(start, LiveTemplates.All.Select(t => (ICompletionData)new TemplateCompletionItem(this, t)), automatic: false);
     }
 
     /// <summary>Ctrl+Alt+T: wrap the selected lines in if / foreach / try / region …</summary>

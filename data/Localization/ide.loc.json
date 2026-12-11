@@ -667,6 +667,10 @@
   "de": "Öffnet die Schnelldoku mit Syntax und Beispielen. Es wird nichts eingefügt und nichts ausgeführt.",
   "en": "Opens the quick documentation with syntax and examples. Nothing is inserted or run."
  },
+ "ide.suggest.keys": {
+  "de": "Tab: einfügen · ↑↓: auswählen · Esc: schließen · F1: Doku",
+  "en": "Tab: insert · ↑↓: choose · Esc: close · F1: docs"
+ },
  "ide.suggest.method": {
   "de": "Methode {0}",
   "en": "Method {0}"

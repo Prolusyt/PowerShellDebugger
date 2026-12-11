@@ -38,10 +38,45 @@ public sealed partial class ScriptEditor
     public int LastSuggestionCount { get; private set; }
     public SuggestKind LastSuggestionKind { get; private set; }
     public IReadOnlyList<string> LastSuggestionTexts { get; private set; } = Array.Empty<string>();
-    public bool IsCompletionOpen => _completion != null;
+    public bool IsCompletionOpen => SuggestOpen;
     public bool IsQuickDocOpen => _quickDoc?.IsOpen == true;
     /// <summary>Closes the suggestion list (self-test and command use).</summary>
-    public void CloseCompletion() => _completion?.Close();
+    public void CloseCompletion() => _suggest?.Close();
+
+    /// <summary>Keys while the suggestion list is open: Tab inserts, ↑/↓/Page choose, Esc closes. Everything
+    /// else (letters, Enter, arrows left/right …) goes to the editor as usual. true = handled.</summary>
+    private bool HandleSuggestionKey(KeyEventArgs e)
+    {
+        var mods = Keyboard.Modifiers;
+        if (mods != ModifierKeys.None) return false;
+        switch (e.Key)
+        {
+            case Key.Tab: return _suggest!.Accept();
+            case Key.Down: _suggest!.Move(+1); return true;
+            case Key.Up: _suggest!.Move(-1); return true;
+            case Key.PageDown: _suggest!.Move(+8); return true;
+            case Key.PageUp: _suggest!.Move(-8); return true;
+            case Key.Escape: CloseCompletion(); return true;
+            case Key.Enter: CloseCompletion(); return false;   // a normal new line
+            default: return false;
+        }
+    }
+
+    private void OpenSuggestions(int start, IEnumerable<ICompletionData> items, bool automatic, ICompletionData? preselect = null)
+    {
+        if (_suggest == null)
+        {
+            _suggest = new SuggestionPopup(this);
+            TextArea.Caret.PositionChanged += (_, _) => { if (SuggestOpen) _suggest.Refilter(); };
+            TextArea.LostKeyboardFocus += (_, _) => Dispatcher.BeginInvoke(() =>
+            {
+                if (SuggestOpen && !TextArea.IsKeyboardFocusWithin) CloseCompletion();
+            }, DispatcherPriority.Background);
+            TextArea.TextView.ScrollOffsetChanged += (_, _) => CloseCompletion();
+            TextArea.DocumentChanged += (_, _) => CloseCompletion();
+        }
+        _suggest.Open(start, items, automatic, preselect);
+    }
 
     private void InitSmart()
     {
@@ -70,7 +105,7 @@ public sealed partial class ScriptEditor
     /// <summary>Called after a character was typed: opens the suggestions when they help.</summary>
     private void AutoTrigger(char c)
     {
-        if (!AutoSuggest || _completion != null || IsReadOnly) return;
+        if (!AutoSuggest || SuggestOpen || IsReadOnly) return;
         // only at the end of the line or before whitespace / closing brackets (not in the middle of a word)
         int caret = CaretOffset;
         char next = caret < Document.TextLength ? Document.GetCharAt(caret) : '\n';
@@ -106,39 +141,14 @@ public sealed partial class ScriptEditor
         if (items.All(i => i.Instead != null) && templates.Count == 0) return;
         if (automatic && ctx.Kind is SuggestKind.Argument or SuggestKind.ParameterValue && items.Count(i => i.Instead == null) == 0) return;
 
-        _completion = new CompletionWindow(TextArea) { StartOffset = ctx.ReplaceStart, CloseWhenCaretAtBeginning = ctx.Typed.Length > 0, MinWidth = 300, MaxHeight = 360 };
-        _completion.SetResourceReference(BackgroundProperty, "Bg.Panel");
-        _completion.SetResourceReference(ForegroundProperty, "Fg.Default");
-        _completion.CloseAutomatically = true;
         var ordered = items.Where(i => i.Instead != null)
             .Concat(items.Where(i => i.Instead == null).OrderByDescending(i => i.Priority).ThenBy(i => i.Text, StringComparer.OrdinalIgnoreCase))
             .Take(500).ToList();
-        foreach (var i in ordered) _completion.CompletionList.CompletionData.Add(i);
-        foreach (var t in templates) _completion.CompletionList.CompletionData.Add(new TemplateCompletionItem(this, t));
+        var data = ordered.Cast<ICompletionData>().Concat(templates.Select(t => new TemplateCompletionItem(this, t))).ToList();
         LastSuggestionKind = ctx.Kind;
-        LastSuggestionCount = _completion.CompletionList.CompletionData.Count;
+        LastSuggestionCount = data.Count;
         LastSuggestionTexts = ordered.Select(i => i.Text).ToList();
-        if (typed.Length > 0) _completion.CompletionList.SelectItem(typed);
-        else if (ordered.FirstOrDefault(i => i.Instead == null) is { } first) _completion.CompletionList.SelectedItem = first;
-        _completion.Closed += (_, _) => { _completion = null; _completionAutomatic = false; };
-        _completionAutomatic = automatic;
-        _completion.Show();
-    }
-
-    private bool _completionAutomatic;
-
-    /// <summary>After a typed character: an automatically opened list closes as soon as nothing in it starts with
-    /// the typed word any more, so typing on is never interrupted.</summary>
-    private void CloseCompletionIfNoMatch()
-    {
-        if (_completion == null || !_completionAutomatic) return;
-        int start = _completion.StartOffset, caret = CaretOffset;
-        if (caret < start) { _completion.Close(); return; }
-        var typed = Document.GetText(start, caret - start);
-        if (typed.Length == 0) return;
-        bool any = _completion.CompletionList.CompletionData.Any(d =>
-            (d is not CompletionItem { Instead: not null }) && d.Text.StartsWith(typed, StringComparison.OrdinalIgnoreCase));
-        if (!any) _completion.Close();
+        OpenSuggestions(ctx.ReplaceStart, data, automatic);
     }
 
     private bool AfterPipe(int start)
@@ -238,7 +248,7 @@ public sealed partial class ScriptEditor
             AfterInsert = hasValue ? ta =>
             {
                 ta.Document.Insert(ta.Caret.Offset, " ");
-                Dispatcher.BeginInvoke(() => { if (_completion == null) ShowCompletion(automatic: true); }, DispatcherPriority.Background);
+                Dispatcher.BeginInvoke(() => { if (!SuggestOpen) ShowCompletion(automatic: true); }, DispatcherPriority.Background);
             } : null,
         };
     }
@@ -256,15 +266,15 @@ public sealed partial class ScriptEditor
     /// <summary>F1 / Ctrl+Q while the suggestion list is open: documentation of the selected entry. true = handled.</summary>
     public bool HandleSuggestionDocKey(KeyEventArgs e)
     {
-        if (_completion == null) return false;
+        if (!SuggestOpen) return false;
         bool f1 = e.Key == Key.F1 && Keyboard.Modifiers == ModifierKeys.None;
         bool quick = (e.Key == Key.Q && Keyboard.Modifiers == ModifierKeys.Control)
                      || (e.Key == Key.Space && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift));
         if (!f1 && !quick) return false;
-        var item = _completion.CompletionList.SelectedItem as CompletionItem;
+        var item = _suggest!.Selected as CompletionItem;
         var command = item?.DocCommand;
         if (command == null) return false;
-        _completion.Close();
+        CloseCompletion();
         if (f1) DocsRequested?.Invoke(command, null);
         else ShowQuickDoc(command, fromHover: false);
         return true;
@@ -382,7 +392,7 @@ public sealed partial class ScriptEditor
         return true;
     }
 
-    private void OnOwnerDeactivated(object? sender, EventArgs e) => CloseQuickDoc();
+    private void OnOwnerDeactivated(object? sender, EventArgs e) { CloseQuickDoc(); CloseCompletion(); }
 
     public void CloseQuickDoc()
     {

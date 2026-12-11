@@ -328,6 +328,8 @@ ausgeführt – die Vorschläge kommen aus den Offline-Daten und aus der Analyse
 * Beim Tippen zeigt die Liste nur Einträge, die mit dem Getippten **anfangen**, und schließt sich von selbst,
   sobald nichts mehr passt – ein normales Wort wird nie unterbrochen. Parameter an der Stelle eines Werts gibt
   es nur nach `-` oder mit **Strg+Leertaste** (die zeigt auch Einträge, die das Getippte nur enthalten).
+* Die Liste nimmt dem Editor nie den Fokus: einfach weitertippen. **Tab** fügt den markierten Eintrag ein,
+  **↑/↓** wählen, **Esc** schließt. **Enter** ist immer eine normale neue Zeile.
 * Oben in der Liste steht **„📖 Beispiele & Doku: Befehl“** – das öffnet die Schnelldoku, fügt nichts ein.
 * In der Liste: **F1** öffnet die Microsoft-Doku zum markierten Befehl, **Strg+Q** die Schnelldoku.
 * **Schnelldoku (Strg+Q)** auf einem Befehl im Code – oder einfach die Maus darüber halten: Kurzbeschreibung,

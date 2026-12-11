@@ -236,6 +236,28 @@ public partial class MainWindow
             ed.ShowCompletion(automatic: false);
             Check(ed.IsCompletionOpen && ed.LastSuggestionTexts.Any(t => t.StartsWith('-')), "Ctrl+Space no longer offers the parameters");
             ed.CloseCompletion();
+
+            // the list never takes the keyboard focus, Tab inserts, Enter does not
+            bool Key(System.Windows.Input.Key k)
+            {
+                var args = new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, PresentationSource.FromVisual(ed.TextArea)!, 0, k)
+                    { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent };
+                ed.TextArea.RaiseEvent(args);
+                return args.Handled;
+            }
+            ed.TextArea.Focus();
+            bool focusedBefore = ed.TextArea.IsKeyboardFocusWithin;
+            Type("\nGet-Chil");
+            Check(ed.IsCompletionOpen, "no suggestions for Get-Chil");
+            if (focusedBefore) Check(ed.TextArea.IsKeyboardFocusWithin, "the suggestion list took the keyboard focus");
+            SelfTestLog.Add($"      focus stayed in the editor: {(focusedBefore ? ed.TextArea.IsKeyboardFocusWithin.ToString() : "not checked (window not active)")}");
+            Type("dI");
+            Check(ed.IsCompletionOpen && ed.Text.EndsWith("Get-ChildI", StringComparison.Ordinal), "typing on with the list open did not work");
+            Check(!Key(System.Windows.Input.Key.Enter) && !ed.IsCompletionOpen && ed.Text.EndsWith("Get-ChildI", StringComparison.Ordinal), "Enter inserted a suggestion");
+            Type("t");
+            if (!ed.IsCompletionOpen) ed.ShowCompletion(automatic: false);
+            Check(Key(System.Windows.Input.Key.Tab) && ed.Text.EndsWith("Get-ChildItem", StringComparison.Ordinal) && !ed.IsCompletionOpen,
+                "Tab did not insert Get-ChildItem: " + ed.Text[^20..]);
             ed.Text = before;
             Check(ed.Text == before, "test text not restored");
         }));

@@ -23,7 +23,8 @@ public sealed partial class ScriptEditor : TextEditor
     private readonly BracketRenderer _brackets = new();
     private readonly BreakpointMargin _bpMargin;
     private readonly PowerShellIndentation _indent = new();
-    private CompletionWindow? _completion;
+    private SuggestionPopup? _suggest;
+    private bool SuggestOpen => _suggest?.IsOpen == true;
     private ToolTip? _hoverTip;
 
     public ScriptEditor()
@@ -202,10 +203,10 @@ public sealed partial class ScriptEditor : TextEditor
     private void OnTextEntering(object sender, TextCompositionEventArgs e)
     {
         if (IdeTextEntering(e)) return;
-        if (_completion != null && e.Text.Length > 0 && !char.IsLetterOrDigit(e.Text[0]) && e.Text[0] is not '-' and not '_' and not ':')
+        if (SuggestOpen && e.Text.Length > 0 && !char.IsLetterOrDigit(e.Text[0]) && e.Text[0] is not '-' and not '_' and not ':')
         {
-            // a non-word character confirms only on Tab/Enter, otherwise just closes
-            _completion.Close();
+            // a non-word character just closes the list (only Tab inserts an entry); the character is typed normally
+            CloseCompletion();
         }
     }
 
@@ -217,12 +218,13 @@ public sealed partial class ScriptEditor : TextEditor
             if (Document.GetText(line).Trim() == e.Text) _indent.Dedent(Document, line);
         }
         IdeTextEntered(e);
-        CloseCompletionIfNoMatch();
-        if (_completion == null && e.Text.Length == 1) AutoTrigger(e.Text[0]);
+        if (SuggestOpen) _suggest!.Refilter();
+        if (!SuggestOpen && e.Text.Length == 1) AutoTrigger(e.Text[0]);
     }
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (SuggestOpen && HandleSuggestionKey(e)) { e.Handled = true; return; }
         if (IdeKeyDown(e)) return;
         if (e.Key == Key.Space && Keyboard.Modifiers == ModifierKeys.Control)
         {
@@ -290,7 +292,7 @@ public sealed partial class ScriptEditor : TextEditor
         var diags = DiagnosticsAt(offset).ToList();
         var text = string.Join("\n", diags.Select(d => $"{PSDebugger.Core.Export.Labels.Severity(d.Severity)}: {d.Title}"));
         var word = VariableAt(offset);
-        if (text.Length == 0 && word == null && _completion == null && HoverCommandAt(offset) is { } hc
+        if (text.Length == 0 && word == null && !SuggestOpen && HoverCommandAt(offset) is { } hc
             && ShowQuickDoc(hc.name, fromHover: true, (hc.start, hc.end)))
         {
             e.Handled = true;
