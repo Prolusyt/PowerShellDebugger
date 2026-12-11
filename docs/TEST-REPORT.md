@@ -51,6 +51,27 @@ What the self-test does **not** prove: that the layout looks right, that clicks 
 shortcuts work, or that running and debugging from the GUI works (the CLI acceptance checks cover
 the same engine, but not the GUI wiring). That is what the manual checklist is for.
 
+## Suggestion list blocked typing (found by the user, fixed in 1.1.1 and 1.1.2)
+
+In 1.1.0 the user reported that every letter brought up the suggestion list and that nothing more could be
+typed until Esc (screenshots: `-InputObject … -OutBuffer` after a normal word, `-ErrorAction` after `-e`).
+
+1. **1.1.1** – while typing, the list matched entries that merely *contained* the letter, and offered
+   parameters in a value position. Now only entries that start with the typed word, parameters in a value
+   position only on request, and the list closes when nothing matches. The user confirmed this was not
+   enough: the list still took the keyboard focus.
+2. **1.1.2** – the cause: AvalonEdit's completion list is a window of its own, which took the keyboard focus
+   on the user's PC. It was replaced by `Editor/SuggestionPopup.cs`, a popup inside the editor that cannot
+   take the focus (nothing in it is focusable). Tab inserts, ↑/↓ choose, Esc closes, Enter is a new line.
+
+New GUI self-test step `ide: typing a normal word does not open or keep the suggestion list` (CI run
+48862630974, folder and single-file build, both `ok`): types `Write-Output hallo welt eins` character by
+character and checks that no list opens and every character arrives; `Get-Ser` + `x` closes the list;
+with the list open for `Get-Chil` the keyboard focus stays in the editor (`focus stayed in the editor: True`),
+typing on works, Enter inserts nothing, Tab turns `Get-ChildIt` into `Get-ChildItem`. Keys are simulated
+inside WPF, not with a physical keyboard. **The user then tested 1.1.2 by hand on Windows: it works.**
+480/480 tests with Windows PowerShell 5.1 and with PowerShell 7 in the same run.
+
 ## Windows run in detail (GitHub Actions)
 
 Results of the first run (48129721855); the second run passed every check. Acceptance script against the packaged, self-contained `PowerShellDebugger-CLI.exe`:
