@@ -49,10 +49,16 @@ German user interface by default, English available.
   touches Defender or other security settings, and uploads nothing (no telemetry).
 * The Print Spooler example is for reading and analysis; the program never starts, stops or restarts it.
 
-## Download / build
+## Download
 
-Portable ZIP and single-file `.exe`: built by the `windows` job of the GitHub Actions workflow
-(artifact `PowerShellDebugger-portable`), or locally:
+Download `PowerShellDebugger-<version>-win-x64.zip` from the
+[Releases page](https://github.com/Prolusyt/PowerShellDebugger/releases), extract it and start
+`PowerShellDebugger.exe`. Nothing to install, no administrator rights, no internet connection needed.
+The programs are not signed, so Windows SmartScreen may warn on the first start
+("Windows protected your PC"): click "More info" › "Run anyway". Check a download with
+`Get-FileHash` against `SHA256SUMS.txt`.
+
+## Build
 
 ```powershell
 # needs the .NET 8 SDK
@@ -63,6 +69,9 @@ Portable ZIP and single-file `.exe`: built by the `windows` job of the GitHub Ac
 ```
 
 The GUI project can be compiled (not run) on Linux/macOS thanks to `EnableWindowsTargeting`.
+
+Publishing a release: GitHub › Actions › **release** › Run workflow. It builds and tests on Windows and
+publishes `v<version>` (version from the project files, text from `docs/RELEASE-NOTES-<version>.md`).
 
 ## Documentation
 
@@ -86,3 +95,8 @@ data/                   rules, runtime error texts, knowledge base, metadata, UI
 Examples/               school examples with deliberately broken variants
 build/                  packaging, acceptance script, data generators
 ```
+
+## License
+
+[MIT](LICENSE) – free to use, copy, change and share, as long as the license text stays included.
+Bundled third-party components keep their own licenses, see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

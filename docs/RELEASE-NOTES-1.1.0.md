@@ -1,4 +1,4 @@
-# PowerShell Debugger 1.0.1
+# PowerShell Debugger 1.1.0
 
 Offline debugger, analyzer and learning toolkit for PowerShell scripts on Windows 10/11 (x64).
 Primary target: **Windows PowerShell 5.1**; PowerShell 7 is used when installed. German interface by
@@ -8,8 +8,8 @@ default, English available. No installation, no administrator rights, no interne
 
 | File | Contents |
 |---|---|
-| `PowerShellDebugger-1.0.1-win-x64.zip` | **Recommended.** `PowerShellDebugger.exe` (GUI) and `PowerShellDebugger-CLI.exe` (console), each a single file, plus `Ausfuehrung-einrichten.cmd` (setup for running scripts without administrator rights), `README.txt` and `SHA256SUMS.txt` |
-| `PowerShellDebugger-1.0.1-win-x64-portable.zip` | The same programs as a folder (no unpacking to `%TEMP%`), with the example scripts, documentation and the setup script as separate files |
+| `PowerShellDebugger-1.1.0-win-x64.zip` | **Recommended.** `PowerShellDebugger.exe` (GUI) and `PowerShellDebugger-CLI.exe` (console), each a single file, plus `Ausfuehrung-einrichten.cmd` (setup for running scripts without administrator rights), `README.txt` and `SHA256SUMS.txt` |
+| `PowerShellDebugger-1.1.0-win-x64-portable.zip` | The same programs as a folder (no unpacking to `%TEMP%`), with the example scripts, documentation and the setup script as separate files |
 | `SHA256SUMS.txt` | SHA-256 checksums of both ZIPs and of every file in them |
 
 Extract the ZIP, then start `PowerShellDebugger.exe`. The programs are not signed, so Windows SmartScreen
@@ -20,7 +20,7 @@ On a freshly installed PC, scripts may not run yet (execution policy `Restricted
 **`Ausfuehrung-einrichten.cmd`** once – it allows scripts for your user only (RemoteSigned), asks before every
 change, needs no administrator rights and can be undone with `Ausfuehrung-einrichten.cmd -Rueckgaengig`.
 
-Check a download: `Get-FileHash .\PowerShellDebugger-1.0.1-win-x64.zip` and compare with `SHA256SUMS.txt`.
+Check a download: `Get-FileHash .\PowerShellDebugger-1.1.0-win-x64.zip` and compare with `SHA256SUMS.txt`.
 
 ## New since 1.0.0
 
