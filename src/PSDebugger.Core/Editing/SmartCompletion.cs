@@ -74,6 +74,10 @@ public static class SmartCompletion
         "Select-String", "Tee-Object", "Get-Member", "Out-String", "Stop-Process", "Stop-Service", "Remove-Item", "Copy-Item", "Move-Item",
     };
 
+    /// <summary>"Name, Path, " at the end of the text before the caret (names, wildcards or quoted strings).</summary>
+    private static readonly System.Text.RegularExpressions.Regex ListBefore = new(
+        @"(?<=[\s=])(?:(?:[A-Za-z_*][\w.*-]*|'[^']*'|""[^""]*"")\s*,\s*)+$", System.Text.RegularExpressions.RegexOptions.Compiled);
+
     public static SuggestContext Analyze(string text, int caret, CommandDatabase? db = null)
     {
         db ??= CommandDatabase.Default;
@@ -97,6 +101,22 @@ public static class SmartCompletion
             return SuggestContext.Nothing;
         }
         if (word.StartsWith('$')) return new SuggestContext(SuggestKind.Variable, wordStart, word);
+
+        // a list after a parameter: "select Name, Path, ▮" → the same values as for the first entry,
+        // without the ones already in the list
+        var list = ListBefore.Match(before[..ws]);
+        if (list.Success && !word.StartsWith('-'))
+        {
+            int listStart = lineStart + list.Index;
+            var shortened = text[..listStart] + word + text[caret..];
+            var inner = Analyze(shortened, listStart + word.Length, db);
+            if (inner.Kind is SuggestKind.Argument or SuggestKind.ParameterValue)
+            {
+                var inList = new HashSet<string>(list.Value.Split(',').Select(x => x.Trim().Trim('\'', '"')).Where(x => x.Length > 0), StringComparer.OrdinalIgnoreCase);
+                return inner with { ReplaceStart = wordStart, Values = inner.ValueList.Where(v => !inList.Contains(v.Text)).ToList() };
+            }
+            return inner with { ReplaceStart = wordStart };
+        }
 
         var head = before[..ws].TrimEnd();
         bool commandPosition = head.Length == 0 || head.EndsWith('|') || head.EndsWith('(') || head.EndsWith('{') || head.EndsWith(';') || head.EndsWith('=')

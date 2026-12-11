@@ -230,7 +230,7 @@ come from the offline data and from analysing the code.
   `Select-Object`, `Sort-Object` …) first. Otherwise commands appear from two letters on.
 * **After a command:** e.g. `Get-Service | select ` shows the **properties** of the objects coming through the
   pipe (Status, Name, DisplayName …). The same works for `Sort-Object`, `Where-Object`, `Group-Object`,
-  `Format-Table` etc.
+  `Format-Table` etc. After a comma (`select Name, `) the remaining properties follow, without the ones already listed.
 * **After `-`:** the parameters of exactly that command that still fit: used ones are left out, and so are those
   that cannot be combined with them (no `-LiteralPath` after `-Path`). Hidden while typing: parameters of other
   drive types (`-CodeSigningCert` …) and rarely used ones like `-OutBuffer` – they appear from the second typed

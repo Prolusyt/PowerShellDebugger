@@ -325,7 +325,7 @@ ausgeführt – die Vorschläge kommen aus den Offline-Daten und aus der Analyse
   `Select-Object`, `Sort-Object` …) stehen oben. Sonst erscheinen Befehle ab zwei Buchstaben.
 * **Nach einem Befehl:** z. B. `Get-Service | select ` zeigt die **Eigenschaften** der Objekte, die durch die
   Pipe kommen (Status, Name, DisplayName …). Das gilt auch für `Sort-Object`, `Where-Object`, `Group-Object`,
-  `Format-Table` usw.
+  `Format-Table` usw. Nach einem Komma (`select Name, `) kommen die übrigen Eigenschaften, ohne die schon genannten.
 * **Nach `-`:** die Parameter genau dieses Befehls, die an dieser Stelle noch passen: schon benutzte fehlen, ebenso
   solche, die sich mit ihnen nicht kombinieren lassen (nach `-Path` kein `-LiteralPath`). Beim Tippen ausgeblendet:
   Parameter anderer Laufwerkstypen (`-CodeSigningCert` …) und selten gebrauchte wie `-OutBuffer` – die erscheinen

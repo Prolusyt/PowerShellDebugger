@@ -49,6 +49,9 @@ the same choice without asking again. It asks again when you hold **Ctrl** while
 another mode (e.g. practice → real), or when the analysis finds a security finding that was not there when you
 confirmed. The answer is remembered only while the program is open.
 
+**Lists after a comma** – `gps | select Name, ▮` (also `Sort-Object Status, ▮`, `-Property A, ▮` …) now offers the
+remaining properties; the ones already in the list are left out.
+
 **Suggestion list and scrolling** – the list now follows when the editor scrolls (e.g. at the end of a long line)
 instead of closing.
 

@@ -273,6 +273,14 @@ public partial class MainWindow
             SelfTestLog.Add($"      Get-ChildItem -Path … - offers {offered.Count} entries: {string.Join(" ", offered.Take(10))} …");
             ed.CloseCompletion();
 
+            // a property list: more properties after the comma, without the ones already listed
+            Type("\ngps | select Name,");
+            Type(" ");
+            Check(ed.IsCompletionOpen && ed.LastSuggestionTexts.Contains("Id") && !ed.LastSuggestionTexts.Contains("Name"),
+                "after 'select Name, ': " + string.Join(", ", ed.LastSuggestionTexts.Take(10)));
+            SelfTestLog.Add($"      'gps | select Name, ' offers {ed.LastSuggestionCount} entries: {string.Join(" ", ed.LastSuggestionTexts.Take(6))} …");
+            ed.CloseCompletion();
+
             // built-in variables such as $PID next to the script's own ones
             Type("\n$meinWert = 1\n$PI");
             Check(ed.IsCompletionOpen && ed.LastSuggestionTexts.Contains("$PID"), "no $PID suggestion: " + string.Join(", ", ed.LastSuggestionTexts.Take(10)));

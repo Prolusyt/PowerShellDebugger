@@ -110,7 +110,7 @@ public sealed partial class ScriptEditor
         int caret = CaretOffset;
         char next = caret < Document.TextLength ? Document.GetCharAt(caret) : '\n';
         if (!(char.IsWhiteSpace(next) || next is ')' or '}' or ']' or '|' or ';' or ',')) return;
-        if (c == ' ' || c == '.' || c == '-' || c == '$' || char.IsLetter(c)) ShowCompletion(automatic: true);
+        if (c == ' ' || c == '.' || c == '-' || c == '$' || c == ',' || char.IsLetter(c)) ShowCompletion(automatic: true);
     }
 
     public void ShowCompletion(bool automatic)
