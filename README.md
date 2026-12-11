@@ -40,7 +40,8 @@ German user interface by default, English available.
 ## Safety principles
 
 * Opening, dropping or pasting a script **never executes it**. The default mode is *Analysis only*.
-* Every run needs an explicit confirmation that lists the security findings and states that a
+* The first run of a script needs an explicit confirmation (asked again on Ctrl+click, another mode or a new
+  security finding) that lists the security findings and states that a
   **warning scanner cannot guarantee that a script is safe**.
 * *Practice mode* runs the script in a separate folder with sample files: file cmdlets only act inside
   that folder, services, process stopping, the registry examples and system commands are simulated.

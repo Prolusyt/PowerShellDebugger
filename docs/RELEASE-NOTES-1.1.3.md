@@ -38,6 +38,20 @@ exactly that command, and now also only the ones that fit at this point:
 
 **Ctrl+Space** still shows everything the command has.
 
+**Built-in variables in the list** – after `$` and two characters you get your script's own variables first,
+then the built-in ones with a short explanation: `$PID`, `$HOME`, `$PWD`, `$PSScriptRoot`, `$PSVersionTable`,
+`$Error`, `$LASTEXITCODE`, the preference variables (`$ErrorActionPreference` …), `$IsWindows` & co. (marked
+"PowerShell 7 only") and common environment variables (`$env:USERNAME`, `$env:COMPUTERNAME`, `$env:TEMP` …).
+
+**The run confirmation is asked only the first time** – the first start of a script shows the confirmation
+(practice or real, working directory, time limit, security findings). After that the same script starts with
+the same choice without asking again. It asks again when you hold **Ctrl** while clicking Run, when you select
+another mode (e.g. practice → real), or when the analysis finds a security finding that was not there when you
+confirmed. The answer is remembered only while the program is open.
+
+**Suggestion list and scrolling** – the list now follows when the editor scrolls (e.g. at the end of a long line)
+instead of closing.
+
 **Fixed:** about 750 switch parameters (`-Recurse`, `-Force`, `-File` …) were marked as "takes a value" in the
 offline command data. Choosing one in the list added a space and waited for a value; the analysis now also
 knows they are switches.

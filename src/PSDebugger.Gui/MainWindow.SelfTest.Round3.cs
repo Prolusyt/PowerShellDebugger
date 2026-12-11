@@ -259,7 +259,8 @@ public partial class MainWindow
         }
         string Output() => _session == null ? "" : string.Concat(_session.Output.ToList().Select(o => o.Text));
 
-        RunChoiceForTest = input => new RunDialogResult { Mode = UiRunMode.Practice, WorkingDirectory = null, TimeLimitSeconds = 120 };
+        int asked = 0;
+        RunChoiceForTest = input => { asked++; return new RunDialogResult { Mode = UiRunMode.Practice, WorkingDirectory = null, TimeLimitSeconds = 120 }; };
         try
         {
             DocumentTab? doc = null;
@@ -278,6 +279,19 @@ public partial class MainWindow
                 var o = Output();
                 Check(o.Contains("Runde 1") && o.Contains("Runde 3"), "logpoint messages missing: " + o);
                 SelfTestLog.Add("      " + string.Join(" | ", o.Split('\n').Where(l => l.Contains("Runde")).Select(l => l.Trim())));
+            });
+
+            await step("round 3 runs: the run confirmation is asked only the first time", async () =>
+            {
+                Check(asked == 1, $"confirmation asked {asked} time(s) for the first run");
+                await StartRunAsync(debug: false);
+                Check(await Until(() => !IsRunActive), "second run did not finish");
+                Check(asked == 1 && !LastRunWasConfirmed, $"asked again for the same script ({asked})");
+                await sync(() => doc!.RunConfirmation.Forget());
+                await StartRunAsync(debug: false);
+                Check(await Until(() => !IsRunActive), "third run did not finish");
+                Check(asked == 2 && LastRunWasConfirmed, $"not asked after Forget ({asked})");
+                SelfTestLog.Add($"      asked {asked} time(s) for 3 runs (1 reused)");
             });
 
             await step("round 3 runs: restart to cursor stops at the caret line", async () =>

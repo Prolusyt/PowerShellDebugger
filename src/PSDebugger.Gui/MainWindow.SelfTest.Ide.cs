@@ -213,6 +213,8 @@ public partial class MainWindow
         {
             var ed = doc!.Editor;
             var before = ed.Text;
+            try
+            {
             ed.CaretOffset = ed.Document.TextLength;
             void Type(string s) { foreach (var c in s) ed.TextArea.PerformTextInput(c.ToString()); }
             Type("\nWrite-Output ");
@@ -261,14 +263,25 @@ public partial class MainWindow
 
             // only parameters this command can still take
             Type(" -Path C:\\Temp -");
-            Check(ed.IsCompletionOpen && ed.LastSuggestionKind == PSDebugger.Core.Editing.SuggestKind.Parameter, "no parameter list after Get-ChildItem -Path … -");
+            Check(ed.IsCompletionOpen && ed.LastSuggestionKind == PSDebugger.Core.Editing.SuggestKind.Parameter,
+                $"no parameter list after Get-ChildItem -Path … -: last {ed.LastSuggestionKind} ({ed.LastSuggestionCount}), " +
+                $"context {PSDebugger.Core.Editing.SmartCompletion.Analyze(ed.Text, ed.CaretOffset).Kind}, line '{ed.Text[(ed.Text.LastIndexOf('\n') + 1)..]}'");
             var offered = ed.LastSuggestionTexts;
             Check(offered.Contains("-Recurse") && offered.Contains("-Filter"), "Recurse/Filter missing: " + string.Join(", ", offered.Take(12)));
             Check(!offered.Contains("-Path") && !offered.Contains("-LiteralPath") && !offered.Contains("-CodeSigningCert") && !offered.Contains("-OutBuffer"),
                 "unsuitable parameters offered: " + string.Join(", ", offered));
             SelfTestLog.Add($"      Get-ChildItem -Path … - offers {offered.Count} entries: {string.Join(" ", offered.Take(10))} …");
             ed.CloseCompletion();
-            ed.Text = before;
+
+            // built-in variables such as $PID next to the script's own ones
+            Type("\n$meinWert = 1\n$PI");
+            Check(ed.IsCompletionOpen && ed.LastSuggestionTexts.Contains("$PID"), "no $PID suggestion: " + string.Join(", ", ed.LastSuggestionTexts.Take(10)));
+            ed.CloseCompletion();
+            Type("\n$me");
+            Check(ed.IsCompletionOpen && ed.LastSuggestionTexts.FirstOrDefault() == "$meinWert", "own variable not first: " + string.Join(", ", ed.LastSuggestionTexts.Take(5)));
+            ed.CloseCompletion();
+            }
+            finally { ed.CloseCompletion(); ed.Text = before; }
             Check(ed.Text == before, "test text not restored");
         }));
         await step("ide: middle-click auto-scroll (scrolls only the view)", () => sync(() =>

@@ -535,8 +535,13 @@ public partial class MainWindow : Window
         // all shortcuts come from the action registry (MainWindow.Ide.cs), for the active keymap
         // F1 / Ctrl+Q while the suggestion list is open: documentation of the selected entry
         if (Current?.Editor.HandleSuggestionDocKey(e) == true) { e.Handled = true; return; }
-        if (DispatchShortcut(e)) e.Handled = true;
+        _dispatchingShortcut = true;
+        try { if (DispatchShortcut(e)) e.Handled = true; }
+        finally { _dispatchingShortcut = false; }
     }
+
+    /// <summary>true while a keyboard shortcut runs its action (a run started by Ctrl+F5 is not "Ctrl held").</summary>
+    private bool _dispatchingShortcut;
 
     private void CycleTabs(int dir)
     {

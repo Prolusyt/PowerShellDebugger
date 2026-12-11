@@ -158,12 +158,23 @@ internal sealed class SuggestionPopup
             _editor.Dispatcher.BeginInvoke(() => sel.BringIntoView(), System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
-    private void Place()
+    /// <summary>After scrolling: follows the word; closes only when the word left the visible part.</summary>
+    public void Reposition()
+    {
+        if (!IsOpen) return;
+        if (!Place()) Close();
+    }
+
+    private bool Place()
     {
         var view = _editor.TextArea.TextView;
+        if (StartOffset > _editor.Document.TextLength) return false;
         var loc = _editor.Document.GetLocation(StartOffset);
         var p = view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(loc), VisualYPosition.LineBottom) - view.ScrollOffset;
         _popup.HorizontalOffset = Math.Max(0, p.X - 6);
         _popup.VerticalOffset = p.Y + 2;
+        // force WPF to move an open popup to the new offsets
+        if (_popup.IsOpen) { _popup.HorizontalOffset += 0.01; _popup.HorizontalOffset -= 0.01; }
+        return view.ActualHeight <= 0 || (p.Y >= 0 && p.Y <= view.ActualHeight + 1);
     }
 }

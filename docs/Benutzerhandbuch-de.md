@@ -81,12 +81,18 @@ PowerShell-Versionen zeigt, was gefunden wurde. In der Konsole: `--engine 5.1` o
 | **Echt** | Das Skript läuft im gewählten Arbeitsverzeichnis mit deinen Rechten – wie in einer PowerShell-Konsole. |
 
 Ein Skript wird **nie** ausgeführt, nur weil du es öffnest, hineinziehst oder einfügst.
-Vor jedem Start erscheint ein Bestätigungsfenster mit:
+Beim ersten Start eines Skripts erscheint ein Bestätigungsfenster mit:
 
 * der PowerShell-Version, die das Skript ausführt,
 * der Wahl Übung / Echt, dem Arbeitsverzeichnis und einem Zeitlimit,
 * allen **Sicherheitshinweisen** der Analyse und dem Satz:
   *Ein Warnungs-Scanner kann nicht garantieren, dass ein Skript sicher ist.*
+
+Danach startet dasselbe Skript **ohne erneute Nachfrage** mit derselben Auswahl (im Ausgabebereich steht dann
+„Ohne erneute Nachfrage gestartet“). Das Fenster kommt wieder, wenn du **Strg gedrückt hältst** und dabei auf
+Ausführen klickst (Symbolleiste oder Menü), wenn du oben einen anderen Modus wählst (z. B. Übung → Echt) oder wenn
+die Analyse einen **neuen Sicherheitshinweis** findet, der beim Bestätigen noch nicht da war. Gemerkt wird das nur,
+solange das Programm offen ist; nach einem Neustart wird einmal neu gefragt.
 
 Skripte mit Syntaxfehlern werden nicht gestartet.
 
@@ -326,6 +332,9 @@ ausgeführt – die Vorschläge kommen aus den Offline-Daten und aus der Analyse
   ab zwei getippten Buchstaben ihres Namens oder mit Strg+Leertaste. Wählt man einen Parameter, der
   einen Wert braucht, kommen gleich die möglichen Werte (`-ErrorAction ` → Stop, Continue …;
   `-Encoding ` → UTF8 …).
+* **Nach `$` und zwei Zeichen:** zuerst die Variablen deines Skripts, dann die eingebauten wie `$PID`, `$HOME`,
+  `$PSScriptRoot`, `$PSVersionTable`, `$ErrorActionPreference` oder `$env:USERNAME`, jeweils mit kurzer Erklärung
+  (`$IsWindows` & Co. sind als „nur PowerShell 7“ markiert).
 * **Nach `$_.`, `$PSItem.` oder `$variable.`:** Eigenschaften (○) und Methoden (◆) des Objekts, soweit der
   Typ bekannt ist.
 * Beim Tippen zeigt die Liste nur Einträge, die mit dem Getippten **anfangen**, und schließt sich von selbst,

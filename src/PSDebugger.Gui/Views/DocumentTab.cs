@@ -30,6 +30,8 @@ public sealed class DocumentTab : Observable
     }
 
     public ScriptEditor Editor { get; }
+    /// <summary>The answer of the run confirmation, so it is asked only the first time (see RunConfirmationMemory).</summary>
+    public PSDebugger.Core.Execution.RunConfirmationMemory<PSDebugger.Gui.Dialogs.RunDialogResult> RunConfirmation { get; } = new();
     private EditorHost? _view;
     /// <summary>The editor with error stripe and breadcrumb bar (what the tab shows).</summary>
     public EditorHost View => _view ??= new EditorHost(Editor);

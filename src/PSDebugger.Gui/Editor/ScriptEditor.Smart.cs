@@ -72,7 +72,7 @@ public sealed partial class ScriptEditor
             {
                 if (SuggestOpen && !TextArea.IsKeyboardFocusWithin) CloseCompletion();
             }, DispatcherPriority.Background);
-            TextArea.TextView.ScrollOffsetChanged += (_, _) => CloseCompletion();
+            TextArea.TextView.ScrollOffsetChanged += (_, _) => _suggest?.Reposition();
             TextArea.DocumentChanged += (_, _) => CloseCompletion();
         }
         _suggest.Open(start, items, automatic, preselect);

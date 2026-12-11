@@ -63,9 +63,13 @@ what was found. In the console: `--engine 5.1` or `--engine 7`.
 | **Practice** | The script really runs, but in a separate practice folder with sample files. Relative paths point there. File commands such as `Remove-Item`, `Move-Item`, `Copy-Item`, `New-Item`, `Set-Content` only act inside the practice folder; services, stopping processes, the HideFileExt registry value and system commands (`Restart-Computer` …) are only **simulated**. **Not a sandbox**: .NET calls, external programs and module-qualified commands are not intercepted. |
 | **Real** | The script runs in the chosen working directory with your permissions, as in a PowerShell console. |
 
-Opening, dropping or pasting a script **never** runs it. Every run shows a confirmation dialog
-with the PowerShell version, practice/real choice, working directory, time limit, every security
+Opening, dropping or pasting a script **never** runs it. The first run of a script shows a confirmation
+dialog with the PowerShell version, practice/real choice, working directory, time limit, every security
 finding and the statement that *a warning scanner cannot guarantee that a script is safe*.
+After that the same script starts **without asking again**, with the same choice ("Started without asking
+again" in the output). The dialog comes back when you **hold Ctrl** while clicking Run (toolbar or menu), when
+you select another mode at the top (e.g. practice → real), or when the analysis finds a **new security
+finding** that was not there when you confirmed. This is remembered only while the program is open.
 Scripts with syntax errors are not started.
 
 ## 4. Analysis
@@ -232,6 +236,9 @@ come from the offline data and from analysing the code.
   drive types (`-CodeSigningCert` …) and rarely used ones like `-OutBuffer` – they appear from the second typed
   letter of their name or with Ctrl+Space. Choosing a parameter that
   needs a value shows its possible values right away (`-ErrorAction ` → Stop, Continue …; `-Encoding ` → UTF8 …).
+* **After `$` and two characters:** first your script's variables, then the built-in ones such as `$PID`, `$HOME`,
+  `$PSScriptRoot`, `$PSVersionTable`, `$ErrorActionPreference` or `$env:USERNAME`, each with a short explanation
+  (`$IsWindows` etc. are marked "PowerShell 7 only").
 * **After `$_.`, `$PSItem.` or `$variable.`:** properties (○) and methods (◆) of the object, when its type is
   known.
 * While typing, the list only shows entries that **start** with what you typed and closes by itself as soon as

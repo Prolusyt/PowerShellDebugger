@@ -124,11 +124,17 @@ public static class CompletionProvider
             yield return new CompletionItem("-" + p.Name, p.Description, 0);
     }
 
+    /// <summary>The script's own variables first, then the built-in ones ($PID, $HOME, $env:USERNAME …) with a short explanation.</summary>
     public static IEnumerable<CompletionItem> Variables(string text)
     {
-        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "_", "PSItem", "PSScriptRoot", "true", "false", "null", "env:USERPROFILE", "env:TEMP", "Matches", "LASTEXITCODE", "Error" };
-        foreach (Match m in VariableDef.Matches(text.Length > 300_000 ? text[..300_000] : text)) names.Add(m.Groups[1].Value);
-        return names.OrderBy(n => n, StringComparer.OrdinalIgnoreCase).Select(n => new CompletionItem("$" + n, null));
+        var builtIn = PSDebugger.Core.Editing.BuiltInVariables.All.ToDictionary(v => v.Name, StringComparer.OrdinalIgnoreCase);
+        var own = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (Match m in VariableDef.Matches(text.Length > 300_000 ? text[..300_000] : text))
+            if (!builtIn.ContainsKey(m.Groups[1].Value)) own.Add(m.Groups[1].Value);
+        foreach (var n in own.OrderBy(n => n, StringComparer.OrdinalIgnoreCase))
+            yield return new CompletionItem("$" + n, null, 2);
+        foreach (var v in PSDebugger.Core.Editing.BuiltInVariables.All)
+            yield return new CompletionItem("$" + v.Name, v.Description, 1);
     }
 
     public static string ShortTypeName(string t) => ShortType(t);

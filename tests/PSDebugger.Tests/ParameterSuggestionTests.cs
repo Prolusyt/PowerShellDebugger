@@ -88,3 +88,20 @@ public class ParameterSuggestionTests
         Assert.Null(CommandDatabase.ProviderOf("Specifies a path to one or more locations."));
     }
 }
+
+public class ParameterSuggestionContextTests
+{
+    [Theory]
+    [InlineData("Get-ChildItem -Path C:\\Temp -")]
+    [InlineData("\nWrite-Output hallo welt eins\nGet-Serx\nWrite-Output \nGet-ChildItem -Path C:\\Temp -")]
+    public void After_a_used_parameter_the_rest_is_offered(string text)
+    {
+        var ctx = SmartCompletion.Analyze(text, text.Length);
+        Assert.Equal(SuggestKind.Parameter, ctx.Kind);
+        Assert.Equal("Get-ChildItem", ctx.Command, ignoreCase: true);
+        var names = ParameterSuggestions.For(CommandDatabase.Default.Get("Get-ChildItem")!, ctx.Used, ctx.Typed, true).Select(s => s.Parameter.Name).ToList();
+        Assert.Contains("Recurse", names);
+        Assert.DoesNotContain("Path", names);
+        Assert.DoesNotContain("LiteralPath", names);
+    }
+}

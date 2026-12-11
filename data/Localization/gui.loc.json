@@ -1051,6 +1051,10 @@
   "de": "Es läuft bereits ein Skript.",
   "en": "A script is already running."
  },
+ "gui.run.noConfirmAgain": {
+  "de": "Ohne erneute Nachfrage gestartet (gleiche Auswahl wie beim ersten Start dieses Skripts). Strg gedrückt halten beim Klick auf Ausführen zeigt die Abfrage wieder.",
+  "en": "Started without asking again (same choice as at the first start of this script). Hold Ctrl while clicking Run to see the confirmation again."
+ },
  "gui.run.cancelled": {
   "de": "Abgebrochen – es wurde nichts ausgeführt.",
   "en": "Cancelled – nothing was executed."

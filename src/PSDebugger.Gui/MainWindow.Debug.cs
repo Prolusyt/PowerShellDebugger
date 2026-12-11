@@ -195,9 +195,15 @@ public partial class MainWindow
     /// </summary>
     internal Func<RunDialogInput, RunDialogResult?>? RunChoiceForTest { get; set; }
 
+    /// <summary>false = the last run reused the answer of an earlier confirmation (self-test).</summary>
+    internal bool LastRunWasConfirmed { get; private set; }
+
     private async Task StartRunAsync(bool debug, bool observation = false, string? observeCode = null, int? pesterLine = null)
     {
         bool pester = pesterLine != null;
+        // Ctrl held while clicking Run (toolbar or menu) shows the confirmation again; a keyboard
+        // shortcut that contains Ctrl itself (Ctrl+F5 …) does not count
+        bool forceAsk = !_dispatchingShortcut && Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
         var doc = Current;
         if (doc == null) return;
         if (IsRunActive) { SetStatus(Loc.T("gui.run.alreadyRunning")); return; }
@@ -214,8 +220,14 @@ public partial class MainWindow
         var engine = SelectedEngine ?? EngineLocator.Find(Settings.PreferredEngine);
         if (engine == null) { ShowError(Loc.T("gui.run.noEngine")); return; }
 
-        // 1) explicit choice: practice or real (static mode never runs anything on its own)
-        var choice = (RunChoiceForTest ?? (i => RunDialog.Ask(this, i)))(new RunDialogInput
+        // 1) explicit choice: practice or real (static mode never runs anything on its own).
+        // Asked the first time for each script; after that the same answer is used again until Ctrl is held,
+        // another mode is selected or the scanner reports a security warning that was not confirmed yet.
+        var warnings = analysis.Diagnostics.Where(d => d.Category == DiagnosticCategory.Security)
+            .Select(d => d.RuleId + "|" + d.OriginalCode.Trim()).Distinct().ToList();
+        var modeKey = SelectedMode + (observation ? "/observe" : "");
+        var reused = doc.RunConfirmation.Reuse(modeKey, warnings, forceAsk);
+        var choice = reused ?? (RunChoiceForTest ?? (i => RunDialog.Ask(this, i)))(new RunDialogInput
         {
             Analysis = analysis,
             Engine = engine,
@@ -229,6 +241,8 @@ public partial class MainWindow
         });
         if (choice == null) { SetStatus(Loc.T("gui.run.cancelled")); return; }
         if (choice.Mode != SelectedMode && choice.Mode != UiRunMode.Static) ModeCombo.SelectedIndex = (int)choice.Mode;
+        if (reused == null) doc.RunConfirmation.Remember(choice, choice.Mode + (observation ? "/observe" : ""), warnings);
+        LastRunWasConfirmed = reused == null;
         bool practice = choice.Mode == UiRunMode.Practice;
         _timeLimitSeconds = choice.TimeLimitSeconds;
 
@@ -311,6 +325,7 @@ public partial class MainWindow
         if (coverage) AppendStatus(Loc.T("ext.coverage.recording"));
         AppendStatus(Loc.T(practice ? "gui.run.startPractice" : "gui.run.startReal", engine.DisplayName));
         AppendStatus(Loc.T("gui.run.workingDir", _prepared.WorkingDirectory));
+        if (!LastRunWasConfirmed) AppendStatus(Loc.T("gui.run.noConfirmAgain"));
         if (_prepared.IsCopy) AppendStatus(Loc.T("gui.run.tempCopy"));
         foreach (var n in _prepared.Notices) AppendStatus("⚠ " + n);
         if (practice) AppendStatus(Loc.T("gui.run.practiceNotSandbox", _practice!.Root));
