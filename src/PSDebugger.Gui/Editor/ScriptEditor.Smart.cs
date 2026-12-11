@@ -213,7 +213,10 @@ public sealed partial class ScriptEditor
                 }
                 break;
             case SuggestKind.Variable:
-                items.AddRange(CompletionProvider.Variables(Document.Text));
+                // the word being typed is not a variable of the script yet: leave it out of the text
+                var rest = Document.Text;
+                int end = Math.Min(rest.Length, ctx.ReplaceStart + ctx.Typed.Length);
+                items.AddRange(CompletionProvider.Variables(rest[..ctx.ReplaceStart] + rest[end..]));
                 break;
         }
         return items;
