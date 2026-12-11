@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>PowerShellDebugger-CLI</AssemblyName>
     <RootNamespace>PSDebugger.Cli</RootNamespace>
-    <Version>1.1.2</Version>
+    <Version>1.1.3</Version>
     <Product>PowerShell Debugger</Product>
     <InvariantGlobalization>false</InvariantGlobalization>
     <SatelliteResourceLanguages>de;en</SatelliteResourceLanguages>

@@ -227,7 +227,10 @@ come from the offline data and from analysing the code.
 * **After a command:** e.g. `Get-Service | select ` shows the **properties** of the objects coming through the
   pipe (Status, Name, DisplayName …). The same works for `Sort-Object`, `Where-Object`, `Group-Object`,
   `Format-Table` etc.
-* **After `-`:** all parameters of the command; parameters already used are left out. Choosing a parameter that
+* **After `-`:** the parameters of exactly that command that still fit: used ones are left out, and so are those
+  that cannot be combined with them (no `-LiteralPath` after `-Path`). Hidden while typing: parameters of other
+  drive types (`-CodeSigningCert` …) and rarely used ones like `-OutBuffer` – they appear from the second typed
+  letter of their name or with Ctrl+Space. Choosing a parameter that
   needs a value shows its possible values right away (`-ErrorAction ` → Stop, Continue …; `-Encoding ` → UTF8 …).
 * **After `$_.`, `$PSItem.` or `$variable.`:** properties (○) and methods (◆) of the object, when its type is
   known.

@@ -131,6 +131,8 @@ public static class CompletionProvider
         return names.OrderBy(n => n, StringComparer.OrdinalIgnoreCase).Select(n => new CompletionItem("$" + n, null));
     }
 
+    public static string ShortTypeName(string t) => ShortType(t);
+
     private static string ShortType(string t)
     {
         if (string.IsNullOrEmpty(t)) return "Object";

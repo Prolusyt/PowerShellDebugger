@@ -320,7 +320,10 @@ ausgeführt – die Vorschläge kommen aus den Offline-Daten und aus der Analyse
 * **Nach einem Befehl:** z. B. `Get-Service | select ` zeigt die **Eigenschaften** der Objekte, die durch die
   Pipe kommen (Status, Name, DisplayName …). Das gilt auch für `Sort-Object`, `Where-Object`, `Group-Object`,
   `Format-Table` usw.
-* **Nach `-`:** alle Parameter des Befehls; schon benutzte Parameter fehlen. Wählt man einen Parameter, der
+* **Nach `-`:** die Parameter genau dieses Befehls, die an dieser Stelle noch passen: schon benutzte fehlen, ebenso
+  solche, die sich mit ihnen nicht kombinieren lassen (nach `-Path` kein `-LiteralPath`). Beim Tippen ausgeblendet:
+  Parameter anderer Laufwerkstypen (`-CodeSigningCert` …) und selten gebrauchte wie `-OutBuffer` – die erscheinen
+  ab zwei getippten Buchstaben ihres Namens oder mit Strg+Leertaste. Wählt man einen Parameter, der
   einen Wert braucht, kommen gleich die möglichen Werte (`-ErrorAction ` → Stop, Continue …;
   `-Encoding ` → UTF8 …).
 * **Nach `$_.`, `$PSItem.` oder `$variable.`:** Eigenschaften (○) und Methoden (◆) des Objekts, soweit der

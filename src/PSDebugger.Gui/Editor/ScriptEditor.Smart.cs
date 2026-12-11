@@ -181,15 +181,8 @@ public sealed partial class ScriptEditor
             {
                 if (ctx.Command == null) break;
                 items.Add(DocItem(ctx.Command));
-                var meta = db.Get(ctx.Command) ?? db.Get(ctx.Command, CommandDatabase.V7);
-                foreach (var i in CompletionProvider.Parameters(db, ctx.Command))
-                {
-                    var name = i.InsertText.TrimStart('-');
-                    if (ctx.Used.Contains(name, StringComparer.OrdinalIgnoreCase)) continue;
-                    var pm = meta?.Parameters?.FirstOrDefault(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
-                             ?? CommandDatabase.CommonParameters.FirstOrDefault(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
-                    items.Add(ParameterItem(i, pm, ctx.Command));
-                }
+                // only what this command can still take at this point (see ParameterSuggestions)
+                foreach (var ps in CommandParameters(db, ctx, automatic)) items.Add(ParameterItem(ps, ctx.Command));
                 break;
             }
             case SuggestKind.ParameterValue:
@@ -202,14 +195,9 @@ public sealed partial class ScriptEditor
                 // the parameters as well only on request (Ctrl+Space): while typing a value they only get in the way
                 if (ctx.Kind == SuggestKind.Argument && !automatic)
                 {
-                    var meta = db.Get(ctx.Command) ?? db.Get(ctx.Command, CommandDatabase.V7);
-                    foreach (var i in CompletionProvider.Parameters(db, ctx.Command))
+                    foreach (var ps in CommandParameters(db, ctx, automatic).Where(x => x.Alias == null))
                     {
-                        var name = i.InsertText.TrimStart('-');
-                        if (ctx.Used.Contains(name, StringComparer.OrdinalIgnoreCase) || i.Text != i.InsertText) continue; // no parameter aliases here
-                        var pm = meta?.Parameters?.FirstOrDefault(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
-                                 ?? CommandDatabase.CommonParameters.FirstOrDefault(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
-                        var item = ParameterItem(i, pm, ctx.Command);
+                        var item = ParameterItem(ps, ctx.Command);
                         items.Add(new CompletionItem(item.Text, item.Description as string, item.Priority - 5, item.InsertText, item.Content as string)
                             { DocCommand = item.DocCommand, AfterInsert = item.AfterInsert });
                     }
@@ -238,9 +226,25 @@ public sealed partial class ScriptEditor
             Instead = () => Dispatcher.BeginInvoke(() => ShowQuickDoc(command, fromHover: false)),
         };
 
-    private CompletionItem ParameterItem(CompletionItem source, ParameterMeta? pm, string command)
+    private static List<ParameterSuggestion> CommandParameters(CommandDatabase db, SuggestContext ctx, bool automatic)
     {
-        bool hasValue = pm != null && !pm.Switch;
+        var meta = db.Get(ctx.Command!) ?? db.Get(ctx.Command!, CommandDatabase.V7);
+        if (meta?.AliasOf != null) meta = db.Get(meta.AliasOf) ?? db.Get(meta.AliasOf, CommandDatabase.V7) ?? meta;
+        if (meta == null) return new List<ParameterSuggestion>();
+        var typed = ctx.Kind == SuggestKind.Parameter ? ctx.Typed : "";
+        return ParameterSuggestions.For(meta, ctx.Used, typed, automatic);
+    }
+
+    private CompletionItem ParameterItem(ParameterSuggestion ps, string command)
+    {
+        var p = ps.Parameter;
+        var type = p.Switch ? "Switch" : CompletionProvider.ShortTypeName(p.Type);
+        var desc = $"[{type}]{(p.Mandatory ? " *" : "")} {p.Description}".Trim();
+        double prio = ps.Common ? (ps.Rare ? -1 : 0) : p.Mandatory ? 2 : 1;
+        var source = ps.Alias == null
+            ? new CompletionItem("-" + p.Name, desc, prio)
+            : new CompletionItem("-" + ps.Alias, "Alias → -" + p.Name + "\n" + desc, prio - 0.5, insert: "-" + p.Name, display: "-" + ps.Alias + "  →  -" + p.Name);
+        bool hasValue = !p.Switch;
         return new CompletionItem(source.Text, (source.Description as string) + "\n\n" + Loc.T("ide.suggest.docHint"), source.Priority, source.InsertText, source.Content as string)
         {
             DocCommand = command,

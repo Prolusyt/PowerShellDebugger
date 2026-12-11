@@ -16,6 +16,10 @@ public sealed class ParameterMeta
     public bool Dynamic { get; set; }
     public List<string> Sets { get; set; } = new();
     public string? Description { get; set; }
+    /// <summary>Set when the documentation says the parameter only exists in one provider
+    /// (e.g. "Certificate" for -CodeSigningCert of Get-ChildItem). Not stored in the data files.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? ProviderOnly { get; set; }
 }
 
 public sealed class CommandMeta
@@ -112,6 +116,9 @@ public sealed class CommandDatabase
                     {
                         pm.Aliases ??= new(); pm.Values ??= new(); pm.Positions ??= new(); pm.Sets ??= new();
                         pm.Aliases.RemoveAll(a => !System.Text.RegularExpressions.Regex.IsMatch(a, @"^[A-Za-z][\w-]*$"));
+                        // the generated data marks many [SwitchParameter] parameters as "switch": false
+                        if (!pm.Switch && pm.Type.EndsWith("SwitchParameter", StringComparison.OrdinalIgnoreCase)) pm.Switch = true;
+                        pm.ProviderOnly = ProviderOf(pm.Description);
                     }
                 c.Syntax ??= new();
                 if (c.Type == "Alias")
@@ -134,6 +141,18 @@ public sealed class CommandDatabase
         {
             return false;
         }
+    }
+
+    private static readonly System.Text.RegularExpressions.Regex ProviderOnlyRegex = new(
+        @"(?:only\s+(?:available|works|valid|applies|supported)|is\s+a\s+dynamic\s+parameter)\b[^.]*?\b(?:in|to|with|for|by)\s+(?:the\s+)?[>\s]*\[?(\w+)\]?\s*(?:\([^)]*\)\s*)?(?:provider|drives?)",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>"Certificate", "FileSystem" … when the description says the parameter only works in that provider.</summary>
+    public static string? ProviderOf(string? description)
+    {
+        if (string.IsNullOrEmpty(description)) return null;
+        var m = ProviderOnlyRegex.Match(description);
+        return m.Success ? m.Groups[1].Value : null;
     }
 
     private void LoadAliases(string path)

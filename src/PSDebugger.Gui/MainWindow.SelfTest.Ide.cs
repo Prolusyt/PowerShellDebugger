@@ -258,6 +258,16 @@ public partial class MainWindow
             if (!ed.IsCompletionOpen) ed.ShowCompletion(automatic: false);
             Check(Key(System.Windows.Input.Key.Tab) && ed.Text.EndsWith("Get-ChildItem", StringComparison.Ordinal) && !ed.IsCompletionOpen,
                 "Tab did not insert Get-ChildItem: " + ed.Text[^20..]);
+
+            // only parameters this command can still take
+            Type(" -Path C:\\Temp -");
+            Check(ed.IsCompletionOpen && ed.LastSuggestionKind == PSDebugger.Core.Editing.SuggestKind.Parameter, "no parameter list after Get-ChildItem -Path … -");
+            var offered = ed.LastSuggestionTexts;
+            Check(offered.Contains("-Recurse") && offered.Contains("-Filter"), "Recurse/Filter missing: " + string.Join(", ", offered.Take(12)));
+            Check(!offered.Contains("-Path") && !offered.Contains("-LiteralPath") && !offered.Contains("-CodeSigningCert") && !offered.Contains("-OutBuffer"),
+                "unsuitable parameters offered: " + string.Join(", ", offered));
+            SelfTestLog.Add($"      Get-ChildItem -Path … - offers {offered.Count} entries: {string.Join(" ", offered.Take(10))} …");
+            ed.CloseCompletion();
             ed.Text = before;
             Check(ed.Text == before, "test text not restored");
         }));
