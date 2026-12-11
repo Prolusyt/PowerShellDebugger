@@ -231,6 +231,9 @@ come from the offline data and from analysing the code.
   needs a value shows its possible values right away (`-ErrorAction ` → Stop, Continue …; `-Encoding ` → UTF8 …).
 * **After `$_.`, `$PSItem.` or `$variable.`:** properties (○) and methods (◆) of the object, when its type is
   known.
+* While typing, the list only shows entries that **start** with what you typed and closes by itself as soon as
+  nothing matches – a normal word is never interrupted. Parameters in a value position appear only after `-` or
+  with **Ctrl+Space** (which also shows entries that merely contain what you typed).
 * The top entry **"📖 Examples & docs: command"** opens the quick documentation and inserts nothing.
 * In the list: **F1** opens the Microsoft docs of the selected command, **Ctrl+Q** the quick documentation.
 * **Quick documentation (Ctrl+Q)** on a command in the code – or just hover over it: short description, syntax

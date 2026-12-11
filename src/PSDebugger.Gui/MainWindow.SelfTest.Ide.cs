@@ -209,6 +209,36 @@ public partial class MainWindow
             ed.Text = before; // restore; nothing was executed
             Check(ed.Text == before, "test text not restored");
         }));
+        await step("ide: typing a normal word does not open or keep the suggestion list", () => sync(() =>
+        {
+            var ed = doc!.Editor;
+            var before = ed.Text;
+            ed.CaretOffset = ed.Document.TextLength;
+            void Type(string s) { foreach (var c in s) ed.TextArea.PerformTextInput(c.ToString()); }
+            Type("\nWrite-Output ");
+            ed.CloseCompletion();
+            var opened = new List<string>();
+            foreach (var c in "hallo welt eins")
+            {
+                Type(c.ToString());
+                if (ed.IsCompletionOpen) { opened.Add(c + ": " + string.Join(", ", ed.LastSuggestionTexts.Take(4))); ed.CloseCompletion(); }
+            }
+            Check(ed.Text.EndsWith("Write-Output hallo welt eins", StringComparison.Ordinal), "typed text did not arrive: " + ed.Text[^40..]);
+            Check(opened.Count == 0, "suggestion list opened while typing a value: " + string.Join(" | ", opened));
+            Type("\nGet-Ser");
+            Check(ed.IsCompletionOpen, "no command suggestions for Get-Ser");
+            Type("x");
+            Check(!ed.IsCompletionOpen, "list stayed open although nothing starts with Get-Serx");
+            Check(ed.Text.EndsWith("Get-Serx", StringComparison.Ordinal), "x did not arrive");
+            ed.CloseCompletion();
+            ed.Document.Insert(ed.Document.TextLength, "\nWrite-Output ");
+            ed.CaretOffset = ed.Document.TextLength;
+            ed.ShowCompletion(automatic: false);
+            Check(ed.IsCompletionOpen && ed.LastSuggestionTexts.Any(t => t.StartsWith('-')), "Ctrl+Space no longer offers the parameters");
+            ed.CloseCompletion();
+            ed.Text = before;
+            Check(ed.Text == before, "test text not restored");
+        }));
         await step("ide: middle-click auto-scroll (scrolls only the view)", () => sync(() =>
         {
             var ed = doc!.Editor;

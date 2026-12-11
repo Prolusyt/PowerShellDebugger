@@ -217,6 +217,7 @@ public sealed partial class ScriptEditor : TextEditor
             if (Document.GetText(line).Trim() == e.Text) _indent.Dedent(Document, line);
         }
         IdeTextEntered(e);
+        CloseCompletionIfNoMatch();
         if (_completion == null && e.Text.Length == 1) AutoTrigger(e.Text[0]);
     }
 

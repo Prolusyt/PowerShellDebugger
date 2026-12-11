@@ -28,7 +28,7 @@ public static class StartApproval
             runningExe ??= Environment.ProcessPath;
             if (string.IsNullOrEmpty(runningExe)) return null;
             // only when this really is one of our program files (not dotnet.exe, not a test host);
-            // also the versioned download names such as PowerShellDebugger-1.1.0-win-x64.exe
+            // also the versioned download names such as PowerShellDebugger-1.1.1-win-x64.exe
             var name = Path.GetFileName(runningExe);
             if (!name.StartsWith("PowerShellDebugger", StringComparison.OrdinalIgnoreCase)
                 || !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return null;

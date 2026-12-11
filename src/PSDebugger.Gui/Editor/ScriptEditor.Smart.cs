@@ -94,15 +94,17 @@ public sealed partial class ScriptEditor
         }
 
         var items = new List<CompletionItem>();
-        try { items = BuildItems(ctx); }
+        try { items = BuildItems(ctx, automatic); }
         catch { return; }
+        // while typing only entries that start with what was typed (Ctrl+Space also finds parts of a name),
+        // so a normal word never pulls up unrelated entries such as -OutBuffer
         items = items.Where(i => i.Instead != null || typed.Length == 0 || i.Text.StartsWith(typed, StringComparison.OrdinalIgnoreCase)
-                                 || (ctx.Kind is SuggestKind.Member or SuggestKind.Argument or SuggestKind.ParameterValue && i.Text.Contains(typed, StringComparison.OrdinalIgnoreCase))).ToList();
+                                 || (!automatic && ctx.Kind is SuggestKind.Member or SuggestKind.Argument or SuggestKind.ParameterValue && i.Text.Contains(typed, StringComparison.OrdinalIgnoreCase))).ToList();
         var templates = ctx.Kind == SuggestKind.Command && typed.Length > 0
             ? LiveTemplates.All.Where(t => t.Abbreviation.StartsWith(typed, StringComparison.OrdinalIgnoreCase)).ToList()
             : new List<LiveTemplate>();
         if (items.All(i => i.Instead != null) && templates.Count == 0) return;
-        if (automatic && ctx.Kind == SuggestKind.Argument && items.Count(i => i.Instead == null) == 0) return;
+        if (automatic && ctx.Kind is SuggestKind.Argument or SuggestKind.ParameterValue && items.Count(i => i.Instead == null) == 0) return;
 
         _completion = new CompletionWindow(TextArea) { StartOffset = ctx.ReplaceStart, CloseWhenCaretAtBeginning = ctx.Typed.Length > 0, MinWidth = 300, MaxHeight = 360 };
         _completion.SetResourceReference(BackgroundProperty, "Bg.Panel");
@@ -118,8 +120,25 @@ public sealed partial class ScriptEditor
         LastSuggestionTexts = ordered.Select(i => i.Text).ToList();
         if (typed.Length > 0) _completion.CompletionList.SelectItem(typed);
         else if (ordered.FirstOrDefault(i => i.Instead == null) is { } first) _completion.CompletionList.SelectedItem = first;
-        _completion.Closed += (_, _) => _completion = null;
+        _completion.Closed += (_, _) => { _completion = null; _completionAutomatic = false; };
+        _completionAutomatic = automatic;
         _completion.Show();
+    }
+
+    private bool _completionAutomatic;
+
+    /// <summary>After a typed character: an automatically opened list closes as soon as nothing in it starts with
+    /// the typed word any more, so typing on is never interrupted.</summary>
+    private void CloseCompletionIfNoMatch()
+    {
+        if (_completion == null || !_completionAutomatic) return;
+        int start = _completion.StartOffset, caret = CaretOffset;
+        if (caret < start) { _completion.Close(); return; }
+        var typed = Document.GetText(start, caret - start);
+        if (typed.Length == 0) return;
+        bool any = _completion.CompletionList.CompletionData.Any(d =>
+            (d is not CompletionItem { Instead: not null }) && d.Text.StartsWith(typed, StringComparison.OrdinalIgnoreCase));
+        if (!any) _completion.Close();
     }
 
     private bool AfterPipe(int start)
@@ -129,7 +148,7 @@ public sealed partial class ScriptEditor
         return i >= 0 && Document.GetCharAt(i) == '|';
     }
 
-    private List<CompletionItem> BuildItems(SuggestContext ctx)
+    private List<CompletionItem> BuildItems(SuggestContext ctx, bool automatic = false)
     {
         var db = CommandDatabase.Default;
         var items = new List<CompletionItem>();
@@ -170,7 +189,8 @@ public sealed partial class ScriptEditor
                 items.Add(DocItem(ctx.Command));
                 foreach (var v in ctx.ValueList.DistinctBy(v => v.Text, StringComparer.OrdinalIgnoreCase))
                     items.Add(ValueItem(v, ctx));
-                if (ctx.Kind == SuggestKind.Argument)
+                // the parameters as well only on request (Ctrl+Space): while typing a value they only get in the way
+                if (ctx.Kind == SuggestKind.Argument && !automatic)
                 {
                     var meta = db.Get(ctx.Command) ?? db.Get(ctx.Command, CommandDatabase.V7);
                     foreach (var i in CompletionProvider.Parameters(db, ctx.Command))
