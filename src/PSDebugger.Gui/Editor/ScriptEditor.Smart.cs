@@ -239,9 +239,10 @@ public sealed partial class ScriptEditor
                 foreach (var i in CompletionProvider.Variables(rest[..ctx.ReplaceStart] + rest[end..]))
                 {
                     // own variables: their type and where they got their value ($radius · Double, line 2: $radius = 6.66)
+                    // assigned variables first, written as in their assignment ($pi, even if $PI appears somewhere else)
                     if (i.Priority >= 2 && infos.TryGetValue(i.Text.TrimStart('$'), out var info))
-                        items.Add(new CompletionItem(i.Text, Loc.T("ide.suggest.ownVariable", info.ShortType ?? "?", info.Line, info.Assignment), i.Priority,
-                            display: info.ShortType != null ? i.Text + "   " + info.ShortType : null));
+                        items.Add(new CompletionItem("$" + info.Name, Loc.T("ide.suggest.ownVariable", info.ShortType ?? "?", info.Line, info.Assignment), i.Priority + 0.5,
+                            display: info.ShortType != null ? "$" + info.Name + "   " + info.ShortType : null));
                     else if (i.Priority >= 2)
                         items.Add(new CompletionItem(i.Text, Loc.T("ide.suggest.ownVariableLater"), i.Priority));
                     else items.Add(i);
