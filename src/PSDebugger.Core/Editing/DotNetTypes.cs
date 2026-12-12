@@ -40,7 +40,7 @@ public static class DotNetTypes
         ["environment"] = typeof(Environment), ["convert"] = typeof(Convert), ["array"] = typeof(Array), ["version"] = typeof(Version),
         ["io.path"] = typeof(Path), ["io.file"] = typeof(File), ["io.directory"] = typeof(Directory), ["console"] = typeof(Console),
         ["text.encoding"] = typeof(System.Text.Encoding), ["bitconverter"] = typeof(BitConverter), ["uri"] = typeof(Uri),
-        ["random"] = typeof(Random), ["midpointrounding"] = typeof(MidpointRounding), ["dayofweek"] = typeof(DayOfWeek),
+        ["random"] = typeof(Random), ["text.stringbuilder"] = typeof(System.Text.StringBuilder), ["cultureinfo"] = typeof(System.Globalization.CultureInfo), ["midpointrounding"] = typeof(MidpointRounding), ["dayofweek"] = typeof(DayOfWeek),
         ["char[]"] = typeof(char[]), ["object"] = typeof(object), ["enum"] = typeof(Enum), ["datetimeoffset"] = typeof(DateTimeOffset),
         ["stringcomparison"] = typeof(StringComparison), ["io.fileinfo"] = typeof(FileInfo), ["io.directoryinfo"] = typeof(DirectoryInfo),
     };
@@ -81,6 +81,7 @@ public static class DotNetTypes
         new("ValidateNotNullOrEmpty", "Parameter darf nicht leer sein", "Parameter must not be empty"),
         new("Alias", "Kurzname für einen Parameter: [Alias('cn')]", "Short name for a parameter: [Alias('cn')]"),
         new("MidpointRounding", "Rundungsart: [Math]::Round(2.5, [MidpointRounding]::AwayFromZero)", "Rounding mode: [Math]::Round(2.5, [MidpointRounding]::AwayFromZero)"),
+        new("Random", "Zufallszahlen: [Random]::new().Next(1, 11) → 1 bis 10 (obere Grenze nicht enthalten). Meist reicht Get-Random.", "Random numbers: [Random]::new().Next(1, 11) → 1 to 10 (upper limit not included). Get-Random is usually enough."),
         new("Console", "Konsole: [Console]::Beep(), ::ReadKey()", "Console: [Console]::Beep(), ::ReadKey()"),
         new("Text.Encoding", "Zeichenkodierung: [Text.Encoding]::UTF8", "Text encoding: [Text.Encoding]::UTF8"),
     };
@@ -124,6 +125,13 @@ public static class DotNetTypes
             var sigs = g.OrderBy(m => m.GetParameters().Length).ThenBy(m => Rank(m)).Select(Signature).Distinct().ToList();
             list.Add(new StaticMember(g.Key, true, sigs, Help(type, g.Key), IsPs7Only(type, g.Key)));
         }
+        // [Random]::new(), [datetime]::new(2026, 12, 24): PowerShell's way to call a constructor
+        var ctors = type.IsAbstract || type == typeof(string) ? Array.Empty<ConstructorInfo>()
+            : type.GetConstructors().Where(c => !c.GetParameters().Any(p => p.ParameterType.IsPointer || p.ParameterType.IsByRefLike || IsSpan(p.ParameterType))).ToArray();
+        if (ctors.Length > 0)
+            list.Add(new StaticMember("new", true,
+                ctors.OrderBy(c => c.GetParameters().Length).Select(c => "new(" + string.Join(", ", c.GetParameters().Select(p => Friendly(p.ParameterType) + " " + p.Name)) + ")  → " + Friendly(type)).Distinct().ToList(),
+                Help(type, "new") ?? Loc.Pick("Erstellt ein neues Objekt dieses Typs.", "Creates a new object of this type."), false));
         foreach (var p in type.GetProperties(BindingFlags.Public | BindingFlags.Static))
             list.Add(new StaticMember(p.Name, false, new[] { p.Name + "  → " + Friendly(p.PropertyType) }, Help(type, p.Name), IsPs7Only(type, p.Name)));
         foreach (var f in type.GetFields(BindingFlags.Public | BindingFlags.Static))
@@ -139,6 +147,7 @@ public static class DotNetTypes
     {
         var type = Resolve(typeName);
         if (type == null) return null;
+        if (isMethod && member.Equals("new", StringComparison.OrdinalIgnoreCase)) return type.FullName;
         if (!isMethod)
         {
             var p = type.GetProperty(member, BindingFlags.Public | BindingFlags.Static | BindingFlags.IgnoreCase);
@@ -166,12 +175,45 @@ public static class DotNetTypes
         return returns.Contains(typeof(double)) ? typeof(double).FullName : returns[0].FullName;
     }
 
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string[]> EnumCache = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The names of an enum parameter type ("System.ConsoleColor" → Black, DarkBlue …), also for arrays and
+    /// Nullable&lt;T&gt;. Empty when the type is not an enum or not available offline.
+    /// </summary>
+    public static IReadOnlyList<string> EnumValues(string? typeName)
+    {
+        if (string.IsNullOrWhiteSpace(typeName)) return Array.Empty<string>();
+        return EnumCache.GetOrAdd(typeName, n =>
+        {
+            var name = n.Trim();
+            if (name.EndsWith("[]", StringComparison.Ordinal)) name = name[..^2];
+            var nullable = System.Text.RegularExpressions.Regex.Match(name, @"^System\.Nullable`1\[(.+)\]$");
+            if (nullable.Success) name = nullable.Groups[1].Value;
+            Type? t = null;
+            try
+            {
+                t = Type.GetType(name, false, true);
+                if (t == null)
+                    foreach (var a in AppDomain.CurrentDomain.GetAssemblies())
+                    {
+                        if (a.IsDynamic) continue;
+                        t = a.GetType(name, false, true);
+                        if (t != null) break;
+                    }
+            }
+            catch { t = null; }
+            return t is { IsEnum: true } ? Enum.GetNames(t) : Array.Empty<string>();
+        });
+    }
+
     /// <summary>Instance properties and methods of simple value types (double, long, bool …) for "$x.▮".</summary>
     public static (List<string> Properties, List<string> Methods)? InstanceMembers(string fullName)
     {
         Type? type;
         try { type = Type.GetType(fullName, false, true); } catch { type = null; }
-        if (type == null || !(type.IsPrimitive || type == typeof(decimal) || type == typeof(Guid) || type == typeof(Version) || type == typeof(Uri))) return null;
+        if (type == null || !(type.IsPrimitive || type == typeof(decimal) || type == typeof(Guid) || type == typeof(Version) || type == typeof(Uri)
+                              || type == typeof(Random) || type == typeof(System.Text.StringBuilder))) return null;
         var props = type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Select(p => p.Name).Distinct().ToList();
         var methods = type.GetMethods(BindingFlags.Public | BindingFlags.Instance)
             .Where(m => !m.IsSpecialName && !m.IsGenericMethodDefinition && !m.GetParameters().Any(p => IsSpan(p.ParameterType) || p.ParameterType.IsPointer))
@@ -225,6 +267,13 @@ public static class DotNetTypes
     }
 
     // ---------------------------------------------------------------- explanations (German / English)
+
+    /// <summary>Explanation of a member ("System.Random", "Next"), static or instance; null when there is none.</summary>
+    public static string? MemberHelp(string? typeName, string member)
+    {
+        var t = Resolve(typeName) ?? (typeName == null ? null : Type.GetType(typeName, false, true));
+        return t == null ? null : Help(t, member);
+    }
 
     private static string? Help(Type type, string member)
     {
@@ -308,6 +357,16 @@ public static class DotNetTypes
         ["Regex.Replace"] = ("Ersetzen per Muster – wie -replace", "Replace by pattern – like -replace"),
         ["Regex.Escape"] = ("Sonderzeichen für ein Muster entschärfen", "Escapes special characters for a pattern"),
         ["Regex.Split"] = ("Text an einem Muster aufteilen – wie -split", "Splits text at a pattern – like -split"),
+        ["Random.new"] = ("Neuer Zufallsgenerator: $zufall = [Random]::new(); danach $zufall.Next(1, 11). Mit Zahl in den Klammern (Startwert) kommt jedes Mal dieselbe Folge – gut zum Testen.",
+                          "New random generator: $rnd = [Random]::new(); then $rnd.Next(1, 11). With a number in the brackets (seed) you get the same sequence every time – handy for testing."),
+        ["Random.Next"] = ("Zufällige ganze Zahl. Next(1, 11) → 1 bis 10: die obere Grenze ist NICHT enthalten (wie bei Get-Random -Maximum). Next(6) → 0 bis 5.",
+                           "Random whole number. Next(1, 11) → 1 to 10: the upper limit is NOT included (like Get-Random -Maximum). Next(6) → 0 to 5."),
+        ["Random.NextDouble"] = ("Zufällige Kommazahl von 0 bis unter 1", "Random floating-point number from 0 to below 1"),
+        ["Random.Shared"] = ("Ein fertiger Zufallsgenerator: [Random]::Shared.Next(1, 7)", "A ready-made random generator: [Random]::Shared.Next(1, 7)"),
+        ["Random.Shuffle"] = ("Mischt ein Array an Ort und Stelle. In PowerShell einfacher: $liste | Get-Random -Count $liste.Count", "Shuffles an array in place. Simpler in PowerShell: $list | Get-Random -Count $list.Count"),
+        ["Random.GetItems"] = ("Zieht zufällige Elemente (mit Zurücklegen). In PowerShell einfacher: $liste | Get-Random", "Picks random items (with repetition). Simpler in PowerShell: $list | Get-Random"),
+        ["DateTime.new"] = ("Datum aus Zahlen: [datetime]::new(2026, 12, 24) – Jahr, Monat, Tag", "Date from numbers: [datetime]::new(2026, 12, 24) – year, month, day"),
+        ["StringBuilder.Append"] = ("Text anhängen (schnell bei vielen Teilen)", "Appends text (fast for many parts)"),
         ["TimeSpan.FromSeconds"] = ("Zeitspanne aus Sekunden", "Time span from seconds"),
         ["TimeSpan.FromMinutes"] = ("Zeitspanne aus Minuten", "Time span from minutes"),
         ["TimeSpan.FromHours"] = ("Zeitspanne aus Stunden", "Time span from hours"),

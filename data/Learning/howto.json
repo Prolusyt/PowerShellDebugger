@@ -1139,6 +1139,235 @@
       }
     },
     {
+      "id": "random-pick",
+      "title": {
+        "de": "Zufälliges Element oder zufällige Datei auswählen",
+        "en": "Pick a random item or a random file"
+      },
+      "keywords": [
+        "Zufall",
+        "zufällig",
+        "Get-Random",
+        "Datei",
+        "auswählen",
+        "random",
+        "pick",
+        "Liste"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\n$dateien = @(Get-ChildItem -Path $Ordner -Filter '*.txt' -File)\nif ($dateien.Count -eq 0) {\n    Write-Output 'Keine Dateien gefunden'\n}\nelse {\n    $auswahl = $dateien | Get-Random\n    Get-Content -LiteralPath $auswahl.FullName -Raw\n}\n",
+      "explanation": {
+        "de": "Get-Random wählt aus allem, was über die Pipeline kommt, ein zufälliges Element (mit -Count mehrere verschiedene). @( ) macht aus dem Ergebnis immer eine Liste, so funktioniert .Count auch bei 0 oder 1 Datei. Get-Content -Raw liest die ganze Datei als einen Text.",
+        "en": "Get-Random picks a random item from whatever comes through the pipeline (with -Count several different ones). @( ) always makes a list, so .Count also works for 0 or 1 file. Get-Content -Raw reads the whole file as one text."
+      }
+    },
+    {
+      "id": "random-dotnet",
+      "title": {
+        "de": "Zufallszahlen: Bereich, Kommazahl, mehrere ohne Wiederholung ([Random], Get-Random)",
+        "en": "Random numbers: range, decimals, several without repeats ([Random], Get-Random)"
+      },
+      "keywords": [
+        "Zufall",
+        "Zufallszahl",
+        "Random",
+        "Next",
+        "Get-Random",
+        "Lotto",
+        "Modulo",
+        "random"
+      ],
+      "code": "$zufall = [System.Random]::new()\n$wurf = $zufall.Next(1, 7)             # 1 bis 6\n$kommazahl = $zufall.NextDouble()      # 0 bis unter 1\n$lotto = 1..45 | Get-Random -Count 6   # 6 verschiedene Zahlen\n$rest = (Get-Random) % 6               # 0 bis 5 über den Rest der Division\nWrite-Output \"Wurf: $wurf, Kommazahl: $kommazahl, Lotto: $($lotto -join ', '), Rest: $rest\"\n",
+      "explanation": {
+        "de": "Bei Next(1, 7) und Get-Random -Maximum 7 ist die obere Grenze NICHT enthalten – 7 heißt „bis 6“. % ist der Rest einer ganzzahligen Division: (Get-Random) % 6 liefert 0 bis 5. Get-Random -Count zieht ohne Zurücklegen, also ohne doppelte Zahlen.",
+        "en": "With Next(1, 7) and Get-Random -Maximum 7 the upper limit is NOT included – 7 means \"up to 6\". % is the remainder of a whole-number division: (Get-Random) % 6 gives 0 to 5. Get-Random -Count picks without repeats."
+      }
+    },
+    {
+      "id": "number-systems",
+      "title": {
+        "de": "Zahlen umrechnen: Hexadezimal, Binär, Dezimal",
+        "en": "Convert numbers: hexadecimal, binary, decimal"
+      },
+      "keywords": [
+        "hex",
+        "hexadezimal",
+        "binär",
+        "binary",
+        "dual",
+        "Zahlensystem",
+        "Convert",
+        "ToInt32",
+        "umrechnen",
+        "Basis"
+      ],
+      "code": "$hex = 'FF'\n$zahl = [Convert]::ToInt32($hex, 16)       # Hex -> Dezimal: 255\n$binaer = [Convert]::ToString($zahl, 2)    # Dezimal -> Binär: 11111111\n$zurueck = [Convert]::ToInt32('1010', 2)   # Binär -> Dezimal: 10\n$hexText = '{0:X}' -f 255                  # Dezimal -> Hex: FF\nWrite-Output \"$hex = $zahl = 0b$binaer, 1010 = $zurueck, 255 = 0x$hexText\"\n",
+      "explanation": {
+        "de": "[Convert]::ToInt32(Text, Basis) liest eine Zahl in einem anderen Zahlensystem (16 = hex, 2 = binär, 8 = oktal). [Convert]::ToString(Zahl, Basis) schreibt sie wieder als Text. Ist der Text keine gültige Zahl, gibt es einen Fehler – vorher mit -match prüfen oder mit try/catch abfangen.",
+        "en": "[Convert]::ToInt32(text, base) reads a number in another number system (16 = hex, 2 = binary, 8 = octal). [Convert]::ToString(number, base) writes it back as text. If the text is not a valid number you get an error – check it with -match first or catch it with try/catch."
+      }
+    },
+    {
+      "id": "regex-check",
+      "title": {
+        "de": "Eingabe mit einem regulären Ausdruck prüfen (nur bestimmte Zeichen)",
+        "en": "Check input with a regular expression (only certain characters)"
+      },
+      "keywords": [
+        "regex",
+        "regulärer Ausdruck",
+        "match",
+        "prüfen",
+        "gültig",
+        "Muster",
+        "Eingabe",
+        "validate",
+        "pattern"
+      ],
+      "code": "$eingabe = '1Ah'\nif ($eingabe -match '^[0-9a-f]+h$') {\n    Write-Output \"'$eingabe' passt: nur 0-9 und A-F, am Ende ein h\"\n}\nelse {\n    Write-Output \"'$eingabe' passt nicht\"\n}\n",
+      "explanation": {
+        "de": "^ steht für den Anfang, $ für das Ende: Ohne sie würde schon ein passendes Stück irgendwo im Text reichen. [0-9a-f]+ heißt „ein oder mehr Zeichen aus 0–9 und a–f“. -match ignoriert Groß-/Kleinschreibung (A–F passt also auch), -cmatch beachtet sie.",
+        "en": "^ means the start, $ the end: without them any matching piece somewhere in the text would do. [0-9a-f]+ means \"one or more characters from 0–9 and a–f\". -match ignores case (so A–F match too), -cmatch does not."
+      },
+      "topic": "e-regex-vs-wildcards"
+    },
+    {
+      "id": "weekday",
+      "title": {
+        "de": "Wochentag eines Datums (deutsch oder englisch)",
+        "en": "Weekday of a date (German or English)"
+      },
+      "keywords": [
+        "Wochentag",
+        "Tag",
+        "Datum",
+        "DayOfWeek",
+        "Montag",
+        "weekday",
+        "Neujahr",
+        "Kultur"
+      ],
+      "code": "$datum = Get-Date -Year 2026 -Month 1 -Day 1\n$englisch = $datum.DayOfWeek                               # Thursday\n$deutsch = $datum.ToString('dddd', [cultureinfo]'de-DE')   # Donnerstag\nWrite-Output \"$($datum.ToString('d')): $englisch / $deutsch\"\n",
+      "explanation": {
+        "de": "DayOfWeek ist immer englisch. ToString('dddd') schreibt den Wochentag in der Sprache der angegebenen Kultur aus; ohne Kultur in der Sprache von Windows.",
+        "en": "DayOfWeek is always English. ToString('dddd') writes the weekday in the language of the given culture; without one in the language of Windows."
+      },
+      "topic": "l-date-format"
+    },
+    {
+      "id": "leap-year",
+      "title": {
+        "de": "Prüfen, ob ein Jahr ein Schaltjahr ist",
+        "en": "Check whether a year is a leap year"
+      },
+      "keywords": [
+        "Schaltjahr",
+        "Jahr",
+        "leap year",
+        "IsLeapYear",
+        "Modulo",
+        "teilbar"
+      ],
+      "code": "$jahr = 2028\n$schaltjahr = [datetime]::IsLeapYear($jahr)\n# dieselbe Regel von Hand: durch 4 teilbar, aber nicht durch 100 – außer durch 400\n$vonHand = ($jahr % 4 -eq 0 -and $jahr % 100 -ne 0) -or ($jahr % 400 -eq 0)\nWrite-Output \"$jahr Schaltjahr: $schaltjahr (von Hand: $vonHand)\"\n",
+      "explanation": {
+        "de": "$jahr % 4 ist der Rest bei der Division durch 4; -eq 0 heißt „ohne Rest teilbar“. 1900 ist durch 100 teilbar und kein Schaltjahr, 2000 durch 400 und doch eines.",
+        "en": "$year % 4 is the remainder of the division by 4; -eq 0 means \"divisible\". 1900 is divisible by 100 and not a leap year, 2000 is divisible by 400 and is one."
+      }
+    },
+    {
+      "id": "optional-range",
+      "title": {
+        "de": "Optionale Parameter mit Standardwert – und Grenzen vertauschen",
+        "en": "Optional parameters with default values – and swapping limits"
+      },
+      "keywords": [
+        "optional",
+        "Standardwert",
+        "Default",
+        "Parameter",
+        "vertauschen",
+        "tauschen",
+        "Grenze",
+        "swap",
+        "param"
+      ],
+      "code": "function Get-Bereich {\n    param(\n        [int]$Unten = 1,\n        [int]$Oben = 10\n    )\n    if ($Unten -gt $Oben) {\n        $Unten, $Oben = $Oben, $Unten   # tauschen\n    }\n    Write-Output \"Bereich: $Unten bis $Oben\"\n}\nGet-Bereich\nGet-Bereich -Unten 20 -Oben 5\n",
+      "explanation": {
+        "de": "Ein Wert hinter = im param()-Block wird benutzt, wenn der Parameter beim Aufruf fehlt. $a, $b = $b, $a tauscht zwei Werte in einem Schritt. Wird nur ein Wert übergeben, landet er im ersten Parameter.",
+        "en": "A value after = in the param() block is used when the parameter is missing in the call. $a, $b = $b, $a swaps two values in one step. If only one value is passed, it goes to the first parameter."
+      },
+      "topic": "i-typed-parameters"
+    },
+    {
+      "id": "text-bar",
+      "title": {
+        "de": "Balken aus Zeichen ausgeben (mit Farbe)",
+        "en": "Print bars made of characters (with colour)"
+      },
+      "keywords": [
+        "Balken",
+        "Diagramm",
+        "Farbe",
+        "ForegroundColor",
+        "Write-Host",
+        "Zeichen",
+        "bar",
+        "color"
+      ],
+      "code": "$werte = 40, 55, 68\nforeach ($wert in $werte) {\n    $balken = '*' * [int]($wert / 2)   # ein * für je 2 %\n    $farbe = if ($wert -gt 50) { 'Red' } else { 'Green' }\n    Write-Host -Object \"$balken $wert%\" -ForegroundColor $farbe\n}\n",
+      "explanation": {
+        "de": "Text mal Zahl wiederholt den Text: '*' * 5 ergibt *****. -ForegroundColor nimmt Farbnamen wie Red, Green, Yellow, Cyan (die Liste zeigt sie beim Tippen). Write-Host ist hier richtig, weil es nur um die Anzeige geht.",
+        "en": "Text times a number repeats the text: '*' * 5 gives *****. -ForegroundColor takes colour names such as Red, Green, Yellow, Cyan (the suggestion list shows them). Write-Host is right here because it is only about the display."
+      }
+    },
+    {
+      "id": "cpu-load",
+      "title": {
+        "de": "CPU-Auslastung und Anzahl der Prozesse abfragen",
+        "en": "Get the CPU load and the number of processes"
+      },
+      "keywords": [
+        "CPU",
+        "Auslastung",
+        "LoadPercentage",
+        "Prozessor",
+        "Win32_Processor",
+        "Prozesse",
+        "zählen",
+        "WMI",
+        "load"
+      ],
+      "code": "$cpu = (Get-CimInstance -ClassName Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average\n$prozesse = @(Get-Process).Count\nWrite-Output \"CPU: $cpu %, Prozesse: $prozesse\"\n",
+      "explanation": {
+        "de": "LoadPercentage ist die aktuelle Auslastung in Prozent (bei mehreren Prozessoren der Durchschnitt). Get-WmiObject win32_processor gibt es nur in Windows PowerShell 5.1 – Get-CimInstance läuft in 5.1 und 7.",
+        "en": "LoadPercentage is the current load in percent (the average for several processors). Get-WmiObject win32_processor exists only in Windows PowerShell 5.1 – Get-CimInstance works in 5.1 and 7."
+      },
+      "topic": "n-get-ciminstance"
+    },
+    {
+      "id": "gridview-select",
+      "title": {
+        "de": "Einträge in einer Tabelle auswählen und weiterverarbeiten (Out-GridView -PassThru)",
+        "en": "Choose entries in a table and process them (Out-GridView -PassThru)"
+      },
+      "keywords": [
+        "Out-GridView",
+        "PassThru",
+        "auswählen",
+        "Tabelle",
+        "löschen",
+        "Auswahl",
+        "größten",
+        "select",
+        "grid"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\nGet-ChildItem -Path $Ordner -Filter '*.jpg' -File -Recurse |\n    Sort-Object -Property Length -Descending |\n    Select-Object -First 10 |\n    Out-GridView -Title 'Zum Löschen auswählen' -PassThru |\n    Remove-Item -WhatIf\n",
+      "explanation": {
+        "de": "Mit -PassThru gibt Out-GridView nur die Zeilen weiter, die du auswählst und mit OK bestätigst (Abbrechen = nichts). Select-Object -First 10 ohne Eigenschaftsliste behält die echten Dateien, deshalb findet Remove-Item den Pfad. Mit einer Liste wie Select-Object FullName, Length brauchst du am Ende ForEach-Object { Remove-Item -LiteralPath $_.FullName }. -WhatIf erst entfernen, wenn die Probe stimmt.",
+        "en": "With -PassThru Out-GridView only passes on the rows you select and confirm with OK (Cancel = nothing). Select-Object -First 10 without a property list keeps the real files, so Remove-Item finds the path. With a list such as Select-Object FullName, Length you need ForEach-Object { Remove-Item -LiteralPath $_.FullName } at the end. Remove -WhatIf only when the dry run is right."
+      },
+      "topic": "f-remove-item"
+    },
+    {
       "id": "hashtable",
       "title": {
         "de": "Werte unter Namen speichern (Hashtable)",

@@ -115,6 +115,13 @@ Die Analyse läuft beim Tippen automatisch (abschaltbar: Analyse → Beim Tippen
   Darunter folgt die **Erklärung**: Wo (Zeile, Spalte, Ausschnitt), was der Code tun soll, warum es
   falsch ist und warum die Korrektur funktioniert. Die Konsolenversion zeigt die Lösung ebenfalls zuerst.
 * **Mögliche Probleme** sind als solche gekennzeichnet – sie hängen von Daten und Umgebung ab.
+* Typische Fehler aus Übungsaufgaben werden eigens erkannt, zum Beispiel:
+  * `Get-Random -Minimum 1 -Maximum 10`, während im Text „zwischen 1 und 10“ steht – die obere Grenze ist nicht
+    enthalten, 10 kommt also nie (Korrektur: `-Maximum 11`; auch mit `$unten`/`$oben` und `$zufall.Next(…)`).
+  * `… | Select-Object FullName, Length | … | Remove-Item` – nach einer Eigenschaftsliste findet `Remove-Item` keinen
+    Pfad mehr (Korrektur: `ForEach-Object { Remove-Item -LiteralPath $_.FullName }`).
+  * Ein berechneter Wert, der überschrieben wird, bevor ihn etwas liest (`$umfang = 2*$pi*$radius` und gleich danach
+    `$umfang = [Math]::Round($radius)`).
 * **Schulmodus** (Standard: an) zeigt zusätzliche Stil- und Lernhinweise, z. B. ausgeschriebene
   Befehlsnamen statt Aliasse.
 * **Ziel-PowerShell** (Analyse → Ziel-PowerShell): 5.1, 7 oder beide. Bei „5.1“ werden
@@ -345,6 +352,9 @@ ausgeführt – die Vorschläge kommen aus den Offline-Daten und aus der Analyse
   möglichen Aufrufe (`[Math]::Round(double value, int digits)  → double`). Bei `Round` steht auch die Falle mit
   `,5` dabei (2.5 → 2). Was es nur in PowerShell 7 gibt (z. B. `Clamp`), ist markiert. Das geht genauso für
   andere Typen: `[string]::`, `[datetime]::`, `[IO.Path]::`, `[Environment]::`, `[Convert]::` …
+* **Nach `[Random]::`** kommt auch `new` (z. B. `$zufall = [Random]::new()`), danach bei `$zufall.` die Methoden
+  `Next` und `NextDouble` – mit dem Hinweis, dass bei `Next(1, 11)` die 11 nicht enthalten ist. Werte wie bei
+  `Write-Host -ForegroundColor ` (Red, Green, Yellow …) werden ebenfalls angeboten.
 * **Nach `$_.`, `$PSItem.` oder `$variable.`:** Eigenschaften (○) und Methoden (◆) des Objekts, soweit der
   Typ bekannt ist.
 * Beim Tippen zeigt die Liste nur Einträge, die mit dem Getippten **anfangen**, und schließt sich von selbst,
@@ -437,9 +447,11 @@ festlegen** (das gibt es dort nicht). Stattdessen startet das Skript neu und hä
 läuft dabei noch einmal – auch Befehle, die etwas ändern.
 
 **Out-GridView als Tabelle** – `… | Out-GridView` öffnet im Programm ein Tabellenfenster (sortieren per Klick auf
-die Spalte, Filterfeld). Mit `-PassThru` werden im echten Modus **alle** Objekte weitergegeben (keine Auswahl in
-der Tabelle); im Übungsmodus fragt die Eingabezeile nach den Nummern der gewünschten Zeilen. Höchstens 10 000 Zeilen
-und 30 Spalten werden angezeigt.
+die Spalte, Filterfeld). Mit `-PassThru` (oder `-OutputMode Single/Multiple`) erscheint die Tabelle mit **OK** und
+**Abbrechen**: Zeilen auswählen (Strg/Umschalt für mehrere) und mit OK bestätigen – nur diese Zeilen gehen an den
+nächsten Befehl. Folgt `| Remove-Item`, wird also genau das gelöscht, was du ausgewählt hast; **Abbrechen** gibt nichts
+weiter. Das gilt im echten und im Übungsmodus. Die Konsolenversion zeigt eine nummerierte Liste und fragt nach den
+Nummern (`1,3` oder `2-4`). Höchstens 10 000 Zeilen und 30 Spalten werden angezeigt.
 
 **Lernpfad** – **Extras › Lernpfad …**: 12 Lektionen von „Erste Schritte“ bis „Überwachung“. Jede Lektion hat
 Themen zum Lesen (öffnen die Referenz), oft ein Beispiel und Übungen mit Kontrolle. **Weiter lernen** springt zur
@@ -506,7 +518,8 @@ Verändern der Testdaten normal ausführen (mit Bestätigung); Lesen geht in bei
 
 **Wie mache ich …?** – **Extras › Wie mache ich …?** (Strg+Umschalt+H): Aufgabe in eigenen Worten eintippen,
 z. B. „Dateien größer als 1 MB“, „CSV einlesen“, „Fotos nach Jahr sortieren“, „Zahl abfragen“ oder auf Englisch
-„files bigger than 1MB“. Gesucht wird offline in rund 60 Rezepten, in allen Beispielen der Referenz und im
+„files bigger than 1MB“, „Schaltjahr“, „hex in binär“, „zufällige Datei“, „Wochentag“, „Balken mit Farbe“ oder
+„Out-GridView auswählen“. Gesucht wird offline in rund 70 Rezepten, in allen Beispielen der Referenz und im
 Spickzettel; Umlaute, Mehrzahl und ähnliche Wörter (Ordner/Verzeichnis/folder) werden erkannt. **Im Skript
 einfügen** setzt den Code an der Cursor-Position ein (ein Schritt, Strg+Z) – ausgeführt wird nichts. Gibt es einen
 Testdaten-Ordner, zeigen die Beispielpfade gleich auf ihn. Ist im Editor ein Wort markiert, wird danach gesucht.

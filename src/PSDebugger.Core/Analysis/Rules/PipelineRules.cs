@@ -90,6 +90,9 @@ internal static class PipelineRules
             }
         }
 
+        // PSD5010: Select-Object FullName, Length | … | Remove-Item – the path does not arrive
+        foreach (var p in ctx.Script.FindAll<PipelineAst>()) CheckLostPath(ctx, p);
+
         // PSD5004 / PSD5005: member access on objects of a known type
         foreach (var mem in ctx.Script.FindAll<MemberExpressionAst>())
         {
@@ -148,6 +151,83 @@ internal static class PipelineRules
             foreach (var side in new[] { bin.Left, bin.Right })
                 CheckSelectedValue(ctx, side, bin);
         }
+    }
+
+    /// <summary>Commands that take the item's path from the pipeline (by PSPath / Path / LiteralPath).</summary>
+    private static readonly string[] PathConsumers =
+    {
+        "Remove-Item", "Copy-Item", "Move-Item", "Rename-Item", "Get-Content", "Get-Item", "Invoke-Item", "Get-FileHash", "Get-ItemProperty", "Clear-Content",
+    };
+
+    /// <summary>
+    /// After Select-Object with a property list the objects are new ones that only carry these properties.
+    /// Remove-Item & co. then find no path (FullName is not one of the names they bind to) and turn the
+    /// whole object into text: "Cannot find path '@{FullName=…; Length=…}'".
+    /// </summary>
+    private static void CheckLostPath(AnalysisContext ctx, PipelineAst p)
+    {
+        var els = p.PipelineElements;
+        for (int i = 0; i < els.Count - 1; i++)
+        {
+            if (els[i] is not CommandAst sel || !Is(CanonicalName(ctx, sel), "Select-Object")) continue;
+            var props = SelectedPropertyList(sel);
+            if (props == null || props.Count == 0) continue;
+            if (props.Any(n => Is(n, "PSPath", "Path", "LiteralPath", "LP"))) continue;
+            for (int k = i + 1; k < els.Count; k++)
+            {
+                if (els[k] is not CommandAst next) break;
+                var name = CanonicalName(ctx, next);
+                if (Is(name, "Where-Object", "Sort-Object", "Out-GridView", "Tee-Object")) continue;
+                if (Is(name, "Select-Object") && SelectedPropertyList(next) == null) continue;   // -First 10 keeps the objects
+                if (!Is(name, PathConsumers)) break;
+                // the path is given explicitly: nothing is taken from the pipeline
+                var args = next.CommandElements.Skip(1).ToList();
+                bool explicitPath = args.OfType<CommandParameterAst>().Any(cp => Is(cp.ParameterName, "Path", "LiteralPath", "LP", "PSPath", "FullName"))
+                                    || args.Any(a => a is not CommandParameterAst && !(a.Parent is CommandAst c && PreviousIsParameterWithoutArgument(c, a)));
+                if (explicitPath) break;
+                bool hasFullName = props.Any(n => Is(n, "FullName"));
+                var rest = string.Join(" ", args.Select(a => a.Extent.Text));
+                var edits = hasFullName
+                    ? new[] { AnalysisContext.Replace(next.Extent, "ForEach-Object { " + name + " -LiteralPath $_.FullName" + (rest.Length > 0 ? " " + rest : "") + " }") }
+                    : null;
+                ctx.Report("PSD5010", next.Extent, A(("command", name!), ("properties", string.Join(", ", props)), ("variant", hasFullName ? "fullName" : "noPath")), edits);
+                break;
+            }
+        }
+    }
+
+    private static bool PreviousIsParameterWithoutArgument(CommandAst c, CommandElementAst a)
+    {
+        int idx = c.CommandElements.IndexOf(a);
+        return idx > 0 && c.CommandElements[idx - 1] is CommandParameterAst cp && cp.Argument == null && !Is(cp.ParameterName, "Force", "Recurse", "WhatIf", "Confirm", "PassThru", "Raw", "Container");
+    }
+
+    /// <summary>The property names of "Select-Object A, B" / "-Property A, B"; null without a property list (or with calculated properties).</summary>
+    private static List<string>? SelectedPropertyList(CommandAst sel)
+    {
+        var els = sel.CommandElements;
+        ExpressionAst? arg = null;
+        for (int j = 1; j < els.Count; j++)
+        {
+            if (els[j] is CommandParameterAst cp)
+            {
+                if (Is(cp.ParameterName, "ExpandProperty", "ExpandP", "Exp", "Expand")) return null;
+                if (cp.ParameterName.StartsWith("Prop", StringComparison.OrdinalIgnoreCase))
+                    arg = cp.Argument ?? (j + 1 < els.Count ? els[j + 1] as ExpressionAst : null);
+                else if (cp.Argument == null && !Is(cp.ParameterName, "Unique", "Wait")) j++;   // -First 10: skip the value
+                continue;
+            }
+            arg ??= els[j] as ExpressionAst;
+        }
+        if (arg == null) return null;
+        var items = arg is ArrayLiteralAst al ? al.Elements.ToList() : new List<ExpressionAst> { arg };
+        var names = new List<string>();
+        foreach (var e in items)
+        {
+            if (e is not StringConstantExpressionAst sc || sc.Value.Contains('*')) return null;   // calculated property / wildcard: unknown
+            names.Add(sc.Value);
+        }
+        return names;
     }
 
     private static List<TextEdit> CleanPipeEdit(AnalysisContext ctx, PipelineAst p, int index)

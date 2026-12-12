@@ -17,8 +17,9 @@ namespace PSDebugger.Worker
         public const int MaxCellLength = 500;
 
         private readonly PipeChannel _channel;
+        private readonly IInputProvider _input;
 
-        internal GridSink(PipeChannel channel) { _channel = channel; }
+        internal GridSink(PipeChannel channel, IInputProvider input) { _channel = channel; _input = input; }
 
         /// <summary>The function that replaces Out-GridView in every runspace of the worker.</summary>
         public const string ShadowFunction = @"
@@ -34,14 +35,40 @@ function Out-GridView {
     begin { $__items = [System.Collections.Generic.List[object]]::new() }
     process { if ($null -ne $InputObject) { $__items.Add($InputObject) } }
     end {
-        $__psdbgGrid.Show($Title, $__items.ToArray())
-        # PassThru / OutputMode: the table in the program cannot hand a selection back, so all objects are passed on
-        if ($PassThru -or $OutputMode -ne 'None') { $__items }
+        if ($PassThru -or $OutputMode -ne 'None') {
+            # the table in the program asks for a selection (OK / Cancel); only the chosen objects go on
+            $__mode = if ($OutputMode -eq 'Single') { 'Single' } else { 'Multiple' }
+            foreach ($__i in $__psdbgGrid.Select($Title, $__items.ToArray(), $__mode)) { $__items[$__i] }
+        }
+        else { $__psdbgGrid.Show($Title, $__items.ToArray()) }
     }
 }
 ";
 
         public void Show(string title, object[] items)
+        {
+            _channel.SendEvent("grid", Table(title, items));
+        }
+
+        /// <summary>
+        /// Out-GridView -PassThru / -OutputMode: shows the table with OK / Cancel in the program and returns the
+        /// indexes of the rows the user chose. Cancel (or a stopped run) returns nothing, so nothing is passed on.
+        /// </summary>
+        public int[] Select(string title, object[] items, string mode)
+        {
+            items = items ?? new object[0];
+            var extra = new Dictionary<string, object> { { "grid", Table(title, items) }, { "mode", mode == "Single" ? "Single" : "Multiple" } };
+            var answer = _input.RequestInput(string.IsNullOrWhiteSpace(title) ? "Out-GridView" : title, "gridSelect", extra);
+            if (answer == null) return new int[0];
+            int limit = Math.Min(items.Length, MaxRows);
+            var picked = new List<int>();
+            foreach (var part in answer.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                if (int.TryParse(part, NumberStyles.Integer, CultureInfo.InvariantCulture, out var i) && i >= 0 && i < limit && !picked.Contains(i)) picked.Add(i);
+            if (mode == "Single" && picked.Count > 1) picked.RemoveRange(1, picked.Count - 1);
+            return picked.ToArray();
+        }
+
+        private Dictionary<string, object> Table(string title, object[] items)
         {
             items = items ?? new object[0];
             var objects = items.Take(MaxRows).Select(i => i as PSObject ?? PSObject.AsPSObject(i)).ToList();
@@ -54,13 +81,13 @@ function Out-GridView {
                 else foreach (var c in columns) row.Add(Text(Read(o, c)));
                 rows.Add(row);
             }
-            _channel.SendEvent("grid", new Dictionary<string, object>
+            return new Dictionary<string, object>
             {
                 { "title", string.IsNullOrWhiteSpace(title) ? "Out-GridView" : title },
                 { "columns", columns.Cast<object>().ToList() },
                 { "rows", rows },
                 { "total", items.Length },
-            });
+            };
         }
 
         private static bool IsScalar(PSObject o)

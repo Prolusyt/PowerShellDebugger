@@ -524,8 +524,40 @@
   "en": "Shows only rows where a column contains this text."
  },
  "ext.grid.note": {
-  "de": "{0} Objekte, {1} angezeigt. Spaltenkopf anklicken zum Sortieren. Die Tabelle ersetzt Out-GridView innerhalb dieses Programms. -PassThru gibt im echten Modus alle Objekte weiter; im Übungsmodus wählst du die Zeilen per Nummer in der Eingabezeile.",
-  "en": "{0} objects, {1} shown. Click a column header to sort. This table replaces Out-GridView inside this program. -PassThru passes all objects on in real mode; in practice mode you choose the rows by number in the input bar."
+  "de": "{0} Objekte, {1} angezeigt. Spaltenkopf anklicken zum Sortieren. Die Tabelle ersetzt Out-GridView innerhalb dieses Programms. Mit -PassThru erscheint sie mit OK/Abbrechen, und nur die ausgewählten Zeilen gehen weiter.",
+  "en": "{0} objects, {1} shown. Click a column header to sort. This table replaces Out-GridView inside this program. With -PassThru it comes with OK/Cancel and only the selected rows are passed on."
+ },
+ "ext.grid.selectNote": {
+  "de": "{0} Objekte, {1} angezeigt. Out-GridView -PassThru: Zeilen auswählen (Strg/Umschalt für mehrere) und mit OK bestätigen. Nur die ausgewählten Zeilen gehen an den nächsten Befehl der Pipeline – folgt z. B. Remove-Item, werden genau diese gelöscht. Abbrechen gibt nichts weiter.",
+  "en": "{0} objects, {1} shown. Out-GridView -PassThru: select rows (Ctrl/Shift for several) and confirm with OK. Only the selected rows go to the next command of the pipeline – if Remove-Item follows, exactly these are deleted. Cancel passes nothing on."
+ },
+ "ext.grid.selectNoteSingle": {
+  "de": "{0} Objekte, {1} angezeigt. Out-GridView -OutputMode Single: eine Zeile auswählen (oder doppelklicken) und mit OK bestätigen. Abbrechen gibt nichts weiter.",
+  "en": "{0} objects, {1} shown. Out-GridView -OutputMode Single: select one row (or double-click it) and confirm with OK. Cancel passes nothing on."
+ },
+ "ext.grid.selected": {
+  "de": "{0} ausgewählt",
+  "en": "{0} selected"
+ },
+ "ext.grid.ok": {
+  "de": "OK",
+  "en": "OK"
+ },
+ "ext.grid.cancel": {
+  "de": "Abbrechen",
+  "en": "Cancel"
+ },
+ "ext.grid.selectTitle": {
+  "de": "Out-GridView „{0}“: Zeilen auswählen und mit OK bestätigen …",
+  "en": "Out-GridView \"{0}\": select rows and confirm with OK …"
+ },
+ "ext.grid.selectCli": {
+  "de": "Nummern auswählen (z. B. 1,3 oder 2-4; leer = keine, Abbrechen mit Strg+C)",
+  "en": "Choose numbers (e.g. 1,3 or 2-4; empty = none, Ctrl+C cancels)"
+ },
+ "ext.grid.selectCliInvalid": {
+  "de": "Ungültige Auswahl – nur Nummern von 1 bis {0}.",
+  "en": "Invalid selection – only numbers from 1 to {0}."
  },
  "ext.grid.count": {
   "de": "{0} von {1} Zeilen",

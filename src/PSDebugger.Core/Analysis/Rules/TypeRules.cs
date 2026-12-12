@@ -6,7 +6,7 @@ using static PSDebugger.Core.Analysis.Rules.RuleHelpers;
 
 namespace PSDebugger.Core.Analysis.Rules;
 
-/// <summary>PSD6001–PSD6008: types, comparisons and operators.</summary>
+/// <summary>PSD6001–PSD6009: types, comparisons and operators.</summary>
 internal static class TypeRules
 {
     private static readonly string[] SizeProperties = { "Length", "Size", "FreeSpace", "WorkingSet64", "WorkingSet", "PrivateMemorySize64", "VirtualMemorySize64", "PagedMemorySize64" };
@@ -129,6 +129,76 @@ internal static class TypeRules
                     ctx.Report("PSD6003", red.Extent, A(("op", opText), ("ps", ge ? "-ge" : "-gt"), ("file", target.TrimStart('=')), ("variant", "")), edits);
                 }
             }
+        }
+        CheckRandomRange(ctx);
+    }
+
+    /// <summary>
+    /// PSD6009: Get-Random -Minimum 1 -Maximum 10 (or $zufall.Next(1, 10)) while the script's text says "1 bis 10":
+    /// the upper limit is not included, so 10 never comes.
+    /// </summary>
+    private static void CheckRandomRange(AnalysisContext ctx)
+    {
+        var texts = ctx.Script.FindAll<StringConstantExpressionAst>().Select(s => s.Value)
+            .Concat(ctx.Script.FindAll<ExpandableStringExpressionAst>().Select(s => s.Value)).ToList();
+        if (texts.Count == 0) return;
+        void Check(ExpressionAst maxArg, long max, long? min, string call)
+        {
+            var range = new Regex(@"(?<![\d.,])(\d+)\s*(?:bis|und|-|–|to|and)\s*" + max + @"(?!\d|[.,]\d)", RegexOptions.IgnoreCase);
+            foreach (var t in texts)
+            {
+                var m = range.Match(t);
+                if (!m.Success || !long.TryParse(m.Groups[1].Value, out var low) || low >= max) continue;
+                if (min != null && low != min) continue;
+                ctx.Report("PSD6009", maxArg.Extent, A(("call", call), ("max", max.ToString()), ("top", (max - 1).ToString()), ("next", (max + 1).ToString()),
+                        ("text", TextUtil.Shorten(m.Value, 40))),
+                    new[] { AnalysisContext.Replace(maxArg.Extent, (max + 1).ToString()) });
+                return;
+            }
+        }
+        foreach (var cmd in Commands(ctx))
+        {
+            if (!Is(CanonicalName(ctx, cmd), "Get-Random")) continue;
+            ExpressionAst? maxArg = null, minArg = null;
+            var els = cmd.CommandElements;
+            for (int k = 1; k < els.Count; k++)
+            {
+                if (els[k] is CommandParameterAst cp)
+                {
+                    var value = cp.Argument ?? (k + 1 < els.Count && els[k + 1] is ExpressionAst e && els[k + 1] is not CommandParameterAst ? e : null);
+                    if (cp.Argument == null && value != null) k++;
+                    if ("Maximum".StartsWith(cp.ParameterName, StringComparison.OrdinalIgnoreCase) && cp.ParameterName.Length >= 2) maxArg = value;
+                    else if ("Minimum".StartsWith(cp.ParameterName, StringComparison.OrdinalIgnoreCase) && cp.ParameterName.Length >= 2) minArg = value;
+                    else if (Is(cp.ParameterName, "InputObject", "Count", "SetSeed", "Shuffle")) { maxArg = null; break; }
+                    continue;
+                }
+                maxArg ??= els[k] as ExpressionAst;   // Get-Random 10: the first positional value is -Maximum
+            }
+            // Get-Random -Minimum $unten -Maximum $oben with "zwischen $unten und $oben" in a text
+            if (maxArg is VariableExpressionAst mv && minArg is VariableExpressionAst nv)
+            {
+                var pattern = new Regex(@"\$\{?" + Regex.Escape(nv.VariablePath.UserPath) + @"\}?\s*(?:bis|und|-|–|to|and)\s*\$\{?" + Regex.Escape(mv.VariablePath.UserPath) + @"\b", RegexOptions.IgnoreCase);
+                var hit = ctx.Script.FindAll<ExpandableStringExpressionAst>().Select(x => pattern.Match(x.Value)).FirstOrDefault(x => x.Success);
+                if (hit != null)
+                    ctx.Report("PSD6009", maxArg.Extent, A(("call", "Get-Random"), ("max", maxArg.Extent.Text), ("top", maxArg.Extent.Text + " - 1"),
+                            ("next", "(" + maxArg.Extent.Text + " + 1)"), ("text", TextUtil.Shorten(hit.Value, 40))),
+                        new[] { AnalysisContext.Replace(maxArg.Extent, "(" + maxArg.Extent.Text + " + 1)") });
+                continue;
+            }
+            if (maxArg is ConstantExpressionAst { Value: int or long } mc)
+                Check(maxArg, Convert.ToInt64(mc.Value, CultureInfo.InvariantCulture),
+                      minArg is ConstantExpressionAst { Value: int or long } nc ? Convert.ToInt64(nc.Value, CultureInfo.InvariantCulture) : null, "Get-Random");
+        }
+        foreach (var inv in ctx.Script.FindAll<InvokeMemberExpressionAst>())
+        {
+            if (inv.Static || inv.Member is not StringConstantExpressionAst { Value: var mn } || !mn.Equals("Next", StringComparison.OrdinalIgnoreCase)) continue;
+            if (inv.Arguments is not { Count: 1 or 2 } a || a[^1] is not ConstantExpressionAst { Value: int or long } top) continue;
+            InferredType? t = null;
+            try { t = ctx.Types.OfExpression(inv.Expression); } catch { /* best effort */ }
+            bool isRandom = t?.Name == "System.Random" || inv.Expression is MemberExpressionAst { Static: true, Expression: TypeExpressionAst te } && te.TypeName.Name.EndsWith("Random", StringComparison.OrdinalIgnoreCase);
+            if (!isRandom) continue;
+            long? low = a.Count == 2 && a[0] is ConstantExpressionAst { Value: int or long } lc ? Convert.ToInt64(lc.Value, CultureInfo.InvariantCulture) : a.Count == 1 ? 0 : null;
+            Check(a[^1], Convert.ToInt64(top.Value, CultureInfo.InvariantCulture), low, ".Next()");
         }
     }
 

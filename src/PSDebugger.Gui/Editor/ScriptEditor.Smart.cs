@@ -214,6 +214,7 @@ public sealed partial class ScriptEditor
                 {
                     bool method = v.Kind == "method";
                     var desc = (method ? Loc.T("ide.suggest.method", v.Detail ?? "") : Loc.T("ide.suggest.property", v.Detail ?? ""));
+                    if (DotNetTypes.MemberHelp(v.Detail, v.Text) is { } help) desc += "\n" + help;   // e.g. $zufall.Next: upper limit not included
                     items.Add(new CompletionItem(v.Text, desc, method ? 0 : 1, insert: method ? v.Text + "(" : v.Text, display: method ? v.Text + "()" : v.Text));
                 }
                 break;

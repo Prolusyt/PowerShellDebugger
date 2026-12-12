@@ -273,7 +273,7 @@ public sealed class InputChoice
 public sealed class InputRequest
 {
     public string Prompt { get; set; } = "";
-    /// <summary>prompt (Read-Host / mandatory parameter), choice, readline, secure.</summary>
+    /// <summary>prompt (Read-Host / mandatory parameter), choice, readline, secure, gridSelect.</summary>
     public string Kind { get; set; } = "readline";
     public int Seq { get; set; }
     public string? Caption { get; set; }
@@ -282,7 +282,12 @@ public sealed class InputRequest
     public string? Help { get; set; }
     public List<InputChoice>? Choices { get; set; }
     public int? Default { get; set; }
+    /// <summary>Kind "gridSelect" (Out-GridView -PassThru): the table to choose from.</summary>
+    public GridInfo? Grid { get; set; }
+    /// <summary>Kind "gridSelect": Single or Multiple.</summary>
+    public string? Mode { get; set; }
     public bool IsSecure => Kind == "secure";
+    public bool IsGridSelect => Kind == "gridSelect" && Grid != null;
 }
 
 public sealed class ProgressInfo

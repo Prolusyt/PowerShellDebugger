@@ -81,7 +81,12 @@ into **Must be fixed**, **Should be checked** and **Notes and tips**; each entry
 problem and (→) the short solution; ✔ means "can be fixed automatically". Click a finding to jump to it. The **solution** comes first: what to do, before/after
 (red/green) and an **Apply correction** button (one undo step); if there is no automatic fix, it says so.
 Below it the **explanation**: where, what the code is trying to do, why it is wrong and why the
-correction works. The console program also prints the solution first. "Possible problem" findings are labelled as such. **School Mode** (on by
+correction works. The console program also prints the solution first. "Possible problem" findings are labelled as such. Typical
+mistakes of exercises are recognised on purpose: `Get-Random -Minimum 1 -Maximum 10` while a text says "1 to 10"
+(the upper limit is not included – fix: `-Maximum 11`, also for `$low`/`$high` and `$rnd.Next(…)`);
+`… | Select-Object FullName, Length | … | Remove-Item` (the path is lost – fix:
+`ForEach-Object { Remove-Item -LiteralPath $_.FullName }`); a computed value overwritten before anything reads it
+(`$area = 2*$pi*$r` followed by `$area = [Math]::Round($r)`). **School Mode** (on by
 default) adds style and learning hints. **Target PowerShell** (5.1 / 7 / both) controls
 compatibility findings.
 
@@ -249,6 +254,9 @@ come from the offline data and from analysing the code.
   (`[Math]::Round(double value, int digits)  → double`); for `Round` it also mentions the `.5` trap (2.5 → 2).
   Members that only exist in PowerShell 7 (e.g. `Clamp`) are marked. The same works for other types:
   `[string]::`, `[datetime]::`, `[IO.Path]::`, `[Environment]::`, `[Convert]::` …
+* **After `[Random]::`** `new` is offered too (e.g. `$rnd = [Random]::new()`), then after `$rnd.` the methods `Next`
+  and `NextDouble` – with the note that `Next(1, 11)` does not include 11. Values such as those of
+  `Write-Host -ForegroundColor ` (Red, Green, Yellow …) are offered as well.
 * **After `$_.`, `$PSItem.` or `$variable.`:** properties (○) and methods (◆) of the object, when its type is
   known.
 * While typing, the list only shows entries that **start** with what you typed and closes by itself as soon as
@@ -329,8 +337,11 @@ Instead the script restarts and stops at the caret line. Everything before it ru
 change something.
 
 **Out-GridView as a table** – `… | Out-GridView` opens a table window inside the program (click a column to sort,
-filter box). With `-PassThru` **all** objects are passed on in real mode (no selection in the table); in practice
-mode the input bar asks for the numbers of the rows you want. At most 10 000 rows and 30 columns are shown.
+filter box). With `-PassThru` (or `-OutputMode Single/Multiple`) the table comes with **OK** and **Cancel**: select
+rows (Ctrl/Shift for several) and confirm with OK – only these rows go to the next command. If `| Remove-Item`
+follows, exactly what you selected is deleted; **Cancel** passes nothing on. This applies in real and practice mode.
+The console version shows a numbered list and asks for the numbers (`1,3` or `2-4`). At most 10 000 rows and 30
+columns are shown.
 
 **Learning path** – **Tools › Learning path …**: 12 lessons from "First steps" to "Monitoring". Each lesson has
 topics to read (they open the reference), often an example, and exercises with a check. **Continue learning** jumps
@@ -380,7 +391,8 @@ created here are ever deleted or refilled. In practice mode scripts may change t
 folder, so run normally (with confirmation) to change the test data; reading works in both modes.
 
 **How do I …?** – **Tools › How do I …?** (Ctrl+Shift+H): describe a task in your own words, e.g. "files bigger than
-1MB", "read CSV", or in German. It searches offline in about 60 recipes, all reference examples and the cheat sheet;
+1MB", "read CSV", "leap year", "hex to binary", "random file", "weekday", or in German. It searches offline in about
+70 recipes, all reference examples and the cheat sheet;
 umlauts, plurals and similar words are recognized. **Insert into script** puts the code at the cursor (one step,
 Ctrl+Z) – nothing is run. When a test-data folder exists, the example paths point to it.
 

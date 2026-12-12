@@ -193,13 +193,21 @@ public class WorkerFeatureTests
     {
         using var dir = new TempDir();
         await using var s = NewSession();
+        // -PassThru asks for a selection (the table with OK / Cancel); rows 1 and 3 are chosen
+        InputRequest? asked = null;
+        s.InputRequested += r => { asked = r; _ = s.ProvideInputAsync("0,2"); };
         var done = await s.RunAsync(new RunOptions
         {
             Mode = RunMode.Console, WorkingDirectory = dir.Path,
-            Code = "$x = 1..3 | ForEach-Object { [pscustomobject]@{ Name = \"N$_\"; Wert = $_ * 2 } } | Out-GridView -Title 'Meine Tabelle' -PassThru; \"Anzahl $($x.Count)\"; 'a','b' | Out-GridView",
+            Code = "$x = 1..3 | ForEach-Object { [pscustomobject]@{ Name = \"N$_\"; Wert = $_ * 2 } } | Out-GridView -Title 'Meine Tabelle' -PassThru; \"Anzahl $($x.Count): $($x.Name -join ',')\"; 'a','b' | Out-GridView",
         });
         Assert.Equal(RunStatus.Success, done.Status);
-        Assert.Contains("Anzahl 3", string.Concat(s.Output.Select(o => o.Text)));
+        Assert.Contains("Anzahl 2: N1,N3", string.Concat(s.Output.Select(o => o.Text)));
+        Assert.NotNull(asked);
+        Assert.True(asked!.IsGridSelect);
+        Assert.Equal("Multiple", asked.Mode);
+        Assert.Equal(new[] { "Name", "Wert" }, asked.Grid!.Columns);
+        Assert.Equal(3, asked.Grid.Rows.Count);
         var g = s.LastGrid;
         Assert.NotNull(g);
         Assert.Equal(new[] { "Value" }, g!.Columns);
@@ -212,6 +220,41 @@ public class WorkerFeatureTests
         Assert.Equal(3, g.Rows.Count);
         Assert.Equal(new[] { "N2", "4" }, g.Rows[1]);
         Assert.Equal(3, g.Total);
+    }
+
+    [PowerShellFact]
+    public async Task Out_GridView_PassThru_cancel_passes_nothing_on()
+    {
+        using var dir = new TempDir();
+        File.WriteAllText(Path.Combine(dir.Path, "a.jpg"), "x");
+        File.WriteAllText(Path.Combine(dir.Path, "b.jpg"), "xx");
+        await using var s = NewSession();
+        s.InputRequested += r => { _ = s.CancelInputAsync(); };
+        var done = await s.RunAsync(new RunOptions
+        {
+            Mode = RunMode.Console, WorkingDirectory = dir.Path,
+            Code = "Get-ChildItem -Filter *.jpg | Out-GridView -PassThru | Remove-Item; \"Rest $((Get-ChildItem -Filter *.jpg).Count)\"",
+        });
+        Assert.Equal(RunStatus.Success, done.Status);
+        Assert.Contains("Rest 2", string.Concat(s.Output.Select(o => o.Text)));   // Cancel: nothing deleted
+        Assert.True(File.Exists(Path.Combine(dir.Path, "a.jpg")) && File.Exists(Path.Combine(dir.Path, "b.jpg")));
+    }
+
+    [PowerShellFact]
+    public async Task Out_GridView_PassThru_in_practice_mode_passes_only_the_chosen_rows()
+    {
+        using var dir = new TempDir();
+        var practiceRoot = Path.Combine(dir.Path, "Uebung");
+        Directory.CreateDirectory(practiceRoot);
+        await using var s = NewSession();
+        s.InputRequested += r => { _ = s.ProvideInputAsync(r.IsGridSelect ? "1" : ""); };
+        var done = await s.RunAsync(new RunOptions
+        {
+            Mode = RunMode.Console, WorkingDirectory = practiceRoot, Practice = true, PracticeRoot = practiceRoot,
+            Code = "$w = 1..4 | ForEach-Object { [pscustomobject]@{ Zahl = $_ } } | Out-GridView -Title 'Uebung' -OutputMode Single; \"Gewählt $($w.Zahl)\"",
+        });
+        Assert.Equal(RunStatus.Success, done.Status);
+        Assert.Contains("Gewählt 2", string.Concat(s.Output.Select(o => o.Text)));
     }
 
     [PowerShellFact]

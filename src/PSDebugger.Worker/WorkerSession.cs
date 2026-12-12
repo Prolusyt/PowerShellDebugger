@@ -266,7 +266,7 @@ namespace PSDebugger.Worker
                     _runspace.Debugger.DebuggerStop += OnDebuggerStop;
                     if (console) _consoleRunspace = _runspace;
                     // Out-GridView shows its objects as a table in the program instead of a separate window
-                    _runspace.SessionStateProxy.SetVariable("__psdbgGrid", new GridSink(_channel));
+                    _runspace.SessionStateProxy.SetVariable("__psdbgGrid", new GridSink(_channel, this));
                     InvokeSetup(GridSink.ShadowFunction, null);
                 }
 

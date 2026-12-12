@@ -729,6 +729,15 @@ public partial class MainWindow
     private void ShowInput(InputRequest r)
     {
         _pendingInput = r;
+        if (r.IsGridSelect)
+        {
+            // Out-GridView -PassThru: the table with OK / Cancel; only the chosen rows go back to the script
+            var rows = AskGridSelection(r);
+            if (_pendingInput != r) return;   // the run was stopped meanwhile
+            if (rows == null) OnInputCancel(this, new RoutedEventArgs());
+            else SendInput(PSDebugger.Core.Execution.GridSelection.Format(rows));
+            return;
+        }
         InputChoices.Children.Clear();
         InputBox.Text = "";
         InputSecret.Password = "";
@@ -758,6 +767,20 @@ public partial class MainWindow
         SetStatus(Loc.T("gui.input.waiting"));
         Activate();
         Dispatcher.BeginInvoke(() => { if (r.IsSecure) InputSecret.Focus(); else InputBox.Focus(); }, System.Windows.Threading.DispatcherPriority.Input);
+    }
+
+    /// <summary>For the self-test: answers an Out-GridView -PassThru selection instead of the dialog (row indexes, null = Cancel).</summary>
+    internal Func<GridInfo, List<int>?>? GridSelectionForTest { get; set; }
+
+    /// <summary>Shows the Out-GridView table as a dialog with OK / Cancel; returns the chosen row indexes or null.</summary>
+    internal List<int>? AskGridSelection(InputRequest r)
+    {
+        if (GridSelectionForTest != null) return GridSelectionForTest(r.Grid!);
+        SetStatus(Loc.T("ext.grid.selectTitle", r.Grid!.Title));
+        var w = new GridWindow(r.Grid!, r.Mode == "Single" ? "Single" : "Multiple") { Owner = this };
+        LastGridWindow = w;
+        w.ShowDialog();
+        return w.SelectedRows;
     }
 
     private void HideInput()

@@ -228,6 +228,12 @@ public partial class MainWindow
         s.GridReceived += g => Ui(() => ShowGrid(g));
         s.InputRequested += r => Ui(() =>
         {
+            if (r.IsGridSelect)
+            {
+                var rows = AskGridSelection(r);
+                _ = rows == null ? s.CancelInputAsync() : s.ProvideInputAsync(PSDebugger.Core.Execution.GridSelection.Format(rows));
+                return;
+            }
             var answer = TextPromptDialog.Ask(this, Loc.T("ext.console.inputTitle"), string.IsNullOrEmpty(r.Prompt) ? Loc.T("ext.console.inputPrompt") : r.Prompt);
             _ = answer == null ? s.CancelInputAsync() : s.ProvideInputAsync(answer);
         });

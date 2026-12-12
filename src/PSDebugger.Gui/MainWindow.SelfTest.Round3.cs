@@ -353,5 +353,39 @@ public partial class MainWindow
                 SelfTestLog.Add("      5 rows × 2 columns, filter '4' → 2 rows");
             });
         });
+        await step("round 3 runs: Out-GridView -PassThru passes only the chosen rows on", async () =>
+        {
+            // the dialog itself: select rows 1 and 3, OK gives their indexes, Cancel gives nothing
+            await sync(() =>
+            {
+                var info = new GridInfo { Title = "Auswahl", Columns = { "Zahl" }, Rows = { new() { "1" }, new() { "2" }, new() { "3" } }, Total = 3 };
+                var w = new GridWindow(info, "Multiple");
+                w.SelectRows(0, 2);
+                w.Finish(true);
+                Check(w.SelectedRows != null && w.SelectedRows.SequenceEqual(new[] { 0, 2 }), "dialog selection: " + (w.SelectedRows == null ? "null" : string.Join(",", w.SelectedRows)));
+                var c = new GridWindow(info, "Multiple");
+                c.SelectRows(1);
+                c.Finish(false);
+                Check(c.SelectedRows == null, "Cancel still returned rows");
+            });
+            // a real run: the script only gets rows 2 and 4
+            GridInfo? seen = null;
+            GridSelectionForTest = g => { seen = g; return new List<int> { 1, 3 }; };
+            try
+            {
+                await sync(ShowConsole);
+                Check(await SubmitConsoleAsync("1..5 | ForEach-Object { [pscustomobject]@{ Zahl = $_ } } | Out-GridView -PassThru -Title 'Auswahl' | ForEach-Object { 'gewaehlt ' + $_.Zahl }", askOnWarnings: false),
+                    "console did not run Out-GridView -PassThru");
+                Check(await Until(() => ConsoleText.Contains("gewaehlt 4"), 20), "chosen rows did not arrive");
+                await sync(() =>
+                {
+                    var text = ConsoleText;
+                    Check(text.Contains("gewaehlt 2") && !text.Contains("gewaehlt 1") && !text.Contains("gewaehlt 3") && !text.Contains("gewaehlt 5"), "wrong rows passed on");
+                    Check(seen != null && seen.Rows.Count == 5, "selection table: " + (seen?.Rows.Count.ToString() ?? "none"));
+                });
+                SelfTestLog.Add("      5 rows offered, rows 2 and 4 chosen → only these passed on; Cancel passes nothing");
+            }
+            finally { GridSelectionForTest = null; }
+        });
     }
 }

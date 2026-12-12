@@ -257,6 +257,17 @@ public class ExamToolsTests
     [InlineData("leere Ordner", "empty-folders")]
     [InlineData("json speichern", "json-write")]
     [InlineData("Ordner erstellen", "create-folder")]
+    [InlineData("zufällige Datei auswählen", "random-pick")]
+    [InlineData("hex in binär umrechnen", "number-systems")]
+    [InlineData("Schaltjahr", "leap-year")]
+    [InlineData("Wochentag", "weekday")]
+    [InlineData("Out-GridView auswählen löschen", "gridview-select")]
+    [InlineData("CPU Auslastung", "cpu-load")]
+    [InlineData("Balken mit Farbe", "text-bar")]
+    [InlineData("leap year", "leap-year")]
+    [InlineData("hex to binary", "number-systems")]
+    [InlineData("random file", "random-pick")]
+    [InlineData("weekday", "weekday")]
     public void Howto_search_finds_the_matching_recipe_among_the_first_three(string query, string expectedId)
     {
         var hits = HowToIndex.Default.Search(query, 10);

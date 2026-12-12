@@ -229,6 +229,10 @@ public static class SmartCompletion
                 list.Add(new SuggestValue(name, "property", input.DisplayName));
         foreach (var v in p.Values)
             list.Add(new SuggestValue(v, "value", p.Type));
+        // enum types without a documented value list (e.g. -ForegroundColor: Red, Green …)
+        if (p.Values.Count == 0)
+            foreach (var v in DotNetTypes.EnumValues(p.Type))
+                list.Add(new SuggestValue(v, "value", p.Type));
         if (p.Type is "System.Boolean" or "Boolean" or "bool")
         {
             list.Add(new SuggestValue("$true", "value", "Boolean"));

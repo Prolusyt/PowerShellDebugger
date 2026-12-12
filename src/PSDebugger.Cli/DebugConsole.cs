@@ -226,11 +226,31 @@ internal sealed class DebugConsole
         {
             // no interactive console: answer with an empty line instead of hanging forever
             var line = Console.IsInputRedirected ? Console.ReadLine() : null;
+            // Out-GridView -PassThru: the line holds the row numbers (counted from 1), like interactively
+            if (line != null && r.IsGridSelect)
+                line = GridSelection.ParseOneBased(line, r.Grid!.Rows.Count) is { } picked ? GridSelection.Format(picked) : null;
             if (line == null) await session.CancelInputAsync(); else await session.ProvideInputAsync(line);
             return;
         }
         string? text;
-        if (r.Kind == "choice" && r.Choices != null)
+        if (r.IsGridSelect)
+        {
+            // Out-GridView -PassThru: numbered table, the chosen numbers go back as row indexes
+            var g = r.Grid!;
+            Ui.Line("Out-GridView: " + g.Title, ConsoleColor.White);
+            Ui.Line("       " + string.Join(" | ", g.Columns), ConsoleColor.DarkGray);
+            for (int k = 0; k < g.Rows.Count; k++)
+                Ui.Line($"  [{k + 1,3}] " + string.Join(" | ", g.Rows[k].Select(c => c.Length > 60 ? c[..59] + "…" : c)), ConsoleColor.Gray);
+            while (true)
+            {
+                text = Ui.Prompt(Loc.T("ext.grid.selectCli") + ": ");
+                if (text == null) break;
+                var rows = GridSelection.ParseOneBased(text, g.Rows.Count);
+                if (rows != null) { text = GridSelection.Format(r.Mode == "Single" ? rows.Take(1) : rows); break; }
+                Ui.Warn(Loc.T("ext.grid.selectCliInvalid", g.Rows.Count));
+            }
+        }
+        else if (r.Kind == "choice" && r.Choices != null)
         {
             if (!string.IsNullOrEmpty(r.Caption)) Ui.Line(r.Caption, ConsoleColor.White);
             for (int k = 0; k < r.Choices.Count; k++)

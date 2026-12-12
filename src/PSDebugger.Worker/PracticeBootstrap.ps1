@@ -380,7 +380,14 @@ function global:Out-GridView {
     begin { $items = New-Object System.Collections.ArrayList }
     process { if ($null -ne $InputObject) { [void]$items.Add($InputObject) } }
     end {
-        # the program shows the objects as a table; the list below is for choosing rows (-PassThru)
+        if (($PassThru -or $OutputMode -ne 'None') -and $null -ne $global:__psdbgGrid) {
+            # -PassThru: the table in the program has OK / Cancel; only the chosen rows go on
+            __psdbgNote "Out-GridView -PassThru: Tabelle '$Title' mit $($items.Count) Einträgen – Zeilen auswählen und mit OK bestätigen (Abbrechen = nichts weitergeben)."
+            $mode = if ($OutputMode -eq 'Single') { 'Single' } else { 'Multiple' }
+            foreach ($i in $global:__psdbgGrid.Select($Title, $items.ToArray(), $mode)) { $items[$i] }
+            return
+        }
+        # the program shows the objects as a table; the list below is for choosing rows (-PassThru without the program)
         if ($null -ne $global:__psdbgGrid) { $global:__psdbgGrid.Show($Title, $items.ToArray()) }
         __psdbgNote "Out-GridView: Tabelle '$Title' mit $($items.Count) Einträgen."
         for ($i = 0; $i -lt $items.Count; $i++) {

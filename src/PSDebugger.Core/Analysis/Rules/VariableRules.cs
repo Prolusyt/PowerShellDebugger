@@ -5,7 +5,7 @@ using static PSDebugger.Core.Analysis.Rules.RuleHelpers;
 
 namespace PSDebugger.Core.Analysis.Rules;
 
-/// <summary>PSD3001–PSD3006: variables.</summary>
+/// <summary>PSD3001–PSD3007: variables.</summary>
 internal static class VariableRules
 {
     public static readonly HashSet<string> Automatic = new(StringComparer.OrdinalIgnoreCase)
@@ -152,6 +152,62 @@ internal static class VariableRules
         foreach (var fe in root.FindAll(a => a is ForEachStatementAst, true).Cast<ForEachStatementAst>())
             if (ReadOnlyAutomatic.Contains(fe.Variable.VariablePath.UserPath))
                 ctx.Report("PSD3006", fe.Variable.Extent, A(("name", "$" + fe.Variable.VariablePath.UserPath)));
+
+        CheckOverwritten(ctx, root);
+    }
+
+    /// <summary>Commands that can read a variable without naming it ($x is read by Get-Variable x, a function, iex …).</summary>
+    private static readonly string[] HiddenReaders = { "Get-Variable", "gv", "Invoke-Expression", "iex", "Export-ModuleMember", "Set-Variable", "Remove-Variable", "Clear-Variable", "New-Variable" };
+
+    /// <summary>
+    /// PSD3007: a computed value that is overwritten before anything reads it
+    /// ($umfang = 2*$pi*$radius, then $umfang = [Math]::Round($radius) – the calculation is lost).
+    /// Only straight-line statements of the same block; simple start values ($x = 0, $null, '', @()) are not reported.
+    /// </summary>
+    private static void CheckOverwritten(AnalysisContext ctx, Ast root)
+    {
+        var functions = new HashSet<string>(root.FindAll(a => a is FunctionDefinitionAst, true).Cast<FunctionDefinitionAst>().Select(f => f.Name), StringComparer.OrdinalIgnoreCase);
+        foreach (var block in root.FindAll(a => a is StatementBlockAst or NamedBlockAst, true))
+        {
+            var stmts = block is StatementBlockAst sb ? sb.Statements : ((NamedBlockAst)block).Statements;
+            for (int i = 0; i < stmts.Count - 1; i++)
+            {
+                if (stmts[i] is not AssignmentStatementAst first || first.Operator != TokenKind.Equals || first.Left is not VariableExpressionAst fv) continue;
+                var name = fv.VariablePath.UserPath;
+                if (fv.VariablePath.IsDriveQualified || name.Contains(':') || Automatic.Contains(name) || name.Equals("null", StringComparison.OrdinalIgnoreCase)) continue;
+                if (IsSimpleStartValue(first.Right)) continue;
+                for (int j = i + 1; j < stmts.Count; j++)
+                {
+                    var st = stmts[j];
+                    // a function of the script, a script block call or Get-Variable could read it without naming it
+                    if (st.FindAll(a => a is CommandAst c && (c.InvocationOperator != TokenKind.Unknown || Is(c.GetCommandName(), HiddenReaders)
+                                                              || (c.GetCommandName() is { } cn && functions.Contains(cn))), true).Any()) break;
+                    var mentions = st.FindAll(a => a is VariableExpressionAst v && v.VariablePath.UserPath.Equals(name, StringComparison.OrdinalIgnoreCase), true).ToList();
+                    if (mentions.Count == 0) continue;
+                    if (st is AssignmentStatementAst second && second.Operator == TokenKind.Equals && second.Left is VariableExpressionAst sv
+                        && mentions.Count == 1 && mentions[0] == sv)
+                        ctx.Report("PSD3007", sv.Extent, A(("name", "$" + name), ("line", first.Extent.StartLineNumber.ToString()),
+                            ("overwrite", second.Extent.StartLineNumber.ToString()), ("first", TextUtil.Shorten(first.Extent.Text, 60)),
+                            ("second", TextUtil.Shorten(second.Extent.Text, 60))));
+                    break;
+                }
+            }
+        }
+    }
+
+    private static bool IsSimpleStartValue(StatementAst right)
+    {
+        var ce = right as CommandExpressionAst ?? (right as PipelineAst is { PipelineElements: [CommandExpressionAst only] } ? only : null);
+        if (ce == null) return false;
+        return ce.Expression switch
+        {
+            ConstantExpressionAst or StringConstantExpressionAst => true,
+            VariableExpressionAst v => v.VariablePath.UserPath is "null" or "true" or "false",
+            ArrayExpressionAst a => a.SubExpression.Statements.Count == 0,
+            HashtableAst h => h.KeyValuePairs.Count == 0,
+            UnaryExpressionAst { Child: ConstantExpressionAst } => true,
+            _ => false
+        };
     }
 
     public static string Unqualified(string name)

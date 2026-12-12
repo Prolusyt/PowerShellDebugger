@@ -187,6 +187,7 @@ inserted snippets point to it instead.
 | PSD3004 | Stray character glued to a variable (`0$dateien`) | LikelyLogicError |
 | PSD3005 | Assignment `=` inside a condition | LikelyLogicError |
 | PSD3006 | Assignment to an automatic variable | LikelyLogicError |
+| PSD3007 | Computed value overwritten before it is used | LikelyLogicError |
 | PSD4001 | Relative path depends on current working directory | PotentialProblem |
 | PSD4002 | `$PWD` used where `$PSScriptRoot` is meant | PotentialProblem |
 | PSD4003 | Path built by concatenation without separator | LikelyLogicError |
@@ -203,6 +204,7 @@ inserted snippets point to it instead.
 | PSD5007 | `Write-Host` output piped / assigned | LikelyLogicError |
 | PSD5008 | `Select-Object Prop` result used as plain value (needs `-ExpandProperty`) | PotentialProblem |
 | PSD5009 | `"$var.Prop"` in a string (needs `$($var.Prop)`) | LikelyLogicError |
+| PSD5010 | `Select-Object Prop, …` piped into `Remove-Item` & co. (path lost) | LikelyLogicError |
 | PSD6001 | String compared numerically (e.g. `Read-Host` result) | LikelyLogicError |
 | PSD6002 | Constant conversion that always fails (`[int]"abc"`) | RuntimeError (predicted) |
 | PSD6003 | `>` / `<` used as comparison (is redirection) | LikelyLogicError |
@@ -211,6 +213,7 @@ inserted snippets point to it instead.
 | PSD6006 | `-like` without wildcard | Style |
 | PSD6007 | `$null` on the right side of comparison | Style |
 | PSD6008 | Size compared to `.Length` without KB/MB/GB unit | PotentialProblem |
+| PSD6009 | Random upper limit excluded although the text names it (`1 bis 10`) | LikelyLogicError |
 | PSD7001 | Endless loop without exit (`while ($true)`) | PotentialProblem |
 | PSD7002 | Loop condition variable never changes | LikelyLogicError |
 | PSD7003 | `for` loop increments wrong variable / wrong direction | LikelyLogicError |

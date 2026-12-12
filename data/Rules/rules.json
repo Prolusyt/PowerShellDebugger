@@ -1612,6 +1612,31 @@
         "en": "Your own variable names do not collide with the variables PowerShell uses internally."
       }
     },
+    "PSD3007": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kbTopic": "b-variables",
+      "title": {
+        "de": "Der Wert von {name} aus Zeile {line} wird nie benutzt – Zeile {overwrite} überschreibt ihn",
+        "en": "The value of {name} from line {line} is never used – line {overwrite} overwrites it"
+      },
+      "intent": {
+        "de": "Hier soll {name} einen Wert bekommen, mit dem danach weitergearbeitet wird.",
+        "en": "{name} is meant to get a value that is used afterwards."
+      },
+      "why": {
+        "de": "In Zeile {line} bekommt {name} einen Wert ({first}). Bevor irgendetwas diesen Wert liest, setzt Zeile {overwrite} ihn neu ({second}). Die Arbeit aus Zeile {line} ist damit verloren. Oft war gemeint, mit dem alten Wert weiterzurechnen – z. B. $umfang = [Math]::Round($umfang, 2) statt [Math]::Round($radius).",
+        "en": "Line {line} gives {name} a value ({first}). Before anything reads it, line {overwrite} sets it again ({second}). The work of line {line} is lost. Often the old value was meant to be used – e.g. $area = [Math]::Round($area, 2) instead of [Math]::Round($radius)."
+      },
+      "howToFix": {
+        "de": "Benutze {name} in der neuen Zuweisung (z. B. {name} = [Math]::Round({name}, 2)), nimm einen anderen Namen für das neue Ergebnis oder lösche die erste Zuweisung, wenn sie nicht gebraucht wird.",
+        "en": "Use {name} in the new assignment (e.g. {name} = [Math]::Round({name}, 2)), use a different name for the new result, or delete the first assignment if it is not needed."
+      },
+      "fixExplanation": {
+        "de": "Eine Variable hält immer nur den letzten Wert. Was vorher drinstand, ist nach einer neuen Zuweisung weg – außer du rechnest damit in der neuen Zuweisung weiter.",
+        "en": "A variable only holds its last value. Whatever was in it before is gone after a new assignment – unless the new assignment uses it."
+      }
+    },
     "PSD4001": {
       "category": "PotentialProblem",
       "severity": "Information",
@@ -2233,6 +2258,39 @@
         "en": "$( … ) is a subexpression: PowerShell evaluates its content and inserts the result into the text. You need it for properties, indexes and calculations inside strings."
       }
     },
+    "PSD5010": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kbTopic": "d-select-object",
+      "title": {
+        "de": "{command} findet nach Select-Object {properties} keinen Pfad",
+        "en": "{command} finds no path after Select-Object {properties}"
+      },
+      "intent": {
+        "de": "Die ausgewählten Dateien sollen an {command} weitergegeben werden.",
+        "en": "The selected files are meant to be passed to {command}."
+      },
+      "why": {
+        "de": "Select-Object mit einer Liste ({properties}) baut neue Objekte, die nur noch diese Eigenschaften haben. {command} sucht in der Pipeline aber nach PSPath, Path oder LiteralPath – FullName gehört nicht dazu. PowerShell macht dann aus dem ganzen Objekt Text und meldet z. B. „Der Pfad '@{FullName=C:\\…; Length=…}' wurde nicht gefunden“.",
+        "en": "Select-Object with a list ({properties}) builds new objects that only have these properties. {command} looks for PSPath, Path or LiteralPath in the pipeline – FullName is not one of them. PowerShell then turns the whole object into text and reports e.g. \"Cannot find path '@{FullName=C:\\…; Length=…}'\"."
+      },
+      "howToFix": {
+        "de": "Gib den Pfad ausdrücklich an: ForEach-Object { {command} -LiteralPath $_.FullName }. Oder lass Select-Object vor {command} weg (z. B. Select-Object -First 10 ohne Eigenschaftsliste behält die echten Dateiobjekte).",
+        "en": "Pass the path explicitly: ForEach-Object { {command} -LiteralPath $_.FullName }. Or leave out Select-Object before {command} (e.g. Select-Object -First 10 without a property list keeps the real file objects)."
+      },
+      "fixExplanation": {
+        "de": "$_.FullName ist der vollständige Pfad des aktuellen Objekts. Mit -LiteralPath bekommt {command} ihn direkt, egal welche Eigenschaften das Objekt sonst noch hat.",
+        "en": "$_.FullName is the full path of the current object. With -LiteralPath {command} gets it directly, whatever other properties the object has."
+      },
+      "variants": {
+        "noPath": {
+          "howToFix": {
+            "de": "Nimm FullName mit in die Liste und gib den Pfad ausdrücklich an: Select-Object FullName, … | ForEach-Object { {command} -LiteralPath $_.FullName }. Oder setze Select-Object erst hinter {command}.",
+            "en": "Add FullName to the list and pass the path explicitly: Select-Object FullName, … | ForEach-Object { {command} -LiteralPath $_.FullName }. Or put Select-Object after {command}."
+          }
+        }
+      }
+    },
     "PSD6001": {
       "category": "LikelyLogicError",
       "severity": "Warning",
@@ -2541,6 +2599,31 @@
       "fixExplanation": {
         "de": "In PowerShell steht {unit} direkt für die passende Anzahl Bytes (1MB = 1048576). So vergleichst du Bytes mit Bytes.",
         "en": "In PowerShell {unit} directly stands for the matching number of bytes (1MB = 1048576). That way you compare bytes with bytes."
+      }
+    },
+    "PSD6009": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kbTopic": "c-loop-counter-bounds",
+      "title": {
+        "de": "{call} liefert höchstens {top} – im Text steht aber „{text}“",
+        "en": "{call} returns at most {top} – but the text says \"{text}\""
+      },
+      "intent": {
+        "de": "Hier soll eine Zufallszahl im Bereich „{text}“ entstehen, einschließlich der oberen Grenze.",
+        "en": "A random number in the range \"{text}\" is meant to be produced, including the upper limit."
+      },
+      "why": {
+        "de": "Bei Get-Random -Maximum und bei [Random] .Next() ist die obere Grenze NICHT enthalten: Maximum {max} bedeutet „bis {top}“. Die Zahl {max} kommt also nie vor, obwohl dein Text sie verspricht.",
+        "en": "With Get-Random -Maximum and [Random] .Next() the upper limit is NOT included: maximum {max} means \"up to {top}\". So {max} never comes up, although your text promises it."
+      },
+      "howToFix": {
+        "de": "Nimm als Maximum eine Zahl mehr: {next}.",
+        "en": "Use one more as the maximum: {next}."
+      },
+      "fixExplanation": {
+        "de": "Get-Random -Minimum 1 -Maximum 11 liefert 1 bis 10. Die untere Grenze ist enthalten, die obere nicht – das ist bei fast allen Zufallsfunktionen so.",
+        "en": "Get-Random -Minimum 1 -Maximum 11 returns 1 to 10. The lower limit is included, the upper one is not – almost all random functions work like that."
       }
     },
     "PSD7001": {
