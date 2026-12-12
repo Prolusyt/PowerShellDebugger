@@ -416,3 +416,23 @@ Not executed yet (the automated self-test only covers "every window opens"). Eac
   folder created/refilled/deleted in a disposable folder, autosave writes and removes backups and restores a
   simulated crashed session as an unsaved tab. Screenshots of the three new windows were checked.
 * **Not tested:** a real crash of the GUI followed by a restart (only simulated), and the new windows by hand.
+
+## 1.1.4: variables, [Math]::, Out-GridView -PassThru selection, exercise checks (CI run 49005819894)
+
+* 568/568 automated tests with Windows PowerShell 5.1 and PowerShell 7. New: `[Math]::`/`[string]::`/`[IO.Path]::`
+  members and type names after `[` (an index such as `$liste[0]` is not a type), types of the user's own variables
+  from calculations (`((4 + 100) * 8 + 62000) / 20000` → Double, `[Math]::Round(…)` → Double, `3 + 4` → Int32),
+  enum values for `-ForegroundColor`, `[Random]::new()` and `.Next`, rules PSD3007 / PSD5010 / PSD6009 with 8, 6 and
+  6 cases that must not be reported, 10 new how-to recipes (analysed without warnings; the platform-independent ones
+  were also run with PowerShell and gave the expected output).
+* Worker, run for real with PowerShell: `Out-GridView -PassThru` asks for a selection and passes only rows 1 and 3
+  on; Cancel in `Get-ChildItem *.jpg | Out-GridView -PassThru | Remove-Item` deleted nothing; practice mode with
+  `-OutputMode Single` passes the one chosen row.
+* GUI self-test, both builds: a bare `$` offers the script's own variables first (`$anzahl $pi $radius $umfang …`),
+  `$pi` and `$ra` select `$pi` / `$radius`, `[Math]::` offers 46 entries and `Ro` selects `Round`, `[Ma` offers
+  `Math`; the selection dialog returns the chosen rows and nothing after Cancel; in a console run only the chosen
+  rows 2 and 4 of 5 reached the next command.
+* Found by the first CI run (49004966532) and fixed: when a variable was written `$PI` in one place and assigned as
+  `$pi` in another, the list showed the spelling found first; assigned variables now come first, spelled as assigned.
+* **Not tested:** the selection dialog clicked by hand (only driven by the self-test) and the console version's
+  numbered selection typed by a person.
