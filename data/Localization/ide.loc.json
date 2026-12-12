@@ -675,6 +675,14 @@
   "de": "Methode {0}",
   "en": "Method {0}"
  },
+ "ide.suggest.ownVariable": {
+  "de": "Variable aus deinem Skript · Typ: {0}\nZeile {1}: {2}",
+  "en": "Variable of your script · type: {0}\nLine {1}: {2}"
+ },
+ "ide.suggest.ownVariableLater": {
+  "de": "Variable aus deinem Skript (bekommt ihren Wert erst weiter unten)",
+  "en": "Variable of your script (gets its value further down)"
+ },
  "ide.suggest.property": {
   "de": "Eigenschaft {0}",
   "en": "Property {0}"

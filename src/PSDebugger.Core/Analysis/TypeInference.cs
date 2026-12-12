@@ -68,6 +68,8 @@ public sealed class TypeInference
     private readonly AnalysisContext _ctx;
     private readonly TypeMemberDatabase _types;
     private int _depth;
+    /// <summary>Recursion limit: deep enough for nested calculations such as ((4 + 100) * 8 + 62000) / 20000 used in further variables.</summary>
+    private const int MaxDepth = 40;
 
     public TypeInference(AnalysisContext ctx, TypeMemberDatabase? types = null)
     {
@@ -80,6 +82,8 @@ public sealed class TypeInference
     private InferredType? Known(string typeName, string source = "", bool fromReadHost = false)
     {
         var m = _types.Get(typeName);
+        if (m == null && Editing.DotNetTypes.InstanceMembers(typeName) is { } im)
+            m = new TypeMemberInfo { Name = typeName, Complete = false, Properties = im.Properties, Methods = im.Methods };
         return new InferredType { Name = m?.Name ?? typeName, Members = m, Source = source, FromReadHost = fromReadHost };
     }
 
@@ -101,7 +105,7 @@ public sealed class TypeInference
 
     public InferredType? OfExpression(ExpressionAst? e)
     {
-        if (e == null || _depth > 12) return null;
+        if (e == null || _depth > MaxDepth) return null;
         _depth++;
         try
         {
@@ -130,12 +134,51 @@ public sealed class TypeInference
                     return OfPropertyValue(mem);
                 case BinaryExpressionAst bin when bin.Operator is TokenKind.Plus && OfExpression(bin.Left) is { IsString: true }:
                     return Known("System.String");
+                case BinaryExpressionAst bin when bin.Operator is TokenKind.Plus or TokenKind.Minus or TokenKind.Multiply or TokenKind.Divide or TokenKind.Rem:
+                    return OfArithmetic(bin);
+                case UnaryExpressionAst un when un.TokenKind is TokenKind.Minus or TokenKind.Plus:
+                    return OfExpression(un.Child) is { IsNumeric: true } u ? u : null;
                 default:
                     return null;
             }
         }
         finally { _depth--; }
     }
+
+    /// <summary>
+    /// Arithmetic with numbers: 2 * $pi * $radius → double. Like PowerShell: a double (or decimal) makes the
+    /// result double (decimal), "/" with whole numbers gives a double unless it divides evenly, otherwise int/long.
+    /// </summary>
+    private InferredType? OfArithmetic(BinaryExpressionAst bin)
+    {
+        var l = OfExpression(bin.Left);
+        var r = OfExpression(bin.Right);
+        if (l?.IsNumeric != true || r?.IsNumeric != true) return null;
+        string Pick()
+        {
+            if (l.Name == "System.Decimal" || r.Name == "System.Decimal") return "System.Decimal";
+            if (l.Name is "System.Double" or "System.Single" || r.Name is "System.Double" or "System.Single") return "System.Double";
+            if (bin.Operator == TokenKind.Divide)
+            {
+                var lv = ConstantNumber(bin.Left);
+                var rv = ConstantNumber(bin.Right);
+                return lv != null && rv is { } d && d != 0 && lv.Value % d == 0 ? "System.Int32" : "System.Double";
+            }
+            return l.Name == "System.Int64" || r.Name == "System.Int64" ? "System.Int64" : "System.Int32";
+        }
+        return Known(Pick());
+    }
+
+    private static long? ConstantNumber(ExpressionAst e) => e switch
+    {
+        ConstantExpressionAst { Value: int i } => i,
+        ConstantExpressionAst { Value: long l } => l,
+        ParenExpressionAst { Pipeline: PipelineAst { PipelineElements: [CommandExpressionAst ce] } } => ConstantNumber(ce.Expression),
+        BinaryExpressionAst b when b.Operator is TokenKind.Plus or TokenKind.Minus or TokenKind.Multiply
+            && ConstantNumber(b.Left) is { } x && ConstantNumber(b.Right) is { } y
+            => b.Operator == TokenKind.Plus ? x + y : b.Operator == TokenKind.Minus ? x - y : x * y,
+        _ => null
+    };
 
     private InferredType? OfTypeName(ITypeName tn)
     {
@@ -168,6 +211,8 @@ public sealed class TypeInference
     private InferredType? OfPropertyValue(MemberExpressionAst mem)
     {
         if (mem.Member is not StringConstantExpressionAst name) return null;
+        if (mem.Static && mem.Expression is TypeExpressionAst st)
+            return Editing.DotNetTypes.StaticResultType(st.TypeName.FullName, name.Value, isMethod: false) is { } sp ? Known(sp) : null;
         var owner = OfExpression(mem.Expression);
         if (owner?.Members == null || owner.Selected != null) return null;
         if (owner.HasProperty(name.Value) != true) return null;
@@ -182,7 +227,12 @@ public sealed class TypeInference
             || m.Equals("ToUpper", StringComparison.OrdinalIgnoreCase) || m.Equals("ToLower", StringComparison.OrdinalIgnoreCase)
             || m.Equals("Substring", StringComparison.OrdinalIgnoreCase) || m.Equals("Replace", StringComparison.OrdinalIgnoreCase))
             return Known("System.String");
-        if (inv.Static) return null;
+        if (inv.Static)
+        {
+            if (inv.Expression is not TypeExpressionAst te) return null;
+            var args = inv.Arguments?.Select(a => OfExpression(a)?.Name).ToList();
+            return Editing.DotNetTypes.StaticResultType(te.TypeName.FullName, m, isMethod: true, args) is { } rt ? Known(rt) : null;
+        }
         var owner = OfExpression(inv.Expression);
         if (owner?.Name == "System.DateTime" && m.StartsWith("Add", StringComparison.OrdinalIgnoreCase)) return Known("System.DateTime");
         return null;
@@ -323,7 +373,7 @@ public sealed class TypeInference
     public InferredType? OfPipeline(PipelineAst p, int? stages = null)
     {
         int n = Math.Min(stages ?? p.PipelineElements.Count, p.PipelineElements.Count);
-        if (_depth > 12) return null;
+        if (_depth > MaxDepth) return null;
         _depth++;
         try
         {

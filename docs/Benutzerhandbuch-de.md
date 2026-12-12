@@ -332,9 +332,19 @@ ausgeführt – die Vorschläge kommen aus den Offline-Daten und aus der Analyse
   ab zwei getippten Buchstaben ihres Namens oder mit Strg+Leertaste. Wählt man einen Parameter, der
   einen Wert braucht, kommen gleich die möglichen Werte (`-ErrorAction ` → Stop, Continue …;
   `-Encoding ` → UTF8 …).
-* **Nach `$` und zwei Zeichen:** zuerst die Variablen deines Skripts, dann die eingebauten wie `$PID`, `$HOME`,
-  `$PSScriptRoot`, `$PSVersionTable`, `$ErrorActionPreference` oder `$env:USERNAME`, jeweils mit kurzer Erklärung
-  (`$IsWindows` & Co. sind als „nur PowerShell 7“ markiert).
+* **Nach `$`:** zuerst die Variablen deines Skripts (schon beim bloßen `$`, sobald das Skript eigene Variablen
+  hat), dann die eingebauten wie `$PID`, `$HOME`, `$PSScriptRoot`, `$PSVersionTable`, `$ErrorActionPreference`
+  oder `$env:USERNAME`, jeweils mit kurzer Erklärung (`$IsWindows` & Co. sind als „nur PowerShell 7“ markiert).
+  Bei deinen eigenen Variablen steht der Typ dabei (`$radius   Double`) und in der Info-Zeile, in welcher Zeile
+  sie ihren Wert bekommen haben. Der Typ wird auch aus Rechnungen erkannt: `$umfang = 2*$pi*$radius` ist eine
+  Kommazahl, `3 + 4` eine ganze Zahl, `[Math]::Round(…)` wieder eine Kommazahl.
+* **Nach `[`:** die üblichen Typen (`[Math]`, `[int]`, `[string]`, `[datetime]`, `[IO.Path]`, `[Parameter]` …)
+  mit kurzer Erklärung, ab dem ersten Buchstaben. Ein Index wie `$liste[0]` zählt nicht.
+* **Nach `[Math]::`:** die Rechenfunktionen und Konstanten von `[Math]` (`Round`, `Floor`, `Ceiling`, `Sqrt`,
+  `Pow`, `Abs`, `Max`, `Min`, `PI`, `E` …). Die Info-Zeile erklärt sie auf Deutsch mit Beispiel und zeigt die
+  möglichen Aufrufe (`[Math]::Round(double value, int digits)  → double`). Bei `Round` steht auch die Falle mit
+  `,5` dabei (2.5 → 2). Was es nur in PowerShell 7 gibt (z. B. `Clamp`), ist markiert. Das geht genauso für
+  andere Typen: `[string]::`, `[datetime]::`, `[IO.Path]::`, `[Environment]::`, `[Convert]::` …
 * **Nach `$_.`, `$PSItem.` oder `$variable.`:** Eigenschaften (○) und Methoden (◆) des Objekts, soweit der
   Typ bekannt ist.
 * Beim Tippen zeigt die Liste nur Einträge, die mit dem Getippten **anfangen**, und schließt sich von selbst,

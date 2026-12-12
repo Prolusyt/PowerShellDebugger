@@ -20,6 +20,16 @@ public enum SuggestKind
     /// <summary>A property or method after a dot: $_.▮, $file.▮</summary>
     Member,
     Variable,
+    /// <summary>A .NET type name after "[": [Ma▮ → Math.</summary>
+    TypeName,
+    /// <summary>A static method or property after "::": [Math]::Ro▮ → Round.</summary>
+    StaticMember,
+}
+
+/// <summary>A variable of the script: its last assignment before the caret and the type that gives.</summary>
+public sealed record VariableInfo(string Name, string? Type, int Line, string Assignment)
+{
+    public string? ShortType => Type == null ? null : Type.Contains('.') ? Type[(Type.LastIndexOf('.') + 1)..] : Type;
 }
 
 public sealed record SuggestValue(string Text, string Kind, string? Detail = null);
@@ -78,6 +88,18 @@ public static class SmartCompletion
     private static readonly System.Text.RegularExpressions.Regex ListBefore = new(
         @"(?<=[\s=])(?:(?:[A-Za-z_*][\w.*-]*|'[^']*'|""[^""]*"")\s*,\s*)+$", System.Text.RegularExpressions.RegexOptions.Compiled);
 
+    /// <summary>"[Math]::Ro" at the end of the text before the caret.</summary>
+    private static readonly System.Text.RegularExpressions.Regex StaticBefore = new(
+        @"\[([A-Za-z_][\w.]*)\]::(\w*)$", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>True if the "[" at <paramref name="at"/> starts a type ([int], [Math]) rather than an index ($a[0]).</summary>
+    private static bool IsTypeBracket(string before, int at)
+    {
+        if (at == 0) return true;
+        char p = before[at - 1];
+        return !(char.IsLetterOrDigit(p) || p is '_' or '$' or ')' or '}' or '\'' or '"');
+    }
+
     public static SuggestContext Analyze(string text, int caret, CommandDatabase? db = null)
     {
         db ??= CommandDatabase.Default;
@@ -85,6 +107,27 @@ public static class SmartCompletion
         int lineStart = caret == 0 ? 0 : text.LastIndexOf('\n', caret - 1) + 1;
         var before = text[lineStart..caret];
         if (InsideStringOrComment(before)) return SuggestContext.Nothing;
+
+        // [Math]::▮ : static methods and properties of the type
+        var stat = StaticBefore.Match(before);
+        if (stat.Success)
+        {
+            var typeName = stat.Groups[1].Value;
+            var members = DotNetTypes.StaticMembers(typeName);
+            if (members.Count == 0) return SuggestContext.Nothing;
+            var vals = members.Select(m => new SuggestValue(m.Name, m.IsMethod ? "method" : "property", m.Description(typeName))).ToList();
+            return new SuggestContext(SuggestKind.StaticMember, caret - stat.Groups[2].Length, stat.Groups[2].Value, typeName, Values: vals, InputType: typeName);
+        }
+
+        // [Ma▮ : a type name (not an index such as $a[0])
+        int ts = before.Length;
+        while (ts > 0 && (char.IsLetterOrDigit(before[ts - 1]) || before[ts - 1] is '.' or '_')) ts--;
+        if (ts > 0 && before[ts - 1] == '[' && (ts == before.Length || char.IsLetter(before[ts])) && IsTypeBracket(before, ts - 1))
+        {
+            var typed = before[ts..];
+            var vals = DotNetTypes.Common.Select(t => new SuggestValue(t.Name, "type", t.Description)).ToList();
+            return new SuggestContext(SuggestKind.TypeName, lineStart + ts, typed, Values: vals);
+        }
 
         // the word being typed
         int ws = before.Length;
@@ -218,6 +261,40 @@ public static class SmartCompletion
         if (type.Selected == null && type.Members != null)
             foreach (var m in type.Members.Methods.Distinct(StringComparer.OrdinalIgnoreCase)) values.Add(new SuggestValue(m, "method", type.DisplayName));
         return new SuggestContext(SuggestKind.Member, wordStart, word, Values: values, InputType: type.DisplayName);
+    }
+
+    // ------------------------------------------------------------------ own variables
+
+    /// <summary>
+    /// The variables the script assigns before <paramref name="end"/>, with the type of the last assignment
+    /// ($radius = 6.66 → Double, $umfang = 2*$pi*$radius → Double) and where that was.
+    /// </summary>
+    public static Dictionary<string, VariableInfo> VariableInfos(string text, int end)
+    {
+        var result = new Dictionary<string, VariableInfo>(StringComparer.OrdinalIgnoreCase);
+        end = Math.Clamp(end, 0, text.Length);
+        var parsed = ParsePrefix(text, end);
+        if (parsed == null) return result;
+        var (script, ctx) = parsed.Value;
+        foreach (var asg in script.Ast.FindAll(a => a is AssignmentStatementAst, true).Cast<AssignmentStatementAst>()
+                     .Where(a => a.Extent.EndOffset <= end).OrderBy(a => a.Extent.StartOffset))
+        {
+            var left = asg.Left is ConvertExpressionAst ce ? ce.Child : asg.Left;
+            if (left is not VariableExpressionAst v) continue;
+            var name = v.VariablePath.UserPath;
+            string? typeName = null;
+            try
+            {
+                if (asg.Left is ConvertExpressionAst conv) typeName = ctx.Types.OfExpression(conv)?.Name;
+                else if (asg.Operator == TokenKind.Equals) typeName = ctx.Types.OfStatement(asg.Right) is { Selected: null } t ? t.Name : null;
+                else typeName = result.TryGetValue(name, out var prev) ? prev.Type : null; // $x += 1 keeps the type
+            }
+            catch { /* best effort */ }
+            var line = asg.Extent.Text.Split('\n')[0].Trim();
+            if (line.Length > 70) line = line[..67] + "…";
+            result[name] = new VariableInfo(name, typeName, asg.Extent.StartLineNumber, line);
+        }
+        return result;
     }
 
     // ------------------------------------------------------------------ helpers

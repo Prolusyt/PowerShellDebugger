@@ -23,7 +23,7 @@ internal sealed class SuggestionPopup
     private readonly Popup _popup;
     private readonly StackPanel _rows = new();
     private readonly ScrollViewer _scroll;
-    private readonly TextBlock _info = new() { TextWrapping = TextWrapping.Wrap, MaxWidth = 460, MaxHeight = 64, FontSize = 11.5, Margin = new Thickness(8, 4, 8, 0) };
+    private readonly TextBlock _info = new() { TextWrapping = TextWrapping.Wrap, MaxWidth = 520, MaxHeight = 120, FontSize = 11.5, Margin = new Thickness(8, 4, 8, 0) };
     private List<ICompletionData> _all = new();
     private List<ICompletionData> _shown = new();
     private int _selected = -1;

@@ -286,7 +286,37 @@ public partial class MainWindow
             Check(ed.IsCompletionOpen && ed.LastSuggestionTexts.Contains("$PID"), "no $PID suggestion: " + string.Join(", ", ed.LastSuggestionTexts.Take(10)));
             ed.CloseCompletion();
             Type("\n$me");
-            Check(ed.IsCompletionOpen && ed.LastSuggestionTexts.FirstOrDefault() == "$meinWert", "own variable not first: " + string.Join(", ", ed.LastSuggestionTexts.Take(5)));
+            Check(ed.IsCompletionOpen && ed.SelectedSuggestionText == "$meinWert", "own variable not first: " + ed.SelectedSuggestionText + " / " + string.Join(", ", ed.LastSuggestionTexts.Take(5)));
+            ed.CloseCompletion();
+
+            // the user's example: a bare "$" offers the variables of the script, with their type
+            void Put(string s) { ed.Document.Insert(ed.Document.TextLength, s); ed.CaretOffset = ed.Document.TextLength; }
+            Put("\n$pi = ((4 + 100) * 8 + 62000) / 20000\n$radius = 6.66\n$umfang = 2*");
+            Type("$");
+            Check(ed.IsCompletionOpen && ed.LastSuggestionKind == PSDebugger.Core.Editing.SuggestKind.Variable, "a bare $ did not offer the script's variables");
+            int ownPi = ed.LastSuggestionTexts.ToList().IndexOf("$pi"), builtIn = ed.LastSuggestionTexts.ToList().IndexOf("$PID");
+            Check(ownPi >= 0 && (builtIn < 0 || ownPi < builtIn), "own $pi not before the built-in variables: " + string.Join(", ", ed.LastSuggestionTexts.Take(8)));
+            Type("pi");
+            Check(ed.SelectedSuggestionText == "$pi", "after '$pi' selected: " + ed.SelectedSuggestionText);
+            ed.CloseCompletion();
+            Type("*$ra");
+            Check(ed.SelectedSuggestionText == "$radius", "after '$ra' selected: " + ed.SelectedSuggestionText);
+            ed.CloseCompletion();
+            SelfTestLog.Add($"      '$' offers {ed.LastSuggestionCount} variables, own first: {string.Join(" ", ed.LastSuggestionTexts.Take(4))} …");
+
+            // [Math]:: offers the static methods and constants; "[Ma" the type names
+            Put("\n$umfang = [Math]:");
+            Type(":");
+            Check(ed.IsCompletionOpen && ed.LastSuggestionKind == PSDebugger.Core.Editing.SuggestKind.StaticMember
+                  && ed.LastSuggestionTexts.Contains("Round") && ed.LastSuggestionTexts.Contains("PI"), "[Math]:: did not offer Round/PI: " + string.Join(", ", ed.LastSuggestionTexts.Take(8)));
+            Type("Ro");
+            Check(ed.SelectedSuggestionText == "Round", "after '[Math]::Ro' selected: " + ed.SelectedSuggestionText);
+            SelfTestLog.Add($"      '[Math]::' offers {ed.LastSuggestionCount} entries: {string.Join(" ", ed.LastSuggestionTexts.Take(6))} …");
+            ed.CloseCompletion();
+            Put("\n$x = [");
+            Type("Ma");
+            Check(ed.IsCompletionOpen && ed.LastSuggestionKind == PSDebugger.Core.Editing.SuggestKind.TypeName && ed.SelectedSuggestionText == "Math",
+                "'[Ma' did not offer Math: " + ed.SelectedSuggestionText);
             ed.CloseCompletion();
             }
             finally { ed.CloseCompletion(); ed.Text = before; }

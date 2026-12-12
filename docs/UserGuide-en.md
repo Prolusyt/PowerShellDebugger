@@ -236,9 +236,19 @@ come from the offline data and from analysing the code.
   drive types (`-CodeSigningCert` …) and rarely used ones like `-OutBuffer` – they appear from the second typed
   letter of their name or with Ctrl+Space. Choosing a parameter that
   needs a value shows its possible values right away (`-ErrorAction ` → Stop, Continue …; `-Encoding ` → UTF8 …).
-* **After `$` and two characters:** first your script's variables, then the built-in ones such as `$PID`, `$HOME`,
-  `$PSScriptRoot`, `$PSVersionTable`, `$ErrorActionPreference` or `$env:USERNAME`, each with a short explanation
-  (`$IsWindows` etc. are marked "PowerShell 7 only").
+* **After `$`:** first your script's variables (already at a bare `$` once the script has variables of its own),
+  then the built-in ones such as `$PID`, `$HOME`, `$PSScriptRoot`, `$PSVersionTable`, `$ErrorActionPreference` or
+  `$env:USERNAME`, each with a short explanation (`$IsWindows` etc. are marked "PowerShell 7 only"). Your own
+  variables show their type (`$radius   Double`) and the info line says in which line they got their value. The
+  type is also worked out from calculations: `$umfang = 2*$pi*$radius` is a floating-point number, `3 + 4` a whole
+  number, `[Math]::Round(…)` a floating-point number again.
+* **After `[`:** the usual types (`[Math]`, `[int]`, `[string]`, `[datetime]`, `[IO.Path]`, `[Parameter]` …) with a
+  short explanation, from the first letter on. An index such as `$list[0]` does not count.
+* **After `[Math]::`:** the functions and constants of `[Math]` (`Round`, `Floor`, `Ceiling`, `Sqrt`, `Pow`, `Abs`,
+  `Max`, `Min`, `PI`, `E` …). The info line explains them with an example and shows the possible calls
+  (`[Math]::Round(double value, int digits)  → double`); for `Round` it also mentions the `.5` trap (2.5 → 2).
+  Members that only exist in PowerShell 7 (e.g. `Clamp`) are marked. The same works for other types:
+  `[string]::`, `[datetime]::`, `[IO.Path]::`, `[Environment]::`, `[Convert]::` …
 * **After `$_.`, `$PSItem.` or `$variable.`:** properties (○) and methods (◆) of the object, when its type is
   known.
 * While typing, the list only shows entries that **start** with what you typed and closes by itself as soon as

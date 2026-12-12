@@ -39,6 +39,8 @@ public sealed partial class ScriptEditor
     public SuggestKind LastSuggestionKind { get; private set; }
     public IReadOnlyList<string> LastSuggestionTexts { get; private set; } = Array.Empty<string>();
     public bool IsCompletionOpen => SuggestOpen;
+    /// <summary>The entry Tab would insert right now (for the self-test).</summary>
+    public string? SelectedSuggestionText => SuggestOpen ? _suggest!.Selected?.Text : null;
     public bool IsQuickDocOpen => _quickDoc?.IsOpen == true;
     /// <summary>Closes the suggestion list (self-test and command use).</summary>
     public void CloseCompletion() => _suggest?.Close();
@@ -110,7 +112,7 @@ public sealed partial class ScriptEditor
         int caret = CaretOffset;
         char next = caret < Document.TextLength ? Document.GetCharAt(caret) : '\n';
         if (!(char.IsWhiteSpace(next) || next is ')' or '}' or ']' or '|' or ';' or ',')) return;
-        if (c == ' ' || c == '.' || c == '-' || c == '$' || c == ',' || char.IsLetter(c)) ShowCompletion(automatic: true);
+        if (c == ' ' || c == '.' || c == '-' || c == '$' || c == ',' || c == ':' || char.IsLetter(c)) ShowCompletion(automatic: true);
     }
 
     public void ShowCompletion(bool automatic)
@@ -124,7 +126,8 @@ public sealed partial class ScriptEditor
         {
             // keep it calm: commands from 2 letters on (or right after "| "), variables from 2 characters
             if (ctx.Kind == SuggestKind.Command && typed.Length < 2 && !AfterPipe(ctx.ReplaceStart)) return;
-            if (ctx.Kind == SuggestKind.Variable && typed.Length < 2) return;
+            if (ctx.Kind == SuggestKind.TypeName && typed.Length < 1) return;
+            if (ctx.Kind == SuggestKind.Variable && typed.Length < 1) return;
             if (ctx.Kind == SuggestKind.Member && ctx.ValueList.Count == 0) return;
         }
 
@@ -134,12 +137,14 @@ public sealed partial class ScriptEditor
         // while typing only entries that start with what was typed (Ctrl+Space also finds parts of a name),
         // so a normal word never pulls up unrelated entries such as -OutBuffer
         items = items.Where(i => i.Instead != null || typed.Length == 0 || i.Text.StartsWith(typed, StringComparison.OrdinalIgnoreCase)
-                                 || (!automatic && ctx.Kind is SuggestKind.Member or SuggestKind.Argument or SuggestKind.ParameterValue && i.Text.Contains(typed, StringComparison.OrdinalIgnoreCase))).ToList();
+                                 || (!automatic && ctx.Kind is SuggestKind.Member or SuggestKind.StaticMember or SuggestKind.Argument or SuggestKind.ParameterValue && i.Text.Contains(typed, StringComparison.OrdinalIgnoreCase))).ToList();
         var templates = ctx.Kind == SuggestKind.Command && typed.Length > 0
             ? LiveTemplates.All.Where(t => t.Abbreviation.StartsWith(typed, StringComparison.OrdinalIgnoreCase)).ToList()
             : new List<LiveTemplate>();
         if (items.All(i => i.Instead != null) && templates.Count == 0) return;
         if (automatic && ctx.Kind is SuggestKind.Argument or SuggestKind.ParameterValue && items.Count(i => i.Instead == null) == 0) return;
+        // a bare "$" only opens the list when the script has variables of its own (they come first)
+        if (automatic && ctx.Kind == SuggestKind.Variable && typed == "$" && !items.Any(i => i.Priority >= 2)) return;
 
         var ordered = items.Where(i => i.Instead != null)
             .Concat(items.Where(i => i.Instead == null).OrderByDescending(i => i.Priority).ThenBy(i => i.Text, StringComparer.OrdinalIgnoreCase))
@@ -212,12 +217,36 @@ public sealed partial class ScriptEditor
                     items.Add(new CompletionItem(v.Text, desc, method ? 0 : 1, insert: method ? v.Text + "(" : v.Text, display: method ? v.Text + "()" : v.Text));
                 }
                 break;
+            case SuggestKind.StaticMember:
+                foreach (var v in ctx.ValueList)
+                {
+                    bool method = v.Kind == "method";
+                    items.Add(new CompletionItem(v.Text, v.Detail, method ? 0 : 1, insert: method ? v.Text + "(" : v.Text, display: method ? v.Text + "()" : v.Text));
+                }
+                break;
+            case SuggestKind.TypeName:
+                foreach (var v in ctx.ValueList) items.Add(new CompletionItem(v.Text, v.Detail, 0));
+                break;
             case SuggestKind.Variable:
+            {
                 // the word being typed is not a variable of the script yet: leave it out of the text
                 var rest = Document.Text;
                 int end = Math.Min(rest.Length, ctx.ReplaceStart + ctx.Typed.Length);
-                items.AddRange(CompletionProvider.Variables(rest[..ctx.ReplaceStart] + rest[end..]));
+                Dictionary<string, VariableInfo> infos;
+                try { infos = SmartCompletion.VariableInfos(rest, ctx.ReplaceStart); }
+                catch { infos = new Dictionary<string, VariableInfo>(); }
+                foreach (var i in CompletionProvider.Variables(rest[..ctx.ReplaceStart] + rest[end..]))
+                {
+                    // own variables: their type and where they got their value ($radius · Double, line 2: $radius = 6.66)
+                    if (i.Priority >= 2 && infos.TryGetValue(i.Text.TrimStart('$'), out var info))
+                        items.Add(new CompletionItem(i.Text, Loc.T("ide.suggest.ownVariable", info.ShortType ?? "?", info.Line, info.Assignment), i.Priority,
+                            display: info.ShortType != null ? i.Text + "   " + info.ShortType : null));
+                    else if (i.Priority >= 2)
+                        items.Add(new CompletionItem(i.Text, Loc.T("ide.suggest.ownVariableLater"), i.Priority));
+                    else items.Add(i);
+                }
                 break;
+            }
         }
         return items;
     }
