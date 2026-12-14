@@ -235,7 +235,7 @@ internal static class CiCommands
             scriptText = doc.Text; scriptPath = doc.Path ?? o.Script;
         }
 
-        var all = ErrorTextParser.ExplainAll(text, RuntimeErrorExplainer.Default, scriptText, scriptPath, max: 10);
+        var all = ErrorTextParser.ExplainAll(text, RuntimeErrorExplainer.Default, scriptText, scriptPath, max: 10, o.ToAnalysisOptions());
         if (o.Json)
         {
             Commands.WriteJson(all.Select(ex => new
@@ -275,6 +275,9 @@ internal static class CiCommands
         if (scriptText == null && all.Any(x => x.Error.Line > 0))
             Ui.Detail(Loc.Pick("Tipp: Mit --script <Datei> prüft die statische Analyse auch die betroffenen Zeilen.",
                                "Tip: with --script <file> static analysis also checks the affected lines."));
+        else if (scriptText != null && !all.Any(x => x.Error.Line > 0 && ErrorTextParser.IsSameScript(x.Error.ScriptName, scriptPath)))
+            Ui.Detail(Loc.Pick($"Keine der Meldungen nennt das Skript {Path.GetFileName(scriptPath)} – dessen Zeilen wurden nicht geprüft.",
+                               $"None of the messages names the script {Path.GetFileName(scriptPath)} – its lines were not checked."));
         return Commands.ExitOk;
     }
 

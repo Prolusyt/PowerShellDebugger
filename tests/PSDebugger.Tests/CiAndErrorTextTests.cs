@@ -271,4 +271,38 @@ public class CiAndErrorTextTests
         Assert.Equal("… has no parameter …", CiReports.Generic("{command} has no parameter {param}"));
         Assert.Equal("", CiReports.Generic(null));
     }
+
+    [Fact]
+    public void Script_findings_are_attached_only_to_errors_from_that_script()
+    {
+        const string script = "$name = 'Spooler'\nGet-Service -Nmae $name\n";
+        const string fromScript = """
+            Get-Service : A parameter cannot be found that matches parameter name 'Nmae'.
+            At C:\Users\Kim\Desktop\dienste.ps1:2 char:13
+            + Get-Service -Nmae $name
+            +             ~~~~~
+                + CategoryInfo          : InvalidArgument: (:) [Get-Service], ParameterBindingException
+                + FullyQualifiedErrorId : NamedParameterNotFound,Microsoft.PowerShell.Commands.GetServiceCommand
+            """;
+        // same file name in another folder (copied from another PC): the line is checked
+        var same = ErrorTextParser.ExplainAll(fromScript, scriptText: script, scriptPath: "/home/kim/dienste.ps1");
+        Assert.Contains(same[0].RelatedDiagnostics, d => d.RuleId == "PSD2002");
+        // another script open: nothing from it is attached
+        var other = ErrorTextParser.ExplainAll(fromScript, scriptText: script, scriptPath: "/home/kim/anderes.ps1");
+        Assert.Empty(other[0].RelatedDiagnostics);
+        // an unsaved script (no path) and an error without a script name never match
+        Assert.Empty(ErrorTextParser.ExplainAll(fromScript, scriptText: script, scriptPath: null)[0].RelatedDiagnostics);
+        Assert.False(ErrorTextParser.IsSameScript("", "/x/dienste.ps1"));
+        Assert.True(ErrorTextParser.IsSameScript(@"C:\A\Dienste.PS1", "/b/dienste.ps1"));
+    }
+
+    [Theory]
+    [InlineData("PSAvoidUsingCmdletAliases", "Warning", DiagnosticCategory.PotentialProblem, DiagnosticKind.Style)]
+    [InlineData("PSUseApprovedVerbs", "Warning", DiagnosticCategory.PotentialProblem, DiagnosticKind.Style)]
+    [InlineData("PSPossibleIncorrectComparisonWithNull", "Warning", DiagnosticCategory.PotentialProblem, DiagnosticKind.Logic)]
+    [InlineData("PSUseCompatibleSyntax", "Warning", DiagnosticCategory.PotentialProblem, DiagnosticKind.Compatibility)]
+    [InlineData("PSAvoidUsingPlainTextForPassword", "Warning", DiagnosticCategory.Security, DiagnosticKind.Security)]
+    [InlineData("InvalidSyntax", "ParseError", DiagnosticCategory.LikelyLogicError, DiagnosticKind.Parser)]
+    public void ScriptAnalyzer_findings_get_a_fitting_kind(string rule, string severity, DiagnosticCategory category, DiagnosticKind expected) =>
+        Assert.Equal(expected, ScriptAnalyzerRunner.KindOf(rule, severity, category));
 }

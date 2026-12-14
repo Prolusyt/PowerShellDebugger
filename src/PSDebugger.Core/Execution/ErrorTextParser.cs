@@ -1,4 +1,6 @@
 using System.Text.RegularExpressions;
+using PSDebugger.Core.Analysis;
+using PSDebugger.Core.Model;
 
 namespace PSDebugger.Core.Execution;
 
@@ -345,12 +347,29 @@ public static class ErrorTextParser
     public static RuntimeErrorExplanation? Explain(string? text, RuntimeErrorExplainer? explainer = null, string? scriptText = null, string? scriptPath = null) =>
         ExplainAll(text, explainer, scriptText, scriptPath, max: 1).FirstOrDefault();
 
-    /// <summary>Explains every error found in the text.</summary>
-    public static List<RuntimeErrorExplanation> ExplainAll(string? text, RuntimeErrorExplainer? explainer = null, string? scriptText = null, string? scriptPath = null, int max = 20)
+    /// <summary>Explains every error found in the text. The static diagnostics of <paramref name="scriptText"/> are
+    /// attached only to errors that name the same script file (<see cref="IsSameScript"/>); the script is analysed
+    /// at most once.</summary>
+    public static List<RuntimeErrorExplanation> ExplainAll(string? text, RuntimeErrorExplainer? explainer = null, string? scriptText = null,
+        string? scriptPath = null, int max = 20, AnalysisOptions? options = null)
     {
         explainer ??= RuntimeErrorExplainer.Default;
-        return ParseAll(text, explainer.Entries.SelectMany(e => e.ExceptionTypes), max)
-            .Select(info => explainer.Explain(info, scriptText, scriptPath))
+        var errors = ParseAll(text, explainer.Entries.SelectMany(e => e.ExceptionTypes), max);
+        IReadOnlyList<Diagnostic>? diagnostics = null;
+        if (scriptText != null && errors.Any(e => e.Line > 0 && IsSameScript(e.ScriptName, scriptPath)))
+            diagnostics = RuntimeErrorExplainer.AnalyzeQuietly(scriptText, scriptPath, options);
+        return errors
+            .Select(info => explainer.Explain(info, info.Line > 0 && IsSameScript(info.ScriptName, scriptPath) ? diagnostics : null))
             .ToList();
+    }
+
+    /// <summary>True when the script named in an error message is the given script file: same file name (the folder
+    /// may differ, e.g. a message copied from another PC). An error without a script name came from a command line,
+    /// so its line number does not refer to any script.</summary>
+    public static bool IsSameScript(string? errorScriptName, string? scriptPath)
+    {
+        if (string.IsNullOrWhiteSpace(errorScriptName) || string.IsNullOrWhiteSpace(scriptPath)) return false;
+        static string Name(string p) => p.Trim().Replace('\\', '/').Split('/').Last();
+        return string.Equals(Name(errorScriptName), Name(scriptPath), StringComparison.OrdinalIgnoreCase);
     }
 }

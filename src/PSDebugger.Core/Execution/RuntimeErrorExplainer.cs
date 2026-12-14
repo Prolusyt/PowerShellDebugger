@@ -134,21 +134,28 @@ public sealed class RuntimeErrorExplainer
     }
 
     /// <param name="scriptText">Script text, to attach static diagnostics of the failing line (optional).</param>
-    public RuntimeErrorExplanation Explain(RuntimeErrorInfo err, string? scriptText = null, string? scriptPath = null)
+    public RuntimeErrorExplanation Explain(RuntimeErrorInfo err, string? scriptText = null, string? scriptPath = null) =>
+        Explain(err, scriptText != null && err.Line > 0 ? AnalyzeQuietly(scriptText, scriptPath) : null);
+
+    /// <summary>Static diagnostics of a script for <see cref="Explain(RuntimeErrorInfo, IReadOnlyList{Diagnostic}?)"/>;
+    /// empty when the analyzer fails (an explanation must never fail because of it).</summary>
+    public static IReadOnlyList<Diagnostic> AnalyzeQuietly(string scriptText, string? scriptPath, AnalysisOptions? options = null)
+    {
+        try { return Analyzer.Default.Analyze(scriptText, scriptPath, options).Diagnostics; }
+        catch { return Array.Empty<Diagnostic>(); }
+    }
+
+    /// <param name="scriptDiagnostics">Static diagnostics of the script the error came from (optional): the errors and
+    /// warnings on the failing line are attached.</param>
+    public RuntimeErrorExplanation Explain(RuntimeErrorInfo err, IReadOnlyList<Diagnostic>? scriptDiagnostics)
     {
         var lang = Loc.Language;
         var entry = Match(err);
-        var related = new List<Diagnostic>();
-        if (scriptText != null && err.Line > 0)
-        {
-            try
-            {
-                related = Analyzer.Default.Analyze(scriptText, scriptPath).Diagnostics
-                    .Where(d => d.Line <= err.Line && d.EndLine >= err.Line && d.Severity is Severity.Error or Severity.Warning)
-                    .ToList();
-            }
-            catch { /* explanation must never fail because of the analyzer */ }
-        }
+        var related = scriptDiagnostics == null || err.Line <= 0
+            ? new List<Diagnostic>()
+            : scriptDiagnostics
+                .Where(d => d.Line <= err.Line && d.EndLine >= err.Line && d.Severity is Severity.Error or Severity.Warning)
+                .ToList();
         if (entry == null)
         {
             return new RuntimeErrorExplanation

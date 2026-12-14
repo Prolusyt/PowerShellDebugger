@@ -9,7 +9,7 @@ public partial class MainWindow
     private void OnExplainErrorText(object sender, RoutedEventArgs e)
     {
         var selected = Current?.Editor.SelectedText;
-        new ErrorTextWindow(() => (Current?.Editor.Text, Current?.Path),
+        new ErrorTextWindow(() => (Current?.Editor.Text, Current?.Path), CurrentAnalysisOptions,
                             selected is { Length: > 0 } s && (s.Contains("FullyQualifiedErrorId") || s.Contains("Line |")) ? s : null).Show();
     }
 }

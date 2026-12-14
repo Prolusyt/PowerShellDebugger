@@ -464,7 +464,8 @@ public partial class MainWindow
         var analysis = await EnsureFreshAnalysisAsync(doc);
         if (analysis == null) return;
         var chosenKeys = _fixItems.Where(f => f.SelectedForFix).Select(f => (f.RuleId, f.Diagnostic.Line)).ToHashSet();
-        var fixes = analysis.Diagnostics.Where(d => d.HasFix && (chosenKeys.Count == 0 || chosenKeys.Contains((d.RuleId, d.Line)))).ToList();
+        // Nothing ticked: every safe correction. Suggestions (FixIsSuggestion) are only applied when ticked.
+        var fixes = analysis.Diagnostics.Where(d => chosenKeys.Count == 0 ? d.HasSafeFix : d.HasFix && chosenKeys.Contains((d.RuleId, d.Line))).ToList();
         if (fixes.Count == 0) { SetStatus(Loc.T("gui.fix.none")); return; }
         var corrected = Analyzer.ApplyFixes(doc.Text, fixes);
         var baseName = doc.Path != null ? Path.GetFileNameWithoutExtension(doc.Path) : "Skript";

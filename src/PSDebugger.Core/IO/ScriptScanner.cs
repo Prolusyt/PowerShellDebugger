@@ -26,6 +26,8 @@ public sealed class ScanResult
     public string Root { get; init; } = "";
     public List<ScannedFile> Files { get; } = new();
     public TimeSpan Duration { get; set; }
+    /// <summary>Number of matching files that were skipped because of <see cref="ScanOptions.MaxFiles"/>.</summary>
+    public int SkippedByLimit { get; set; }
 
     public IEnumerable<Diagnostic> AllDiagnostics => Files.SelectMany(f => f.Result.Diagnostics);
     public int Count(Severity s) => Files.Sum(f => f.Count(s));
@@ -86,8 +88,12 @@ public static class ScriptScanner
         }
         files = files.Distinct(StringComparer.OrdinalIgnoreCase)
                      .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
-                     .Take(options.MaxFiles)
                      .ToList();
+        if (files.Count > options.MaxFiles)
+        {
+            result.SkippedByLimit = files.Count - options.MaxFiles;
+            files = files.Take(options.MaxFiles).ToList();
+        }
 
         foreach (var f in files)
         {

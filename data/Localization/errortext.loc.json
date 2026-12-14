@@ -84,8 +84,16 @@
     "en": "Static analysis reports {0} on line {1}: {2}"
   },
   "errtext.openScriptHint": {
-    "de": "Tipp: Öffne das Skript im Editor – dann prüft die statische Analyse auch die gemeldete Zeile.",
-    "en": "Tip: open the script in the editor – static analysis then checks the reported line too."
+    "de": "Tipp: Öffne {0} im Editor – dann prüft die statische Analyse auch die gemeldete Zeile.",
+    "en": "Tip: open {0} in the editor – static analysis then checks the reported line too."
+  },
+  "errtext.exampleDe51": {
+    "de": "Windows PowerShell 5.1 (Deutsch)",
+    "en": "Windows PowerShell 5.1 (German)"
+  },
+  "errtext.exampleEn51": {
+    "de": "Windows PowerShell 5.1 (Englisch)",
+    "en": "Windows PowerShell 5.1 (English)"
   },
   "errtext.unknown": {
     "de": "Für diesen Fehler gibt es noch keine eigene Erklärung. Die Meldung selbst nennt meist den Befehl, Parameter oder Wert, der nicht gepasst hat.",
@@ -122,6 +130,18 @@
   "scan.banner": {
     "de": "Ordner-Analyse: {0} Skripte, {1} Befunde – unten im Reiter. Als HTML-Bericht: Analyse › Ordnerbericht speichern.",
     "en": "Folder analysis: {0} scripts, {1} findings – see the tab below. As an HTML report: Analyze › Save folder report."
+  },
+  "scan.busy": {
+    "de": "Die Ordner-Analyse läuft noch.",
+    "en": "The folder analysis is still running."
+  },
+  "scan.limitItems": {
+    "de": "Hier sind nur die ersten {0} Befunde aufgelistet – der HTML-Bericht (Analyse › Ordnerbericht speichern) enthält alle.",
+    "en": "Only the first {0} findings are listed here – the HTML report (Analyze › Save folder report) has all of them."
+  },
+  "scan.limitFiles": {
+    "de": "Achtung: {0} weitere Skripte wurden nicht geprüft (Grenze: {1} Dateien). Wähle einen kleineren Ordner.",
+    "en": "Note: {0} more scripts were not checked (limit: {1} files). Choose a smaller folder."
   },
   "scan.noScan": {
     "de": "Analysiere zuerst einen Ordner (Analyse › Ganzen Ordner analysieren).",

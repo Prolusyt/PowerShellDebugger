@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using PSDebugger.Core.Analysis;
 using PSDebugger.Core.Execution;
 using PSDebugger.Core.Localization;
 
@@ -16,7 +17,9 @@ public partial class ErrorTextWindow : ToolWindow
 {
     private readonly Debouncer _debounce;
     private readonly Func<(string? Text, string? Path)> _currentScript;
-    private bool _ready;
+    private readonly Func<AnalysisOptions?> _analysisOptions;
+    private bool _ready, _closed;
+    private int _version;
 
     private const string ExampleDe51 = """
         Sie können keine Methode für einen Ausdruck mit dem Wert NULL aufrufen.
@@ -45,14 +48,16 @@ public partial class ErrorTextWindow : ToolWindow
         """;
 
     /// <param name="currentScript">Returns the text and path of the script open in the main window (may be empty).</param>
-    public ErrorTextWindow(Func<(string? Text, string? Path)> currentScript, string? initialText = null)
+    /// <param name="analysisOptions">The analysis settings of the main window (target version, School Mode, disabled rules).</param>
+    public ErrorTextWindow(Func<(string? Text, string? Path)> currentScript, Func<AnalysisOptions?> analysisOptions, string? initialText = null)
     {
         InitializeComponent();
         _currentScript = currentScript;
+        _analysisOptions = analysisOptions;
         _debounce = new Debouncer(300, Update);
         EventHandler onLanguage = (_, _) => Dispatcher.InvokeAsync(Update);
         Loc.LanguageChanged += onLanguage;
-        Closed += (_, _) => { Loc.LanguageChanged -= onLanguage; _debounce.Stop(); };
+        Closed += (_, _) => { _closed = true; Loc.LanguageChanged -= onLanguage; _debounce.Stop(); };
         if (!string.IsNullOrWhiteSpace(initialText)) InputBox.Text = initialText;
         _ready = true;
         Update();
@@ -85,35 +90,47 @@ public partial class ErrorTextWindow : ToolWindow
         _debounce.Flush(force: true);
     }
 
-    private void Update()
+    /// <summary>Parses and explains the pasted text off the UI thread (the static analysis of the open script can take
+    /// a moment); a result that is overtaken by newer input is dropped.</summary>
+    private async void Update()
     {
         _debounce.Stop();
-        ResultPanel.Children.Clear();
+        var version = ++_version;
         var text = InputBox.Text;
         if (string.IsNullOrWhiteSpace(text))
         {
+            ResultPanel.Children.Clear();
             EmptyHint.Visibility = Visibility.Visible;
             StatusText.Text = "";
             return;
         }
-        EmptyHint.Visibility = Visibility.Collapsed;
 
         var (scriptText, scriptPath) = _currentScript();
+        var options = _analysisOptions();
         List<RuntimeErrorExplanation> all;
         try
         {
-            all = ErrorTextParser.ExplainAll(text, RuntimeErrorExplainer.Default, scriptText, scriptPath, max: 10);
+            all = await Task.Run(() => ErrorTextParser.ExplainAll(text, RuntimeErrorExplainer.Default, scriptText, scriptPath, max: 10, options));
         }
         catch (Exception ex)
         {
+            if (_closed || version != _version) return;
+            ResultPanel.Children.Clear();
             StatusText.Text = Loc.T("tools.common.error", ex.Message);
             return;
         }
-        for (int i = 0; i < all.Count; i++) ResultPanel.Children.Add(Card(all[i], all.Count > 1 ? i + 1 : 0, scriptText != null));
-        StatusText.Text = Loc.T(scriptText != null ? "errtext.statusScript" : "errtext.status", all.Count);
+        if (_closed || version != _version) return;
+
+        ResultPanel.Children.Clear();
+        EmptyHint.Visibility = Visibility.Collapsed;
+        bool Checked(RuntimeErrorExplanation x) =>
+            scriptText != null && x.Error.Line > 0 && ErrorTextParser.IsSameScript(x.Error.ScriptName, scriptPath);
+        for (int i = 0; i < all.Count; i++) ResultPanel.Children.Add(Card(all[i], all.Count > 1 ? i + 1 : 0, Checked(all[i])));
+        StatusText.Text = Loc.T(all.Any(Checked) ? "errtext.statusScript" : "errtext.status", all.Count);
     }
 
-    private FrameworkElement Card(RuntimeErrorExplanation ex, int number, bool withScript)
+    /// <param name="checkedInScript">The reported line was checked in the open script (same file name).</param>
+    private FrameworkElement Card(RuntimeErrorExplanation ex, int number, bool checkedInScript)
     {
         var e = ex.Error;
         var panel = new StackPanel();
@@ -175,9 +192,9 @@ public partial class ErrorTextWindow : ToolWindow
         if (ex.NeverAutoFix) panel.Children.Add(Banner(Loc.T("errtext.noAutoFix"), "Bg.Warning"));
         foreach (var d in ex.RelatedDiagnostics)
             panel.Children.Add(Banner(Loc.T("errtext.related", d.RuleId, d.Line, d.Title), "Bg.Error"));
-        if (!withScript && e.Line > 0)
+        if (!checkedInScript && e.Line > 0 && !string.IsNullOrWhiteSpace(e.ScriptName))
         {
-            var hint = new TextBlock { Text = Loc.T("errtext.openScriptHint"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
+            var hint = new TextBlock { Text = Loc.T("errtext.openScriptHint", System.IO.Path.GetFileName(e.ScriptName.Replace('\\', '/'))), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
             hint.SetResourceReference(StyleProperty, "Subtle");
             panel.Children.Add(hint);
         }

@@ -13,6 +13,9 @@ namespace PSDebugger.Gui;
 public partial class MainWindow
 {
     private ScanResult? _lastScan;
+    private bool _scanRunning;
+    /// <summary>Most findings listed in the Find tab (the tree is not virtualized); the HTML report has all of them.</summary>
+    private const int MaxListedFindings = 5000;
 
     /// <summary>
     /// Analyze › Analyze a whole folder: every .ps1/.psm1 below a folder is checked (nothing is executed);
@@ -29,6 +32,14 @@ public partial class MainWindow
 
     internal async Task ScanFolderAsync(string folder)
     {
+        if (_scanRunning) { SetStatus(Loc.T("scan.busy")); return; }
+        _scanRunning = true;
+        try { await ScanFolderCoreAsync(folder); }
+        finally { _scanRunning = false; }
+    }
+
+    private async Task ScanFolderCoreAsync(string folder)
+    {
         FindTree.Items.Clear();
         FindSummary.Text = Loc.T("scan.running", folder);
         BottomTabs.SelectedItem = FindTab;
@@ -38,12 +49,13 @@ public partial class MainWindow
         {
             scan = await Task.Run(() => ScriptScanner.Scan(new[] { folder }, opts));
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex)
         {
             FindSummary.Text = Loc.T("tools.common.error", ex.Message);
             return;
         }
         _lastScan = scan;
+        FindTree.Items.Clear();   // a Find in Files started meanwhile may have filled it
 
         var withFindings = scan.Files
             .Where(f => f.ReadError != null || f.Result.Diagnostics.Count > 0)
@@ -51,6 +63,7 @@ public partial class MainWindow
             .ThenByDescending(f => f.Count(Severity.Error))
             .ThenByDescending(f => f.Count(Severity.Warning))
             .ThenBy(f => f.RelativePath, StringComparer.OrdinalIgnoreCase);
+        int listed = 0;
         foreach (var f in withFindings)
         {
             var header = f.ReadError != null
@@ -60,6 +73,7 @@ public partial class MainWindow
             fileNode.SetResourceReference(Control.ForegroundProperty, SeverityBrush(f.ReadError != null ? Severity.Error : f.Result.Diagnostics.Min(d => d.Severity)));
             foreach (var d in f.Result.Diagnostics)
             {
+                if (listed++ >= MaxListedFindings) break;
                 int length = d.EndLine == d.Line ? Math.Max(1, d.EndColumn - d.Column) : 1;
                 var item = new TreeViewItem
                 {
@@ -75,6 +89,8 @@ public partial class MainWindow
         int findings = scan.AllDiagnostics.Count();
         FindSummary.Text = Loc.T("scan.summary", scan.Files.Count, scan.Count(Severity.Error), scan.Count(Severity.Warning),
                                  scan.Count(Severity.Information) + scan.Count(Severity.Hint), folder);
+        if (findings > MaxListedFindings) FindSummary.Text += " " + Loc.T("scan.limitItems", MaxListedFindings);
+        if (scan.SkippedByLimit > 0) FindSummary.Text += " " + Loc.T("scan.limitFiles", scan.SkippedByLimit, opts.MaxFiles);
         FindTabHeader.Text = Loc.T("scan.tab") + " (" + findings + ")";
         if (scan.Files.Count > 0) ShowBanner(Loc.T("scan.banner", scan.Files.Count, findings));
     }
