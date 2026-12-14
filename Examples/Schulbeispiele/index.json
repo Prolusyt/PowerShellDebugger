@@ -1323,6 +1323,262 @@
         "en": "Task 9"
       },
       "level": 3
+    },
+    {
+      "id": "09-logik-und-aufgabenfehler",
+      "folder": "09-Logik-und-Aufgabenfehler",
+      "title": {
+        "de": "Logik- und Aufgabenfehler",
+        "en": "Logic and task errors"
+      },
+      "description": {
+        "de": "Skripte, die fehlerfrei laufen, aber nicht das tun, was die Aufgabe verlangt: Zufallszahl in der Schleife, -like mit regulärem Ausdruck, falsche Substring-Längen, falsche Zahlensystem-Basis, Funktion statt Skript, aufaddierte Zeilennummer, einmal gemessene CPU-Last und wiederholt registrierte Ereignisquelle.",
+        "en": "Scripts that run without errors but do not do what the task asks: random number inside the loop, -like with a regular expression, wrong Substring lengths, wrong number base, function instead of script, accumulated line number, CPU load measured once and an event source registered again and again."
+      },
+      "exercise": {
+        "de": "Vergleiche jede fehlerhafte Variante mit der Musterlösung. Welche Zeile führt dazu, dass das Ergebnis nicht zur Aufgabe passt?",
+        "en": "Compare each broken variant with the model solution. Which line makes the result not match the task?"
+      },
+      "level": 2,
+      "source": "UE04",
+      "topics": [
+        "c-do-while-until",
+        "e-match",
+        "b-string-methods",
+        "i-function",
+        "i-param",
+        "f-get-content",
+        "n-new-eventlog",
+        "n-cpu-load"
+      ],
+      "files": [
+        {
+          "file": "Ratespiel.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Ratespiel (Musterlösung)",
+            "en": "Guessing game (model solution)"
+          },
+          "description": {
+            "de": "Die Geheimzahl wird einmal VOR der Schleife ausgewürfelt; -Maximum 101 liefert Zahlen von 1 bis 100.",
+            "en": "The secret number is drawn once BEFORE the loop; -Maximum 101 returns numbers from 1 to 100."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [],
+          "expectedOutputContains": [],
+          "safety": [
+            "readonly",
+            "interactive"
+          ]
+        },
+        {
+          "file": "Ratespiel_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: Geheimzahl in der Schleife, Obergrenze 100",
+            "en": "Bug: secret number inside the loop, upper limit 100"
+          },
+          "description": {
+            "de": "Get-Random steht in der Schleife (jeder Tipp rät eine neue Zahl) und -Maximum 100 liefert nie 100.",
+            "en": "Get-Random is inside the loop (every guess targets a new number) and -Maximum 100 never returns 100."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD7008",
+            "PSD6009"
+          ],
+          "expectedOutputContains": [],
+          "safety": [
+            "readonly",
+            "interactive"
+          ]
+        },
+        {
+          "file": "Fotos-sortieren.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Fotos nach Datum sortieren (Musterlösung)",
+            "en": "Sort photos by date (model solution)"
+          },
+          "description": {
+            "de": "Filtert mit -match '^\\d{8}_\\d{6}\\.jpg$' auf den Dateinamen und schneidet Jahr (0,4) und Monat (4,2) aus. Move-Item nur mit -WhatIf.",
+            "en": "Filters the file name with -match '^\\d{8}_\\d{6}\\.jpg$' and cuts out year (0,4) and month (4,2). Move-Item only with -WhatIf."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [],
+          "expectedOutputContains": [],
+          "safety": [
+            "readonly",
+            "whatif"
+          ]
+        },
+        {
+          "file": "Fotos-sortieren_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: -like mit Regex, Substring(4, 6)",
+            "en": "Bug: -like with a regex, Substring(4, 6)"
+          },
+          "description": {
+            "de": "-like versteht keine regulären Ausdrücke (es wird nie eine Datei gefunden) und Substring(4, 6) liefert 6 statt 2 Zeichen.",
+            "en": "-like does not understand regular expressions (no file is ever found) and Substring(4, 6) returns 6 instead of 2 characters."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD6010",
+            "PSD6013"
+          ],
+          "expectedOutputContains": [],
+          "safety": [
+            "readonly",
+            "whatif"
+          ]
+        },
+        {
+          "file": "Hex2Bin.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "hex2bin als Skript (Musterlösung)",
+            "en": "hex2bin as a script (model solution)"
+          },
+          "description": {
+            "de": "Ein Skript mit param-Block, Basis 16 beim Einlesen, Basis 2 bei der Ausgabe und try/catch für ungültige Eingaben.",
+            "en": "A script with a param block, base 16 for input, base 2 for output and try/catch for invalid input."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "Hex": "FF"
+          },
+          "expectedDiagnostics": [],
+          "expectedOutputContains": [],
+          "safety": [
+            "readonly"
+          ]
+        },
+        {
+          "file": "Hex2Bin_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: Funktion nie aufgerufen, Basis 2 statt 16",
+            "en": "Bug: function never called, base 2 instead of 16"
+          },
+          "description": {
+            "de": "Das Skript definiert nur eine Funktion – beim Start passiert nichts. Außerdem wird die Hexadezimalzahl mit Basis 2 gelesen.",
+            "en": "The script only defines a function – nothing happens when it runs. The hexadecimal number is also read with base 2."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD2013",
+            "PSD6015"
+          ],
+          "expectedOutputContains": [],
+          "safety": [
+            "readonly"
+          ]
+        },
+        {
+          "file": "Logdatei-ueberwachen.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "Logdatei überwachen (Musterlösung)",
+            "en": "Watch a log file (model solution)"
+          },
+          "description": {
+            "de": "Merkt sich mit $lastline = $lines.Count, wie viele Zeilen schon gelesen wurden. Endlosschleife: mit Strg+C beenden.",
+            "en": "Remembers with $lastline = $lines.Count how many lines were already read. Endless loop: stop with Ctrl+C."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD7001"
+          ],
+          "expectedOutputContains": [],
+          "safety": [
+            "readonly",
+            "endless"
+          ]
+        },
+        {
+          "file": "Logdatei-ueberwachen_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: Zeilennummer wird aufaddiert",
+            "en": "Bug: line number is accumulated"
+          },
+          "description": {
+            "de": "$lastline = $lastline + $lines.Count überspringt ab dem zweiten Durchlauf neue Zeilen.",
+            "en": "$lastline = $lastline + $lines.Count skips new lines from the second pass on."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD7001",
+            "PSD7009"
+          ],
+          "expectedOutputContains": [],
+          "safety": [
+            "readonly",
+            "endless"
+          ]
+        },
+        {
+          "file": "CPU-Ereignisprotokoll.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "CPU-Last ins Ereignisprotokoll (Musterlösung)",
+            "en": "CPU load to the event log (model solution)"
+          },
+          "description": {
+            "de": "Registriert die Quelle nur, wenn sie fehlt, und misst die CPU-Last in jedem Durchlauf neu. Braucht Administratorrechte.",
+            "en": "Registers the source only when it is missing and measures the CPU load in every pass. Needs administrator rights."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "Grenze": "80"
+          },
+          "expectedDiagnostics": [
+            "PSD7001",
+            "PSD8010"
+          ],
+          "expectedOutputContains": [],
+          "safety": [
+            "system",
+            "endless"
+          ]
+        },
+        {
+          "file": "CPU-Ereignisprotokoll_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: einmal gemessen, Quelle mehrfach registriert",
+            "en": "Bug: measured once, source registered repeatedly"
+          },
+          "description": {
+            "de": "Die CPU-Last wird nur vor der Schleife gemessen und New-EventLog steht in der Schleife.",
+            "en": "The CPU load is measured only before the loop and New-EventLog is inside the loop."
+          },
+          "suggestedMode": "static",
+          "parameters": {
+            "Grenze": "80"
+          },
+          "expectedDiagnostics": [
+            "PSD7001",
+            "PSD7010",
+            "PSD7011",
+            "PSD8010"
+          ],
+          "expectedOutputContains": [],
+          "safety": [
+            "system",
+            "endless"
+          ]
+        }
+      ]
     }
   ]
 }
