@@ -437,7 +437,7 @@ Not executed yet (the automated self-test only covers "every window opens"). Eac
 * **Not tested:** the selection dialog clicked by hand (only driven by the self-test) and the console version's
   numbered selection typed by a person.
 
-## 1.2.0: logic and task errors (CI run 49257341203)
+## 1.2.0: logic and task errors (CI run 49257827589)
 
 * 659/659 automated tests with Windows PowerShell 5.1 and PowerShell 7 (Linux: 659/659 with PowerShell 7.4). New:
   `LogicAndTaskRuleTests` (81 tests). The 20 required cases (Get-Service instead of Get-Process, Used instead of
@@ -460,7 +460,10 @@ Not executed yet (the automated self-test only covers "every window opens"). Eac
   `Get-Process | Select-Object Name, Id | Stop-Process -WhatIf`, which is correct (Id binds by property name).
   Their corrected versions checked with PSScriptAnalyzer `PSUseCompatibleSyntax` for 5.1: 0 findings (a control
   script with `?:` and `??` gives 2).
-* GUI: compiled on Linux, XAML check 0 problems; GUI self-test on Windows (folder and single-file build) in CI,
-  including "Fix all" (no errors or warnings left after it).
+* Windows runner: 659/659 with Windows PowerShell 5.1 and 659/659 with PowerShell 7; package
+  `PowerShellDebugger-1.2.0-win-x64` (portable folder + single-file .exe) built; offline acceptance checks run by
+  Windows PowerShell 5.1 16/16 (folder build) and 16/16 (single-file CLI); setup script end-to-end passed.
+* GUI: compiled on Linux, XAML check 0 problems; GUI self-test on Windows passed for the folder and the single-file
+  build, including "Fix all" (no errors or warnings left after it).
 * **Not tested:** the new GUI elements (kind in the detail head, ✎ badge, "Vorschlag" tag, safety box) clicked by
   hand; the task-context heuristics with real pupils' scripts beyond the exercise examples.
