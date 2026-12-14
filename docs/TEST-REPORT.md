@@ -441,7 +441,7 @@ Not executed yet (the automated self-test only covers "every window opens"). Eac
 
 Built from two parallel sessions plus two helper agents and merged on one branch.
 
-* 781/781 automated tests on Linux with PowerShell 7.4.6 (worker integration tests included). New:
+* 871/871 automated tests on Linux with PowerShell 7.4.6 (worker integration tests included). New:
   * error-text parser: Windows PowerShell 5.1 in English and German (prompt line skipped), PowerShell 7 ConciseView
     with colour codes, several errors in one paste, a bare message, a path at the start is not taken for a command;
     real `pwsh` output of a failing script is parsed and explained;
