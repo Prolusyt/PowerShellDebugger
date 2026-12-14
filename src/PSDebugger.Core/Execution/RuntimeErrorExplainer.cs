@@ -11,6 +11,11 @@ public sealed class RuntimeErrorEntry
 {
     public string Id { get; set; } = "";
     public List<string> ErrorIds { get; set; } = new();
+    /// <summary>
+    /// FullyQualifiedErrorId regexes that select this entry only when one of <see cref="MessagePatterns"/>
+    /// matches the message as well (for generic ids such as FormatException or ArgumentException).
+    /// </summary>
+    public List<string> ErrorIdsWithMessage { get; set; } = new();
     public List<string> ExceptionTypes { get; set; } = new();
     public List<string> MessagePatterns { get; set; } = new();
     public LocText Title { get; set; } = LocText.Empty;
@@ -20,8 +25,11 @@ public sealed class RuntimeErrorEntry
     public string? KbTopic { get; set; }
     /// <summary>Never offer an automatic fix (execution policy, access denied…).</summary>
     public bool NeverAutoFix { get; set; }
+    /// <summary>Selects this entry for errors raised by the script's own <c>throw</c> statement.</summary>
+    public bool MatchesThrow { get; set; }
 
     internal List<Regex> ErrorIdRegex { get; } = new();
+    internal List<Regex> ErrorIdWithMessageRegex { get; } = new();
     internal List<Regex> MessageRegex { get; } = new();
 }
 
@@ -58,8 +66,9 @@ public sealed class RuntimeErrorExplanation
 
 /// <summary>
 /// Matches runtime errors (ErrorRecords reported by the worker) against data/Rules/runtime-errors.json
-/// and explains them for beginners: FullyQualifiedErrorId first, then exception type, then message
-/// text (English and German PowerShell wording).
+/// and explains them for beginners: the script's own <c>throw</c> first, then FullyQualifiedErrorId
+/// (optionally combined with the message), then exception type, then message text (English and German
+/// PowerShell wording). Within each step the first entry in file order wins.
 /// </summary>
 public sealed class RuntimeErrorExplainer
 {
@@ -80,6 +89,7 @@ public sealed class RuntimeErrorExplainer
             var entry = e.Deserialize<RuntimeErrorEntry>(opts);
             if (entry == null) continue;
             foreach (var p in entry.ErrorIds) TryAdd(entry.ErrorIdRegex, p);
+            foreach (var p in entry.ErrorIdsWithMessage) TryAdd(entry.ErrorIdWithMessageRegex, p);
             foreach (var p in entry.MessagePatterns) TryAdd(entry.MessageRegex, p);
             ex.Entries.Add(entry);
         }
@@ -103,10 +113,24 @@ public sealed class RuntimeErrorExplainer
             }
             return false;
         }
-        return Entries.FirstOrDefault(e => Any(e.ErrorIdRegex, err.FullyQualifiedErrorId))
+        if (IsScriptThrow(err) && Entries.FirstOrDefault(e => e.MatchesThrow) is { } thrown) return thrown;
+        return Entries.FirstOrDefault(e => Any(e.ErrorIdRegex, err.FullyQualifiedErrorId)
+                                           || (Any(e.ErrorIdWithMessageRegex, err.FullyQualifiedErrorId) && Any(e.MessageRegex, err.Message)))
             ?? Entries.FirstOrDefault(e => e.ExceptionTypes.Any(t => string.Equals(t, err.ExceptionType, StringComparison.OrdinalIgnoreCase)) && (e.MessageRegex.Count == 0 || Any(e.MessageRegex, err.Message)))
             ?? Entries.FirstOrDefault(e => Any(e.MessageRegex, err.Message))
             ?? Entries.FirstOrDefault(e => e.ExceptionTypes.Any(t => string.Equals(t, err.ExceptionType, StringComparison.OrdinalIgnoreCase)));
+    }
+
+    /// <summary>
+    /// <c>throw "text"</c> (or <c>throw $exception</c>) in a script produces an ErrorRecord whose
+    /// FullyQualifiedErrorId is the message itself and whose category is OperationStopped;
+    /// a bare <c>throw</c> yields "ScriptHalted" for both.
+    /// </summary>
+    internal static bool IsScriptThrow(RuntimeErrorInfo err)
+    {
+        var id = err.FullyQualifiedErrorId?.Trim() ?? "";
+        if (id.Length == 0 || !string.Equals(id, err.Message?.Trim(), StringComparison.Ordinal)) return false;
+        return string.IsNullOrEmpty(err.Category) || string.Equals(err.Category, "OperationStopped", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <param name="scriptText">Script text, to attach static diagnostics of the failing line (optional).</param>
