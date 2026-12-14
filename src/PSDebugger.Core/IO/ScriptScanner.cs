@@ -33,10 +33,10 @@ public sealed class ScanResult
     public int Count(Severity s) => Files.Sum(f => f.Count(s));
     public int FilesWithFindings(Severity atLeast) => Files.Count(f => f.ReadError != null || f.Result.Diagnostics.Any(d => d.Severity <= atLeast));
 
-    /// <summary>True when any finding is at least as severe as <paramref name="threshold"/> (or a file could not be read).
-    /// A null threshold never fails.</summary>
+    /// <summary>True when any finding is at least as severe as <paramref name="threshold"/>, a file could not be read
+    /// or scripts were left out because of <see cref="ScanOptions.MaxFiles"/>. A null threshold never fails.</summary>
     public bool Fails(Severity? threshold) =>
-        threshold != null && (Files.Any(f => f.ReadError != null) || AllDiagnostics.Any(d => d.Severity <= threshold.Value));
+        threshold != null && (SkippedByLimit > 0 || Files.Any(f => f.ReadError != null) || AllDiagnostics.Any(d => d.Severity <= threshold.Value));
 }
 
 /// <summary>Options for a folder scan.</summary>
@@ -156,15 +156,49 @@ public static class ScriptScanner
     private static bool IsExcluded(string rel, List<Regex> excludes) =>
         excludes.Any(r => r.IsMatch(rel) || r.IsMatch(Path.GetFileName(rel)));
 
-    /// <summary>Simple wildcard (* ? and ** for any folders) to an anchored, case-insensitive regex.</summary>
-    internal static Regex WildcardToRegex(string pattern)
+    /// <summary>
+    /// True when a folder scan with these options would check <paramref name="file"/> (below <paramref name="root"/>):
+    /// an included file name, not in a skipped or excluded folder, not excluded itself. Used by <c>watch</c>, which
+    /// sees single changed files instead of enumerating the folder.
+    /// </summary>
+    public static bool Accepts(string file, string root, ScanOptions options)
+    {
+        var rel = Relative(root, Path.GetFullPath(file));
+        if (rel.StartsWith("../", StringComparison.Ordinal) || rel == "..") return false;
+        var parts = rel.Split('/');
+        if (!options.Recurse && parts.Length > 1) return false;
+        var excludes = options.Exclude.Select(WildcardToRegex).ToList();
+        for (int i = 0; i < parts.Length - 1; i++)
+        {
+            if (SkippedFolders.Contains(parts[i])) return false;
+            if (IsExcluded(string.Join("/", parts.Take(i + 1)), excludes)) return false;
+        }
+        var name = parts[^1];
+        if (!options.Include.Any(p => WildcardToRegex(p).IsMatch(name))) return false;
+        return !IsExcluded(rel, excludes);
+    }
+
+    /// <summary>
+    /// Wildcard pattern to an anchored, case-insensitive regex: <c>*</c> and <c>?</c> stay within one folder,
+    /// <c>**/</c> means "in any folder" (also none), a trailing <c>/**</c> "and everything below". Backslashes,
+    /// a leading <c>./</c> and a trailing slash are accepted (<c>.\Tests\</c> = <c>Tests</c>).
+    /// </summary>
+    public static Regex WildcardToRegex(string pattern)
     {
         var p = pattern.Replace('\\', '/').Trim();
+        while (p.StartsWith("./", StringComparison.Ordinal)) p = p[2..];
+        p = p.TrimEnd('/');
         var sb = new System.Text.StringBuilder("^");
         for (int i = 0; i < p.Length; i++)
         {
             char c = p[i];
-            if (c == '*' && i + 1 < p.Length && p[i + 1] == '*') { sb.Append(".*"); i++; if (i + 1 < p.Length && p[i + 1] == '/') i++; }
+            if (c == '*' && i + 1 < p.Length && p[i + 1] == '*')
+            {
+                i++;
+                if (i + 1 < p.Length && p[i + 1] == '/') { sb.Append("(?:.*/)?"); i++; }   // **/ = any folders, or none
+                else sb.Append(".*");                                                       // ** at the end, or a**b
+            }
+            else if (c == '/' && i + 3 == p.Length && p[i + 1] == '*' && p[i + 2] == '*') { sb.Append("(?:/.*)?"); i += 2; }   // a/** = a and below
             else if (c == '*') sb.Append("[^/]*");
             else if (c == '?') sb.Append("[^/]");
             else sb.Append(Regex.Escape(c.ToString()));

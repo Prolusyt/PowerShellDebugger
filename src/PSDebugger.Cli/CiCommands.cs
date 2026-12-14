@@ -19,10 +19,7 @@ internal static class CiCommands
 
     public static int Scan(List<string> paths, CliOptions o)
     {
-        var opts = new ScanOptions { Analysis = o.ToAnalysisOptions(), IncludeHints = o.IncludeHints, Recurse = !o.NoRecurse };
-        if (o.Include.Count > 0) { opts.Include.Clear(); opts.Include.AddRange(o.Include); }
-        opts.Exclude.AddRange(o.Exclude);
-        opts.OnlyRules.AddRange(o.Rules);
+        var opts = MakeScanOptions(o, recurse: !o.NoRecurse);
 
         ScanResult scan;
         try
@@ -58,12 +55,12 @@ internal static class CiCommands
             return Commands.ExitOk;
         }
 
-        // compiler-style lines: clickable in VS Code / Windows Terminal, parsable by problem matchers
+        // compiler-style lines with full paths (as MSBuild): clickable in VS Code / Windows Terminal, parsable by problem matchers
         foreach (var f in scan.Files)
         {
-            if (f.ReadError != null) { Ui.Error($"{f.RelativePath}: {f.ReadError}"); continue; }
+            if (f.ReadError != null) { Ui.Error($"{f.FullPath}: {f.ReadError}"); continue; }
             foreach (var d in f.Result.Diagnostics)
-                Ui.Line(CiReports.CompilerLine(f, d), Commands.SeverityColor(d.Severity));
+                Ui.Line(CiReports.CompilerLine(f, d, fullPath: true), Commands.SeverityColor(d.Severity));
         }
 
         Ui.Rule();
@@ -82,14 +79,30 @@ internal static class CiCommands
         if (scan.Count(Severity.Error) > 0) Ui.Error(summary);
         else if (scan.Count(Severity.Warning) > 0) Ui.Warn(summary);
         else Ui.Ok(summary);
+        if (scan.SkippedByLimit > 0)
+            Ui.Error(Loc.Pick($"{scan.SkippedByLimit} weitere Skripte wurden NICHT geprüft: Grenze {opts.MaxFiles} Dateien (ändern mit --max-files, oder --exclude).",
+                              $"{scan.SkippedByLimit} more scripts were NOT checked: limit {opts.MaxFiles} files (change with --max-files, or use --exclude)."));
+        int unreadable = scan.Files.Count(f => f.ReadError != null);
+        if (unreadable > 0)
+            Ui.Warn(Loc.Pick($"{unreadable} Datei(en) konnten nicht gelesen werden – sie zählen als Fehler.",
+                             $"{unreadable} file(s) could not be read – they count as errors."));
         foreach (var w in written) Ui.Detail(Loc.Pick("Bericht gespeichert: ", "Report written: ") + w);
         if (failed)
         {
             var level = Labels.Severity(o.FailOn!.Value);
-            Ui.Detail(Loc.Pick($"Exitcode 1: Befunde ab Schwere „{level}“ (ändern mit --fail-on error|warning|info|none).",
-                               $"Exit code 1: findings of severity \"{level}\" or worse (change with --fail-on error|warning|info|none)."));
+            Ui.Detail(Loc.Pick($"Exitcode 1: Befunde ab Schwere „{level}“, nicht lesbare oder nicht geprüfte Dateien (ändern mit --fail-on error|warning|info|hint|none).",
+                               $"Exit code 1: findings of severity \"{level}\" or worse, unreadable or unchecked files (change with --fail-on error|warning|info|hint|none)."));
         }
         return failed ? Commands.ExitFindings : Commands.ExitOk;
+    }
+
+    private static ScanOptions MakeScanOptions(CliOptions o, bool recurse)
+    {
+        var opts = new ScanOptions { Analysis = o.ToAnalysisOptions(), IncludeHints = o.IncludeHints, Recurse = recurse, MaxFiles = o.MaxFiles };
+        if (o.Include.Count > 0) { opts.Include.Clear(); opts.Include.AddRange(o.Include); }
+        opts.Exclude.AddRange(o.Exclude);
+        opts.OnlyRules.AddRange(o.Rules);
+        return opts;
     }
 
     private static bool WriteReport(string? path, Func<string> make, List<string> written, CliOptions o)
@@ -129,9 +142,7 @@ internal static class CiCommands
             return Commands.ExitUsage;
         }
         var dir = single ? Path.GetDirectoryName(target)! : target;
-        var opts = new ScanOptions { Analysis = o.ToAnalysisOptions(), IncludeHints = o.IncludeHints, Recurse = !o.NoRecurse && !single };
-        opts.Exclude.AddRange(o.Exclude);
-        opts.OnlyRules.AddRange(o.Rules);
+        var opts = MakeScanOptions(o, recurse: !o.NoRecurse && !single);
 
         Ui.Title(Loc.Pick("Beobachten: ", "Watching: ") + target);
         Ui.Detail(Loc.Pick("Jedes Speichern prüft das Skript neu (statische Analyse, nichts wird ausgeführt). Beenden mit Strg+C.",
@@ -153,9 +164,8 @@ internal static class CiCommands
         };
         void OnChange(string path)
         {
-            var ext = Path.GetExtension(path);
-            if (!ext.Equals(".ps1", StringComparison.OrdinalIgnoreCase) && !ext.Equals(".psm1", StringComparison.OrdinalIgnoreCase)) return;
-            if (single && !string.Equals(path, target, StringComparison.OrdinalIgnoreCase)) return;
+            // the same files a scan of the folder would check (--include, --exclude, no bin/obj/node_modules …)
+            if (single ? !string.Equals(path, target, StringComparison.OrdinalIgnoreCase) : !ScriptScanner.Accepts(path, dir, opts)) return;
             pending[path] = DateTime.UtcNow;
         }
         watcher.Changed += (_, e) => OnChange(e.FullPath);
@@ -174,7 +184,9 @@ internal static class CiCommands
                     if (DateTime.UtcNow - when < TimeSpan.FromMilliseconds(250)) continue;
                     pending.TryRemove(path, out _);
                     if (!File.Exists(path)) continue;
-                    var scan = ScriptScanner.Scan(new[] { path }, opts);
+                    ScanResult scan;
+                    try { scan = ScriptScanner.Scan(new[] { path }, opts); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }   // deleted or renamed meanwhile
                     var f = scan.Files.FirstOrDefault();
                     if (f == null) continue;
                     if (lastText.TryGetValue(path, out var before) && before == f.Text) continue;   // touched, not changed
@@ -223,7 +235,9 @@ internal static class CiCommands
         }
         if (string.IsNullOrWhiteSpace(text))
         {
-            Ui.Error(Loc.Pick("Keine Fehlermeldung angegeben.", "No error message given."));
+            var msg = Loc.Pick("Keine Fehlermeldung angegeben.", "No error message given.");
+            if (o.Json) Commands.WriteJson(new { error = msg });
+            else Ui.Error(msg);
             return Commands.ExitUsage;
         }
 

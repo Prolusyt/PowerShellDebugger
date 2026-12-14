@@ -130,6 +130,16 @@ public static class CiReports
         }
 
         var notifications = new JsonArray();
+        if (scan.SkippedByLimit > 0)
+            notifications.Add(new JsonObject
+            {
+                ["level"] = "error",
+                ["message"] = new JsonObject
+                {
+                    ["text"] = Loc.Pick($"{scan.SkippedByLimit} weitere Skripte wurden nicht geprüft (Grenze {scan.Files.Count} Dateien, ändern mit --max-files).",
+                                        $"{scan.SkippedByLimit} more scripts were not checked (limit {scan.Files.Count} files, change with --max-files)."),
+                },
+            });
         foreach (var f in scan.Files.Where(f => f.ReadError != null))
             notifications.Add(new JsonObject
             {
@@ -157,7 +167,7 @@ public static class CiReports
             },
             ["originalUriBaseIds"] = new JsonObject
             {
-                ["%SRCROOT%"] = new JsonObject { ["uri"] = new Uri(scan.Root.TrimEnd('/', '\\') + Path.DirectorySeparatorChar).AbsoluteUri },
+                ["%SRCROOT%"] = new JsonObject { ["uri"] = RootUri(scan.Root) },
             },
             ["invocations"] = new JsonArray(new JsonObject
             {
@@ -233,9 +243,9 @@ public static class CiReports
             {
                 w.WriteStartElement("testcase");
                 var dir = Path.GetDirectoryName(f.RelativePath)?.Replace('\\', '/');
-                w.WriteAttributeString("classname", string.IsNullOrEmpty(dir) ? "." : dir);
-                w.WriteAttributeString("name", f.RelativePath);
-                w.WriteAttributeString("file", f.RelativePath);
+                w.WriteAttributeString("classname", string.IsNullOrEmpty(dir) ? "." : Xml(dir));
+                w.WriteAttributeString("name", Xml(f.RelativePath));
+                w.WriteAttributeString("file", Xml(f.RelativePath));
                 w.WriteAttributeString("time", f.Result.Duration.TotalSeconds.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture));
                 if (f.ReadError != null)
                 {
@@ -284,10 +294,12 @@ public static class CiReports
     // ------------------------------------------------------------------ compiler-style lines
 
     /// <summary>MSBuild/VS style: <c>path(line,col): error PSD1001: title</c> – understood by editors' problem matchers.</summary>
-    public static string CompilerLine(ScannedFile f, Diagnostic d)
+    /// <param name="fullPath">Full path instead of the path relative to the scan root – as MSBuild prints it, so terminals
+    /// and VS Code's <c>$msCompile</c> problem matcher find the file whatever the current folder is.</param>
+    public static string CompilerLine(ScannedFile f, Diagnostic d, bool fullPath = false)
     {
         var kind = d.Severity switch { Severity.Error => "error", Severity.Warning => "warning", _ => "info" };
-        return $"{f.RelativePath}({Math.Max(1, d.Line)},{Math.Max(1, d.Column)}): {kind} {d.RuleId}: {d.Title}";
+        return $"{(fullPath ? f.FullPath : f.RelativePath)}({Math.Max(1, d.Line)},{Math.Max(1, d.Column)}): {kind} {d.RuleId}: {d.Title}";
     }
 
     // ------------------------------------------------------------------ JSON
@@ -332,6 +344,7 @@ public static class CiReports
             information = scan.Count(Severity.Information),
             hints = scan.Count(Severity.Hint),
             unreadable = scan.Files.Count(f => f.ReadError != null),
+            skippedByLimit = scan.SkippedByLimit,
         },
         rules = TopRules(scan, int.MaxValue).Select(r => new { ruleId = r.RuleId, count = r.Count, severity = r.Severity.ToString(), title = r.Title }),
         failOn = failOn?.ToString(),
@@ -452,6 +465,18 @@ public static class CiReports
     public static string Generic(string? template) => Placeholder.Replace(template ?? "", "…");
 
     private static string[] SplitLines(string text) => text.Replace("\r\n", "\n").Split('\n').Select(l => l.TrimEnd('\r')).ToArray();
+
+    /// <summary><c>file:///</c> URI of the scan root with every path segment percent-encoded (a literal <c>%41</c> in a
+    /// folder name must stay <c>%2541</c>; <see cref="Uri"/> would decode it).</summary>
+    public static string RootUri(string root)
+    {
+        var p = root.Replace('\\', '/').TrimEnd('/');
+        if (p.StartsWith("//", StringComparison.Ordinal))   // UNC path \\server\share
+            return "file://" + string.Join("/", p[2..].Split('/').Select(Uri.EscapeDataString)) + "/";
+        var segments = p.Split('/').Select((seg, i) => i == 0 && seg.Length == 2 && seg[1] == ':' ? seg : Uri.EscapeDataString(seg));
+        var path = string.Join("/", segments).TrimStart('/');
+        return "file:///" + (path.Length > 0 ? path + "/" : "");
+    }
 
     private static string UriPath(string rel) => string.Join("/", rel.Replace('\\', '/').Split('/').Select(Uri.EscapeDataString));
 
