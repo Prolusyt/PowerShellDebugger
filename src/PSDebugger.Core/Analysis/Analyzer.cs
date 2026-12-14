@@ -23,6 +23,7 @@ public sealed class Analyzer
         ("syntax", SyntaxRules.Run),
         ("commands", CommandRules.Run),
         ("variables", VariableRules.Run),
+        ("operators", OperatorRules.Run),
         ("paths", PathRules.Run),
         ("pipeline", PipelineRules.Run),
         ("types", TypeRules.Run),

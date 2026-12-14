@@ -13,6 +13,10 @@
     "UE05": {
       "de": "Übungsblatt 05 – Windows PowerShell II",
       "en": "Exercise sheet 05 – Windows PowerShell II"
+    },
+    "TF-AC": {
+      "de": "Testfälle A–C – Registry, Dateien, Schachbrett",
+      "en": "Test cases A–C – registry, files, chessboard"
     }
   },
   "examples": [
@@ -1576,6 +1580,223 @@
           "safety": [
             "system",
             "endless"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "10-aufgaben-a-bis-c",
+      "folder": "10-Aufgaben-A-bis-C",
+      "title": {
+        "de": "Testfälle A–C: Registry, 2-MiB-Datei, Umbenennen, Schachbrett",
+        "en": "Test cases A–C: registry, 2 MiB file, renaming, chessboard"
+      },
+      "description": {
+        "de": "Vier Aufgaben mit Musterlösung und je einer fehlerhaften Variante: A – versteckte Dateien per Registry anzeigen/ausblenden (param, if/elseif/else, Get-/Stop-/Start-Process), B1 – Datei mit exakt 2 MiB (String-Multiplikation, Out-File -Encoding -NoNewline), B2 – die 15 neuesten Dateien per Out-GridView auswählen und mit -WhatIf umbenennen, C – farbiges Schachbrett (typisierte Parameter, verschachtelte for-Schleifen, Modulo %).",
+        "en": "Four tasks with a model solution and one broken variant each: A – show/hide hidden files via the registry (param, if/elseif/else, Get-/Stop-/Start-Process), B1 – a file of exactly 2 MiB (string multiplication, Out-File -Encoding -NoNewline), B2 – pick the 15 newest files in Out-GridView and rename them with -WhatIf, C – coloured chessboard (typed parameters, nested for loops, modulo %)."
+      },
+      "exercise": {
+        "de": "Starte jede Musterlösung mit den Testaufrufen aus dem Kopfkommentar. Analysiere danach die Variante _Fehler1: Welche Zeile führt dazu, dass das Ergebnis nicht zur Aufgabe passt?",
+        "en": "Run each model solution with the test calls from its header comment. Then analyse the _Fehler1 variant: which line makes the result not match the task?"
+      },
+      "level": 2,
+      "source": "TF-AC",
+      "topics": [
+        "i-param",
+        "c-if",
+        "c-elseif",
+        "m-set-itemproperty",
+        "g-stop-process",
+        "b-string-multiplication",
+        "b-size-units",
+        "f-out-file",
+        "f-encoding",
+        "d-sort-object",
+        "d-select-object",
+        "d-out-gridview-passthru",
+        "f-rename-item",
+        "i-typed-parameters",
+        "c-for",
+        "b-arithmetic-operators"
+      ],
+      "files": [
+        {
+          "file": "Set-HiddenFiles.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "A – Set-HiddenFiles (Musterlösung)",
+            "en": "A – Set-HiddenFiles (model solution)"
+          },
+          "description": {
+            "de": "0 oder kein Parameter zeigt den Registry-Wert Hidden an, 1 zeigt versteckte Dateien an, 2 blendet sie aus. Bei 1 und 2 wird der Explorer neu gestartet – offene Explorer-Fenster werden geschlossen. Nur dein Benutzerkonto (HKCU).",
+            "en": "0 or no parameter shows the registry value Hidden, 1 shows hidden files, 2 hides them. With 1 and 2 Explorer is restarted – open Explorer windows are closed. Current user only (HKCU)."
+          },
+          "suggestedMode": "practice",
+          "parameters": {
+            "mode": "0"
+          },
+          "expectedDiagnostics": [
+            "PSD8004",
+            "PSD8003"
+          ],
+          "expectedOutputContains": [
+            "Aktueller Wert"
+          ],
+          "safety": [
+            "system"
+          ]
+        },
+        {
+          "file": "Set-HiddenFiles_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: = statt -eq und -or 2",
+            "en": "Bug: = instead of -eq and -or 2"
+          },
+          "description": {
+            "de": "if ($mode = 0) weist 0 zu, statt zu vergleichen, und $mode -eq 1 -or 2 ist immer wahr – auch -mode 5 würde den Explorer neu starten.",
+            "en": "if ($mode = 0) assigns 0 instead of comparing, and $mode -eq 1 -or 2 is always true – even -mode 5 would restart Explorer."
+          },
+          "suggestedMode": "static",
+          "parameters": {
+            "mode": "0"
+          },
+          "expectedDiagnostics": [
+            "PSD3005",
+            "PSD3009"
+          ],
+          "expectedOutputContains": [],
+          "safety": [
+            "system"
+          ]
+        },
+        {
+          "file": "Suchmich-2MiB.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "B1 – suchmich.log mit exakt 2 MiB (Musterlösung)",
+            "en": "B1 – suchmich.log of exactly 2 MiB (model solution)"
+          },
+          "description": {
+            "de": "\"#\" * (2MB) ergibt 2.097.152 Zeichen; -Encoding ASCII (1 Byte pro Zeichen) und -NoNewline (kein Zeilenende) machen daraus genau 2.097.152 Byte.",
+            "en": "\"#\" * (2MB) gives 2,097,152 characters; -Encoding ASCII (1 byte per character) and -NoNewline (no line ending) make exactly 2,097,152 bytes of it."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD8001"
+          ],
+          "expectedOutputContains": [],
+          "safety": [
+            "writes"
+          ]
+        },
+        {
+          "file": "Suchmich-2MiB_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: Out-File ohne -Encoding und -NoNewline",
+            "en": "Bug: Out-File without -Encoding and -NoNewline"
+          },
+          "description": {
+            "de": "Ohne -Encoding schreibt Windows PowerShell 5.1 UTF-16 (2 Byte pro Zeichen plus Kennung), ohne -NoNewline kommt ein Zeilenende dazu – die Datei wird 4.194.310 statt 2.097.152 Byte groß.",
+            "en": "Without -Encoding Windows PowerShell 5.1 writes UTF-16 (2 bytes per character plus a marker), without -NoNewline a line ending is added – the file becomes 4,194,310 instead of 2,097,152 bytes."
+          },
+          "suggestedMode": "static",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD6020"
+          ],
+          "expectedOutputContains": [],
+          "safety": [
+            "writes"
+          ]
+        },
+        {
+          "file": "Rename-Newfiles.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "B2 – Rename-Newfiles (Musterlösung)",
+            "en": "B2 – Rename-Newfiles (model solution)"
+          },
+          "description": {
+            "de": "Die 15 zuletzt geänderten Dateien erscheinen in Out-GridView; -PassThru gibt die Auswahl weiter, Rename-Item hängt .bak an. Mit -WhatIf wird nur angezeigt, was passieren würde.",
+            "en": "The 15 most recently changed files appear in Out-GridView; -PassThru passes the selection on, Rename-Item appends .bak. With -WhatIf it only shows what would happen."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD8001"
+          ],
+          "expectedOutputContains": [],
+          "safety": [
+            "whatif",
+            "interactive"
+          ]
+        },
+        {
+          "file": "Rename-Newfiles_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: Out-GridView ohne -PassThru",
+            "en": "Bug: Out-GridView without -PassThru"
+          },
+          "description": {
+            "de": "Ohne -PassThru zeigt Out-GridView die Dateien nur an und gibt nichts an ForEach-Object weiter – es wird nichts umbenannt.",
+            "en": "Without -PassThru Out-GridView only shows the files and passes nothing on to ForEach-Object – nothing is renamed."
+          },
+          "suggestedMode": "static",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD5014"
+          ],
+          "expectedOutputContains": [],
+          "safety": [
+            "whatif",
+            "interactive"
+          ]
+        },
+        {
+          "file": "Schachbrett.ps1",
+          "kind": "correct",
+          "title": {
+            "de": "C – Schachbrett (Musterlösung)",
+            "en": "C – Chessboard (model solution)"
+          },
+          "description": {
+            "de": "Zwei verschachtelte for-Schleifen; ($zeile + $spalte) % 2 entscheidet, ob c1 in Farbe b1 oder c2 in Farbe b2 ausgegeben wird.",
+            "en": "Two nested for loops; ($zeile + $spalte) % 2 decides whether c1 is written in colour b1 or c2 in colour b2."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [],
+          "expectedOutputContains": [
+            "X-X-"
+          ],
+          "safety": [
+            "readonly"
+          ]
+        },
+        {
+          "file": "Schachbrett_Fehler1.ps1",
+          "kind": "broken",
+          "title": {
+            "de": "Fehler: Farbe \"Gelb\" und fehlende Klammern",
+            "en": "Bug: colour \"Gelb\" and missing brackets"
+          },
+          "description": {
+            "de": "[ConsoleColor] kennt nur englische Namen – ohne -b1 startet das Skript nicht. $zeile + $spalte % 2 rechnet % zuerst, deshalb entsteht kein Schachbrettmuster.",
+            "en": "[ConsoleColor] only knows English names – without -b1 the script does not start. $zeile + $spalte % 2 calculates % first, so no chessboard pattern appears."
+          },
+          "suggestedMode": "practice",
+          "parameters": {},
+          "expectedDiagnostics": [
+            "PSD6002",
+            "PSD3010"
+          ],
+          "expectedOutputContains": [],
+          "safety": [
+            "readonly"
           ]
         }
       ]

@@ -98,6 +98,7 @@ internal static class TypeRules
         {
             if (conv.Child is not StringConstantExpressionAst s) continue;
             var tn = conv.Type.TypeName.Name.ToLowerInvariant();
+            if (EnumValues.Check(ctx, conv.Type.TypeName.Name, s, "enum")) continue;
             bool fails = tn switch
             {
                 "int" or "int32" or "long" or "int64" or "byte" or "short" => !long.TryParse(s.Value.Trim(), NumberStyles.Integer | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out _)

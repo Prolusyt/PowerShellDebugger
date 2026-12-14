@@ -361,7 +361,7 @@ internal static class CiCommands
             {
                 Ui.Line();
                 Ui.Line(Loc.Pick("Varianten", "Variants"), ConsoleColor.White);
-                foreach (var v in one.Variants) Ui.Line($"  {v.Key}: {v.Value.Title.Get(lang)}");
+                foreach (var v in one.Variants) Ui.Line($"  {v.Key}: {VariantTitle(v.Value, lang)}");
             }
             if (one.KbTopic != null) Ui.Detail(Loc.Pick("\nMehr dazu: reference ", "\nMore: reference ") + one.KbTopic);
             return Commands.ExitOk;
@@ -390,12 +390,19 @@ internal static class CiCommands
         return Commands.ExitOk;
     }
 
+    /// <summary>A variant's own title with its {placeholders} replaced; a variant that only changes the explanation has none.</summary>
+    private static string VariantTitle(RuleVariant v, AppLanguage lang)
+    {
+        var t = v.Title.Get(lang);
+        return string.IsNullOrWhiteSpace(t) ? Loc.Pick("(gleicher Titel, eigene Erklärung)", "(same title, own explanation)") : CiReports.Generic(t);
+    }
+
     private static object RuleJson(RuleDefinition r, AppLanguage lang, bool full) => full
         ? (object)new
         {
             id = r.Id, severity = r.Severity.ToString(), category = r.Category.ToString(), title = CiReports.Generic(r.Title.Get(lang)),
             intent = CiReports.Generic(r.Intent.Get(lang)), why = CiReports.Generic(r.Why.Get(lang)), howToFix = CiReports.Generic(r.HowToFix.Get(lang)), fixExplanation = CiReports.Generic(r.FixExplanation.Get(lang)),
-            kbTopic = r.KbTopic, variants = r.Variants.ToDictionary(v => v.Key, v => v.Value.Title.Get(lang)),
+            kbTopic = r.KbTopic, variants = r.Variants.ToDictionary(v => v.Key, v => VariantTitle(v.Value, lang)),
         }
         : new { id = r.Id, severity = r.Severity.ToString(), category = r.Category.ToString(), title = CiReports.Generic(r.Title.Get(lang)), intent = (string?)null, why = CiReports.Generic(r.Why.Get(lang)), howToFix = CiReports.Generic(r.HowToFix.Get(lang)), fixExplanation = (string?)null, kbTopic = r.KbTopic, variants = (Dictionary<string, string>?)null };
 

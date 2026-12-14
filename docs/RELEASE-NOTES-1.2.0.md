@@ -25,7 +25,7 @@ Check a download: `Get-FileHash .\PowerShellDebugger-1.2.0-win-x64.zip` and comp
 ## New since 1.1.4: logic and task errors
 
 Until now the analyzer mainly found what PowerShell itself would complain about: syntax errors, unknown commands,
-parameters and properties, and a few classic traps. 1.2.0 adds **36 rules for scripts that run without an error but
+parameters and properties, and a few classic traps. 1.2.0 adds **38 rules for scripts that run without an error but
 do not do what the exercise asks** – the mistakes learners actually make in the exercise sheets. All of them work
 statically: **the script is never run** to find them.
 
@@ -55,8 +55,9 @@ after a registry change is reported as a security note – unless the line alrea
 | Wildcards vs. regular expressions | PSD6010, PSD6011 | `-like '^\d{8}_\d{6}'`, an anchored file-name pattern tested against `.FullName`, invalid escapes |
 | Date and time | PSD6014, PSD6022, PSD6018 | `Get-Date -Format "yyyy-mm-dd HH:MM"` (minutes and months swapped), `-lt (Get-Date).AddHours(-1)` for "files of the last hour", contradicting statements in the task comment |
 | Random numbers and swapping | PSD6019, PSD3008 (and PSD6009 from 1.1.4) | `Get-Random -Minimum 20 -Maximum 5`, `$a = $b; $b = $a` |
+| Conditions and arithmetic | PSD3009, PSD3010 | `$mode -eq 1 -or 2` (always true – the 2 is not compared with anything), `$zeile + $spalte % 2 -eq 0` (`%` is calculated before `+`) |
 | Loops | PSD7008, PSD7009, PSD7011, PSD7012 | the secret number drawn again in every round of the guessing game, `$lastline = $lastline + $lines.Count` in the log watcher, CPU load measured only once before the monitoring loop, a monitoring loop without `Start-Sleep` |
-| Conversions and number bases | PSD6015, PSD6016, PSD6017, PSD6002 | `[Convert]::ToInt32($hex, 2)`, `[Convert]::ToInt32('12', 3)`, conversion of user input without `try`, `-eq [double]::NaN`, `$x -isnot [int]` for an `[int]` parameter |
+| Conversions and number bases | PSD6015, PSD6016, PSD6017, PSD6002 | `[Convert]::ToInt32($hex, 2)`, `[Convert]::ToInt32('12', 3)`, conversion of user input without `try`, `-eq [double]::NaN`, `$x -isnot [int]` for an `[int]` parameter, `[ConsoleColor]$b1 = "Gelb"` (only the English names exist; suggests `"Yellow"`) |
 | Functions vs. scripts | PSD2013, PSD2014, PSD2015 | `hex2bin.ps1` that only defines `function hex2bin` and never calls it, `$args[0]` next to a `param()` block, `Addiere(1, 2)` |
 | Files, extensions and size | PSD4011, PSD6020 | `-Filter "*.$Extension"` with `$Extension = ".jpg"`, `.Extension -eq "jpg"`, "exactly 1 MiB" written with `Out-File` (UTF-16 + line break in Windows PowerShell 5.1) |
 | Processes, CIM, event log, registry | PSD2016, PSD2012, PSD2017, PSD4012, PSD7010 | `Stop-Process -Name notepad.exe`, `Win32_Prozessor`, `-LogName Anwendung`, `HideFileExt` with the value `"nein"`, a misspelled value name or the wrong key, `New-EventLog` inside the monitoring loop |
@@ -70,6 +71,14 @@ Speicher", "genau 1 MiB", "zwischen 1 und 100" …). Without such a hint they st
 
 New in **Schulbeispiele › 09 Logik- und Aufgabenfehler**: five model solutions with a broken variant each – guessing
 game, sorting photos by date, hex2bin as a script, watching a log file, CPU load to the event log.
+
+New in **Schulbeispiele › 10 Testfälle A–C**: four exercises with a model solution and a broken variant each –
+**A** `Set-HiddenFiles.ps1` (show/hide hidden files via the registry value `Hidden`, restarts Explorer),
+**B1** `suchmich.log` of exactly 2 MiB (`"#" * (2MB)` with `Out-File -Encoding ASCII -NoNewline`),
+**B2** `Rename-Newfiles` (the 15 newest files in `Out-GridView -PassThru`, renamed to `.bak` with `-WhatIf`) and
+**C** `Schachbrett.ps1` (coloured chessboard with typed parameters and nested `for` loops). The broken variants
+contain `= instead of -eq` and `-or 2`, `Out-File` without `-Encoding`/`-NoNewline` (4,194,310 instead of 2,097,152
+bytes), `Out-GridView` without `-PassThru`, and `"Gelb"` as `[ConsoleColor]` plus `$zeile + $spalte % 2`.
 
 ### Fixed
 

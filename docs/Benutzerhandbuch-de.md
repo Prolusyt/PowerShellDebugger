@@ -226,7 +226,7 @@ Ergebnis nur, wenn sich dadurch nachweislich nur Leerraum und Einrückung änder
 * **Hilfe** (F1): Erklärung zum Befehl oder Begriff am Cursor, offline.
 * **Befehlsreferenz** (Umschalt+F1): Befehle mit Beschreibung, Parametern, Beispielen;
   Beispiele lassen sich in den Editor einfügen.
-* **Beispiele** (Extras › Beispiele): zwei Sammlungen mit zusammen 28 Beispielen und 92 Skripten –
+* **Beispiele** (Extras › Beispiele): zwei Sammlungen mit zusammen 30 Beispielen und 110 Skripten –
   die *Schulbeispiele* mit absichtlich fehlerhaften Varianten (`*_Fehler1.ps1` …) und die Sammlung
   *Unterricht* mit Lösungen zu **Übungsblatt 04** (Windows PowerShell I), **Übungsblatt 05**
   (Windows PowerShell II) und den Beispielen aus dem **PowerShell Survival Guide** (dort inklusive

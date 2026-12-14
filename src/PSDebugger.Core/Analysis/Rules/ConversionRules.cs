@@ -234,6 +234,9 @@ internal static class ConversionRules
             // "0xFF" (255), "1kb" (1024), "" (0) and " 12 " are valid defaults.
             if (Numeric.TryGetValue(typeName, out var numType) && p.DefaultValue is StringConstantExpressionAst dv && !ConvertsTo(dv.Value, numType))
                 ctx.Report("PSD6002", dv.Extent, A(("type", typeName), ("value", dv.Value), ("variant", "paramDefault")));
+            // [ConsoleColor]$Farbe = "Gelb": not a name of the enumeration
+            if (p.DefaultValue is StringConstantExpressionAst ev)
+                EnumValues.Check(ctx, typeName, ev, "enumDefault");
 
             // [Parameter(Mandatory)] with a default value: the default is never used
             if (p.DefaultValue != null && p.Attributes.OfType<AttributeAst>().Any(at => at.TypeName.Name.Equals("Parameter", StringComparison.OrdinalIgnoreCase)

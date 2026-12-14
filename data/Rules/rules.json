@@ -2021,6 +2021,80 @@
         "en": "{swap} first reads BOTH old values and then assigns them crosswise."
       }
     },
+    "PSD3009": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Logic",
+      "kbTopic": "b-comparison-operators",
+      "title": {
+        "de": "{op} {constant} vergleicht nichts – gemeint ist wohl {repeat}",
+        "en": "{op} {constant} compares nothing – you probably mean {repeat}"
+      },
+      "intent": {
+        "de": "Hier soll geprüft werden, ob {left} einen von mehreren Werten hat.",
+        "en": "This is meant to check whether {left} has one of several values."
+      },
+      "why": {
+        "de": "{op} verbindet zwei Bedingungen. Rechts davon steht aber nur der Wert {constant} – PowerShell vergleicht ihn NICHT mit {left}, sondern fragt nur, ob {constant} „wahr“ ist. Jede Zahl außer 0 und jeder nicht leere Text gilt als wahr. Deshalb ist {expr} immer wahr – egal, welchen Wert {left} hat.",
+        "en": "{op} joins two conditions. On its right there is only the value {constant} – PowerShell does NOT compare it with {left}, it only asks whether {constant} is 'true'. Every number except 0 and every non-empty text counts as true. So {expr} is always true – whatever value {left} has."
+      },
+      "howToFix": {
+        "de": "Schreibe den Vergleich vollständig: {compare} {op} {repeat}. Für mehrere Werte geht auch: {left} -in 1, 2",
+        "en": "Write the comparison in full: {compare} {op} {repeat}. For several values you can also write: {left} -in 1, 2"
+      },
+      "fixExplanation": {
+        "de": "Jede Seite von {op} ist jetzt ein eigener Vergleich mit {left}. So wird wirklich geprüft, welchen Wert {left} hat.",
+        "en": "Each side of {op} is now its own comparison with {left}. Now the value of {left} is really checked."
+      },
+      "variants": {
+        "alwaysFalse": {
+          "title": {
+            "de": "{op} {constant} vergleicht nichts – die Bedingung ist immer falsch",
+            "en": "{op} {constant} compares nothing – the condition is always false"
+          },
+          "why": {
+            "de": "{op} verbindet zwei Bedingungen. Rechts davon steht aber nur der Wert {constant} – PowerShell vergleicht ihn NICHT mit {left}, sondern fragt nur, ob {constant} „wahr“ ist. 0 und leerer Text gelten als falsch. Deshalb ist {expr} immer falsch – der Code darin wird nie ausgeführt.",
+            "en": "{op} joins two conditions. On its right there is only the value {constant} – PowerShell does NOT compare it with {left}, it only asks whether {constant} is 'true'. 0 and empty text count as false. So {expr} is always false – the code inside never runs."
+          }
+        },
+        "noEffect": {
+          "title": {
+            "de": "{op} {constant} vergleicht nichts und hat keine Wirkung – gemeint ist wohl {repeat}",
+            "en": "{op} {constant} compares nothing and has no effect – you probably mean {repeat}"
+          },
+          "why": {
+            "de": "{op} verbindet zwei Bedingungen. Rechts davon steht aber nur der Wert {constant} – PowerShell vergleicht ihn NICHT mit {left}, sondern fragt nur, ob {constant} „wahr“ ist. Das Ergebnis ist immer gleich, deshalb hat {op} {constant} keine Wirkung: Der Fall {repeat} wird nie geprüft.",
+            "en": "{op} joins two conditions. On its right there is only the value {constant} – PowerShell does NOT compare it with {left}, it only asks whether {constant} is 'true'. The answer never changes, so {op} {constant} has no effect: the case {repeat} is never checked."
+          }
+        }
+      }
+    },
+    "PSD3010": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Logic",
+      "kbTopic": "b-comparison-operators",
+      "title": {
+        "de": "% wird vor {op} gerechnet: {expr} teilt nur den rechten Teil",
+        "en": "% is calculated before {op}: {expr} only divides the right part"
+      },
+      "intent": {
+        "de": "Hier soll der Rest der Division von ({expr}) durch {divisor} geprüft werden – z. B. für gerade/ungerade oder ein Schachbrettmuster.",
+        "en": "This is meant to check the remainder of ({expr}) divided by {divisor} – e.g. for even/odd or a chessboard pattern."
+      },
+      "why": {
+        "de": "Wie in der Mathematik gilt „Punkt vor Strich“: % (Rest der Division) wird vor + und - gerechnet. PowerShell rechnet deshalb {actual}. Das Ergebnis ist oft größer als {value} und der Vergleich stimmt nur noch in wenigen Fällen.",
+        "en": "As in maths, % (remainder of the division) is calculated before + and -. So PowerShell calculates {actual}. The result is often bigger than {value}, and the comparison is right only in a few cases."
+      },
+      "howToFix": {
+        "de": "Setze Klammern um die Summe: {grouped}",
+        "en": "Put brackets around the sum: {grouped}"
+      },
+      "fixExplanation": {
+        "de": "Die Klammern sorgen dafür, dass zuerst {op} gerechnet wird und erst danach der Rest der Division durch {divisor}.",
+        "en": "The brackets make PowerShell calculate {op} first and only then the remainder of the division by {divisor}."
+      }
+    },
     "PSD4001": {
       "category": "PotentialProblem",
       "severity": "Information",
@@ -3407,6 +3481,42 @@
           "fixExplanation": {
             "de": "Der Standardwert muss sich in den Typ des Parameters umwandeln lassen.",
             "en": "The default value must be convertible to the parameter's type."
+          }
+        },
+        "enum": {
+          "title": {
+            "de": "[{type}]'{value}' schlägt immer fehl – '{value}' ist kein Wert von [{type}]",
+            "en": "[{type}]'{value}' always fails – '{value}' is not a value of [{type}]"
+          },
+          "why": {
+            "de": "[{type}] kennt nur diese Namen: {valid}. '{value}' gehört nicht dazu – PowerShell bricht beim Ausführen mit „Cannot convert value … to type System.{type}“ ab. Die Namen sind englisch; Groß- und Kleinschreibung ist egal.",
+            "en": "[{type}] only knows these names: {valid}. '{value}' is not one of them – at run time PowerShell stops with 'Cannot convert value … to type System.{type}'. The names are English; upper and lower case do not matter."
+          },
+          "howToFix": {
+            "de": "Verwende einen der englischen Namen, z. B. '{suggestion}'.",
+            "en": "Use one of the English names, e.g. '{suggestion}'."
+          },
+          "fixExplanation": {
+            "de": "Mit einem gültigen Namen kann PowerShell den Text in [{type}] umwandeln.",
+            "en": "With a valid name PowerShell can convert the text to [{type}]."
+          }
+        },
+        "enumDefault": {
+          "title": {
+            "de": "Standardwert '{value}' ist kein Wert von [{type}]",
+            "en": "Default value '{value}' is not a value of [{type}]"
+          },
+          "why": {
+            "de": "Der Parameter ist als [{type}] deklariert. [{type}] kennt nur diese Namen: {valid}. '{value}' gehört nicht dazu. Wird das Skript bzw. die Funktion ohne diesen Parameter aufgerufen, bricht PowerShell mit „Cannot convert value … to type System.{type}“ ab.",
+            "en": "The parameter is declared as [{type}]. [{type}] only knows these names: {valid}. '{value}' is not one of them. When the script or function is called without this parameter, PowerShell stops with 'Cannot convert value … to type System.{type}'."
+          },
+          "howToFix": {
+            "de": "Verwende einen der englischen Namen als Standardwert, z. B. \"{suggestion}\".",
+            "en": "Use one of the English names as default value, e.g. \"{suggestion}\"."
+          },
+          "fixExplanation": {
+            "de": "Der Standardwert muss sich in den Typ des Parameters umwandeln lassen – bei [{type}] heißt das: ein gültiger englischer Name.",
+            "en": "The default value must be convertible to the parameter's type – for [{type}] this means a valid English name."
           }
         }
       }

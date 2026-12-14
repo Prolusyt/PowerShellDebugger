@@ -148,7 +148,7 @@ comparison of your expected output with the real one.
 
 * **Explain** (F8) in three levels; **Pipeline** view (static types per stage; *Observe* runs
   only that pipeline after confirmation and shows the real objects); **Help** (F1) and
-  **Command reference** (Shift+F1) offline; **Examples** (two collections, 28 examples, 92
+  **Command reference** (Shift+F1) offline; **Examples** (two collections, 30 examples, 110
   scripts): school examples with deliberately broken variants, and lesson examples for exercise
   sheets 04/05 and the PowerShell Survival Guide. Search (optionally in the code) and filter by
   collection, source, topic, kind, level and safety (read-only, -WhatIf simulation, writes to a test

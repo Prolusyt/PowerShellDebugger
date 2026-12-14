@@ -529,3 +529,23 @@ Every finding was reproduced before it was fixed; each fix has a regression test
   second run; the new commands were missing from Find Action.
 * **Not tested:** the GUI windows clicked by hand; German Windows PowerShell 5.1 message texts of the new
   runtime-error patterns on a real German Windows.
+
+## 1.2.0: test cases A–C (Schulbeispiele › 10)
+
+The four exercises A (`Set-HiddenFiles.ps1`), B1 (`suchmich.log` of exactly 2 MiB), B2 (`Rename-Newfiles`) and
+C (`Schachbrett.ps1`) were added word for word as model solutions, each with one broken variant.
+
+* Model solutions: no error or warning. The findings are only notes and tips that are correct: registry change
+  (PSD8004) and `Stop-Process` (PSD8003) in A, `explorer.exe` without `-FilePath` (PSD2010, tip), `Out-File`
+  writes a file (PSD8001) in B1, `-WhatIf` is only a dry run (PSD8001, tip) in B2, nothing in C. B1 is checked
+  against its own task comment ("genau 2 MiB"): ASCII + `-NoNewline` gives 2,097,152 bytes, so PSD6020 stays silent.
+* Typical mistakes in these exercises that were **not** found before and now are:
+  `$mode -eq 1 -or 2` (new PSD3009: the 2 is not compared, the condition is always true),
+  `$zeile + $spalte % 2 -eq 0` (new PSD3010: `%` before `+`) and `[ConsoleColor]$b1 = "Gelb"` (PSD6002, new
+  variant for enumerations, suggests `"Yellow"`). Already found: `if ($mode = 0)` (PSD3005), `Out-File` without
+  `-Encoding`/`-NoNewline` (PSD6020: 4,194,310 instead of 2,097,152 bytes), `Out-GridView` without `-PassThru` (PSD5014).
+* 21 new tests in `ExerciseRuleTests` (each rule with correct counterparts that must stay silent, German and
+  English texts, the fixes); the example regression covers the 8 new files. All 110 example scripts: expected
+  findings only. 1012 tests in total (992 passed, 20 Windows-only skipped on Linux).
+* **Not run here:** the scripts themselves (they change the registry, restart Explorer, write to `$HOME` or open
+  `Out-GridView`); this needs Windows.
