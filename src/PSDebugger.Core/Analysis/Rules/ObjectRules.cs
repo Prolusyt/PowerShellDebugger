@@ -121,6 +121,11 @@ internal static class ObjectRules
     private static bool HasLimit(CommandAst sel, out string limit) =>
         (limit = sel.CommandElements.OfType<CommandParameterAst>().FirstOrDefault(cp => Is(cp.ParameterName, "First", "Last", "Fir", "Fi", "La", "Las"))?.ParameterName ?? "") != "";
 
+    /// <summary>The (first) property a Sort-Object stage sorts by, null when it is not a plain name.</summary>
+    private static string? SortProperty(CommandAst sort) =>
+        sort.CommandElements.Skip(1).OfType<StringConstantExpressionAst>().FirstOrDefault()?.Value
+        ?? (sort.CommandElements.OfType<CommandParameterAst>().FirstOrDefault(cp => cp.ParameterName.StartsWith("Prop", StringComparison.OrdinalIgnoreCase))?.Argument as StringConstantExpressionAst)?.Value;
+
     private static void LimitBeforeSort(AnalysisContext ctx, PipelineAst p, int i, CommandAst sel)
     {
         var els = p.PipelineElements;
@@ -128,22 +133,33 @@ internal static class ObjectRules
         if (!HasLimit(sel, out var limit)) return;
         var around = ctx.Task.Around(p) + "\n" + ctx.Task.CommentsAbove(p.Extent.StartLineNumber);
         bool clear = T.Has(around, T.Largest) || T.Has(around, T.Smallest);
+        var sortProp = SortProperty(sort);
+        bool orderedSort = sortProp != null && Is(sortProp, OrderedProperties);
+        // Sort-Object LastWriteTime -Descending | Select-Object -First 10 | Sort-Object Name: the subset is chosen from a
+        // list that is already sorted and only shown in another order – that is correct. Only an earlier sort by a plain
+        // name (Sort-Object Name | Select -First 10 | Sort-Object Length) can still pick the wrong ten.
+        var earlier = els.Take(i).OfType<CommandAst>().LastOrDefault(c => Is(CanonicalName(ctx, c), "Sort-Object"));
+        if (earlier != null)
+        {
+            var earlierProp = SortProperty(earlier);
+            if (earlierProp == null || Is(earlierProp, OrderedProperties) || !orderedSort || !clear) return;
+        }
         // swap the two stages: sort first, then take the first/last N
         var edits = new[]
         {
             AnalysisContext.Replace(sel.Extent, sort.Extent.Text),
             AnalysisContext.Replace(sort.Extent, sel.Extent.Text),
         };
+        // applied without asking only when the task clearly wants the largest/smallest and the sort is by such a value
         ctx.Report("PSD5013", sel.Extent.StartOffset, sort.Extent.EndOffset, A(("select", sel.Extent.Text), ("sort", sort.Extent.Text), ("limit", "-" + limit), ("variant", "order")),
-            edits, suggestion: !clear);
+            edits, suggestion: !clear || !orderedSort || earlier != null);
     }
 
     private static void SortDirection(AnalysisContext ctx, PipelineAst p, int i, CommandAst sort)
     {
         var els = p.PipelineElements;
         if (i + 1 >= els.Count || els[i + 1] is not CommandAst sel || !Is(CanonicalName(ctx, sel), "Select-Object") || !HasLimit(sel, out var limit)) return;
-        var prop = sort.CommandElements.Skip(1).OfType<StringConstantExpressionAst>().FirstOrDefault()?.Value
-                   ?? (sort.CommandElements.OfType<CommandParameterAst>().FirstOrDefault(cp => cp.ParameterName.StartsWith("Prop", StringComparison.OrdinalIgnoreCase))?.Argument as StringConstantExpressionAst)?.Value;
+        var prop = SortProperty(sort);
         if (prop == null || !Is(prop, OrderedProperties)) return;
         // "-De…" also counts when misspelled (-Decending): that typo is PSD2002, the intent is clear
         var desc = sort.CommandElements.OfType<CommandParameterAst>().FirstOrDefault(cp => cp.ParameterName.StartsWith("De", StringComparison.OrdinalIgnoreCase) || Is(cp.ParameterName, "D"));
@@ -190,14 +206,8 @@ internal static class ObjectRules
             if (els[j] is CommandParameterAst { Argument: null } cp && Is(cp.ParameterName, "Name", "Na", "Nam")) { idx = j; break; }
         if (idx < 0) return;
         var sw = (CommandParameterAst)els[idx];
-        // Get-ChildItem -Name *.txt : meant as a filter
-        bool hasFilter = els.OfType<CommandParameterAst>().Any(cp => cp.ParameterName.StartsWith("Fil", StringComparison.OrdinalIgnoreCase));
-        if (!hasFilter && idx + 1 < els.Count && els[idx + 1] is StringConstantExpressionAst pat && Regex.IsMatch(pat.Value, @"^\*?\.?[\w*?]*\.[A-Za-z0-9*]{1,5}$|^\*\.\w+$"))
-        {
-            ctx.Report("PSD4008", sw.Extent, A(("pattern", pat.Value), ("variant", "filter")), new[] { AnalysisContext.Replace(sw.Extent, "-Filter") }, suggestion: true);
-            return;
-        }
-        // the names (text) are used like file objects later: .FullName is empty, .Length is the number of characters
+        // Get-ChildItem -Name *.txt alone is correct (the names of the *.txt files): only names used like
+        // file objects later are a mistake: .FullName is empty, .Length is the number of characters
         var use = ctx.Script.FindAll<MemberExpressionAst>().FirstOrDefault(m => m.Member is StringConstantExpressionAst sc && Is(sc.Value, FileMembers)
             && Flow.Producer(ctx, m.Expression) == gci);
         if (use == null) return;

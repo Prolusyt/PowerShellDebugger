@@ -82,7 +82,8 @@ internal static class FileOutputRules
 
     // ------------------------------------------------------------------ PSD6020 exact file size
 
-    private static readonly Regex SizeWish = new(@"(genau|exakt|exactly|precisely|exact)\s+(?<n>\d+(?:[.,]\d+)?)\s*(?<u>KiB|MiB|GiB|KB|MB|GB|kByte|Bytes?|B)\b", RegexOptions.IgnoreCase);
+    /// <summary>"genau 1 MiB", "exactly 1,000 bytes", "genau 1.000 Byte" (thousands separators . , and space), "genau 1,5 MB".</summary>
+    private static readonly Regex SizeWish = new(@"(genau|exakt|exactly|precisely|exact)\s+(?<n>\d{1,3}(?:[.,\u00A0\u202F ]\d{3})+(?![.,]?\d)|\d+(?:[.,]\d+)?)\s*(?<u>KiB|MiB|GiB|KB|MB|GB|kByte|Bytes?|B)\b", RegexOptions.IgnoreCase);
     private static readonly Regex NewlineAllowance = new(@"zeilenende|zeilenumbruch|cr\s*\+?\s*lf|\+\s*2\s*byte|newline|line\s*break|line\s*ending", RegexOptions.IgnoreCase);
 
     private static void FileSizes(AnalysisContext ctx)
@@ -91,7 +92,10 @@ internal static class FileOutputRules
         if (!wish.Success) return;
         var line = ctx.Task.Comments.Split('\n').FirstOrDefault(l => l.Contains(wish.Value, StringComparison.Ordinal)) ?? "";
         bool allowance = NewlineAllowance.IsMatch(line);
-        double n = double.Parse(wish.Groups["n"].Value.Replace(',', '.'), CultureInfo.InvariantCulture);
+        var number = wish.Groups["n"].Value;
+        // 1.000 / 1,000 / 1 000 with groups of three digits: a thousands separator, not a decimal point
+        number = Regex.IsMatch(number, @"^\d{1,3}([.,\u00A0\u202F ]\d{3})+$") ? Regex.Replace(number, @"[.,\u00A0\u202F ]", "") : number.Replace(',', '.');
+        if (!double.TryParse(number, NumberStyles.Float, CultureInfo.InvariantCulture, out var n) || n > 1e12) return;
         var unit = wish.Groups["u"].Value.ToUpperInvariant();
         bool decimalUnits = Regex.IsMatch(ctx.Task.Comments, @"1\.000\.000|1000000|dezimal|decimal|SI-Einheit", RegexOptions.IgnoreCase);
         long factor = unit switch
@@ -107,7 +111,7 @@ internal static class FileOutputRules
         {
             var chars = CharCount(ctx, w.Content, 0);
             if (chars == null) continue;
-            var (bom, perChar, newline, encName) = Encoding(ctx, w);
+            var (bom, perChar, newline, encName, note) = Encoding(ctx, w);
             long text = chars.Value * perChar;
             long actual = bom + text + (w.NoNewline ? 0 : newline);
             bool ok = actual == target || allowance && actual == target + newline && bom == 0 && text == target;
@@ -116,14 +120,20 @@ internal static class FileOutputRules
             if (w.Append)
             {
                 // every run makes the file bigger: only the first run can reach the size
-                Report(ctx, w, "append", target, actual, chars.Value, encName, null);
+                Report(ctx, w, "append", target, actual, chars.Value, encName, null, "", "");
                 continue;
             }
             if (ok) continue;
-            if (perChar == 2 || bom > 0)
+            string detail = "";
+            if (perChar >= 2 || bom > 0)
             {
                 variant = "encoding";
-                if (w.EncodingArg == null && w.Command != null && Flow.OnOwnLines(ctx, TaskContext.OuterStatement(w.Command)))
+                // what makes the file bigger in THIS case: bytes per character, BOM, line ending
+                var parts = new List<string> { Loc(perChar + " Byte pro Zeichen", perChar + (perChar == 1 ? " byte" : " bytes") + " per character") };
+                if (bom > 0) parts.Add(Loc(bom + " Byte Kennung (BOM) am Anfang", bom + " bytes of marker (BOM) at the start"));
+                if (!w.NoNewline && newline > 0) parts.Add(Loc(newline + " Byte für das Zeilenende", newline + " bytes for the line ending"));
+                detail = string.Join(", ", parts);
+                if (w.EncodingArg == null && w.Command != null && TaskContext.OuterStatement(w.Command) is { } ws && Flow.OnOwnLines(ctx, ws))
                 {
                     var add = " -Encoding ascii" + (allowance || w.NoNewline ? "" : " -NoNewline");
                     edits = new List<TextEdit> { AnalysisContext.Insert(w.Command.Extent.EndOffset, add) };
@@ -140,13 +150,17 @@ internal static class FileOutputRules
                 variant = "unit";
             else
                 variant = "size";
-            Report(ctx, w, variant, target, actual, chars.Value, encName, edits);
+            Report(ctx, w, variant, target, actual, chars.Value, encName, edits, detail, note);
         }
     }
 
-    private static void Report(AnalysisContext ctx, Write w, string variant, long target, long actual, long chars, string encoding, List<TextEdit>? edits) =>
-        ctx.Report("PSD6020", w.Where.Extent, A(("target", target.ToString("N0", CultureInfo.GetCultureInfo("de-DE"))), ("actual", actual.ToString("N0", CultureInfo.GetCultureInfo("de-DE"))),
-                ("chars", chars.ToString("N0", CultureInfo.GetCultureInfo("de-DE"))), ("encoding", encoding), ("command", w.Name), ("variant", variant)),
+    private static string Loc(string de, string en) => Localization.Loc.Pick(de, en);
+
+    private static string Num(long n) => n.ToString("N0", CultureInfo.GetCultureInfo(Loc("de-DE", "en-US")));
+
+    private static void Report(AnalysisContext ctx, Write w, string variant, long target, long actual, long chars, string encoding, List<TextEdit>? edits, string detail, string note) =>
+        ctx.Report("PSD6020", w.Where.Extent, A(("target", Num(target)), ("actual", Num(actual)), ("chars", Num(chars)), ("encoding", encoding), ("command", w.Name),
+                ("detail", detail), ("note", note), ("variant", variant)),
             edits, severity: variant == "append" ? Severity.Information : null, category: variant == "append" ? DiagnosticCategory.PotentialProblem : null,
             suggestion: true);
 
@@ -176,26 +190,38 @@ internal static class FileOutputRules
                 yield return new Write(inv, null, "WriteAllText", args[1], null, true, false);
     }
 
-    /// <summary>Bytes for the BOM, per (ASCII) character and per line break, as Windows PowerShell 5.1 writes them (7.x when 5.1 is not targeted).</summary>
-    private static (int Bom, int PerChar, int Newline, string Name) Encoding(AnalysisContext ctx, Write w)
+    /// <summary>
+    /// Bytes for the BOM, per (ASCII) character and per line break, as Windows PowerShell 5.1 writes them (7.x when 5.1
+    /// is not targeted), the name of the encoding and a note when the size differs between 5.1 and 7.
+    /// </summary>
+    private static (int Bom, int PerChar, int Newline, string Name, string Note) Encoding(AnalysisContext ctx, Write w)
     {
         bool ps51 = ctx.Targets51;
-        if (w.Name == "WriteAllText") return (0, 1, 0, "UTF-8 (ohne BOM)");
+        var utf8 = Loc("UTF-8 (ohne BOM)", "UTF-8 (without BOM)");
+        var utf8Bom = Loc("UTF-8 mit BOM", "UTF-8 with BOM");
+        if (w.Name == "WriteAllText") return (0, 1, 0, utf8, "");
         var enc = (w.EncodingArg != null ? StaticString(ctx, w.EncodingArg) ?? w.EncodingArg.Extent.Text : null)?.ToLowerInvariant().Replace("-", "");
         if (enc == null)
         {
-            if (!ps51) return (0, 1, 2, "UTF-8 (ohne BOM)");
-            return Is(w.Name, "Out-File", ">", ">>") ? (2, 2, 4, "Unicode (UTF-16 LE mit BOM)") : (0, 1, 2, "ANSI (Default)");
+            if (!ps51) return (0, 1, 2, utf8, "");
+            return Is(w.Name, "Out-File", ">", ">>")
+                ? (2, 2, 4, Loc("Unicode (UTF-16 LE mit BOM)", "Unicode (UTF-16 LE with BOM)"),
+                    Loc("So speichert Windows PowerShell 5.1 ohne -Encoding. PowerShell 7 speichert ohne -Encoding UTF-8 ohne BOM (1 Byte pro Zeichen) – das Skript verhält sich also je nach Version anders.",
+                        "This is how Windows PowerShell 5.1 saves without -Encoding. PowerShell 7 saves UTF-8 without BOM (1 byte per character) – so the script behaves differently depending on the version."))
+                : (0, 1, 2, Loc("ANSI (Standard)", "ANSI (default)"), "");
         }
         return enc switch
         {
-            "ascii" or "default" or "oem" or "ansi" or "utf7" or "byte" or "string" => (0, 1, 2, enc.ToUpperInvariant() == "ASCII" ? "ASCII" : enc),
-            "utf8" => ps51 ? (3, 1, 2, "UTF-8 mit BOM") : (0, 1, 2, "UTF-8 (ohne BOM)"),
-            "utf8bom" => (3, 1, 2, "UTF-8 mit BOM"),
-            "utf8nobom" => (0, 1, 2, "UTF-8 (ohne BOM)"),
-            "unicode" or "bigendianunicode" => (2, 2, 4, "Unicode (UTF-16 mit BOM)"),
-            "utf32" or "bigendianutf32" => (4, 4, 8, "UTF-32 mit BOM"),
-            _ => (0, 1, 2, enc)
+            "ascii" or "default" or "oem" or "ansi" or "utf7" or "byte" or "string" => (0, 1, 2, enc == "ascii" ? "ASCII" : enc, ""),
+            "utf8" => ps51
+                ? (3, 1, 2, utf8Bom, Loc("In Windows PowerShell 5.1 schreibt -Encoding utf8 eine BOM; PowerShell 7 schreibt bei utf8 keine BOM (dort wäre die Datei 3 Byte kleiner).",
+                    "In Windows PowerShell 5.1, -Encoding utf8 writes a BOM; PowerShell 7 writes no BOM for utf8 (the file would be 3 bytes smaller there)."))
+                : (0, 1, 2, utf8, ""),
+            "utf8bom" => (3, 1, 2, utf8Bom, ""),
+            "utf8nobom" => (0, 1, 2, utf8, ""),
+            "unicode" or "bigendianunicode" => (2, 2, 4, Loc("Unicode (UTF-16 mit BOM)", "Unicode (UTF-16 with BOM)"), ""),
+            "utf32" or "bigendianutf32" => (4, 4, 8, Loc("UTF-32 mit BOM", "UTF-32 with BOM"), ""),
+            _ => (0, 1, 2, enc, "")
         };
     }
 

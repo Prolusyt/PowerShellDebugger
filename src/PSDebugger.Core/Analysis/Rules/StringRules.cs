@@ -60,14 +60,18 @@ internal static class StringRules
                 var assigned = TaskContext.AssignedVariable(inv);
                 var words = assigned != null ? TaskContext.SplitName(assigned) : ctx.Task.CommentsAbove(inv.Extent.StartLineNumber, 1);
                 var part = TimestampParts.Where(p => p.Word.IsMatch(words)).ToList();
-                if (part.Count == 1 && (part[0].Start != start || part[0].Length != len))
+                // Substring(0, 6) = "202512" (yyyyMM), Substring(0, 8) = yyyyMMdd: a prefix for a month or day folder,
+                // not a single part; a variable named "Monatsordner"/"monthFolder" holds such a folder name
+                bool prefix = start == 0 && len is 6 or 8;
+                bool folderName = Regex.IsMatch(words, @"ordner|folder|verzeichnis|director|\bdir\b|pfad|path", RegexOptions.IgnoreCase);
+                if (part.Count == 1 && !prefix && !folderName && (part[0].Start != start || part[0].Length != len))
                 {
                     var (_, s, l, de, en) = part[0];
                     bool endIndex = start == s && len == s + l;   // Substring(4, 6): 6 is the END position, not the length
                     ctx.Report("PSD6013", inv.Extent, A(("call", inv.Extent.Text), ("start", start.ToString()!), ("length", len.ToString()!),
                             ("part", de), ("partEn", en), ("correctStart", s.ToString()), ("correctLength", l.ToString()),
                             ("example", "20251231_235959"), ("value", "20251231_235959".Substring(s, l)),
-                            ("wrongValue", start >= 0 && len >= 0 && start + len <= 15 ? "20251231_235959".Substring((int)start, (int)len) : "-"),
+                            ("wrongValue", start is >= 0 and <= 15 && len is >= 0 and <= 15 && start + len <= 15 ? "20251231_235959".Substring((int)start, (int)len) : "-"),
                             ("variant", endIndex ? "endIndex" : "timestampPart")),
                         new[] { AnalysisContext.Replace(args[0].Extent, s.ToString()), AnalysisContext.Replace(args[1].Extent, l.ToString()) },
                         suggestion: true);

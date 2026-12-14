@@ -78,7 +78,8 @@ public sealed class TaskContext
     /// </summary>
     public string Around(Ast node)
     {
-        var st = OuterStatement(node);
+        // outside of any statement (a parameter default value): only the node itself and the comments above it
+        Ast st = (Ast?)OuterStatement(node) ?? node;
         var sb = new StringBuilder();
         sb.Append(CommentsAbove(st.Extent.StartLineNumber)).Append('\n');
         foreach (var str in st.FindAll(a => a is StringConstantExpressionAst { StringConstantType: not StringConstantType.BareWord } or ExpandableStringExpressionAst, true))
@@ -101,8 +102,12 @@ public sealed class TaskContext
         return st is AssignmentStatementAst asg ? TypeInference.AssignedName(asg.Left) : null;
     }
 
-    /// <summary>The statement directly in a statement list (the whole assignment, not its right-hand pipeline).</summary>
-    public static StatementAst OuterStatement(Ast node)
+    /// <summary>
+    /// The statement directly in a statement list (the whole assignment, not its right-hand pipeline).
+    /// Null when the node is not inside a statement, e.g. in the default value of a script parameter
+    /// (param([string]$Ordner = (Get-Location).Path)).
+    /// </summary>
+    public static StatementAst? OuterStatement(Ast node)
     {
         Ast a = node;
         StatementAst? last = node as StatementAst;
@@ -110,9 +115,11 @@ public sealed class TaskContext
         {
             if (a is StatementAst sa) last = sa;
             if (a.Parent is StatementBlockAst or NamedBlockAst) break;
+            // a parameter default value is not part of the statements of the script block
+            if (a.Parent is ParameterAst) return last;
             a = a.Parent;
         }
-        return last ?? (StatementAst)node.Parent!;
+        return last;
     }
 
     /// <summary>"$anzahlProzesse" → "anzahl Prozesse" so that word patterns match variable names.</summary>
@@ -123,7 +130,8 @@ public sealed class TaskContext
     // ---------------------------------------------------------------- word lists (German and English)
 
     private const RegexOptions O = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled;
-    public static readonly Regex Process = new(@"prozess(?!or)|process(?!or)|\btasks?\b|laufende\s+programme", O);
+    // not the bare word "task": "Task 3: …" is an exercise, not a process; "Task-Manager" shows processes
+    public static readonly Regex Process = new(@"prozess(?!or)|process(?!or)|task-?\s?manager|laufende\s+programme", O);
     public static readonly Regex Service = new(@"dienst(?!ag)|\bservices?\b", O);
     public static readonly Regex Free = new(@"\bfrei|\bfree\b|verfügbar|verfuegbar|\bavailable|übrig|uebrig|\brestlich", O);
     public static readonly Regex Used = new(@"belegt|benutzt|verbraucht|\bused\b|belegung|in use|genutzt", O);
@@ -136,5 +144,15 @@ public sealed class TaskContext
     public static readonly Regex Smallest = new(@"kleinste|\bsmallest|wenigste|älteste|aelteste|\boldest|niedrigste|\blowest|kürzeste|kuerzeste|\bfewest", O);
     public static readonly Regex Recent = new(@"letzte[nr]?\s+(\d+\s+|zwei\s+|drei\s+)?(stunde|minute|tag|woche)|innerhalb|\bneue[nr]?\s+(dateien|files|eintr)|jünger|juenger|\bnewer|\brecent|\bwithin|in\s+the\s+last|last\s+(hour|day|minute)|vor\s+(weniger\s+als|max)", O);
     public static readonly Regex Older = new(@"älter|aelter|\bolder|vor\s+mehr\s+als|länger\s+als|laenger\s+als", O);
+    /// <summary>"in den letzten 30 Tagen nicht geändert", "not modified within": the files are OLDER than the window.</summary>
+    public static readonly Regex NotModified = new(
+        @"\b(nicht|nie|kein\w*)\s+(mehr\s+)?(\w+\s+){0,2}?(geändert|geaendert|verändert|veraendert|bearbeitet|modifiziert|benutzt|verwendet|geöffnet|geoeffnet|angefasst|aktualisiert|zugegriffen)"
+        + @"|\b(not|never)\s+(been\s+)?(changed|modified|touched|used|accessed|updated|edited|opened)|\bunchanged|\bunmodified|unverändert|unveraendert", O);
+    /// <summary>"(ohne Unterordner)", "without subfolders", "nicht rekursiv": subfolders are explicitly NOT wanted.</summary>
+    private static readonly Regex NegatedSubfolders = new(
+        @"\b(ohne|kein\w*|nicht|nur\s+im|no|not|without|excluding|exclude|except|au(ß|ss)er)\b[\s\w-]{0,20}?(unterordner|unterverzeichnis|rekursiv|recursiv|recursive|sub-?folder|sub-?director)\w*", O);
+
+    /// <summary>The text asks to include subfolders (and does not say "without subfolders").</summary>
+    public static bool AsksForSubfolders(string text) => Subfolders.IsMatch(NegatedSubfolders.Replace(text, " "));
     public static readonly Regex Current = new(@"aktuell|tatsächlich|tatsaechlich|gemessen|momentan|derzeit|\bcurrent|\bmeasured|liegt\s+bei|beträgt|betraegt", O);
 }

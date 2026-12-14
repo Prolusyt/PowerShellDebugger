@@ -110,20 +110,27 @@ internal static class Flow
         root.FindAll(x => x is AssignmentStatementAst a && TypeInference.AssignedName(a.Left)?.Equals(name, StringComparison.OrdinalIgnoreCase) == true, true)
             .Cast<AssignmentStatementAst>().ToList();
 
-    /// <summary>Constant whole number: 10, -1, 1MB, (2 * 8), [int]5 – null if not constant.</summary>
-    public static long? Int(ExpressionAst? e) => e switch
+    /// <summary>Constant whole number: 10, -1, 1MB, (2 * 8), [int]5 – null if not constant (or too large for a long).</summary>
+    public static long? Int(ExpressionAst? e)
+    {
+        try { return IntCore(e); }
+        catch (OverflowException) { return null; }
+    }
+
+    private static long? IntCore(ExpressionAst? e) => e switch
     {
         ConstantExpressionAst { Value: int i } => i,
         ConstantExpressionAst { Value: long l } => l,
         ConstantExpressionAst { Value: double d } when d == Math.Floor(d) && Math.Abs(d) < 1e15 => (long)d,
-        UnaryExpressionAst { TokenKind: TokenKind.Minus } u when Int(u.Child) is { } x => -x,
-        UnaryExpressionAst { TokenKind: TokenKind.Plus } u => Int(u.Child),
-        ParenExpressionAst { Pipeline: PipelineAst { PipelineElements: [CommandExpressionAst ce] } } => Int(ce.Expression),
-        ConvertExpressionAst c => Int(c.Child),
-        BinaryExpressionAst b when Int(b.Left) is { } x && Int(b.Right) is { } y => b.Operator switch
+        UnaryExpressionAst { TokenKind: TokenKind.Minus } u when IntCore(u.Child) is { } x => checked(-x),
+        UnaryExpressionAst { TokenKind: TokenKind.Plus } u => IntCore(u.Child),
+        ParenExpressionAst { Pipeline: PipelineAst { PipelineElements: [CommandExpressionAst ce] } } => IntCore(ce.Expression),
+        ConvertExpressionAst c => IntCore(c.Child),
+        BinaryExpressionAst b when IntCore(b.Left) is { } x && IntCore(b.Right) is { } y => b.Operator switch
         {
-            TokenKind.Plus => x + y, TokenKind.Minus => x - y, TokenKind.Multiply => x * y,
-            TokenKind.Divide when y != 0 && x % y == 0 => x / y,
+            TokenKind.Plus => checked(x + y), TokenKind.Minus => checked(x - y), TokenKind.Multiply => checked(x * y),
+            TokenKind.Divide when y != 0 && y != -1 && x % y == 0 => x / y,
+            TokenKind.Divide when y == -1 => checked(-x),
             _ => null
         },
         StringConstantExpressionAst s when long.TryParse(s.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var p) => p,

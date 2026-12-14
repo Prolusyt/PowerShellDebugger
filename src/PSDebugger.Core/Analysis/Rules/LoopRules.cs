@@ -16,7 +16,8 @@ internal static class LoopRules
 {
     private static readonly string[] Measuring = { "Get-CimInstance", "Get-WmiObject", "Get-Counter", "Get-Process", "Get-Service", "Get-Content", "Get-PSDrive", "Get-Volume" };
 
-    private static readonly Regex GuessWords = new(@"\brat(e|en|spiel)|errat|geheim|guess|secret|zu\s+(klein|gro(ß|ss)|niedrig|hoch)|too\s+(low|high|small|big)", RegexOptions.IgnoreCase);
+    /// <summary>Names of a counter of attempts: one question, several tries.</summary>
+    private static readonly Regex AttemptWords = new(@"versuch|attempt|tries|\btry|chance|leben\b|lives", RegexOptions.IgnoreCase);
 
     public static void Run(AnalysisContext ctx)
     {
@@ -92,14 +93,17 @@ internal static class LoopRules
                 && (Var(b.Left).Equals(secret, StringComparison.OrdinalIgnoreCase) && inputs.Contains(Var(b.Right))
                     || Var(b.Right).Equals(secret, StringComparison.OrdinalIgnoreCase) && inputs.Contains(Var(b.Left))), true).Cast<BinaryExpressionAst>().ToList();
             if (compares.Count == 0) continue;
-            bool relational = compares.Any(b => IsRelational(b.Operator));
+            // a guessing loop repeats until the number is found: the loop condition compares with it, or the loop is
+            // left with break when the guess is right. A game with a fixed number of rounds and a new number in every
+            // round (dice: "5 rounds, one guess each") is correct with Get-Random inside the loop.
             bool untilFound = loop.Condition != null && Uses(loop.Condition, secret) || compares.Any(b => b.Operator is TokenKind.Ieq or TokenKind.Ceq
-                && IfOf(b) is { } ifs && ifs.Clauses.Any(c => Flow.IsInside(b, c.Item1) && c.Item2.Find(x => x is BreakStatementAst, true) != null));
-            if (!relational && !untilFound) continue;
-            bool sure = GuessWords.IsMatch(ctx.Task.AllText);
+                && IfOf(b) is { } ifs && ifs.Clauses.Any(c => Flow.IsInside(b, c.Item1) && c.Item2.Find(x => x is BreakStatementAst, true) != null))
+                // if ($tipp -lt $geheim) { … } elseif ($tipp -gt $geheim) { … } else { 'Richtig'; break }
+                || compares.Any(b => IsRelational(b.Operator) && IfOf(b)?.ElseClause?.Find(x => x is BreakStatementAst, true) != null);
+            if (!untilFound) continue;
             var edits = Flow.MoveBefore(ctx, st, loop);
             ctx.Report("PSD7008", st.Extent, A(("name", "$" + secret), ("statement", TextUtil.Shorten(st.Extent.Text, 60)), ("variant", "secretInLoop")),
-                edits, suggestion: !sure);
+                edits, suggestion: true);
         }
     }
 
@@ -112,6 +116,10 @@ internal static class LoopRules
             && (Flow.Int(cb.Right) is > 1 || cb.Right is VariableExpressionAst) && AssignedVariables(loop.Body).Contains(Var(cb.Left));
         if (!counted || !IsReadHost(ctx, loop.Body)) return;
         if (loop.Parent is not StatementBlockAst && loop.Parent is not NamedBlockAst) return;
+        // one question with several attempts: the loop counts tries ($versuch) or ends with break when the answer is right
+        var counter = loop is ForStatementAst { Initializer: AssignmentStatementAst fi } ? TypeInference.AssignedName(fi.Left) : ConditionOf(loop) is { } c0 ? Var(c0.Left) : null;
+        if (counter != null && AttemptWords.IsMatch(counter)) return;
+        if (loop.Body.Find(x => x is BreakStatementAst br && Flow.EnclosingLoop(br) == loop, true) != null) return;
         var block = loop.Parent switch { StatementBlockAst sb => sb.Statements, NamedBlockAst nb => nb.Statements, _ => null };
         if (block == null) return;
         int idx = block.IndexOf(loop);
@@ -257,6 +265,9 @@ internal static class LoopRules
             if (cmd == null || assignedInLoop.Contains(name) || !Uses(loop.Body, name)) continue;
             if (!Is(CanonicalName(ctx, cmd), StrongMeasuring) && !MonitorWords.IsMatch(ctx.Task.AllText)) continue;
             if (loop.Condition != null && Uses(loop.Condition, name)) continue;
+            // $proc.Refresh() in the loop reads the current values again
+            if (loop.Body.Find(x => x is InvokeMemberExpressionAst { Member: StringConstantExpressionAst { Value: var rm } } im
+                    && rm.Equals("Refresh", StringComparison.OrdinalIgnoreCase) && Uses(im.Expression, name), true) != null) continue;
             if (loop is ForEachStatementAst fe && Uses(fe.Condition, name)) continue;
             // a list that the loop walks through ($procs[$i], foreach ($p in $procs)) is not a single measured value
             if (loop.Body.Find(x => x is IndexExpressionAst ix && Uses(ix.Target, name) || x is ForEachStatementAst inner && Uses(inner.Condition, name), true) != null) continue;
@@ -309,7 +320,7 @@ internal static class LoopRules
                 var nl = Flow.NewLine(ctx);
                 var ind = Flow.IndentOf(ctx, loop);
                 List<TextEdit>? edits = null;
-                if (Flow.OnOwnLines(ctx, st) && st.Parent is StatementBlockAst)
+                if (st != null && Flow.OnOwnLines(ctx, st) && st.Parent is StatementBlockAst)
                     edits = new List<TextEdit>
                     {
                         RemoveLine(ctx, st),
@@ -318,7 +329,7 @@ internal static class LoopRules
                     };
                 ctx.Report("PSD7010", c.Extent, A(("source", source), ("statement", TextUtil.Shorten(c.Extent.Text, 60)), ("variant", "inLoop")), edits, suggestion: true);
             }
-            else if (!checkedBefore && Flow.OnOwnLines(ctx, st) && st.Parent is StatementBlockAst or NamedBlockAst)
+            else if (!checkedBefore && st != null && Flow.OnOwnLines(ctx, st) && st.Parent is StatementBlockAst or NamedBlockAst)
             {
                 var nl = Flow.NewLine(ctx);
                 var ind = Flow.IndentOf(ctx, st);

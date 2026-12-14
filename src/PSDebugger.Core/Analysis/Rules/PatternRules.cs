@@ -12,10 +12,43 @@ namespace PSDebugger.Core.Analysis.Rules;
 /// </summary>
 internal static class PatternRules
 {
-    /// <summary>Syntax that only exists in regular expressions (never in -like wildcards).</summary>
-    private static readonly Regex RegexSyntax = new(@"\\[dDwWsSbB.]|^\^|\$$|\{\d+(,\d*)?\}|\.\*|\.\+|\(\?|\[\^|[\]\)]\+", RegexOptions.Compiled);
+    /// <summary>
+    /// Syntax that only exists in regular expressions and is never written in a -like wildcard pattern:
+    /// ^ at the start, (?…), [^…], a quantifier + or {n} after \d/\w/\s, a class, a group or a dot, (a|b) alternatives.
+    /// </summary>
+    private static readonly Regex StrongRegexSyntax = new(@"^\^|\(\?|\[\^|(\\[dDwWsS]|[\]\).])(\+|\{\d+(,\d*)?\})|\([^()|]*\|[^()]*\)", RegexOptions.Compiled);
 
-    public static bool LooksLikeRegex(string pattern) => RegexSyntax.IsMatch(pattern);
+    /// <summary>Hints that only count together: an escape like \d or \. and $ at the end ("\.jpg$").</summary>
+    private static readonly Regex WeakEscape = new(@"\\[dDwWsSbB.]", RegexOptions.Compiled);
+
+    /// <summary>* or ? used as a wildcard (not as a quantifier after a regex atom such as .* or \d?).</summary>
+    private static readonly Regex WildcardUse = new(@"(?<![.\])}+*?]|\\[dDwWsS])[*?]", RegexOptions.Compiled);
+
+    /// <summary>A file system path: C:\…, \\server\…, *\folder\*, a trailing backslash.</summary>
+    private static bool LooksLikePath(string p) =>
+        p.Contains(":\\", StringComparison.Ordinal) || p.StartsWith("\\\\", StringComparison.Ordinal)
+        || p.Contains("*\\", StringComparison.Ordinal) || p.Contains("\\*", StringComparison.Ordinal) || p.EndsWith('\\');
+
+    /// <summary>
+    /// Is the -like pattern really a regular expression? Paths ("C:\Daten\*", "*\System32\*") and ordinary
+    /// wildcards ("*.*", "Backup.*") are not: there \D, \S or .* are folder names and wildcards.
+    /// </summary>
+    public static bool LooksLikeRegex(string pattern)
+    {
+        if (StrongRegexSyntax.IsMatch(pattern)) return true;
+        if (LooksLikePath(pattern) || WildcardUse.IsMatch(pattern)) return false;
+        int weak = (WeakEscape.IsMatch(pattern) ? 1 : 0) + (pattern.EndsWith('$') && !pattern.EndsWith("`$", StringComparison.Ordinal) ? 1 : 0);
+        return weak >= 2;
+    }
+
+    /// <summary>
+    /// The pattern is unambiguously meant as a regular expression, so -like → -match can be applied without asking:
+    /// a valid .NET regex, anchored with ^ or $, with regex classes or quantifiers, and neither a path nor a wildcard pattern.
+    /// </summary>
+    private static bool IsUnambiguousRegex(string p) =>
+        IsValid(p) && (p.StartsWith('^') || p.EndsWith('$'))
+        && Regex.IsMatch(p, @"\\[dws]|\[[^\]]+\]|\{\d+(,\d*)?\}|\.[*+]")
+        && !LooksLikePath(p) && !WildcardUse.IsMatch(p);
 
     /// <summary>The pattern with unnecessary backslashes before "_" removed, when that makes an invalid regex valid.</summary>
     public static string? FixEscapes(string pattern)
@@ -91,8 +124,11 @@ internal static class PatternRules
         // PSD6010: a regular expression with -like never matches
         if (like && LooksLikeRegex(p))
         {
+            // -match only when the pattern is a valid .NET regex (otherwise -match fails at run time);
+            // applied without asking only when it is unambiguously a regex
             ctx.Report("PSD6010", where.Extent, A(("op", opText), ("pattern", p), ("match", MatchFor(opText))),
-                new[] { new TextEdit(opStart, opEnd - opStart, MatchFor(opText)) });
+                IsValid(p) ? new[] { new TextEdit(opStart, opEnd - opStart, MatchFor(opText)) } : null,
+                suggestion: !IsUnambiguousRegex(p));
             like = false;   // the remaining checks read the pattern as the regex it is
         }
 

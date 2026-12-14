@@ -2277,28 +2277,6 @@
             "de": "Mit dem Schalter -Name gibt Get-ChildItem nur die Namen als Text zurück. .Length ist dann die Anzahl der ZEICHEN des Namens, nicht die Dateigröße in Byte (Zeile {line}: {use}). Das Skript rechnet ohne Fehlermeldung mit falschen Werten.",
             "en": "With the switch -Name, Get-ChildItem returns only the names as text. .Length is then the number of CHARACTERS of the name, not the file size in bytes (line {line}: {use}). The script calculates with wrong values without any error message."
           }
-        },
-        "filter": {
-          "title": {
-            "de": "-Name {pattern} – -Name ist ein Schalter, das Muster gehört zu -Filter",
-            "en": "-Name {pattern} – -Name is a switch, the pattern belongs to -Filter"
-          },
-          "intent": {
-            "de": "Hier sollen nur Dateien gefunden werden, die zum Muster {pattern} passen.",
-            "en": "Only files matching the pattern {pattern} are meant to be found here."
-          },
-          "why": {
-            "de": "Bei Get-ChildItem ist -Name ein Schalter (nur Namen ausgeben) und nimmt keinen Wert. Das Muster {pattern} wird dadurch als -Path gelesen – das Ergebnis enthält nur Namen (Texte) statt Dateien, und der Ordner ist nicht der gewünschte.",
-            "en": "With Get-ChildItem, -Name is a switch (output names only) and takes no value. The pattern {pattern} is therefore read as -Path – the result contains only names (strings) instead of files, and the folder is not the intended one."
-          },
-          "howToFix": {
-            "de": "Schreibe -Filter {pattern}.",
-            "en": "Write -Filter {pattern}."
-          },
-          "fixExplanation": {
-            "de": "-Filter wählt die Dateien nach dem Muster aus und liefert vollständige Datei-Objekte.",
-            "en": "-Filter selects the files by the pattern and returns full file objects."
-          }
         }
       }
     },
@@ -4092,7 +4070,7 @@
       },
       "howToFix": {
         "de": "Fange den Fehler ab (try { … } catch { Write-Host 'Ungültige Eingabe' }) oder prüfe die Eingabe vorher, z. B. if ($eingabe -match '^[0-9A-Fa-f]+$').",
-        "en": "Catch the error (try { … } catch { Write-Host 'Invalid input' }) or check the input first, e.g. if ($input -match '^[0-9A-Fa-f]+$')."
+        "en": "Catch the error (try { … } catch { Write-Host 'Invalid input' }) or check the input first, e.g. if ($text -match '^[0-9A-Fa-f]+$')."
       },
       "fixExplanation": {
         "de": "Mit try/catch bekommt der Benutzer eine verständliche Meldung statt eines Abbruchs.",
@@ -4164,8 +4142,8 @@
         "en": "It is meant to check whether the user passed a valid value here."
       },
       "why": {
-        "de": "Der Parameter ist als [{type}]{name} deklariert. PowerShell wandelt den übergebenen Wert schon BEIM AUFRUF in [{type}] um: Klappt das nicht (z. B. bei „abc“), bricht der Aufruf sofort mit „Cannot process argument transformation“ ab – deine Prüfung wird nie erreicht. Klappt es, ist {name} immer ein [{type}]. {expr} ist deshalb immer {always}.",
-        "en": "The parameter is declared as [{type}]{name}. PowerShell converts the passed value to [{type}] already WHEN CALLING: if that fails (e.g. for 'abc'), the call stops immediately with 'Cannot process argument transformation' – your check is never reached. If it works, {name} is always a [{type}]. {expr} is therefore always {always}."
+        "de": "Der Parameter ist als [{type}]{name} deklariert. PowerShell wandelt den übergebenen Wert schon BEIM AUFRUF in [{type}] um: Klappt das nicht (z. B. bei „abc“), bricht der Aufruf sofort mit „Cannot process argument transformation“ ab – deine Prüfung wird nie erreicht. Klappt es, ist {name} ein [{type}] – und auch ohne Argument bekommt ein [{type}]-Parameter einen Wert dieses Typs (0, $false bzw. einen leeren Text, nie $null). {expr} ist deshalb immer {always}.",
+        "en": "The parameter is declared as [{type}]{name}. PowerShell converts the passed value to [{type}] already WHEN CALLING: if that fails (e.g. for 'abc'), the call stops immediately with 'Cannot process argument transformation' – your check is never reached. If it works, {name} is a [{type}] – and even without an argument a [{type}] parameter gets a value of this type (0, $false or an empty text, never $null). {expr} is therefore always {always}."
       },
       "howToFix": {
         "de": "Entweder den Typ dem Parameter überlassen (dann ist die Prüfung überflüssig) oder den Parameter als [string] annehmen und selbst prüfen: if ($Wert -as [int]) … bzw. -match '^\\d+$'. Für Bereiche gibt es [ValidateRange(1, 100)].",
@@ -4359,8 +4337,8 @@
         "en": "A file with exactly {target} bytes is meant to be written here."
       },
       "why": {
-        "de": "Der Text hat {chars} Zeichen. {command} schreibt ihn in Windows PowerShell 5.1 als {encoding} – dabei entstehen {actual} Byte.",
-        "en": "The text has {chars} characters. In Windows PowerShell 5.1, {command} writes it as {encoding} – which results in {actual} bytes."
+        "de": "Der Text hat {chars} Zeichen. {command} schreibt ihn als {encoding} – dabei entstehen {actual} Byte.",
+        "en": "The text has {chars} characters. {command} writes it as {encoding} – which results in {actual} bytes."
       },
       "howToFix": {
         "de": "Prüfe Zeichenanzahl, Kodierung (-Encoding ascii = 1 Byte pro Zeichen) und Zeilenende (-NoNewline).",
@@ -4373,12 +4351,12 @@
       "variants": {
         "encoding": {
           "why": {
-            "de": "Der Text hat {chars} Zeichen. {command} speichert in Windows PowerShell 5.1 ohne -Encoding als {encoding}: Jedes Zeichen braucht dann 2 Byte, dazu kommen 2 Byte Kennung (BOM) am Anfang und 4 Byte für das Zeilenende. Ergebnis: {actual} Byte statt {target}. (PowerShell 7 speichert dagegen UTF-8 ohne BOM – das Skript verhält sich also je nach Version anders.)",
-            "en": "The text has {chars} characters. Without -Encoding, {command} in Windows PowerShell 5.1 saves as {encoding}: every character needs 2 bytes, plus a 2-byte marker (BOM) at the start and 4 bytes for the line ending. Result: {actual} bytes instead of {target}. (PowerShell 7 saves UTF-8 without BOM – so the script behaves differently depending on the version.)"
+            "de": "Der Text hat {chars} Zeichen. {command} speichert ihn hier als {encoding}: {detail}. Ergebnis: {actual} Byte statt {target}. {note}",
+            "en": "The text has {chars} characters. {command} saves it here as {encoding}: {detail}. Result: {actual} bytes instead of {target}. {note}"
           },
           "howToFix": {
-            "de": "Schreibe -Encoding ascii (1 Byte pro Zeichen) und – wenn kein Zeilenende mitzählen soll – -NoNewline.",
-            "en": "Write -Encoding ascii (1 byte per character) and – if no line ending should count – -NoNewline."
+            "de": "Schreibe -Encoding ascii (1 Byte pro Zeichen, keine BOM) und – wenn kein Zeilenende mitzählen soll – -NoNewline.",
+            "en": "Write -Encoding ascii (1 byte per character, no BOM) and – if no line ending should count – -NoNewline."
           },
           "fixExplanation": {
             "de": "Mit ASCII ist 1 Zeichen = 1 Byte, in 5.1 und 7 gleich.",

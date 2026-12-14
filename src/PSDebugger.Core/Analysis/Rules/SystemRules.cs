@@ -42,8 +42,9 @@ internal static class SystemRules
                         off != null ? new[] { new TextEdit(off.Value + value.Value.Length - 4, 4, "") } : null);
                 }
             }
-            // Stop-Process notepad: the first positional value is -Id (a number)
-            if (Is(name, "Stop-Process", "Wait-Process") && !a.Has("Name") && !a.Has("Id") && !a.Has("InputObject") && a.Positional(0) is StringConstantExpressionAst pos
+            // Stop-Process notepad: the first positional value is -Id (a number). Only Stop-Process: its default
+            // parameter set is Id; Wait-Process, Get-Process and Debug-Process bind a positional value to -Name.
+            if (Is(name, "Stop-Process") && !a.Has("Name") && !a.Has("Id") && !a.Has("InputObject") && a.Positional(0) is StringConstantExpressionAst pos
                 && !long.TryParse(pos.Value, out _))
             {
                 var corrected = pos.Value.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? pos.Value[..^4] : pos.Value;
@@ -170,6 +171,27 @@ internal static class SystemRules
         ["HideDrivesWithNoMedia"] = "1 = leere Laufwerke ausblenden",
     };
 
+    /// <summary>
+    /// Other real value names below Explorer\Advanced (Windows 10/11). They are never treated as a misspelling of one
+    /// of the names above (TaskbarDa = widgets, TaskbarMn = chat, TaskbarSd = show desktop, TaskbarSi = taskbar size).
+    /// </summary>
+    private static readonly HashSet<string> OtherAdvancedValues = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "TaskbarDa", "TaskbarMn", "TaskbarSd", "TaskbarSi", "TaskbarGlomLevel", "TaskbarAnimations", "TaskbarBadges", "TaskbarFlashing",
+        "TaskbarSizeMove", "TaskbarEndTask", "TaskbarAutoHideInTabletMode", "TaskbarStateLastRun", "TaskbarMultiMon", "MMTaskbarEnabled",
+        "MMTaskbarMode", "MMTaskbarGlomLevel", "ShowCortanaButton", "ShowCopilotButton", "ShowSecondsInSystemClock", "StoreAppsOnTaskbar",
+        "AutoCheckSelect", "DontPrettyPath", "Filter", "HideIcons", "HideMergeConflicts", "IconsOnly", "ListviewAlphaSelect", "ListviewShadow",
+        "MapNetDrvBtn", "NavPaneShowAllFolders", "NavPaneShowAllCloudStates", "ReindexedProfile", "ServerAdminUI", "ShowEncryptCompressedColor",
+        "ShowInfoTip", "ShowStatusBar", "ShowTypeOverlay", "ShowPreviewHandlers", "ShowSyncProviderNotifications", "SharingWizardOn",
+        "PersistBrowsers", "FolderContentsInfoTip", "DisablePreviewDesktop", "DisallowShaking", "WebView", "UseCompactMode", "AlwaysShowMenus",
+        "StartMenuInit", "StartMigratedBrowserPin", "Start_TrackDocs", "Start_TrackProgs", "Start_ShowClassicMode", "Start_Layout",
+        "Start_IrisRecommendations", "Start_AccountNotifications", "Start_SearchFiles", "Start_PowerButtonAction", "Start_JumpListItems",
+        "Start_NotifyNewApps", "Start_ShowRun", "Start_ShowControlPanel", "Start_ShowMyDocs", "Start_ShowRecentDocs", "EnableSnapAssistFlyout",
+        "EnableSnapBar", "EnableTaskGroups", "SnapAssist", "SnapFill", "JointResize", "MultiTaskingAltTabFilter", "ExtendedUIHoverTime",
+        "DesktopLivePreviewHoverTime", "ThumbnailLivePreviewHoverTime", "ShellMigrationLevel", "OTPTBImprSuccess", "EnableBalloonTips",
+        "LastActiveClick", "SuperHidden",
+    };
+
     private static readonly Dictionary<string, string> ValueNameSynonyms = new(StringComparer.OrdinalIgnoreCase)
     {
         ["HideFileExtension"] = "HideFileExt", ["HideFileExtensions"] = "HideFileExt", ["HideFileExts"] = "HideFileExt", ["HideExt"] = "HideFileExt",
@@ -203,14 +225,16 @@ internal static class SystemRules
 
             // the value name is misspelled (HideFileExtension instead of HideFileExt)
             string? knownName = valueName != null && AdvancedValues.ContainsKey(valueName) ? valueName : null;
-            if (valueName != null && knownName == null)
+            // a real value name (TaskbarDa, TaskbarMn, …) is never a misspelling of another one
+            if (valueName != null && knownName == null && !OtherAdvancedValues.Contains(valueName))
             {
-                var corrected = ValueNameSynonyms.TryGetValue(valueName, out var syn) ? syn
-                    : TextUtil.Closest(valueName, AdvancedValues.Keys, 2);
+                bool synonym = ValueNameSynonyms.TryGetValue(valueName, out var syn);
+                var corrected = synonym ? syn : TextUtil.Closest(valueName, AdvancedValues.Keys, 2);
                 if (corrected != null && valueNameArg is StringConstantExpressionAst vs && Flow.ValueOffset(vs) is { } vo)
                 {
+                    // a guessed spelling (edit distance) or a name with the opposite meaning (ShowFileExt) is only a suggestion
                     ctx.Report("PSD4012", vs.Extent, A(("name", valueName), ("corrected", corrected), ("meaning", AdvancedValues[corrected]), ("variant", "valueName")),
-                        new[] { new TextEdit(vo, vs.Value.Length, corrected) }, suggestion: Is(valueName, "ShowFileExt", "ShowHidden", "ShowHiddenFiles"));
+                        new[] { new TextEdit(vo, vs.Value.Length, corrected) }, suggestion: !synonym || Is(valueName, "ShowFileExt", "ShowHidden", "ShowHiddenFiles"));
                     knownName = corrected;
                 }
             }

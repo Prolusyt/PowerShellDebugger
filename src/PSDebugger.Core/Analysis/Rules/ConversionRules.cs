@@ -49,11 +49,11 @@ internal static class ConversionRules
             }
 
             // the words around say "hex"/"binär", the base says something else
-            var inputWords = TaskContext.SplitName(Var(input)) + "\n" + InputPrompt(ctx, input);
+            var inputBase = InputBase(ctx, input);
             if (baseValue is { } bv && toNumber)
             {
                 // ToInt32($hex, 2): the INPUT is hexadecimal → the base describes the input
-                int? wanted = HexWords.IsMatch(inputWords) ? 16 : BinWords.IsMatch(inputWords) ? 2 : OctWords.IsMatch(inputWords) ? 8 : null;
+                int? wanted = inputBase;
                 if (wanted != null && wanted != bv)
                     ctx.Report("PSD6015", args[1].Extent, A(("call", "[Convert]::" + method), ("base", bv.ToString()), ("wanted", wanted.ToString()!),
                             ("input", input.Extent.Text), ("variant", wanted == 16 ? "hexBase" : wanted == 2 ? "binBase" : "octBase")),
@@ -69,7 +69,7 @@ internal static class ConversionRules
                             ("input", input.Extent.Text), ("variant", wanted == 16 ? "hexResult" : "binResult")),
                         new[] { AnalysisContext.Replace(args[1].Extent, wanted.ToString()!) }, suggestion: true);
                 // [Convert]::ToString($hexText, 2): text input is read as a DECIMAL number ("1A" fails, "12" becomes 1100)
-                if (IsText(ctx, input) && HexWords.IsMatch(inputWords))
+                if (IsText(ctx, input) && inputBase == 16)
                     ctx.Report("PSD6015", input.Extent, A(("call", "[Convert]::ToString"), ("base", tb.ToString()), ("input", input.Extent.Text),
                             ("nested", "[Convert]::ToInt32(" + input.Extent.Text + ", 16)"), ("variant", "textInput")),
                         new[] { AnalysisContext.Replace(input.Extent, "[Convert]::ToInt32(" + input.Extent.Text + ", 16)") }, suggestion: true);
@@ -80,14 +80,14 @@ internal static class ConversionRules
             {
                 var st = TaskContext.OuterStatement(inv);
                 List<TextEdit>? edits = null;
-                if (Flow.OnOwnLines(ctx, st) && st.Parent is StatementBlockAst or NamedBlockAst)
+                if (st != null && Flow.OnOwnLines(ctx, st) && st.Parent is StatementBlockAst or NamedBlockAst)
                 {
                     var nl = Flow.NewLine(ctx);
                     var ind = Flow.IndentOf(ctx, st);
                     edits = new List<TextEdit>
                     {
                         AnalysisContext.Replace(st.Extent, "try {" + nl + ind + "    " + st.Extent.Text + nl + ind + "}" + nl + ind
-                            + "catch {" + nl + ind + "    Write-Host \"Ungültige Eingabe: " + EscapeForDq(input.Extent.Text) + "\" -ForegroundColor Red" + nl + ind + "    return" + nl + ind + "}")
+                            + "catch {" + nl + ind + "    Write-Host \"" + Localization.Loc.Pick("Ungültige Eingabe", "Invalid input") + ": " + EscapeForDq(input.Extent.Text) + "\" -ForegroundColor Red" + nl + ind + "    return" + nl + ind + "}")
                     };
                 }
                 ctx.Report("PSD6016", inv.Extent, A(("call", "[Convert]::" + method), ("input", input.Extent.Text), ("source", source),
@@ -98,7 +98,7 @@ internal static class ConversionRules
             // PSD6016: prefixes and suffixes the conversion does not understand (0b1010, 1Fh)
             if (toNumber && baseValue is { } pb && (pb == 2 || pb == 16))
             {
-                var prefixRx = pb == 2 ? new Regex(@"\b0b[01]+\b", RegexOptions.IgnoreCase) : new Regex(@"\b[0-9a-f]+h\b", RegexOptions.IgnoreCase);
+                var prefixRx = pb == 2 ? new Regex(@"\b0b[01]+\b", RegexOptions.IgnoreCase) : new Regex(@"\b(?=[0-9a-f]*\d)[0-9a-f]{2,}h\b", RegexOptions.IgnoreCase);
                 var text = ctx.Task.AllText;
                 var hit = prefixRx.Match(text);
                 bool handled = Regex.IsMatch(ctx.Script.Text, pb == 2 ? @"0b|Trim(Start)?\(|Substring\(2|-replace" : @"TrimEnd|Trim\(|-replace|Substring\(|-match", RegexOptions.IgnoreCase);
@@ -119,6 +119,36 @@ internal static class ConversionRules
         MemberExpressionAst { Expression: var inner } => Var(inner),
         _ => ""
     };
+
+    private static List<int> Bases(string text)
+    {
+        var list = new List<int>();
+        if (HexWords.IsMatch(text)) list.Add(16);
+        if (BinWords.IsMatch(text)) list.Add(2);
+        if (OctWords.IsMatch(text)) list.Add(8);
+        return list;
+    }
+
+    /// <summary>
+    /// The number base of the INPUT of a conversion: from the variable name ($hex, $binaer), else from the prompt and the
+    /// comment above. When these name two bases ("Binärzahl in Hex umwandeln"), the conversion the script performs
+    /// decides: a base the script converts TO ([Convert]::ToString($zahl, 16)) is the output, not the input.
+    /// Null when it stays unclear.
+    /// </summary>
+    private static int? InputBase(AnalysisContext ctx, ExpressionAst input)
+    {
+        var fromName = Bases(TaskContext.SplitName(Var(input)));
+        if (fromName.Count == 1) return fromName[0];
+        var named = Bases(TaskContext.SplitName(Var(input)) + "\n" + InputPrompt(ctx, input));
+        if (named.Count <= 1) return named.Count == 1 ? named[0] : null;
+        var outputs = ctx.Script.FindAll<InvokeMemberExpressionAst>()
+            .Where(i => i.Static && i.Expression is TypeExpressionAst t && t.TypeName.Name.EndsWith("Convert", StringComparison.OrdinalIgnoreCase)
+                        && i.Member is StringConstantExpressionAst { Value: var m } && m.Equals("ToString", StringComparison.OrdinalIgnoreCase)
+                        && i.Arguments is { Count: 2 })
+            .Select(i => Flow.Int(i.Arguments![1])).OfType<long>().ToHashSet();
+        var rest = named.Where(b => !outputs.Contains(b)).ToList();
+        return rest.Count == 1 ? rest[0] : null;
+    }
 
     /// <summary>The text of the Read-Host prompt that filled the variable (it often says "Hexadezimalzahl eingeben").</summary>
     private static string InputPrompt(AnalysisContext ctx, ExpressionAst e)
@@ -200,9 +230,9 @@ internal static class ConversionRules
             var name = p.Name.VariablePath.UserPath;
             Ast scope = p.Parent is FunctionDefinitionAst fd ? fd.Body : p.Parent?.Parent ?? p;   // param block → script block, f($x) → function body
 
-            // [int]$Zahl = "abc": the default can never be converted
-            if (Numeric.ContainsKey(typeName) && p.DefaultValue is StringConstantExpressionAst dv
-                && !double.TryParse(dv.Value.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out _))
+            // [int]$Zahl = "abc": the default can never be converted. PowerShell's own conversion decides:
+            // "0xFF" (255), "1kb" (1024), "" (0) and " 12 " are valid defaults.
+            if (Numeric.TryGetValue(typeName, out var numType) && p.DefaultValue is StringConstantExpressionAst dv && !ConvertsTo(dv.Value, numType))
                 ctx.Report("PSD6002", dv.Extent, A(("type", typeName), ("value", dv.Value), ("variant", "paramDefault")));
 
             // [Parameter(Mandatory)] with a default value: the default is never used
@@ -212,8 +242,12 @@ internal static class ConversionRules
                 ctx.Report("PSD6017", p.DefaultValue.Extent, A(("name", "$" + name), ("type", typeName), ("default", p.DefaultValue.Extent.Text), ("variant", "mandatoryDefault")),
                     severity: Severity.Information, category: DiagnosticCategory.PotentialProblem);
 
+            // only types that PowerShell fills with a value even when nothing is passed (0, $false, ""): an array,
+            // [datetime], [hashtable] … parameter stays $null without an argument, then -isnot is $true
+            bool alwaysFilled = Numeric.ContainsKey(typeName) || Is(typeName, "string", "bool", "boolean");
             foreach (var bin in scope.FindAll(x => x is BinaryExpressionAst, true).Cast<BinaryExpressionAst>())
             {
+                if (!alwaysFilled) break;
                 if (TypeInference.ScopeOf(bin) != TypeInference.ScopeOf(p)) continue;
                 if (bin.Left is not VariableExpressionAst lv || !lv.VariablePath.UserPath.Equals(name, StringComparison.OrdinalIgnoreCase)) continue;
                 if (Flow.Assignments(scope, name).Count > 0) continue;   // reassigned: the type constraint still holds, but keep it simple
@@ -238,6 +272,13 @@ internal static class ConversionRules
                         severity: Severity.Warning);
                 }
         }
+    }
+
+    /// <summary>Can PowerShell convert the text to the type (the same conversion as for a typed parameter)?</summary>
+    private static bool ConvertsTo(string text, Type type)
+    {
+        try { return System.Management.Automation.LanguagePrimitives.TryConvertTo(text, type, System.Globalization.CultureInfo.InvariantCulture, out _); }
+        catch (Exception) { return true; }   // unsure: no error is reported
     }
 
     private static bool IsNullVar(ExpressionAst e) => e is VariableExpressionAst v && v.VariablePath.UserPath.Equals("null", StringComparison.OrdinalIgnoreCase);

@@ -149,18 +149,23 @@ internal static class TaskRules
         var vn = v != null ? T.SplitName(v) : "";
         if (dirSwitch)
         {
-            // folders are used like files: .Length is always 1 on a folder, *.jpg filters, a variable named "dateien"
+            // $ordner = Get-ChildItem -Directory: the name says folders – counting them with $ordner.Length is right
+            if (vn.Length > 0 && T.Has(vn, T.Folders) && !T.Has(vn, T.Files)) return;
+            // folders are used like files: .Length of ONE folder is empty, *.jpg filters, a variable named "dateien".
+            // $ordner.Length / (Get-ChildItem -Directory).Length on the whole list is the number of folders (correct).
             var fileMember = ctx.Script.FindAll<MemberExpressionAst>().FirstOrDefault(m => m.Member is StringConstantExpressionAst sc && Is(sc.Value, FileOnlyMembers)
-                && !(m.Parent is AssignmentStatementAst a && a.Left == m) && Flow.Producer(ctx, m.Expression) == cmd);
+                && !(m.Parent is AssignmentStatementAst a && a.Left == m) && Flow.Producer(ctx, m.Expression) == cmd
+                && !(Is(sc.Value, "Length") && IsWholeList(m.Expression)));
             var args = CommandArgs.Bind(cmd, ctx.Resolve("Get-ChildItem"));
             var filter = StaticString(ctx, args.Named("Filter") ?? args.Named("Include"));
             bool extFilter = filter != null && Regex.IsMatch(filter, @"^\*\.[A-Za-z0-9]{1,5}$");
             bool fileName = vn.Length > 0 && T.Has(vn, T.Files) && !T.Has(vn, T.Folders);
             if (fileMember == null && !extFilter && !fileName) return;
             var evidence = fileMember != null ? fileMember.Extent.Text : extFilter ? filter! : "$" + v;
+            // a suggestion: perhaps the folders are wanted and only the member is wrong (folder sizes, …)
             ctx.Report("PSD4009", sw.Extent, A(("param", sw.Extent.Text), ("correct", "-File"), ("evidence", evidence),
                     ("variant", fileMember != null && fileMember.Member is StringConstantExpressionAst { Value: var mv } && Is(mv, "Length") ? "directoryLength" : "directoryForFiles")),
-                new[] { AnalysisContext.Replace(sw.Extent, "-File") }, suggestion: fileMember == null && !extFilter);
+                new[] { AnalysisContext.Replace(sw.Extent, "-File") }, suggestion: true);
         }
         else if (vn.Length > 0 && T.Has(vn, T.Folders) && !T.Has(vn, T.Files))
         {
@@ -169,12 +174,22 @@ internal static class TaskRules
         }
     }
 
+    /// <summary>The expression is the whole result list ($ordner, (Get-ChildItem …)), not one element ($_, a foreach variable, $ordner[0]).</summary>
+    private static bool IsWholeList(ExpressionAst e)
+    {
+        if (e is ParenExpressionAst or ArrayExpressionAst or SubExpressionAst) return true;
+        if (e is not VariableExpressionAst v || Is(v.VariablePath.UserPath, "_", "PSItem")) return false;
+        for (var a = v.Parent; a != null; a = a.Parent)
+            if (a is ForEachStatementAst fe && Is(fe.Variable.VariablePath.UserPath, v.VariablePath.UserPath) && Flow.IsInside(v, fe.Body)) return false;
+        return true;
+    }
+
     private static void MissingRecurse(AnalysisContext ctx, CommandAst cmd)
     {
         if (cmd.CommandElements.OfType<CommandParameterAst>().Any(cp => cp.ParameterName.StartsWith("Rec", StringComparison.OrdinalIgnoreCase) || Is(cp.ParameterName, "Depth", "s"))) return;
-        var local = ctx.Task.CommentsAbove(TaskContext.OuterStatement(cmd).Extent.StartLineNumber);
-        bool asked = T.Has(local, T.Subfolders)
-                     || T.Has(ctx.Task.Header, T.Subfolders) && !Commands(ctx).Any(c => Is(CanonicalName(ctx, c), "Get-ChildItem") && c.CommandElements.OfType<CommandParameterAst>().Any(cp => cp.ParameterName.StartsWith("Rec", StringComparison.OrdinalIgnoreCase)))
+        var local = ctx.Task.CommentsAbove((TaskContext.OuterStatement(cmd) ?? (Ast)cmd).Extent.StartLineNumber);
+        bool asked = T.AsksForSubfolders(local)
+                     || T.AsksForSubfolders(ctx.Task.Header) && !Commands(ctx).Any(c => Is(CanonicalName(ctx, c), "Get-ChildItem") && c.CommandElements.OfType<CommandParameterAst>().Any(cp => cp.ParameterName.StartsWith("Rec", StringComparison.OrdinalIgnoreCase)))
                         && Commands(ctx).Count(c => Is(CanonicalName(ctx, c), "Get-ChildItem")) == 1;
         if (!asked) return;
         var last = cmd.CommandElements[^1];
@@ -275,7 +290,8 @@ internal static class TaskRules
                     if (limitUse == null) continue;
                     // only the words, not the variable names ("$threshold" must not count as the word "threshold")
                     var words = s.NestedExpressions.Aggregate(s.Value, (t, n) => t.Replace(n.Extent.Text, " ", StringComparison.Ordinal));
-                    if (Regex.IsMatch(words, @"schwell|grenz|limit|threshold|maximal|höchstens|über\s+dem|above|mehr\s+als", RegexOptions.IgnoreCase)) continue;
+                    // "CPU-Last über $Limit Prozent!", "exceeds $Max %": the text names the limit on purpose
+                    if (Regex.IsMatch(words, @"schwell|grenz|limit|threshold|maximal|minimal|höchstens|mindestens|über|ueber|\bunter\b|unterschr|exceed|above|below|\bover\b|\bunder\b|more\s+than|less\s+than|mehr\s+als|weniger\s+als|größer|groesser|greater|höher|hoeher|higher|kleiner|niedriger|lower|>|<", RegexOptions.IgnoreCase)) continue;
                     if (!Regex.IsMatch(words, @"auslastung|load|verbrauch|usage|temperatur|aktuell|current|wert\b|value|beträgt|liegt\s+bei|cpu|speicher|memory", RegexOptions.IgnoreCase)) continue;
                     ctx.Report("PSD5016", limitUse.Extent, A(("property", limitUse.Extent.Text), ("correct", measured.Extent.Text), ("limit", limit.Extent.Text),
                             ("measured", measured.Extent.Text), ("variant", "thresholdForValue")),
@@ -326,6 +342,8 @@ internal static class TaskRules
             }
             var around = ctx.Task.Around(bin);
             bool recent = T.Has(around, T.Recent), older = T.Has(around, T.Older);
+            // "in den letzten 30 Tagen NICHT geändert": the wanted files are older than the window
+            if (T.Has(around, T.NotModified)) { older = true; recent = false; }
             if (recent && !older && !meansNewer || older && !recent && meansNewer)
                 ctx.Report("PSD6022", bin.Extent, A(("op", opExt.Text), ("correct", Flip(opExt.Text)), ("code", TextUtil.Shorten(bin.Extent.Text, 70)),
                         ("wanted", recent ? Loc("neuer", "newer") : Loc("älter", "older")), ("variant", "direction")),
@@ -360,6 +378,7 @@ internal static class TaskRules
     {
         var n = m.Groups["n"].Value.ToLowerInvariant();
         long count = n switch { "" or "ein" or "eine" or "einer" => 1, "zwei" => 2, "drei" => 3, "vier" => 4, "fünf" => 5, "sechs" => 6, "zwölf" => 12, _ => long.TryParse(n, out var x) ? x : 1 };
+        if (count > 1_000_000) return null;   // not a time window
         var u = m.Groups["u"].Value.ToLowerInvariant();
         long factor = u.StartsWith("stund") || u.StartsWith("hour") ? 60 : u.StartsWith("min") ? 1 : u.StartsWith("tag") || u.StartsWith("day") ? 1440 : u.StartsWith("woch") || u.StartsWith("week") ? 10080 : 0;
         return factor == 0 ? null : count * factor;
@@ -378,12 +397,22 @@ internal static class TaskRules
         foreach (var t in ctx.Script.Tokens.Where(t => t.Kind == TokenKind.Comment))
             foreach (Match m in Regex.Matches(t.Text, @"Add(Hours|Minutes|Days)\(\s*-?(\d+)\s*\)", RegexOptions.IgnoreCase))
             {
-                long n = long.Parse(m.Groups[2].Value);
+                // a number too large for a time window ("AddDays(-99999999999999999999)") is no window
+                if (!long.TryParse(m.Groups[2].Value, out var n) || n > 1_000_000) continue;
                 long min = m.Groups[1].Value.StartsWith("H", StringComparison.OrdinalIgnoreCase) ? n * 60 : m.Groups[1].Value.StartsWith("M", StringComparison.OrdinalIgnoreCase) ? n : n * 1440;
                 stated.Add((min, t, m.Value));
             }
         var distinct = stated.Select(s => s.Minutes).Distinct().ToList();
-        if (distinct.Count >= 2)
+        // windows the code really uses: (Get-Date).AddHours(-24), .AddDays(-7)
+        var codeWindows = new HashSet<long>();
+        foreach (var inv in ctx.Script.FindAll<InvokeMemberExpressionAst>())
+        {
+            if (inv.Member is not StringConstantExpressionAst cm || inv.Arguments is not [var ca] || Flow.Int(ca) is not { } cv || cv >= 0 || cv < -1_000_000) continue;
+            long f = Is(cm.Value, "AddHours") ? 60 : Is(cm.Value, "AddMinutes") ? 1 : Is(cm.Value, "AddDays") ? 1440 : 0;
+            if (f > 0 && inv.Expression.Extent.Text.Contains("Get-Date", StringComparison.OrdinalIgnoreCase)) codeWindows.Add(-cv * f);
+        }
+        // two parts of a task with two windows ("letzte 24 Stunden" … "letzte 7 Tage"), each used in the code: no contradiction
+        if (distinct.Count >= 2 && !distinct.All(codeWindows.Contains))
         {
             var first = stated[0];
             var second = stated.First(s => s.Minutes != first.Minutes);
