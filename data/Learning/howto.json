@@ -35,12 +35,14 @@
         "Datum",
         "LastWriteTime",
         "AddDays",
-        "old files"
+        "old files",
+        "löschen",
+        "delete"
       ],
       "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\n$Grenze = (Get-Date).AddDays(-30)\nGet-ChildItem -Path $Ordner -File -Recurse |\n    Where-Object { $_.LastWriteTime -lt $Grenze } |\n    Select-Object -Property Name, LastWriteTime\n",
       "explanation": {
-        "de": "AddDays(-30) rechnet 30 Tage zurück. -lt (kleiner) heißt: früher als die Grenze, also älter.",
-        "en": "AddDays(-30) goes back 30 days. -lt (less than) means earlier than the limit, i.e. older."
+        "de": "AddDays(-30) rechnet 30 Tage zurück. -lt (kleiner) heißt: früher als die Grenze, also älter. Zum Löschen hängst du | Remove-Item -WhatIf an (siehe „Alte Dateien sicher löschen“).",
+        "en": "AddDays(-30) goes back 30 days. -lt (less than) means earlier than the limit, i.e. older. To delete them, append | Remove-Item -WhatIf (see \"Safely delete old files\")."
       },
       "topic": "l-date-comparison"
     },
@@ -1448,6 +1450,1397 @@
         "en": "Only checks: the script does not change any rights."
       },
       "topic": "h-admin-rights"
+    },
+    {
+      "id": "csv-import-encoding",
+      "title": {
+        "de": "CSV aus Excel einlesen – Umlaute und Semikolon richtig",
+        "en": "Read a CSV saved by Excel – umlauts and semicolons right"
+      },
+      "keywords": [
+        "CSV",
+        "Excel",
+        "Umlaute",
+        "Encoding",
+        "Delimiter",
+        "Semikolon",
+        "UseCulture",
+        "kaputte Zeichen",
+        "ANSI",
+        "UTF-8",
+        "umlauts",
+        "garbled"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\Dokumente\\Noten.csv'   # Pfad anpassen / adjust the path\n# Excel \"CSV UTF-8\"                        -> -Encoding UTF8\n# Excel \"CSV (Trennzeichen-getrennt)\" (ANSI) -> 5.1: -Encoding Default / 7.4: -Encoding ansi\n$daten = Import-Csv -Path $Datei -Delimiter ';' -Encoding UTF8\n$daten | Format-Table -AutoSize\n# Spaltennamen anzeigen / show the column names\n$daten | Get-Member -MemberType NoteProperty | Select-Object -ExpandProperty Name\n",
+      "explanation": {
+        "de": "Deutsches Excel trennt mit Semikolon, darum -Delimiter ';' (oder -UseCulture, das nimmt das Listentrennzeichen von Windows). Sehen Umlaute kaputt aus (Ã¤ statt ä), passt das Encoding nicht: „CSV UTF-8“ braucht -Encoding UTF8, die normale Excel-CSV ist ANSI (in 5.1 -Encoding Default, in PowerShell 7.4 -Encoding ansi). Stimmen die Spaltennamen nicht, war meist das Trennzeichen falsch – dann gibt es nur eine einzige Spalte.",
+        "en": "German Excel separates with semicolons, so use -Delimiter ';' (or -UseCulture, which takes the Windows list separator). If umlauts look broken (Ã¤ instead of ä), the encoding is wrong: \"CSV UTF-8\" needs -Encoding UTF8, the normal Excel CSV is ANSI (-Encoding Default in 5.1, -Encoding ansi in PowerShell 7.4). If the column names are wrong, the delimiter usually was – then you get one single column."
+      },
+      "topic": "f-encoding"
+    },
+    {
+      "id": "json-modify",
+      "title": {
+        "de": "JSON-Datei ändern: Wert setzen, Eigenschaft hinzufügen, speichern",
+        "en": "Modify a JSON file: set a value, add a property, save"
+      },
+      "keywords": [
+        "JSON",
+        "ändern",
+        "bearbeiten",
+        "Wert",
+        "Add-Member",
+        "ConvertFrom-Json",
+        "ConvertTo-Json",
+        "Konfiguration",
+        "modify",
+        "update",
+        "edit"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\Einstellungen.json'   # Pfad anpassen / adjust the path\n$einstellungen = Get-Content -Path $Datei -Raw -Encoding UTF8 | ConvertFrom-Json\n$einstellungen.Anzahl = 5                                         # vorhandenen Wert ändern\n$einstellungen | Add-Member -NotePropertyName 'Geaendert' -NotePropertyValue (Get-Date -Format 'yyyy-MM-dd') -Force\n$einstellungen | ConvertTo-Json -Depth 5 | Set-Content -Path $Datei -Encoding UTF8\nGet-Content -Path $Datei -Encoding UTF8\n",
+      "explanation": {
+        "de": "Lesen, ändern, zurückschreiben: Vorhandene Eigenschaften änderst du einfach mit =. Eine NEUE Eigenschaft geht nur mit Add-Member (-Force überschreibt sie, wenn es sie schon gibt). Die Datei entsteht z. B. mit dem Rezept „Daten als JSON-Datei speichern“. -Depth nicht vergessen, sonst werden tiefere Ebenen in 5.1 zu Text.",
+        "en": "Read, change, write back: you change existing properties simply with =. A NEW property needs Add-Member (-Force overwrites it if it already exists). The file can be created with the recipe \"Save data as a JSON file\". Do not forget -Depth, otherwise deeper levels turn into text in 5.1."
+      }
+    },
+    {
+      "id": "xml-select-xml",
+      "title": {
+        "de": "XML mit XPath durchsuchen (Select-Xml) und Attribute lesen",
+        "en": "Search XML with XPath (Select-Xml) and read attributes"
+      },
+      "keywords": [
+        "XML",
+        "Select-Xml",
+        "XPath",
+        "Attribut",
+        "Knoten",
+        "Element",
+        "Konfiguration",
+        "attribute",
+        "node",
+        "query"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\Daten\\Konfiguration.xml'   # Pfad anpassen / adjust the path\nSelect-Xml -Path $Datei -XPath '//Server[@Port > 8080]' |\n    ForEach-Object { $_.Node } |\n    Select-Object -Property Name, Port\n\n# ohne XPath / without XPath:\n[xml]$xml = Get-Content -Path $Datei -Raw -Encoding UTF8\n$xml.Konfiguration.Sprache\n$xml.Konfiguration.Server | Where-Object { $_.Name -like 'SRV*' } | Select-Object -Property Name, Port\n",
+      "explanation": {
+        "de": "Select-Xml findet Knoten mit XPath: // heißt „irgendwo im Dokument“, [@Port > 8080] filtert nach einem Attribut. Das Ergebnis hat den eigentlichen Knoten in .Node. Attribute und Unterelemente erreichst du wie Eigenschaften ($_.Name, $_.Port). Für einfache Dateien reicht [xml] mit Punkt-Schreibweise.",
+        "en": "Select-Xml finds nodes with XPath: // means \"anywhere in the document\", [@Port > 8080] filters by an attribute. The result holds the actual node in .Node. Attributes and child elements are reached like properties ($_.Name, $_.Port). For simple files [xml] with dot notation is enough."
+      }
+    },
+    {
+      "id": "measure-time",
+      "title": {
+        "de": "Laufzeit messen: Wie lange dauert mein Skript? (Measure-Command, Stopwatch)",
+        "en": "Measure run time: how long does my script take? (Measure-Command, Stopwatch)"
+      },
+      "keywords": [
+        "Zeit messen",
+        "Laufzeit",
+        "Dauer",
+        "Measure-Command",
+        "Stopwatch",
+        "Stoppuhr",
+        "schnell",
+        "langsam",
+        "Performance",
+        "duration",
+        "elapsed",
+        "benchmark"
+      ],
+      "code": "$dauer = Measure-Command -Expression {\n    Get-ChildItem -Path 'C:\\Temp\\Testdaten' -File -Recurse | Out-Null\n}\nWrite-Output ('Get-ChildItem: {0:N0} ms' -f $dauer.TotalMilliseconds)\n\n$uhr = [System.Diagnostics.Stopwatch]::StartNew()\nforeach ($i in 1..3) {\n    Start-Sleep -Milliseconds 200\n    Write-Output ('Runde {0} nach {1:N1} s' -f $i, $uhr.Elapsed.TotalSeconds)\n}\n$uhr.Stop()\nWrite-Output \"Gesamt: $($uhr.Elapsed)\"\n",
+      "explanation": {
+        "de": "Measure-Command führt den Block aus und liefert nur die Dauer (eine TimeSpan) – die Ausgabe im Block siehst du nicht. Die Stoppuhr ([System.Diagnostics.Stopwatch]) misst Zwischenzeiten im laufenden Skript. TotalMilliseconds und TotalSeconds sind Kommazahlen; Milliseconds allein ist nur der Rest-Anteil.",
+        "en": "Measure-Command runs the block and returns only the duration (a TimeSpan) – you do not see the block's output. The stopwatch ([System.Diagnostics.Stopwatch]) measures lap times while the script runs. TotalMilliseconds and TotalSeconds are decimal numbers; Milliseconds alone is only the remainder part."
+      },
+      "topic": "l-timespan"
+    },
+    {
+      "id": "param-validation",
+      "title": {
+        "de": "Parameter prüfen lassen: ValidateSet, ValidateRange, ValidatePattern",
+        "en": "Let PowerShell validate parameters: ValidateSet, ValidateRange, ValidatePattern"
+      },
+      "keywords": [
+        "Parameter",
+        "Validierung",
+        "ValidateSet",
+        "ValidateRange",
+        "ValidatePattern",
+        "ValidateNotNullOrEmpty",
+        "ValidateScript",
+        "Mandatory",
+        "erlaubte Werte",
+        "validation",
+        "allowed values"
+      ],
+      "code": "function New-Kontoname {\n    param(\n        [Parameter(Mandatory = $true)]\n        [ValidatePattern('^[A-Za-z]+$')]\n        [string]$Nachname,\n\n        [ValidateSet('Schueler', 'Lehrer', 'Admin')]\n        [string]$Rolle = 'Schueler',\n\n        [ValidateRange(1, 99)]\n        [int]$Nummer = 1,\n\n        [ValidateScript({ Test-Path -Path $_ -PathType Container })]\n        [string]$Ordner = 'C:\\Temp'\n    )\n    '{0}_{1}{2:D2} ({3})' -f $Rolle, $Nachname.ToLower(), $Nummer, $Ordner\n}\n\nNew-Kontoname -Nachname 'Huber' -Rolle 'Lehrer' -Nummer 7\n# Fehler / error: New-Kontoname -Nachname 'Huber' -Nummer 120\n",
+      "explanation": {
+        "de": "Die Attribute prüfen den Wert, BEVOR die Funktion läuft, und melden sonst einen verständlichen Fehler. ValidateSet erlaubt nur die genannten Werte (und die Tab-Taste schlägt sie vor), ValidateRange setzt Grenzen, ValidatePattern prüft mit einem regulären Ausdruck, in ValidateScript ist $_ der übergebene Wert. Mandatory fragt nach, wenn der Parameter fehlt. Das gleiche geht im param-Block ganz oben in einem Skript.",
+        "en": "The attributes check the value BEFORE the function runs and otherwise report an understandable error. ValidateSet only allows the listed values (and Tab suggests them), ValidateRange sets limits, ValidatePattern checks with a regular expression, and in ValidateScript $_ is the value passed in. Mandatory asks when the parameter is missing. The same works in the param block at the top of a script."
+      },
+      "topic": "i-typed-parameters"
+    },
+    {
+      "id": "comment-based-help",
+      "title": {
+        "de": "Eigene Hilfe für Skript oder Funktion schreiben (Get-Help)",
+        "en": "Write help for your own script or function (Get-Help)"
+      },
+      "keywords": [
+        "Hilfe",
+        "Kommentar",
+        "Dokumentation",
+        "SYNOPSIS",
+        "DESCRIPTION",
+        "EXAMPLE",
+        "Get-Help",
+        "comment-based help",
+        "documentation"
+      ],
+      "code": "function Get-Quadrat {\n    <#\n    .SYNOPSIS\n        Berechnet das Quadrat einer Zahl.\n    .DESCRIPTION\n        Multipliziert die Zahl mit sich selbst und gibt das Ergebnis zurück.\n    .PARAMETER Zahl\n        Die Zahl, die quadriert wird.\n    .EXAMPLE\n        Get-Quadrat -Zahl 4\n        Liefert 16.\n    #>\n    param(\n        [Parameter(Mandatory = $true)]\n        [int]$Zahl\n    )\n    $Zahl * $Zahl\n}\n\nGet-Help -Name Get-Quadrat -Full\n",
+      "explanation": {
+        "de": "Ein Kommentarblock <# … #> mit Schlüsselwörtern wie .SYNOPSIS, .DESCRIPTION, .PARAMETER und .EXAMPLE wird zur Hilfe, die Get-Help anzeigt. In einer Funktion steht er direkt nach der öffnenden Klammer, in einem Skript ganz oben (vor param). Get-Help .\\MeinSkript.ps1 -Examples zeigt dann nur die Beispiele.",
+        "en": "A comment block <# … #> with keywords such as .SYNOPSIS, .DESCRIPTION, .PARAMETER and .EXAMPLE becomes help that Get-Help shows. In a function it goes right after the opening brace, in a script at the very top (before param). Get-Help .\\MyScript.ps1 -Examples then shows only the examples."
+      },
+      "topic": "a-get-help"
+    },
+    {
+      "id": "try-catch-finally",
+      "title": {
+        "de": "Verschiedene Fehlerarten einzeln abfangen (catch mit Typ, finally)",
+        "en": "Catch different kinds of errors separately (typed catch, finally)"
+      },
+      "keywords": [
+        "try",
+        "catch",
+        "finally",
+        "Fehlerart",
+        "Exception",
+        "Typ",
+        "ItemNotFoundException",
+        "UnauthorizedAccessException",
+        "aufräumen",
+        "error type",
+        "cleanup"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\gibtsnicht.txt'   # Pfad anpassen / adjust the path\ntry {\n    $inhalt = Get-Content -Path $Datei -ErrorAction Stop\n    $zahl = [int]$inhalt[0]\n    Write-Output \"Erste Zahl: $zahl\"\n}\ncatch [System.Management.Automation.ItemNotFoundException] {\n    Write-Warning \"Datei fehlt: $Datei\"\n}\ncatch [System.UnauthorizedAccessException] {\n    Write-Warning 'Keine Berechtigung zum Lesen.'\n}\ncatch {\n    Write-Warning \"Anderer Fehler: $($_.Exception.GetType().FullName) - $($_.Exception.Message)\"\n}\nfinally {\n    Write-Output 'finally läuft immer (z. B. Verbindung schließen, Log schreiben).'\n}\n",
+      "explanation": {
+        "de": "PowerShell nimmt den ERSTEN passenden catch-Block – also die genauen Fehlerarten zuerst und das allgemeine catch zuletzt. Den Typ eines Fehlers findest du mit $_.Exception.GetType().FullName heraus (steht im letzten catch). finally läuft immer, ob ein Fehler kam oder nicht. Ohne -ErrorAction Stop kommen viele Cmdlet-Fehler gar nicht im catch an.",
+        "en": "PowerShell uses the FIRST matching catch block – so put the specific error types first and the general catch last. Find out the type of an error with $_.Exception.GetType().FullName (shown in the last catch). finally always runs, whether an error happened or not. Without -ErrorAction Stop many cmdlet errors never reach catch."
+      }
+    },
+    {
+      "id": "error-action",
+      "title": {
+        "de": "Fehlerverhalten steuern: -ErrorAction, $ErrorActionPreference, -ErrorVariable",
+        "en": "Control error behaviour: -ErrorAction, $ErrorActionPreference, -ErrorVariable"
+      },
+      "keywords": [
+        "ErrorAction",
+        "ErrorActionPreference",
+        "SilentlyContinue",
+        "Stop",
+        "ErrorVariable",
+        "Fehler unterdrücken",
+        "Fehler ignorieren",
+        "abbrechen",
+        "suppress errors",
+        "ignore errors"
+      ],
+      "code": "# 1) Fehler eines Befehls still sammeln / collect errors of one command quietly\nGet-ChildItem -Path 'C:\\Temp\\Testdaten', 'C:\\GibtsNicht' -ErrorAction SilentlyContinue -ErrorVariable fehler |\n    Select-Object -First 3 -Property Name\nWrite-Output \"Fehler: $($fehler.Count)\"\nforeach ($f in $fehler) {\n    Write-Output \"  $($f.Exception.Message)\"\n}\n\n# 2) Für das ganze Skript: jeder Fehler bricht ab (und landet im catch)\n$ErrorActionPreference = 'Stop'\ntry {\n    Get-Item -Path 'C:\\GibtsNicht'\n}\ncatch {\n    Write-Warning \"Abgebrochen: $($_.Exception.Message)\"\n}\n",
+      "explanation": {
+        "de": "-ErrorAction gilt nur für EINEN Befehl: Continue (Standard, rote Meldung und weiter), SilentlyContinue (keine Meldung), Stop (Abbruch, catch greift). -ErrorVariable fehler sammelt die Fehler in $fehler (ohne $ beim Namen!). $ErrorActionPreference = 'Stop' ganz oben im Skript gilt für alle folgenden Befehle. Fehler nur zu verstecken ist selten gut: Prüfe danach, was passiert ist.",
+        "en": "-ErrorAction applies to ONE command only: Continue (default, red message and carry on), SilentlyContinue (no message), Stop (abort, catch takes over). -ErrorVariable fehler collects the errors in $fehler (no $ in front of the name!). $ErrorActionPreference = 'Stop' at the top of a script applies to all following commands. Only hiding errors is rarely good: check afterwards what happened."
+      }
+    },
+    {
+      "id": "log-rotate",
+      "title": {
+        "de": "Logdatei begrenzen: zu große Logs umbenennen, alte Logs aufräumen",
+        "en": "Limit a log file: rename logs that are too big, clean up old logs"
+      },
+      "keywords": [
+        "Log",
+        "Logdatei",
+        "rotieren",
+        "Rotation",
+        "Größe",
+        "aufräumen",
+        "alte Logs",
+        "Archiv",
+        "rotate",
+        "log rotation",
+        "cleanup"
+      ],
+      "code": "$LogOrdner = 'C:\\Temp\\Testdaten\\Logs'   # Pfad anpassen / adjust the path\n$LogDatei = Join-Path -Path $LogOrdner -ChildPath 'skript.log'\n$Behalten = 5\n\nif ((Test-Path -Path $LogDatei) -and (Get-Item -Path $LogDatei).Length -gt 1MB) {\n    $neuerName = 'skript_{0}.log' -f (Get-Date -Format 'yyyyMMdd_HHmmss')\n    Rename-Item -Path $LogDatei -NewName $neuerName\n}\n\n# nur die neuesten $Behalten alten Logs behalten / keep only the newest old logs\nGet-ChildItem -Path $LogOrdner -Filter 'skript_*.log' -File |\n    Sort-Object -Property LastWriteTime -Descending |\n    Select-Object -Skip $Behalten |\n    Remove-Item -WhatIf\n\nAdd-Content -Path $LogDatei -Value ('{0} Skript gestartet' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')) -Encoding UTF8\n",
+      "explanation": {
+        "de": "Ist das Log größer als 1 MB, bekommt es einen Namen mit Zeitstempel und ein neues Log beginnt. Sortiert nach Datum überspringt Select-Object -Skip die neuesten 5 alten Logs; nur der Rest würde gelöscht. -WhatIf zeigt erst, was passieren würde – erst entfernen, wenn die Probe stimmt.",
+        "en": "If the log is larger than 1 MB, it gets a name with a timestamp and a new log starts. Sorted by date, Select-Object -Skip skips the 5 newest old logs; only the rest would be deleted. -WhatIf first shows what would happen – remove it only when the dry run is right."
+      },
+      "topic": "f-add-content"
+    },
+    {
+      "id": "scheduled-task",
+      "title": {
+        "de": "Geplante Aufgaben anzeigen und eine Aufgabe vorbereiten (Aufgabenplanung)",
+        "en": "Show scheduled tasks and prepare a new task (Task Scheduler)"
+      },
+      "keywords": [
+        "geplante Aufgabe",
+        "Aufgabenplanung",
+        "Scheduled Task",
+        "Get-ScheduledTask",
+        "Register-ScheduledTask",
+        "New-ScheduledTaskTrigger",
+        "zeitgesteuert",
+        "automatisch starten",
+        "täglich",
+        "schedule",
+        "task scheduler"
+      ],
+      "code": "# Nur lesen / read-only:\nGet-ScheduledTask -TaskPath '\\' |\n    Select-Object -Property TaskName, State\n\n# Aufgabe vorbereiten (ändert noch nichts) / prepare a task (changes nothing yet)\n$aktion = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -File \"C:\\Skripte\\Sicherung.ps1\"'\n$ausloeser = New-ScheduledTaskTrigger -Daily -At '18:00'\n$aktion, $ausloeser | Format-List\n\n# Erst wenn alles stimmt (meist als Administrator) / only when everything is right (usually as admin):\n# Register-ScheduledTask -TaskName 'Sicherung' -Action $aktion -Trigger $ausloeser -Description 'Tägliche Sicherung'\n# Wieder entfernen / remove again: Unregister-ScheduledTask -TaskName 'Sicherung' -Confirm:$false\n",
+      "explanation": {
+        "de": "Get-ScheduledTask zeigt die Aufgaben der Aufgabenplanung (nur lesen). New-ScheduledTaskAction (was?) und New-ScheduledTaskTrigger (wann?) bauen nur Objekte und ändern nichts. Erst Register-ScheduledTask legt die Aufgabe wirklich an – das ändert das System und braucht für Aufgaben, die ohne Anmeldung oder mit höchsten Rechten laufen, Administratorrechte. Darum steht es hier nur als Kommentar.",
+        "en": "Get-ScheduledTask shows the tasks of the Task Scheduler (read-only). New-ScheduledTaskAction (what?) and New-ScheduledTaskTrigger (when?) only build objects and change nothing. Only Register-ScheduledTask really creates the task – that changes the system and needs admin rights for tasks that run without a logon or with highest privileges. That is why it is only a comment here."
+      }
+    },
+    {
+      "id": "uptime",
+      "title": {
+        "de": "Wie lange läuft der Computer schon? (Uptime, letzter Neustart)",
+        "en": "How long has the computer been running? (uptime, last boot)"
+      },
+      "keywords": [
+        "Uptime",
+        "Laufzeit",
+        "Neustart",
+        "Start",
+        "Boot",
+        "LastBootUpTime",
+        "hochgefahren",
+        "eingeschaltet",
+        "last boot",
+        "restart",
+        "Get-Uptime"
+      ],
+      "code": "$start = (Get-CimInstance -ClassName Win32_OperatingSystem).LastBootUpTime\n$laufzeit = New-TimeSpan -Start $start -End (Get-Date)\nWrite-Output \"Letzter Start: $($start.ToString('dd.MM.yyyy HH:mm'))\"\nWrite-Output ('Läuft seit {0} Tagen, {1} Stunden und {2} Minuten' -f $laufzeit.Days, $laufzeit.Hours, $laufzeit.Minutes)\nif ($laufzeit.TotalDays -gt 7) {\n    Write-Warning 'Seit über einer Woche kein Neustart.'\n}\n",
+      "explanation": {
+        "de": "LastBootUpTime ist schon ein Datum. New-TimeSpan berechnet den Abstand zu jetzt; Days/Hours/Minutes sind die Teile, TotalDays ist die ganze Dauer als Kommazahl. Achtung: Mit „Schnellstart“ zählt Herunterfahren nicht als Neustart. In PowerShell 7 gibt es zusätzlich Get-Uptime.",
+        "en": "LastBootUpTime already is a date. New-TimeSpan calculates the distance to now; Days/Hours/Minutes are the parts, TotalDays is the whole duration as a decimal. Note: with \"Fast Startup\" a shutdown does not count as a restart. PowerShell 7 also has Get-Uptime."
+      },
+      "topic": "l-timespan"
+    },
+    {
+      "id": "installed-software",
+      "title": {
+        "de": "Installierte Programme auflisten (aus der Registry, nur lesen)",
+        "en": "List installed programs (from the registry, read-only)"
+      },
+      "keywords": [
+        "installiert",
+        "Software",
+        "Programme",
+        "Uninstall",
+        "DisplayName",
+        "DisplayVersion",
+        "Version",
+        "Inventar",
+        "installed programs",
+        "inventory",
+        "apps"
+      ],
+      "code": "$Schluessel = @(\n    'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*'\n    'HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*'\n    'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*'\n)\nGet-ItemProperty -Path $Schluessel -ErrorAction SilentlyContinue |\n    Where-Object { $_.DisplayName } |\n    Sort-Object -Property DisplayName |\n    Select-Object -Property DisplayName, DisplayVersion, Publisher, InstallDate\n",
+      "explanation": {
+        "de": "Windows trägt Programme unter …\\Uninstall ein: 64-Bit-Programme unter HKLM:\\SOFTWARE, 32-Bit-Programme unter WOW6432Node, nur für dich installierte unter HKCU. Der * liest alle Unterschlüssel auf einmal. Where-Object { $_.DisplayName } lässt Einträge ohne Namen (Updates, Reste) weg. Nur lesen, keine Adminrechte nötig. Bitte nicht Win32_Product verwenden: Das ist sehr langsam und kann Installationen reparieren.",
+        "en": "Windows registers programs under …\\Uninstall: 64-bit programs under HKLM:\\SOFTWARE, 32-bit programs under WOW6432Node, programs installed only for you under HKCU. The * reads all subkeys at once. Where-Object { $_.DisplayName } drops entries without a name (updates, leftovers). Read-only, no admin rights needed. Please do not use Win32_Product: it is very slow and can trigger repairs of installations."
+      },
+      "topic": "m-get-itemproperty"
+    },
+    {
+      "id": "local-users-groups",
+      "title": {
+        "de": "Lokale Benutzer und Mitglieder der Administratoren-Gruppe anzeigen",
+        "en": "Show local users and members of the Administrators group"
+      },
+      "keywords": [
+        "lokale Benutzer",
+        "Benutzerkonto",
+        "Gruppe",
+        "Administratoren",
+        "Get-LocalUser",
+        "Get-LocalGroupMember",
+        "Get-LocalGroup",
+        "Mitglieder",
+        "local users",
+        "group members",
+        "accounts"
+      ],
+      "code": "Get-LocalUser |\n    Select-Object -Property Name, Enabled, LastLogon, PasswordLastSet\n\n# Administratoren über die SID (funktioniert auch auf englischem Windows)\nGet-LocalGroupMember -SID 'S-1-5-32-544' |\n    Select-Object -Property Name, ObjectClass, PrincipalSource\n\nGet-LocalGroup | Select-Object -Property Name, Description\n",
+      "explanation": {
+        "de": "Get-LocalUser und Get-LocalGroupMember lesen nur. Die Gruppe heißt auf deutschem Windows „Administratoren“, auf englischem „Administrators“ – die SID S-1-5-32-544 ist überall gleich. Benutzer anlegen oder ändern (New-LocalUser, Add-LocalGroupMember) ändert das System und braucht Administratorrechte. Die Befehle gibt es in 64-Bit-Windows-PowerShell 5.1; in PowerShell 7 lädt Windows das Modul über die Kompatibilitätsschicht.",
+        "en": "Get-LocalUser and Get-LocalGroupMember only read. The group is called \"Administratoren\" on German Windows and \"Administrators\" on English Windows – the SID S-1-5-32-544 is the same everywhere. Creating or changing users (New-LocalUser, Add-LocalGroupMember) changes the system and needs admin rights. The commands exist in 64-bit Windows PowerShell 5.1; in PowerShell 7 Windows loads the module through the compatibility layer."
+      }
+    },
+    {
+      "id": "ip-config",
+      "title": {
+        "de": "Eigene IP-Adresse, Gateway und DNS-Server anzeigen",
+        "en": "Show your own IP address, gateway and DNS servers"
+      },
+      "keywords": [
+        "IP-Adresse",
+        "IPv4",
+        "Gateway",
+        "DNS-Server",
+        "Netzwerkadapter",
+        "Get-NetIPAddress",
+        "Get-NetIPConfiguration",
+        "ipconfig",
+        "Netzwerkkarte",
+        "IP address",
+        "network adapter"
+      ],
+      "code": "Get-NetIPAddress -AddressFamily IPv4 |\n    Where-Object { $_.IPAddress -ne '127.0.0.1' } |\n    Select-Object -Property InterfaceAlias, IPAddress, PrefixLength, PrefixOrigin\n\nGet-NetIPConfiguration |\n    Select-Object -Property InterfaceAlias,\n        @{ Name = 'IPv4'; Expression = { $_.IPv4Address.IPAddress -join ', ' } },\n        @{ Name = 'Gateway'; Expression = { $_.IPv4DefaultGateway.NextHop -join ', ' } },\n        @{ Name = 'DNS'; Expression = { $_.DNSServer.ServerAddresses -join ', ' } }\n\nGet-NetAdapter | Select-Object -Property Name, Status, LinkSpeed, MacAddress\n",
+      "explanation": {
+        "de": "Get-NetIPAddress liefert jede Adresse als Objekt (PrefixLength 24 = Maske 255.255.255.0, PrefixOrigin Dhcp oder Manual). Get-NetIPConfiguration fasst Adresse, Gateway und DNS pro Adapter zusammen – die berechneten Spalten holen die Werte aus den verschachtelten Objekten. Alles nur lesen; ipconfig /all zeigt dasselbe als Text.",
+        "en": "Get-NetIPAddress returns each address as an object (PrefixLength 24 = mask 255.255.255.0, PrefixOrigin Dhcp or Manual). Get-NetIPConfiguration combines address, gateway and DNS per adapter – the calculated columns pull the values out of the nested objects. Read-only; ipconfig /all shows the same as text."
+      },
+      "topic": "k-get-netipaddress"
+    },
+    {
+      "id": "ping-many",
+      "title": {
+        "de": "Mehrere Computer anpingen und das Ergebnis als Tabelle zeigen",
+        "en": "Ping several computers and show the result as a table"
+      },
+      "keywords": [
+        "ping",
+        "mehrere",
+        "Liste",
+        "erreichbar",
+        "Test-Connection",
+        "Computerliste",
+        "online",
+        "offline",
+        "Netzwerk",
+        "several hosts",
+        "reachable"
+      ],
+      "code": "$Computer = 'localhost', '127.0.0.1', 'PC-GIBTSNICHT'\n# oder aus einer Datei / or from a file:\n# $Computer = Get-Content -Path 'C:\\Temp\\Testdaten\\Daten\\Computer.txt'\n\n$ergebnis = foreach ($name in $Computer) {\n    [PSCustomObject]@{\n        Computer  = $name\n        Erreichbar = Test-Connection -ComputerName $name -Count 1 -Quiet\n    }\n}\n$ergebnis | Format-Table -AutoSize\n$ergebnis | Where-Object { -not $_.Erreichbar } | Select-Object -ExpandProperty Computer\n",
+      "explanation": {
+        "de": "Für jeden Namen entsteht ein Objekt mit dem Ergebnis; so kannst du danach filtern, sortieren oder exportieren. -Count 1 -Quiet liefert nur $true/$false und ist schneller. Viele Rechner blockieren Ping in der Firewall – „nicht erreichbar“ heißt also nicht unbedingt „aus“. Für andere Computer brauchst du ein Netzwerk.",
+        "en": "Each name becomes an object with the result, so you can filter, sort or export afterwards. -Count 1 -Quiet returns only $true/$false and is faster. Many computers block ping in their firewall – \"not reachable\" does not necessarily mean \"off\". Other computers need a network."
+      },
+      "topic": "k-test-connection"
+    },
+    {
+      "id": "port-test",
+      "title": {
+        "de": "Prüfen, ob ein Port offen ist (z. B. 443 oder 3389)",
+        "en": "Check whether a port is open (e.g. 443 or 3389)"
+      },
+      "keywords": [
+        "Port",
+        "offen",
+        "TCP",
+        "Test-NetConnection",
+        "Firewall",
+        "RDP",
+        "HTTPS",
+        "erreichbar",
+        "TcpClient",
+        "port test",
+        "open port"
+      ],
+      "code": "$Ziel = 'localhost'\n$Port = 445\n\n# Bequem (Windows-Modul NetTCPIP) / handy:\n# Test-NetConnection -ComputerName $Ziel -Port $Port -InformationLevel Quiet -WarningAction SilentlyContinue\n\n# Schnell und mit eigener Wartezeit (5.1 und 7) / fast, with your own timeout:\n$client = [System.Net.Sockets.TcpClient]::new()\ntry {\n    $offen = $client.ConnectAsync($Ziel, $Port).Wait(2000)   # höchstens 2 Sekunden\n}\ncatch {\n    $offen = $false                                         # Verbindung abgelehnt\n}\nfinally {\n    $client.Dispose()\n}\nWrite-Output \"$Ziel Port $Port offen: $offen\"\n",
+      "explanation": {
+        "de": "Ein Port ist offen, wenn am Ziel ein Programm darauf lauscht und eine TCP-Verbindung zustande kommt. Test-NetConnection -Port (in der Kommentarzeile) ist bequem – ohne -InformationLevel Quiet liefert es ein Objekt mit TcpTestSucceeded –, pingt aber vorher und wartet bei geschlossenen Ports lange. Der TcpClient wartet höchstens 2 Sekunden; eine abgelehnte Verbindung landet im catch. Bekannte Ports: 80 HTTP, 443 HTTPS, 445 Dateifreigabe, 3389 Remotedesktop. Für fremde Rechner brauchst du ein Netzwerk.",
+        "en": "A port is open when a program listens on it at the target and a TCP connection succeeds. Test-NetConnection -Port (in the comment line) is handy – without -InformationLevel Quiet it returns an object with TcpTestSucceeded – but it pings first and waits a long time for closed ports. The TcpClient waits at most 2 seconds; a refused connection ends up in catch. Well-known ports: 80 HTTP, 443 HTTPS, 445 file sharing, 3389 Remote Desktop. Other computers need a network."
+      },
+      "topic": "k-network-cmdlets-overview"
+    },
+    {
+      "id": "dns-lookup",
+      "title": {
+        "de": "Namen in IP-Adresse auflösen (DNS-Abfrage, nslookup)",
+        "en": "Resolve a name to an IP address (DNS lookup, nslookup)"
+      },
+      "keywords": [
+        "DNS",
+        "auflösen",
+        "Namensauflösung",
+        "Resolve-DnsName",
+        "nslookup",
+        "Hostname",
+        "IP-Adresse",
+        "lookup",
+        "resolve",
+        "name resolution"
+      ],
+      "code": "$Name = 'localhost'   # z. B. / e.g. 'www.example.com'\nResolve-DnsName -Name $Name -Type A -ErrorAction SilentlyContinue |\n    Select-Object -Property Name, Type, IPAddress\n\n# geht auch ohne das DnsClient-Modul / also works without the DnsClient module:\n[System.Net.Dns]::GetHostAddresses($Name) | Select-Object -ExpandProperty IPAddressToString\n\n# umgekehrt: IP -> Name / reverse lookup\n[System.Net.Dns]::GetHostEntry('127.0.0.1').HostName\n",
+      "explanation": {
+        "de": "Resolve-DnsName fragt den DNS-Server (wie nslookup) und liefert Objekte; -Type A heißt IPv4, AAAA wäre IPv6. Für Namen im Internet brauchst du eine Netzwerkverbindung. [System.Net.Dns] nutzt die normale Namensauflösung von Windows (auch hosts-Datei). Gibt es den Namen nicht, kommt ein Fehler – darum -ErrorAction oder try/catch.",
+        "en": "Resolve-DnsName asks the DNS server (like nslookup) and returns objects; -Type A means IPv4, AAAA would be IPv6. Names on the internet need a network connection. [System.Net.Dns] uses the normal Windows name resolution (including the hosts file). If the name does not exist you get an error – hence -ErrorAction or try/catch."
+      },
+      "topic": "k-network-cmdlets-overview"
+    },
+    {
+      "id": "download-file",
+      "title": {
+        "de": "Datei aus dem Internet herunterladen (Invoke-WebRequest -OutFile)",
+        "en": "Download a file from the internet (Invoke-WebRequest -OutFile)"
+      },
+      "keywords": [
+        "Download",
+        "herunterladen",
+        "Internet",
+        "Invoke-WebRequest",
+        "OutFile",
+        "URL",
+        "Webseite",
+        "wget",
+        "curl",
+        "download",
+        "web"
+      ],
+      "code": "$Url = 'https://www.example.com/'\n$Ziel = 'C:\\Temp\\Testdaten\\download.html'   # Pfad anpassen / adjust the path\ntry {\n    Invoke-WebRequest -Uri $Url -OutFile $Ziel -UseBasicParsing -ErrorAction Stop\n    $datei = Get-Item -Path $Ziel\n    Write-Output \"Gespeichert: $($datei.FullName) ($($datei.Length) Bytes)\"\n}\ncatch {\n    Write-Warning \"Download fehlgeschlagen: $($_.Exception.Message)\"\n}\n",
+      "explanation": {
+        "de": "-OutFile speichert die Antwort direkt in eine Datei. -UseBasicParsing verhindert in 5.1 Probleme mit dem Internet Explorer (in PowerShell 7 hat es keine Wirkung). Das braucht eine Internetverbindung – der PowerShell Debugger selbst arbeitet offline und lädt nichts herunter. Heruntergeladene Skripte nie ungeprüft ausführen.",
+        "en": "-OutFile saves the response straight into a file. -UseBasicParsing avoids Internet Explorer problems in 5.1 (in PowerShell 7 it has no effect). This needs an internet connection – the PowerShell Debugger itself works offline and downloads nothing. Never run downloaded scripts without checking them."
+      }
+    },
+    {
+      "id": "rest-api",
+      "title": {
+        "de": "Daten von einer Web-API abrufen (REST, Invoke-RestMethod)",
+        "en": "Get data from a web API (REST, Invoke-RestMethod)"
+      },
+      "keywords": [
+        "REST",
+        "API",
+        "Web-API",
+        "Invoke-RestMethod",
+        "JSON",
+        "HTTP",
+        "GET",
+        "Webservice",
+        "Schnittstelle",
+        "web service",
+        "endpoint"
+      ],
+      "code": "# nur in Windows PowerShell 5.1 nötig, gilt nur für diese Sitzung / 5.1 only, this session only\n[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12\n\n$Url = 'https://api.github.com/repos/PowerShell/PowerShell/releases/latest'\ntry {\n    $antwort = Invoke-RestMethod -Uri $Url -Method Get -ErrorAction Stop\n    Write-Output \"Neueste PowerShell-Version: $($antwort.tag_name) vom $($antwort.published_at)\"\n    $antwort.assets | Select-Object -First 5 -Property name, size\n}\ncatch {\n    Write-Warning \"Abruf fehlgeschlagen: $($_.Exception.Message)\"\n}\n",
+      "explanation": {
+        "de": "Invoke-RestMethod wandelt die JSON-Antwort automatisch in Objekte um – kein ConvertFrom-Json nötig. Die Eigenschaften heißen so wie im JSON (hier tag_name). Die TLS-1.2-Zeile braucht nur das alte 5.1 für viele HTTPS-Seiten. Benötigt eine Internetverbindung; der PowerShell Debugger selbst ist offline.",
+        "en": "Invoke-RestMethod turns the JSON answer into objects automatically – no ConvertFrom-Json needed. The properties have the same names as in the JSON (tag_name here). Only the old 5.1 needs the TLS 1.2 line for many HTTPS sites. Needs an internet connection; the PowerShell Debugger itself is offline."
+      }
+    },
+    {
+      "id": "format-operator",
+      "title": {
+        "de": "Text formatieren: -f, Nachkommastellen, führende Nullen, Spalten ausrichten",
+        "en": "Format text: -f, decimal places, leading zeros, aligned columns"
+      },
+      "keywords": [
+        "formatieren",
+        "-f",
+        "Format-Operator",
+        "Nachkommastellen",
+        "runden",
+        "führende Nullen",
+        "ausrichten",
+        "PadLeft",
+        "PadRight",
+        "Spalten",
+        "format",
+        "padding",
+        "align"
+      ],
+      "code": "$preis = 1234.5\n'{0:N2} Euro' -f $preis                  # 1.234,50 Euro (deutsche Einstellung)\n'{0:F1}' -f 3.14159                      # 3,1\n'{0:D3}' -f 7                            # 007\n'{0:P0}' -f 0.25                         # 25 %\n'{0,-10}|{1,8}|' -f 'Maus', 19.9         # links 10 breit, rechts 8 breit\n'Datei_{0:D2}.txt' -f 5                  # Datei_05.txt\n'5'.PadLeft(3, '0')                      # 005\n'Name'.PadRight(10, '.') + 'Wert'        # Name......Wert\n",
+      "explanation": {
+        "de": "'Vorlage' -f Werte setzt die Werte in {0}, {1} … ein. Nach dem Doppelpunkt kommt das Format: N2 = mit Tausenderpunkt und 2 Nachkommastellen, F1 = 1 Nachkommastelle, D3 = 3 Stellen mit Nullen, P0 = Prozent. Die Zahl nach dem Komma ist die Breite (minus = linksbündig). Komma oder Punkt hängt von der Spracheinstellung von Windows ab.",
+        "en": "'template' -f values inserts the values into {0}, {1} … After the colon comes the format: N2 = with thousands separator and 2 decimals, F1 = 1 decimal, D3 = 3 digits with zeros, P0 = percent. The number after the comma is the width (minus = left-aligned). Whether you get a decimal comma or point depends on the Windows language settings."
+      },
+      "topic": "l-zero-padding"
+    },
+    {
+      "id": "regex-capture-groups",
+      "title": {
+        "de": "Teile aus Text herausholen: reguläre Ausdrücke mit Gruppen ($Matches)",
+        "en": "Extract parts of text: regular expressions with groups ($Matches)"
+      },
+      "keywords": [
+        "regex",
+        "regulärer Ausdruck",
+        "Gruppe",
+        "Matches",
+        "herausholen",
+        "extrahieren",
+        "parsen",
+        "Muster",
+        "[regex]::Matches",
+        "capture group",
+        "extract",
+        "parse"
+      ],
+      "code": "$zeile = '2024-10-07 08:15:00 ERROR Datenbank nicht erreichbar'\nif ($zeile -match '^(?<Datum>\\d{4}-\\d{2}-\\d{2}) (?<Zeit>[\\d:]+) (?<Stufe>\\w+) (?<Text>.*)$') {\n    Write-Output \"Datum: $($Matches.Datum), Stufe: $($Matches.Stufe), Text: $($Matches.Text)\"\n}\n\n# alle Treffer in einem Text / all matches in a text\n$text = 'Server SRV01 (10.0.0.5), Server SRV02 (10.0.0.6)'\n[regex]::Matches($text, '\\d{1,3}(\\.\\d{1,3}){3}') | ForEach-Object { $_.Value }\n\n# Logdatei: Zeilen in Objekte zerlegen / turn log lines into objects\nSelect-String -Path 'C:\\Temp\\Testdaten\\Logs\\app.log' -Pattern '^(\\S+) (\\S+) (ERROR|WARN) (.*)$' |\n    Select-Object -First 5 |\n    ForEach-Object { [PSCustomObject]@{ Datum = $_.Matches[0].Groups[1].Value; Stufe = $_.Matches[0].Groups[3].Value } }\n",
+      "explanation": {
+        "de": "Runde Klammern bilden Gruppen; (?<Name>…) gibt einer Gruppe einen Namen. Nach einem erfolgreichen -match stehen die Teile in $Matches ($Matches[0] ist der ganze Treffer). -match findet nur den ERSTEN Treffer – für alle Treffer [regex]::Matches. \\d = Ziffer, \\w = Buchstabe/Ziffer, \\S = kein Leerzeichen, + = einmal oder öfter.",
+        "en": "Parentheses create groups; (?<Name>…) gives a group a name. After a successful -match the parts are in $Matches ($Matches[0] is the whole match). -match only finds the FIRST match – for all matches use [regex]::Matches. \\d = digit, \\w = letter/digit, \\S = not a space, + = once or more."
+      },
+      "topic": "e-match"
+    },
+    {
+      "id": "date-calculation",
+      "title": {
+        "de": "Mit Datum rechnen: Tage addieren, Differenz in Tagen, deutsches Datum lesen",
+        "en": "Calculate with dates: add days, difference in days, parse a German date"
+      },
+      "keywords": [
+        "Datum",
+        "rechnen",
+        "AddDays",
+        "AddMonths",
+        "New-TimeSpan",
+        "Differenz",
+        "Tage bis",
+        "ParseExact",
+        "dd.MM.yyyy",
+        "Geburtstag",
+        "date difference",
+        "days between",
+        "parse date"
+      ],
+      "code": "$heute = (Get-Date).Date\n$inZweiWochen = $heute.AddDays(14)\n$letzterMonat = $heute.AddMonths(-1)\nWrite-Output \"In 2 Wochen: $($inZweiWochen.ToString('dd.MM.yyyy')), vor einem Monat: $($letzterMonat.ToString('dd.MM.yyyy'))\"\n\n# deutsches Datum aus Text lesen / parse a German date from text\n$text = '24.12.2026'\n$weihnachten = [datetime]::ParseExact($text, 'dd.MM.yyyy', [cultureinfo]::InvariantCulture)\n$tage = (New-TimeSpan -Start $heute -End $weihnachten).Days\nWrite-Output \"Noch $tage Tage bis $($weihnachten.ToString('dddd, dd.MM.yyyy', [cultureinfo]'de-DE'))\"\n\n# Monatsende / end of month\n$monatsende = (Get-Date -Day 1).Date.AddMonths(1).AddDays(-1)\nWrite-Output \"Monatsende: $($monatsende.ToString('dd.MM.yyyy'))\"\n",
+      "explanation": {
+        "de": "AddDays/AddMonths/AddYears rechnen vor (positiv) oder zurück (negativ). .Date schneidet die Uhrzeit ab, sonst kommen bei Differenzen halbe Tage heraus. ParseExact liest einen Text mit genau dem angegebenen Format – unabhängig von der Spracheinstellung. Zwei Datumswerte kann man auch einfach abziehen: ($ende - $start).Days. Im Format gilt: dd Tag, MM Monat, yyyy Jahr.",
+        "en": "AddDays/AddMonths/AddYears go forward (positive) or back (negative). .Date cuts off the time, otherwise differences give half days. ParseExact reads text in exactly the given format – independent of the language settings. You can also simply subtract two dates: ($end - $start).Days. In the format: dd day, MM month, yyyy year."
+      },
+      "topic": "l-add-methods"
+    },
+    {
+      "id": "iso-week",
+      "title": {
+        "de": "Kalenderwoche (KW) nach ISO 8601 berechnen",
+        "en": "Calculate the calendar week (ISO 8601 week number)"
+      },
+      "keywords": [
+        "Kalenderwoche",
+        "KW",
+        "Woche",
+        "ISO 8601",
+        "ISOWeek",
+        "Wochennummer",
+        "GetWeekOfYear",
+        "UFormat",
+        "calendar week",
+        "week number"
+      ],
+      "code": "$datum = Get-Date -Year 2026 -Month 12 -Day 31\n# Donnerstag derselben Woche bestimmt das Jahr der KW (ISO 8601)\n$wochentag = [int]$datum.DayOfWeek\nif ($wochentag -eq 0) { $wochentag = 7 }               # Sonntag = 7\n$donnerstag = $datum.Date.AddDays(4 - $wochentag)\n$kw = [math]::Floor(($donnerstag.DayOfYear - 1) / 7) + 1\nWrite-Output ('{0:dd.MM.yyyy} liegt in KW {1} / {2}' -f $datum, $kw, $donnerstag.Year)\n\n# PowerShell 7 (.NET Core): [System.Globalization.ISOWeek]::GetWeekOfYear($datum)\n",
+      "explanation": {
+        "de": "In Deutschland zählen Kalenderwochen nach ISO 8601: Die Woche beginnt am Montag, KW 1 ist die Woche mit dem ersten Donnerstag des Jahres. Darum entscheidet der Donnerstag derselben Woche, zu welchem Jahr und welcher KW ein Tag gehört (der 31.12.2026 liegt in KW 53/2026, der 01.01.2027 auch). In PowerShell 7 erledigt [System.Globalization.ISOWeek] das direkt; Get-Date -UFormat %V ist in 5.1 nicht immer ISO-genau.",
+        "en": "In Germany calendar weeks follow ISO 8601: the week starts on Monday, week 1 is the week with the first Thursday of the year. So the Thursday of the same week decides which year and week a day belongs to (31 Dec 2026 is in week 53/2026, and so is 1 Jan 2027). In PowerShell 7 [System.Globalization.ISOWeek] does this directly; Get-Date -UFormat %V is not always ISO-exact in 5.1."
+      },
+      "topic": "l-date-parts"
+    },
+    {
+      "id": "random-password",
+      "title": {
+        "de": "Zufälliges Passwort erzeugen",
+        "en": "Generate a random password"
+      },
+      "keywords": [
+        "Passwort",
+        "Kennwort",
+        "zufällig",
+        "generieren",
+        "Zufall",
+        "sicher",
+        "RandomNumberGenerator",
+        "Sonderzeichen",
+        "password",
+        "random",
+        "generate"
+      ],
+      "code": "$Laenge = 14\n# ohne leicht verwechselbare Zeichen (0/O, 1/l/I) / without look-alike characters\n$zeichen = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!$%&?#+-'.ToCharArray()\n\n$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()\n$bytes = New-Object -TypeName 'byte[]' -ArgumentList $Laenge\ndo {\n    $rng.GetBytes($bytes)\n    $passwort = -join ($bytes | ForEach-Object { $zeichen[$_ % $zeichen.Length] })\n    # klein, groß, Ziffer und Sonderzeichen vorhanden? / all kinds of characters present?\n    $sicher = ($passwort -cmatch '[a-z]') -and ($passwort -cmatch '[A-Z]') -and ($passwort -match '\\d') -and ($passwort -match '[^a-zA-Z0-9]')\n} until ($sicher)\n$rng.Dispose()\nWrite-Output \"Passwort: $passwort\"\n",
+      "explanation": {
+        "de": "Der RandomNumberGenerator liefert kryptografisch sichere Zufallsbytes; % (Rest) macht daraus eine Stelle in der Zeichenliste. -join klebt die Zeichen zu einem Text zusammen. Die Schleife würfelt neu, bis Klein- und Großbuchstaben, Ziffer und Sonderzeichen vorkommen (-cmatch beachtet Groß-/Kleinschreibung). Für Übungen reicht auch -join (Get-Random -InputObject $zeichen -Count 14), das wiederholt aber keine Zeichen. Passwörter nie im Klartext in Dateien speichern.",
+        "en": "The RandomNumberGenerator delivers cryptographically secure random bytes; % (remainder) turns each into a position in the character list. -join glues the characters into one text. The loop generates again until lower and upper case letters, a digit and a special character occur (-cmatch is case-sensitive). For exercises -join (Get-Random -InputObject $zeichen -Count 14) is enough, but it never repeats a character. Never store passwords as plain text in files."
+      }
+    },
+    {
+      "id": "ordered-hashtable",
+      "title": {
+        "de": "Hashtable mit fester Reihenfolge ([ordered]) und Schlüssel prüfen",
+        "en": "Hashtable with a fixed order ([ordered]) and checking keys"
+      },
+      "keywords": [
+        "Hashtable",
+        "ordered",
+        "Reihenfolge",
+        "Dictionary",
+        "Schlüssel",
+        "ContainsKey",
+        "Remove",
+        "GetEnumerator",
+        "sortieren",
+        "key",
+        "order"
+      ],
+      "code": "$lager = [ordered]@{\n    Maus     = 12\n    Tastatur = 0\n    Monitor  = 4\n}\n$lager['USB-Stick'] = 40                 # neuer Eintrag hinten\n$lager.Maus += 3                         # Wert ändern\n\nif ($lager.Contains('Tastatur')) {\n    $lager.Remove('Tastatur')\n}\nforeach ($eintrag in $lager.GetEnumerator()) {\n    Write-Output ('{0,-10} {1,3}' -f $eintrag.Key, $eintrag.Value)\n}\n# nach Wert sortiert / sorted by value\n$lager.GetEnumerator() | Sort-Object -Property Value -Descending | Select-Object -First 2\n# als Objekt (z. B. für Export-Csv) / as an object\n[PSCustomObject]$lager\n",
+      "explanation": {
+        "de": "Eine normale @{ } Hashtable hat keine feste Reihenfolge; [ordered]@{ } behält die Reihenfolge, in der du die Einträge schreibst. Contains/ContainsKey prüft, ob ein Schlüssel existiert, Remove löscht ihn. GetEnumerator() liefert Key/Value-Paare, die man sortieren und filtern kann. [PSCustomObject] macht daraus ein Objekt mit Eigenschaften.",
+        "en": "A normal @{ } hashtable has no fixed order; [ordered]@{ } keeps the order in which you write the entries. Contains/ContainsKey checks whether a key exists, Remove deletes it. GetEnumerator() returns key/value pairs that can be sorted and filtered. [PSCustomObject] turns it into an object with properties."
+      },
+      "topic": "b-arrays"
+    },
+    {
+      "id": "add-property",
+      "title": {
+        "de": "Objekten eine Eigenschaft hinzufügen (Add-Member, berechnete Spalte)",
+        "en": "Add a property to objects (Add-Member, calculated column)"
+      },
+      "keywords": [
+        "Eigenschaft",
+        "hinzufügen",
+        "Add-Member",
+        "NoteProperty",
+        "berechnete Eigenschaft",
+        "Select-Object",
+        "Spalte",
+        "PSCustomObject",
+        "add property",
+        "calculated property",
+        "column"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\n# 1) berechnete Spalte mit Select-Object (am häufigsten)\nGet-ChildItem -Path $Ordner -File |\n    Select-Object -Property Name,\n        @{ Name = 'KB'; Expression = { [math]::Round($_.Length / 1KB, 1) } },\n        @{ Name = 'AlterTage'; Expression = { ((Get-Date) - $_.LastWriteTime).Days } }\n\n# 2) Add-Member: ein vorhandenes Objekt erweitern\n$person = [PSCustomObject]@{ Vorname = 'Anna'; Nachname = 'Berger' }\n$person | Add-Member -NotePropertyName 'Login' -NotePropertyValue 'aberger'\n$person | Add-Member -MemberType ScriptProperty -Name 'Anzeigename' -Value { \"$($this.Nachname), $($this.Vorname)\" }\n$person\n",
+      "explanation": {
+        "de": "Select-Object mit @{ Name = …; Expression = { … } } baut NEUE Objekte mit einer zusätzlichen Spalte – in Expression ist $_ das aktuelle Objekt. Add-Member erweitert dagegen ein vorhandenes Objekt: NoteProperty speichert einen festen Wert, ScriptProperty rechnet bei jedem Abruf neu ($this ist dann das Objekt selbst).",
+        "en": "Select-Object with @{ Name = …; Expression = { … } } builds NEW objects with an extra column – inside Expression $_ is the current object. Add-Member extends an existing object instead: NoteProperty stores a fixed value, ScriptProperty recalculates on every access ($this is then the object itself)."
+      },
+      "topic": "d-select-object"
+    },
+    {
+      "id": "group-statistics",
+      "title": {
+        "de": "Pro Gruppe zählen, summieren und Durchschnitt bilden (Group-Object + Measure-Object)",
+        "en": "Count, sum and average per group (Group-Object + Measure-Object)"
+      },
+      "keywords": [
+        "gruppieren",
+        "Statistik",
+        "pro Gruppe",
+        "Durchschnitt",
+        "Summe",
+        "Group-Object",
+        "Measure-Object",
+        "Auswertung",
+        "je",
+        "per group",
+        "statistics",
+        "aggregate"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\nGet-ChildItem -Path $Ordner -File -Recurse |\n    Group-Object -Property Extension |\n    ForEach-Object {\n        $werte = $_.Group | Measure-Object -Property Length -Sum -Average -Maximum\n        [PSCustomObject]@{\n            Endung      = $_.Name\n            Anzahl      = $_.Count\n            SummeKB     = [math]::Round($werte.Sum / 1KB, 1)\n            SchnittKB   = [math]::Round($werte.Average / 1KB, 1)\n            GroessteKB  = [math]::Round($werte.Maximum / 1KB, 1)\n        }\n    } |\n    Sort-Object -Property SummeKB -Descending |\n    Format-Table -AutoSize\n",
+      "explanation": {
+        "de": "Group-Object sortiert die Dateien in Gruppen (hier nach Endung). Jede Gruppe hat Name (der gemeinsame Wert), Count und Group (die Objekte der Gruppe). Measure-Object rechnet dann für jede Gruppe Summe, Durchschnitt und Maximum. Am Ende wird pro Gruppe ein Objekt gebaut – so entsteht eine Auswertungstabelle. Format-Table nur ganz am Ende.",
+        "en": "Group-Object sorts the files into groups (here by extension). Each group has Name (the shared value), Count and Group (the objects of the group). Measure-Object then calculates sum, average and maximum for each group. Finally one object per group is built – that gives a summary table. Format-Table only at the very end."
+      },
+      "topic": "d-group-object"
+    },
+    {
+      "id": "sort-mixed-direction",
+      "title": {
+        "de": "Sortieren: eine Spalte absteigend, die andere aufsteigend",
+        "en": "Sort: one column descending, another ascending"
+      },
+      "keywords": [
+        "sortieren",
+        "absteigend",
+        "aufsteigend",
+        "Descending",
+        "Ascending",
+        "Sort-Object",
+        "Reihenfolge",
+        "mehrere Spalten",
+        "sort descending",
+        "sort order"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\nGet-ChildItem -Path $Ordner -File -Recurse |\n    Sort-Object -Property @{ Expression = 'Extension'; Descending = $false },\n                          @{ Expression = 'Length'; Descending = $true } |\n    Select-Object -First 15 -Property Extension, Name, Length\n\n# nach berechnetem Wert sortieren / sort by a calculated value\n'Anna', 'Christoph', 'Ben', 'Dora' | Sort-Object -Property { $_.Length }, { $_ }\n",
+      "explanation": {
+        "de": "-Descending gilt sonst für ALLE Spalten. Mit einer Hashtable pro Spalte (@{ Expression = 'Name'; Descending = $true }) bestimmst du die Richtung einzeln. Statt eines Eigenschaftsnamens geht auch ein Skriptblock { … }: Hier wird zuerst nach der Länge des Namens und dann alphabetisch sortiert.",
+        "en": "-Descending otherwise applies to ALL columns. With one hashtable per column (@{ Expression = 'Name'; Descending = $true }) you set the direction for each one. Instead of a property name you can use a script block { … }: here it sorts by the length of the name first, then alphabetically."
+      },
+      "topic": "d-sort-object"
+    },
+    {
+      "id": "unique-values",
+      "title": {
+        "de": "Doppelte Werte aus einer Liste entfernen (eindeutige Werte)",
+        "en": "Remove duplicate values from a list (unique values)"
+      },
+      "keywords": [
+        "doppelt",
+        "eindeutig",
+        "Duplikate entfernen",
+        "Unique",
+        "Sort-Object -Unique",
+        "Select-Object -Unique",
+        "Get-Unique",
+        "Liste",
+        "distinct",
+        "remove duplicates",
+        "unique"
+      ],
+      "code": "$namen = 'Anna', 'ben', 'Anna', 'Ben', 'Cem', 'anna'\n$namen | Sort-Object -Unique                # Anna, ben, Cem (Groß/klein egal)\n$namen | Select-Object -Unique              # Anna, ben, Ben, Cem, anna (unterscheidet Groß/klein!)\n$namen | Sort-Object | Get-Unique           # Get-Unique braucht eine sortierte Liste\n\n# eindeutige Objekte nach einer Eigenschaft / unique objects by one property\n$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\nGet-ChildItem -Path $Ordner -File -Recurse |\n    Sort-Object -Property Extension -Unique |\n    Select-Object -ExpandProperty Extension\n",
+      "explanation": {
+        "de": "Sort-Object -Unique sortiert und entfernt Doppelte ohne Rücksicht auf Groß-/Kleinschreibung. Select-Object -Unique behält die Reihenfolge, beachtet aber Groß-/Kleinschreibung. Get-Unique vergleicht nur Nachbarn – darum vorher sortieren. Für Dateien mit gleichem Inhalt gibt es das Rezept „Doppelte Dateien finden“.",
+        "en": "Sort-Object -Unique sorts and removes duplicates regardless of upper/lower case. Select-Object -Unique keeps the order but is case-sensitive. Get-Unique only compares neighbours – so sort first. For files with the same content see the recipe \"Find duplicate files\"."
+      },
+      "topic": "d-sort-object"
+    },
+    {
+      "id": "compare-lists",
+      "title": {
+        "de": "Zwei Listen vergleichen: was fehlt, was ist neu? (Compare-Object)",
+        "en": "Compare two lists: what is missing, what is new? (Compare-Object)"
+      },
+      "keywords": [
+        "vergleichen",
+        "Unterschied",
+        "Compare-Object",
+        "Differenz",
+        "fehlt",
+        "SideIndicator",
+        "Liste",
+        "abgleichen",
+        "compare",
+        "difference",
+        "diff"
+      ],
+      "code": "$soll = 'PC01', 'PC02', 'PC03', 'LAPTOP-07'\n$ist  = 'PC01', 'PC03', 'PC04'\n\n$unterschiede = Compare-Object -ReferenceObject $soll -DifferenceObject $ist |\n    ForEach-Object {\n        [PSCustomObject]@{\n            Name   = $_.InputObject\n            Status = if ($_.SideIndicator -eq '<=') { 'fehlt' } else { 'neu' }\n        }\n    }\n$unterschiede | Format-Table -AutoSize\n\n# auch Gleiches anzeigen / show equal ones too\nCompare-Object -ReferenceObject $soll -DifferenceObject $ist -IncludeEqual | Format-Table -AutoSize\n",
+      "explanation": {
+        "de": "Compare-Object zeigt die Unterschiede: <= steht nur in der ersten Liste (ReferenceObject), => nur in der zweiten (DifferenceObject), == in beiden (nur mit -IncludeEqual). Bei Objekten vergleichst du mit -Property, z. B. -Property Name. Die Listen dürfen auch aus Get-Content oder Import-Csv kommen.",
+        "en": "Compare-Object shows the differences: <= exists only in the first list (ReferenceObject), => only in the second (DifferenceObject), == in both (only with -IncludeEqual). For objects compare with -Property, e.g. -Property Name. The lists may also come from Get-Content or Import-Csv."
+      }
+    },
+    {
+      "id": "compare-folders",
+      "title": {
+        "de": "Zwei Ordner vergleichen (fehlende und geänderte Dateien)",
+        "en": "Compare two folders (missing and changed files)"
+      },
+      "keywords": [
+        "Ordner vergleichen",
+        "Unterschied",
+        "Compare-Object",
+        "Sicherung prüfen",
+        "Backup",
+        "Get-FileHash",
+        "synchron",
+        "abgleichen",
+        "compare folders",
+        "backup check",
+        "sync"
+      ],
+      "code": "$Quelle = 'C:\\Temp\\Testdaten\\Dokumente'   # Pfad anpassen / adjust the path\n$Kopie  = 'C:\\Temp\\Testdaten\\Ziel'\n\n$a = @(Get-ChildItem -Path $Quelle -File -Recurse | Get-FileHash -Algorithm SHA256 |\n    Select-Object -Property @{ Name = 'Datei'; Expression = { $_.Path.Substring($Quelle.Length) } }, Hash)\n$b = @(Get-ChildItem -Path $Kopie -File -Recurse | Get-FileHash -Algorithm SHA256 |\n    Select-Object -Property @{ Name = 'Datei'; Expression = { $_.Path.Substring($Kopie.Length) } }, Hash)\n\nCompare-Object -ReferenceObject $a -DifferenceObject $b -Property Datei, Hash |\n    Sort-Object -Property Datei |\n    Select-Object -Property Datei, @{ Name = 'Wo'; Expression = { if ($_.SideIndicator -eq '<=') { 'nur/anders in Quelle' } else { 'nur/anders in Kopie' } } }\n",
+      "explanation": {
+        "de": "Verglichen wird der Pfad relativ zum jeweiligen Ordner (Substring schneidet den Anfang ab) zusammen mit dem Hash des Inhalts. Fehlt eine Datei, steht sie nur auf einer Seite; wurde sie geändert, erscheint sie auf beiden Seiten mit verschiedenem Hash. Nur lesen – nichts wird kopiert oder gelöscht. Bei großen Ordnern dauert das Hashen eine Weile.",
+        "en": "The path relative to each folder (Substring cuts off the start) is compared together with the hash of the content. A missing file appears on one side only; a changed file appears on both sides with different hashes. Read-only – nothing is copied or deleted. Hashing large folders takes a while."
+      }
+    },
+    {
+      "id": "delete-old-files",
+      "title": {
+        "de": "Alte Dateien sicher löschen (älter als X Tage, mit -WhatIf und Protokoll)",
+        "en": "Safely delete old files (older than X days, with -WhatIf and a log)"
+      },
+      "keywords": [
+        "löschen",
+        "alte Dateien",
+        "aufräumen",
+        "Remove-Item",
+        "WhatIf",
+        "Tage",
+        "bereinigen",
+        "Protokoll",
+        "delete old files",
+        "cleanup",
+        "purge"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten\\Temp'   # Pfad anpassen / adjust the path\n$Tage = 30\n$Grenze = (Get-Date).AddDays(-$Tage)\n\n$alt = @(Get-ChildItem -Path $Ordner -Filter '*.tmp' -File -Recurse |\n    Where-Object { $_.LastWriteTime -lt $Grenze })\nWrite-Output \"$($alt.Count) Dateien älter als $Tage Tage:\"\n$alt | Select-Object -Property FullName, LastWriteTime\n\nforeach ($datei in $alt) {\n    Remove-Item -LiteralPath $datei.FullName -WhatIf\n}\n",
+      "explanation": {
+        "de": "Erst sammeln und anzeigen, dann löschen: So siehst du vorher genau, welche Dateien betroffen sind. -WhatIf löscht noch nichts, sondern meldet nur „Was wäre wenn“. Erst wenn die Liste stimmt, -WhatIf entfernen. Der Filter (*.tmp) und ein fester Ordner verhindern, dass versehentlich zu viel gelöscht wird. Gelöschte Dateien landen NICHT im Papierkorb.",
+        "en": "Collect and show first, then delete: this way you see exactly which files are affected. -WhatIf does not delete anything yet, it only reports \"what if\". Remove -WhatIf only when the list is right. The filter (*.tmp) and a fixed folder keep you from deleting too much by mistake. Deleted files do NOT go to the recycle bin."
+      },
+      "topic": "f-remove-item"
+    },
+    {
+      "id": "file-hash",
+      "title": {
+        "de": "Prüfsumme einer Datei berechnen und vergleichen (Get-FileHash)",
+        "en": "Calculate and compare a file checksum (Get-FileHash)"
+      },
+      "keywords": [
+        "Hash",
+        "Prüfsumme",
+        "SHA256",
+        "MD5",
+        "Get-FileHash",
+        "Checksumme",
+        "Download prüfen",
+        "unverändert",
+        "Integrität",
+        "checksum",
+        "verify",
+        "integrity"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\LIESMICH.txt'   # Pfad anpassen / adjust the path\n$hash = Get-FileHash -Path $Datei -Algorithm SHA256\nWrite-Output \"SHA256: $($hash.Hash)\"\n\n# mit einem erwarteten Wert vergleichen (z. B. von der Download-Seite)\n$erwartet = 'HIER-DEN-ERWARTETEN-HASH-EINFUEGEN'\nif ($hash.Hash -eq $erwartet) {\n    Write-Output 'Datei ist unverändert.'\n}\nelse {\n    Write-Warning 'Hash stimmt nicht überein!'\n}\n",
+      "explanation": {
+        "de": "Ein Hash ist ein „Fingerabdruck“ des Inhalts: Ändert sich auch nur ein Zeichen, ändert sich der ganze Hash. Der Dateiname spielt keine Rolle. -eq vergleicht Text ohne Rücksicht auf Groß-/Kleinschreibung, darum passt auch ein kleingeschriebener Hash. SHA256 ist der Standard; MD5 und SHA1 gelten als unsicher, reichen aber zum Finden von Duplikaten.",
+        "en": "A hash is a \"fingerprint\" of the content: if even one character changes, the whole hash changes. The file name does not matter. -eq compares text regardless of case, so a lower-case hash also matches. SHA256 is the default; MD5 and SHA1 are considered insecure but are fine for finding duplicates."
+      }
+    },
+    {
+      "id": "tail-follow-log",
+      "title": {
+        "de": "Die letzten Zeilen einer Logdatei lesen und live mitlesen (-Tail, -Wait)",
+        "en": "Read the last lines of a log file and follow it live (-Tail, -Wait)"
+      },
+      "keywords": [
+        "letzte Zeilen",
+        "Tail",
+        "Wait",
+        "mitlesen",
+        "live",
+        "Logdatei",
+        "überwachen",
+        "Get-Content",
+        "tail -f",
+        "follow",
+        "last lines",
+        "monitor log"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\Logs\\app.log'   # Pfad anpassen / adjust the path\nGet-Content -Path $Datei -Tail 10 -Encoding UTF8\n\n# nur Fehler der letzten 100 Zeilen / only errors in the last 100 lines\nGet-Content -Path $Datei -Tail 100 -Encoding UTF8 | Select-String -Pattern 'ERROR'\n\n# live mitlesen, beenden mit Strg+C / follow live, stop with Ctrl+C\n# Get-Content -Path $Datei -Tail 5 -Wait | Select-String -Pattern 'ERROR|WARN'\n",
+      "explanation": {
+        "de": "-Tail 10 liest nur die letzten 10 Zeilen – auch bei riesigen Logs schnell. -Wait bleibt danach geöffnet und zeigt jede neue Zeile sofort an (wie tail -f unter Linux); es endet erst mit Strg+C, darum steht es hier als Kommentar. Mit Select-String dahinter siehst du nur die wichtigen Zeilen.",
+        "en": "-Tail 10 reads only the last 10 lines – fast even for huge logs. -Wait then stays open and shows every new line at once (like tail -f on Linux); it only ends with Ctrl+C, which is why it is a comment here. With Select-String after it you only see the important lines."
+      },
+      "topic": "f-get-content"
+    },
+    {
+      "id": "event-log-filter",
+      "title": {
+        "de": "Ereignisprotokoll nach Zeitraum und Ereignis-ID filtern (Neustarts der letzten 7 Tage)",
+        "en": "Filter the event log by time range and event ID (restarts in the last 7 days)"
+      },
+      "keywords": [
+        "Ereignisprotokoll",
+        "Eventlog",
+        "Get-WinEvent",
+        "FilterHashtable",
+        "Ereignis-ID",
+        "StartTime",
+        "Neustart",
+        "Herunterfahren",
+        "Zeitraum",
+        "event ID",
+        "time range",
+        "shutdown"
+      ],
+      "code": "$filter = @{\n    LogName   = 'System'\n    Id        = 6005, 6006, 41          # Start, sauber beendet, unerwartet aus\n    StartTime = (Get-Date).AddDays(-7)\n}\nGet-WinEvent -FilterHashtable $filter -ErrorAction SilentlyContinue |\n    Select-Object -Property TimeCreated, Id,\n        @{ Name = 'Bedeutung'; Expression = {\n            switch ($_.Id) { 6005 { 'Start' } 6006 { 'Herunterfahren' } 41 { 'Unerwartet aus' } }\n        } } |\n    Format-Table -AutoSize\n",
+      "explanation": {
+        "de": "-FilterHashtable filtert schon beim Lesen und ist viel schneller als Where-Object danach. Mögliche Schlüssel: LogName, Id, Level, ProviderName, StartTime, EndTime. 6005/6006 schreibt der Ereignisprotokolldienst beim Start/Ende, 41 bedeutet „ohne sauberes Herunterfahren“. Findet Get-WinEvent nichts, meldet es einen Fehler – darum -ErrorAction SilentlyContinue. Das Sicherheitsprotokoll (Security) braucht Administratorrechte.",
+        "en": "-FilterHashtable filters while reading and is much faster than Where-Object afterwards. Possible keys: LogName, Id, Level, ProviderName, StartTime, EndTime. 6005/6006 are written by the event log service at start/stop, 41 means \"without a clean shutdown\". If Get-WinEvent finds nothing, it reports an error – hence -ErrorAction SilentlyContinue. The Security log needs admin rights."
+      },
+      "topic": "n-get-winevent"
+    },
+    {
+      "id": "services-start-type",
+      "title": {
+        "de": "Dienste nach Starttyp: automatische Dienste, die nicht laufen",
+        "en": "Services by start type: automatic services that are not running"
+      },
+      "keywords": [
+        "Dienste",
+        "Starttyp",
+        "StartType",
+        "Automatisch",
+        "Automatic",
+        "gestoppt",
+        "Get-Service",
+        "Win32_Service",
+        "StartMode",
+        "start type",
+        "stopped services"
+      ],
+      "code": "Get-Service |\n    Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' } |\n    Select-Object -Property Name, DisplayName, Status, StartType\n\n# Zählen nach Starttyp / count by start type\nGet-Service | Group-Object -Property StartType | Select-Object -Property Name, Count\n\n# mit Pfad und Konto (CIM) / with path and account\nGet-CimInstance -ClassName Win32_Service -Filter \"StartMode = 'Auto' AND State <> 'Running'\" |\n    Select-Object -Property Name, StartName, PathName\n",
+      "explanation": {
+        "de": "StartType ist Automatic, Manual oder Disabled; Status ist Running oder Stopped. Automatische Dienste, die nicht laufen, sind ein typischer Hinweis auf ein Problem – manche (z. B. mit verzögertem Start oder Trigger) beenden sich aber absichtlich. Win32_Service zeigt zusätzlich Konto (StartName) und Programmpfad. Alles nur lesen; Starten/Stoppen braucht Administratorrechte.",
+        "en": "StartType is Automatic, Manual or Disabled; Status is Running or Stopped. Automatic services that are not running are a typical hint of a problem – but some (e.g. delayed or trigger start) stop on purpose. Win32_Service also shows the account (StartName) and program path. Read-only; starting/stopping needs admin rights."
+      },
+      "topic": "h-starttype"
+    },
+    {
+      "id": "env-path",
+      "title": {
+        "de": "Umgebungsvariablen und PATH anzeigen und nur für diese Sitzung ändern",
+        "en": "Show environment variables and PATH, change them for this session only"
+      },
+      "keywords": [
+        "Umgebungsvariable",
+        "PATH",
+        "env",
+        "Pfad",
+        "Variable",
+        "TEMP",
+        "COMPUTERNAME",
+        "GetEnvironmentVariable",
+        "environment variable",
+        "path variable"
+      ],
+      "code": "Write-Output \"Computer: $env:COMPUTERNAME, Benutzer: $env:USERNAME, Temp: $env:TEMP\"\n\n# PATH als Liste / PATH as a list\n$env:Path -split ';' | Where-Object { $_ } | Sort-Object\n\n# Ist ein Ordner im PATH? / is a folder in PATH?\n$ordner = 'C:\\Windows\\System32'\n($env:Path -split ';') -contains $ordner\n\n# nur für DIESE Sitzung / for THIS session only\n$env:MEINE_VARIABLE = 'Test'\n$env:Path += ';C:\\Tools'\n\n# dauerhafte Werte nur lesen / read persistent values only\n[Environment]::GetEnvironmentVariable('Path', 'User')\nGet-ChildItem -Path Env: | Sort-Object -Property Name | Select-Object -First 10\n",
+      "explanation": {
+        "de": "$env:Name liest eine Umgebungsvariable; Env: ist ein Laufwerk mit allen Variablen. PATH enthält die Ordner, in denen Windows Programme sucht, getrennt durch ;. Änderungen mit $env: gelten nur, bis das Fenster geschlossen wird. Dauerhaft ändern ginge mit [Environment]::SetEnvironmentVariable – das ändert die Systemeinstellungen (für Machine mit Administratorrechten), darum hier nur lesen.",
+        "en": "$env:Name reads an environment variable; Env: is a drive with all variables. PATH holds the folders in which Windows looks for programs, separated by ;. Changes with $env: only last until the window is closed. Changing them permanently would need [Environment]::SetEnvironmentVariable – that changes system settings (Machine needs admin rights), so this only reads them."
+      },
+      "topic": "j-env-variables"
+    },
+    {
+      "id": "clipboard",
+      "title": {
+        "de": "Mit der Zwischenablage arbeiten (Get-Clipboard, Set-Clipboard)",
+        "en": "Work with the clipboard (Get-Clipboard, Set-Clipboard)"
+      },
+      "keywords": [
+        "Zwischenablage",
+        "Clipboard",
+        "kopieren",
+        "einfügen",
+        "Set-Clipboard",
+        "Get-Clipboard",
+        "clip",
+        "Strg+C",
+        "copy",
+        "paste"
+      ],
+      "code": "# Ergebnis in die Zwischenablage (z. B. für Excel oder eine E-Mail)\nGet-Service | Select-Object -First 5 -Property Name, Status |\n    ConvertTo-Csv -Delimiter \"`t\" -NoTypeInformation |\n    Set-Clipboard\n\n# Text aus der Zwischenablage lesen (jede Zeile ein Element)\n$zeilen = Get-Clipboard\nWrite-Output \"Die Zwischenablage hat $(@($zeilen).Count) Zeilen.\"\n$zeilen | Select-Object -First 3\n",
+      "explanation": {
+        "de": "Set-Clipboard legt Text in die Zwischenablage, Get-Clipboard holt ihn (mehrere Zeilen als Liste). Mit Tabulator getrenntes CSV („`t“) kannst du direkt in Excel einfügen – jede Spalte landet in einer eigenen Zelle. Die Zwischenablage wird dabei überschrieben. In PowerShell 7 gibt es die Befehle ab Version 7.1 (unter Windows).",
+        "en": "Set-Clipboard puts text into the clipboard, Get-Clipboard gets it (several lines as a list). Tab-separated CSV (\"`t\") can be pasted straight into Excel – each column goes into its own cell. This overwrites the clipboard. PowerShell 7 has these commands from version 7.1 (on Windows)."
+      }
+    },
+    {
+      "id": "pipeline-function",
+      "title": {
+        "de": "Eigene Funktion, die Pipeline-Eingaben verarbeitet (begin/process/end)",
+        "en": "Your own function that takes pipeline input (begin/process/end)"
+      },
+      "keywords": [
+        "Pipeline",
+        "Funktion",
+        "ValueFromPipeline",
+        "process",
+        "begin",
+        "end",
+        "CmdletBinding",
+        "Eingabe",
+        "advanced function",
+        "pipeline input"
+      ],
+      "code": "function Get-GroesseMB {\n    [CmdletBinding()]\n    param(\n        [Parameter(Mandatory = $true, ValueFromPipeline = $true)]\n        [System.IO.FileInfo]$Datei\n    )\n    begin {\n        $summe = 0\n    }\n    process {\n        $summe += $Datei.Length\n        [PSCustomObject]@{ Name = $Datei.Name; MB = [math]::Round($Datei.Length / 1MB, 2) }\n    }\n    end {\n        Write-Verbose ('Gesamt: {0:N2} MB' -f ($summe / 1MB))\n    }\n}\n\nGet-ChildItem -Path 'C:\\Temp\\Testdaten\\Bilder' -File | Get-GroesseMB -Verbose\n",
+      "explanation": {
+        "de": "ValueFromPipeline = $true nimmt die Objekte aus der Pipeline in $Datei an. begin läuft einmal am Anfang, process für JEDES Objekt, end einmal am Schluss. Ohne process-Block käme nur das letzte Objekt an. [CmdletBinding()] schaltet -Verbose, -ErrorAction usw. frei.",
+        "en": "ValueFromPipeline = $true takes the objects from the pipeline into $Datei. begin runs once at the start, process for EACH object, end once at the end. Without a process block only the last object would arrive. [CmdletBinding()] enables -Verbose, -ErrorAction and so on."
+      },
+      "topic": "i-function"
+    },
+    {
+      "id": "splatting",
+      "title": {
+        "de": "Viele Parameter übersichtlich übergeben (Splatting mit @)",
+        "en": "Pass many parameters neatly (splatting with @)"
+      },
+      "keywords": [
+        "Splatting",
+        "Parameter",
+        "Hashtable",
+        "übersichtlich",
+        "lange Zeile",
+        "@params",
+        "splat",
+        "parameters",
+        "readable"
+      ],
+      "code": "$parameter = @{\n    Path    = 'C:\\Temp\\Testdaten'\n    Filter  = '*.txt'\n    File    = $true\n    Recurse = $true\n}\nGet-ChildItem @parameter | Select-Object -Property Name\n\n# Parameter nur bei Bedarf hinzufügen / add parameters only when needed\n$nurVersteckte = $false\nif ($nurVersteckte) {\n    $parameter['Force'] = $true\n}\n@(Get-ChildItem @parameter).Count\n",
+      "explanation": {
+        "de": "Statt einer langen Zeile stehen die Parameter in einer Hashtable: Schlüssel = Parametername ohne -, Wert = Wert. Für Schalter wie -Recurse schreibst du $true. Beim Aufruf steht @parameter statt $parameter. Praktisch, weil man Parameter mit if hinzufügen oder entfernen kann.",
+        "en": "Instead of one long line the parameters go into a hashtable: key = parameter name without -, value = value. For switches like -Recurse write $true. In the call you write @parameter instead of $parameter. Handy because you can add or remove parameters with if."
+      },
+      "topic": "i-named-parameters"
+    },
+    {
+      "id": "script-module",
+      "title": {
+        "de": "Eigene Funktionen als Modul speichern und laden (.psm1, Import-Module)",
+        "en": "Save your own functions as a module and load it (.psm1, Import-Module)"
+      },
+      "keywords": [
+        "Modul",
+        "psm1",
+        "Import-Module",
+        "Export-ModuleMember",
+        "wiederverwenden",
+        "Bibliothek",
+        "Funktionen",
+        "module",
+        "reuse",
+        "library"
+      ],
+      "code": "$ModulOrdner = 'C:\\Temp\\Testdaten\\Module\\MeineTools'   # Pfad anpassen / adjust the path\nNew-Item -Path $ModulOrdner -ItemType Directory -Force | Out-Null\n\n$inhalt = @'\nfunction Get-Gruss {\n    param([string]$Name = 'Welt')\n    \"Hallo $Name\"\n}\nExport-ModuleMember -Function Get-Gruss\n'@\nSet-Content -Path (Join-Path -Path $ModulOrdner -ChildPath 'MeineTools.psm1') -Value $inhalt -Encoding UTF8\n\nImport-Module -Name $ModulOrdner -Force\nGet-Command -Module MeineTools\nGet-Gruss -Name 'Klasse 3A'\n",
+      "explanation": {
+        "de": "Ein Modul ist eine .psm1-Datei mit Funktionen; Ordner und Datei heißen gleich. Export-ModuleMember legt fest, welche Funktionen außen sichtbar sind. Import-Module lädt es, -Force lädt es nach Änderungen neu. Liegt der Ordner in einem Pfad aus $env:PSModulePath (z. B. Dokumente\\WindowsPowerShell\\Modules), lädt PowerShell es beim ersten Aufruf automatisch – dann rufst du einfach Get-Gruss -Name 'Anna' auf.",
+        "en": "A module is a .psm1 file with functions; the folder and the file have the same name. Export-ModuleMember decides which functions are visible from outside. Import-Module loads it, -Force reloads it after changes. If the folder lies in a path from $env:PSModulePath (e.g. Documents\\WindowsPowerShell\\Modules), PowerShell loads it automatically on first use – then you simply call Get-Gruss -Name 'Anna'."
+      },
+      "topic": "i-dot-sourcing"
+    },
+    {
+      "id": "background-job",
+      "title": {
+        "de": "Lange Aufgabe im Hintergrund laufen lassen (Start-Job, Receive-Job)",
+        "en": "Run a long task in the background (Start-Job, Receive-Job)"
+      },
+      "keywords": [
+        "Hintergrund",
+        "Job",
+        "Start-Job",
+        "Receive-Job",
+        "Wait-Job",
+        "Get-Job",
+        "gleichzeitig",
+        "parallel",
+        "asynchron",
+        "background",
+        "job"
+      ],
+      "code": "$job = Start-Job -Name 'Ordnergroesse' -ScriptBlock {\n    param($Pfad)\n    $summe = (Get-ChildItem -Path $Pfad -File -Recurse -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum\n    '{0:N1} MB in {1}' -f ($summe / 1MB), $Pfad\n} -ArgumentList 'C:\\Temp\\Testdaten'\n\nWrite-Output \"Job läuft: $($job.State) – das Skript kann inzwischen weiterarbeiten.\"\nWait-Job -Job $job -Timeout 60 | Out-Null\nReceive-Job -Job $job\nRemove-Job -Job $job -Force\n",
+      "explanation": {
+        "de": "Start-Job startet einen eigenen PowerShell-Prozess im Hintergrund; Variablen des Skripts kennt er nicht, darum -ArgumentList und param() (oder $using:Variable). Get-Job zeigt den Zustand (Running, Completed, Failed). Wait-Job wartet (hier höchstens 60 s), Receive-Job holt die Ausgabe, Remove-Job räumt auf. Jobs laufen nur, solange das PowerShell-Fenster offen ist.",
+        "en": "Start-Job starts its own PowerShell process in the background; it does not know the script's variables, hence -ArgumentList and param() (or $using:Variable). Get-Job shows the state (Running, Completed, Failed). Wait-Job waits (here at most 60 s), Receive-Job gets the output, Remove-Job cleans up. Jobs only run as long as the PowerShell window is open."
+      }
+    },
+    {
+      "id": "parallel-tasks",
+      "title": {
+        "de": "Mehrere Aufgaben gleichzeitig: ForEach-Object -Parallel (PS 7) und Jobs (5.1)",
+        "en": "Several tasks at once: ForEach-Object -Parallel (PS 7) and jobs (5.1)"
+      },
+      "keywords": [
+        "parallel",
+        "gleichzeitig",
+        "ForEach-Object -Parallel",
+        "ThrottleLimit",
+        "Jobs",
+        "schneller",
+        "PowerShell 7",
+        "Multithreading",
+        "concurrent",
+        "faster"
+      ],
+      "code": "# PowerShell 7 (gibt es in 5.1 NICHT / not available in 5.1):\n# 1..5 | ForEach-Object -Parallel { Start-Sleep -Seconds 1; \"Fertig: $_\" } -ThrottleLimit 5\n\n# Windows PowerShell 5.1 (und 7): ein Job pro Aufgabe / one job per task\n$uhr = [System.Diagnostics.Stopwatch]::StartNew()\n$jobs = foreach ($nummer in 1..5) {\n    Start-Job -ScriptBlock {\n        param($n)\n        Start-Sleep -Seconds 1\n        \"Fertig: $n\"\n    } -ArgumentList $nummer\n}\n$jobs | Wait-Job | Receive-Job\n$jobs | Remove-Job\nWrite-Output ('Dauer: {0:N1} s statt 5 s nacheinander' -f $uhr.Elapsed.TotalSeconds)\n",
+      "explanation": {
+        "de": "ForEach-Object -Parallel gibt es erst ab PowerShell 7: Es arbeitet mehrere Elemente gleichzeitig ab (-ThrottleLimit = wie viele auf einmal), Variablen von außen holst du mit $using:Name. In Windows PowerShell 5.1 nimmst du dafür Start-Job – jeder Job ist ein eigener Prozess und startet langsamer. Parallel lohnt sich nur bei Wartezeiten (Netzwerk, viele Rechner), nicht bei kleinen Aufgaben.",
+        "en": "ForEach-Object -Parallel only exists from PowerShell 7: it processes several items at the same time (-ThrottleLimit = how many at once); get outside variables with $using:Name. In Windows PowerShell 5.1 use Start-Job instead – each job is its own process and starts more slowly. Parallel work only pays off with waiting times (network, many computers), not for small tasks."
+      }
+    },
+    {
+      "id": "output-streams",
+      "title": {
+        "de": "Write-Host, Write-Output, Write-Verbose, Write-Warning: was wofür?",
+        "en": "Write-Host, Write-Output, Write-Verbose, Write-Warning: which one when?"
+      },
+      "keywords": [
+        "Write-Host",
+        "Write-Output",
+        "Write-Verbose",
+        "Write-Warning",
+        "Write-Error",
+        "Ausgabe",
+        "Farbe",
+        "ForegroundColor",
+        "Stream",
+        "output",
+        "colored output"
+      ],
+      "code": "function Test-Ausgabe {\n    [CmdletBinding()]\n    param()\n    Write-Output 'Ergebnis (geht in die Pipeline / Variable)'\n    Write-Host 'Nur Anzeige, bunt möglich' -ForegroundColor Cyan\n    Write-Verbose 'Details – nur mit -Verbose sichtbar'\n    Write-Warning 'Gelbe Warnung'\n    Write-Information 'Info – sichtbar mit -InformationAction Continue'\n}\n\n$ergebnis = Test-Ausgabe -Verbose\nWrite-Output \"In der Variable steht nur: $ergebnis\"\n",
+      "explanation": {
+        "de": "Write-Output liefert das Ergebnis – das kann man speichern, weiterleiten und exportieren. Write-Host schreibt nur auf den Bildschirm (mit -ForegroundColor/-BackgroundColor bunt), landet aber nicht in Variablen. Write-Verbose zeigt Details nur auf Wunsch (-Verbose), Write-Warning und Write-Error melden Probleme. Faustregel: Daten mit Write-Output, Hinweise für den Menschen mit Write-Host/Write-Verbose.",
+        "en": "Write-Output delivers the result – it can be stored, piped and exported. Write-Host only writes to the screen (in colour with -ForegroundColor/-BackgroundColor) and never ends up in variables. Write-Verbose shows details only on request (-Verbose), Write-Warning and Write-Error report problems. Rule of thumb: data with Write-Output, notes for people with Write-Host/Write-Verbose."
+      },
+      "topic": "n-write-warning"
+    },
+    {
+      "id": "progress-bar",
+      "title": {
+        "de": "Fortschrittsbalken anzeigen (Write-Progress)",
+        "en": "Show a progress bar (Write-Progress)"
+      },
+      "keywords": [
+        "Fortschritt",
+        "Fortschrittsbalken",
+        "Write-Progress",
+        "Prozent",
+        "Status",
+        "PercentComplete",
+        "Ladebalken",
+        "progress",
+        "progress bar",
+        "percent"
+      ],
+      "code": "$Ordner = 'C:\\Temp\\Testdaten'   # Pfad anpassen / adjust the path\n$dateien = @(Get-ChildItem -Path $Ordner -File -Recurse)\nfor ($i = 0; $i -lt $dateien.Count; $i++) {\n    $prozent = [int](($i + 1) / $dateien.Count * 100)\n    Write-Progress -Activity 'Dateien prüfen' -Status \"$($i + 1) von $($dateien.Count): $($dateien[$i].Name)\" -PercentComplete $prozent\n    Start-Sleep -Milliseconds 50     # hier käme die eigentliche Arbeit\n}\nWrite-Progress -Activity 'Dateien prüfen' -Completed\nWrite-Output \"$($dateien.Count) Dateien geprüft.\"\n",
+      "explanation": {
+        "de": "Write-Progress zeigt oben im Fenster einen Balken: -Activity ist die Überschrift, -Status der Text darunter, -PercentComplete 0 bis 100. Den Prozentwert rechnest du selbst aus (aktuelle Nummer / Anzahl * 100). -Completed blendet den Balken am Ende aus. Der Balken ist nur Anzeige und verlangsamt sehr schnelle Schleifen etwas.",
+        "en": "Write-Progress shows a bar at the top of the window: -Activity is the heading, -Status the text below, -PercentComplete 0 to 100. You calculate the percentage yourself (current number / count * 100). -Completed hides the bar at the end. The bar is display only and slows very fast loops down a little."
+      }
+    },
+    {
+      "id": "should-process",
+      "title": {
+        "de": "Eigene Funktion mit -WhatIf und -Confirm (SupportsShouldProcess)",
+        "en": "Your own function with -WhatIf and -Confirm (SupportsShouldProcess)"
+      },
+      "keywords": [
+        "WhatIf",
+        "Confirm",
+        "SupportsShouldProcess",
+        "ShouldProcess",
+        "Bestätigung",
+        "Probelauf",
+        "sicher",
+        "CmdletBinding",
+        "dry run",
+        "confirmation"
+      ],
+      "code": "function Remove-AlteTempDatei {\n    [CmdletBinding(SupportsShouldProcess = $true)]\n    param(\n        [Parameter(Mandatory = $true)]\n        [string]$Ordner,\n        [int]$Tage = 30\n    )\n    $grenze = (Get-Date).AddDays(-$Tage)\n    foreach ($datei in Get-ChildItem -Path $Ordner -Filter '*.tmp' -File) {\n        if ($datei.LastWriteTime -lt $grenze -and $PSCmdlet.ShouldProcess($datei.FullName, 'Löschen')) {\n            Remove-Item -LiteralPath $datei.FullName\n        }\n    }\n}\n\nRemove-AlteTempDatei -Ordner 'C:\\Temp\\Testdaten\\Temp' -WhatIf\n# Remove-AlteTempDatei -Ordner 'C:\\Temp\\Testdaten\\Temp' -Confirm   # fragt bei jeder Datei\n",
+      "explanation": {
+        "de": "SupportsShouldProcess schaltet -WhatIf und -Confirm für deine Funktion frei. $PSCmdlet.ShouldProcess(Ziel, Aktion) gibt bei -WhatIf nur „Was wäre wenn: Löschen …“ aus und liefert $false – dann wird nichts gelöscht. Bei -Confirm fragt es jedes Mal nach. Ohne Schalter liefert es $true und die Aktion läuft. -WhatIf wird automatisch an Remove-Item innen weitergegeben.",
+        "en": "SupportsShouldProcess enables -WhatIf and -Confirm for your function. $PSCmdlet.ShouldProcess(target, action) prints only \"What if: Löschen …\" with -WhatIf and returns $false – then nothing is deleted. With -Confirm it asks every time. Without a switch it returns $true and the action runs. -WhatIf is passed on to Remove-Item inside automatically."
+      },
+      "topic": "f-remove-item"
+    },
+    {
+      "id": "encoding-bom",
+      "title": {
+        "de": "Umlaute und Encoding: Unterschiede zwischen PowerShell 5.1 und 7 (UTF-8 mit/ohne BOM)",
+        "en": "Umlauts and encoding: differences between PowerShell 5.1 and 7 (UTF-8 with/without BOM)"
+      },
+      "keywords": [
+        "Encoding",
+        "UTF-8",
+        "BOM",
+        "Umlaute",
+        "ANSI",
+        "Zeichensatz",
+        "kaputte Umlaute",
+        "UTF8NoBOM",
+        "Kodierung",
+        "encoding",
+        "byte order mark",
+        "umlauts"
+      ],
+      "code": "$Datei = 'C:\\Temp\\Testdaten\\Umlaute.txt'   # Pfad anpassen / adjust the path\n$text = 'Grüße aus Köln – Maße: 5 × 3'\n\n# 5.1: UTF8 = mit BOM; 7: UTF8 = ohne BOM (utf8BOM = mit)\nSet-Content -Path $Datei -Value $text -Encoding UTF8\n\n# UTF-8 OHNE BOM in 5.1 und 7 gleich / UTF-8 WITHOUT BOM the same in 5.1 and 7\n[System.IO.File]::WriteAllText($Datei, $text, [System.Text.UTF8Encoding]::new($false))\n\n# erste Bytes prüfen: EF BB BF = BOM / check the first bytes\n$bytes = [System.IO.File]::ReadAllBytes($Datei)\n($bytes | Select-Object -First 3 | ForEach-Object { '{0:X2}' -f $_ }) -join ' '\nGet-Content -Path $Datei -Encoding UTF8\n",
+      "explanation": {
+        "de": "Windows PowerShell 5.1 schreibt ohne -Encoding oft ANSI oder UTF-16 (bei > und Out-File), PowerShell 7 immer UTF-8 ohne BOM. Darum IMMER -Encoding angeben. Das BOM (die Bytes EF BB BF am Anfang) verrät, dass eine Datei UTF-8 ist: 5.1 liest UTF-8-Dateien OHNE BOM als ANSI – dann werden aus Umlauten Zeichen wie Ã¼. Für Dateien, die 5.1 lesen soll: UTF-8 mit BOM; für Linux-Tools oder Webserver: ohne BOM.",
+        "en": "Without -Encoding Windows PowerShell 5.1 often writes ANSI or UTF-16 (with > and Out-File), PowerShell 7 always UTF-8 without BOM. So ALWAYS specify -Encoding. The BOM (the bytes EF BB BF at the start) tells that a file is UTF-8: 5.1 reads UTF-8 files WITHOUT a BOM as ANSI – then umlauts turn into characters like Ã¼. For files 5.1 should read: UTF-8 with BOM; for Linux tools or web servers: without BOM."
+      },
+      "topic": "f-encoding"
+    },
+    {
+      "id": "remoting-basics",
+      "title": {
+        "de": "Befehle auf einem anderen Computer ausführen (Invoke-Command, Remoting)",
+        "en": "Run commands on another computer (Invoke-Command, remoting)"
+      },
+      "keywords": [
+        "Remoting",
+        "Invoke-Command",
+        "Remote",
+        "anderer Computer",
+        "WinRM",
+        "Enter-PSSession",
+        "Fernzugriff",
+        "Test-WSMan",
+        "ScriptBlock",
+        "remote computer",
+        "remote session"
+      ],
+      "code": "$Computer = 'PC01'   # Name anpassen / adjust the name\n\n# Ist Remoting auf dem Ziel erreichbar? / is remoting reachable on the target?\n# Test-WSMan -ComputerName $Computer\n\n# Nur lesen auf dem Zielrechner / read-only on the target\nInvoke-Command -ComputerName $Computer -ScriptBlock {\n    Get-Service -Name 'Spooler' | Select-Object -Property Name, Status\n} -ErrorAction SilentlyContinue\n\n# eine lokale Variable mitgeben / pass a local variable\n$dienst = 'WinRM'\nInvoke-Command -ComputerName $Computer -ScriptBlock { Get-Service -Name $using:dienst } -ErrorAction SilentlyContinue\n\n# interaktiv / interactive: Enter-PSSession -ComputerName $Computer   (Ende mit Exit-PSSession)\n",
+      "explanation": {
+        "de": "Invoke-Command führt den Skriptblock auf dem anderen Computer aus und liefert die Ergebnisse zurück (mit PSComputerName). Lokale Variablen kennt der Zielrechner nicht – $using:Name gibt sie mit. Voraussetzungen: Netzwerk, WinRM auf dem Ziel aktiv (Enable-PSRemoting, Administratorrechte, in Domänen meist schon eingerichtet) und ein Konto mit Rechten auf dem Ziel. Remoting einschalten ändert das System – das übernimmt normalerweise der Administrator.",
+        "en": "Invoke-Command runs the script block on the other computer and returns the results (with PSComputerName). The target does not know local variables – $using:Name passes them along. Requirements: network, WinRM enabled on the target (Enable-PSRemoting, admin rights, usually already set up in domains) and an account with rights on the target. Enabling remoting changes the system – normally the administrator does that."
+      }
+    },
+    {
+      "id": "yes-no-question",
+      "title": {
+        "de": "Ja/Nein-Abfrage, die nur gültige Antworten annimmt",
+        "en": "Yes/no question that only accepts valid answers"
+      },
+      "keywords": [
+        "Ja/Nein",
+        "Bestätigung",
+        "Abfrage",
+        "Read-Host",
+        "fortfahren",
+        "j/n",
+        "Eingabe prüfen",
+        "do until",
+        "yes no",
+        "confirm",
+        "prompt"
+      ],
+      "code": "do {\n    $antwort = (Read-Host -Prompt 'Wirklich fortfahren? (j/n)').Trim().ToLower()\n    if ($antwort -notin 'j', 'ja', 'n', 'nein') {\n        Write-Warning \"Bitte j oder n eingeben, nicht '$antwort'.\"\n    }\n} until ($antwort -in 'j', 'ja', 'n', 'nein')\n\nif ($antwort -in 'j', 'ja') {\n    Write-Output 'Es geht weiter ...'\n}\nelse {\n    Write-Output 'Abgebrochen.'\n}\n",
+      "explanation": {
+        "de": "Die do/until-Schleife fragt so lange, bis eine gültige Antwort kommt. Trim() entfernt Leerzeichen, ToLower() macht J und j gleich. -in prüft, ob der Wert in der Liste vorkommt. Für Zahlen siehe das Rezept „Zahl vom Benutzer abfragen und prüfen“.",
+        "en": "The do/until loop keeps asking until a valid answer arrives. Trim() removes spaces, ToLower() makes J and j the same. -in checks whether the value is in the list. For numbers see the recipe \"Ask the user for a number and check it\"."
+      },
+      "topic": "c-do-while-until"
+    },
+    {
+      "id": "string-substring",
+      "title": {
+        "de": "Text untersuchen und ausschneiden: Contains, StartsWith, IndexOf, Substring, Trim",
+        "en": "Inspect and cut text: Contains, StartsWith, IndexOf, Substring, Trim"
+      },
+      "keywords": [
+        "Text",
+        "String",
+        "Substring",
+        "IndexOf",
+        "Contains",
+        "StartsWith",
+        "EndsWith",
+        "Trim",
+        "ausschneiden",
+        "enthält",
+        "Zeichenkette",
+        "substring",
+        "contains",
+        "starts with"
+      ],
+      "code": "$text = '  Benutzer: anna.berger@schule.de  '\n$sauber = $text.Trim()                                  # Leerzeichen vorne/hinten weg\n$sauber.StartsWith('Benutzer')                          # True (Groß/klein zählt!)\n$sauber -like '*@schule.de'                             # True (ohne Groß/klein)\n$sauber.Contains('anna')                                # True\n\n$mail = $sauber.Substring($sauber.IndexOf(':') + 1).Trim()   # ab dem Doppelpunkt\n$name = $mail.Substring(0, $mail.IndexOf('@'))               # bis zum @\n$domain = ($mail -split '@')[1]\nWrite-Output \"Mail: $mail, Name: $name, Domain: $domain, Länge: $($mail.Length)\"\n",
+      "explanation": {
+        "de": "Methoden wie .StartsWith() und .Contains() beachten Groß-/Kleinschreibung, -like und -match nicht. IndexOf liefert die Position (ab 0) oder -1, wenn das Zeichen fehlt – dann würde Substring einen Fehler werfen, also vorher prüfen. Substring(Start, Länge) schneidet aus; ohne Länge bis zum Ende. Oft ist -split einfacher.",
+        "en": "Methods such as .StartsWith() and .Contains() are case-sensitive, -like and -match are not. IndexOf returns the position (from 0) or -1 if the character is missing – then Substring would throw an error, so check first. Substring(start, length) cuts out text; without a length up to the end. Often -split is simpler."
+      },
+      "topic": "b-string-methods"
+    },
+    {
+      "id": "array-list",
+      "title": {
+        "de": "Liste wachsen lassen ohne += (List, Add, Remove)",
+        "en": "Grow a list without += (List, Add, Remove)"
+      },
+      "keywords": [
+        "Array",
+        "Liste",
+        "List",
+        "hinzufügen",
+        "entfernen",
+        "Add",
+        "Remove",
+        "+=",
+        "ArrayList",
+        "Generic",
+        "schnell",
+        "add to array",
+        "list"
+      ],
+      "code": "$liste = [System.Collections.Generic.List[string]]::new()\n$liste.Add('Anna')\n$liste.Add('Ben')\n$liste.AddRange([string[]]@('Cem', 'Dora'))\n$null = $liste.Remove('Ben')\nWrite-Output \"Anzahl: $($liste.Count), erstes: $($liste[0]), enthält Cem: $($liste.Contains('Cem'))\"\n\n# Oft am einfachsten: Ergebnis einer Schleife direkt zuweisen\n$quadrate = foreach ($i in 1..5) { $i * $i }\n$quadrate -join ', '\n",
+      "explanation": {
+        "de": "Ein normales Array (@()) hat eine feste Größe: += baut jedes Mal ein neues Array – bei tausenden Einträgen sehr langsam. Eine List[string] wächst mit .Add() und kann mit .Remove() Einträge löschen. $null = … verschluckt die Rückgabe von Remove (True/False). Noch einfacher: die Ausgabe einer foreach-Schleife direkt einer Variable zuweisen.",
+        "en": "A normal array (@()) has a fixed size: += builds a new array every time – very slow with thousands of entries. A List[string] grows with .Add() and can delete entries with .Remove(). $null = … swallows the return value of Remove (True/False). Even simpler: assign the output of a foreach loop directly to a variable."
+      },
+      "topic": "b-arrays"
+    },
+    {
+      "id": "computer-inventory",
+      "title": {
+        "de": "Hardware-Infos sammeln: Hersteller, Modell, RAM, CPU, Seriennummer",
+        "en": "Collect hardware info: manufacturer, model, RAM, CPU, serial number"
+      },
+      "keywords": [
+        "Hardware",
+        "Inventar",
+        "Modell",
+        "Hersteller",
+        "RAM",
+        "Arbeitsspeicher",
+        "Seriennummer",
+        "BIOS",
+        "Win32_ComputerSystem",
+        "Win32_BIOS",
+        "inventory",
+        "serial number",
+        "system info"
+      ],
+      "code": "$system = Get-CimInstance -ClassName Win32_ComputerSystem\n$bios = Get-CimInstance -ClassName Win32_BIOS\n$cpu = Get-CimInstance -ClassName Win32_Processor | Select-Object -First 1\n$os = Get-CimInstance -ClassName Win32_OperatingSystem\n\n[PSCustomObject]@{\n    Computer     = $env:COMPUTERNAME\n    Hersteller   = $system.Manufacturer\n    Modell       = $system.Model\n    Seriennummer = $bios.SerialNumber\n    CPU          = $cpu.Name\n    Kerne        = $cpu.NumberOfCores\n    RAM_GB       = [math]::Round($system.TotalPhysicalMemory / 1GB, 1)\n    Windows      = '{0} ({1})' -f $os.Caption, $os.Version\n}\n",
+      "explanation": {
+        "de": "Get-CimInstance liest WMI-Klassen: Win32_ComputerSystem (Hersteller, Modell, RAM), Win32_BIOS (Seriennummer), Win32_Processor (CPU), Win32_OperatingSystem (Windows-Version). Alles nur lesen, keine Adminrechte nötig. Als ein Objekt zusammengefasst lässt es sich gut mit Export-Csv -Append für mehrere Rechner sammeln.",
+        "en": "Get-CimInstance reads WMI classes: Win32_ComputerSystem (manufacturer, model, RAM), Win32_BIOS (serial number), Win32_Processor (CPU), Win32_OperatingSystem (Windows version). Read-only, no admin rights needed. Combined into one object it is easy to collect for several computers with Export-Csv -Append."
+      },
+      "topic": "n-get-ciminstance"
+    },
+    {
+      "id": "find-commands",
+      "title": {
+        "de": "Den richtigen Befehl finden (Get-Command, Get-Help, Get-Member)",
+        "en": "Find the right command (Get-Command, Get-Help, Get-Member)"
+      },
+      "keywords": [
+        "Befehl finden",
+        "Get-Command",
+        "Get-Help",
+        "Get-Member",
+        "Hilfe",
+        "Beispiele",
+        "welcher Befehl",
+        "Eigenschaften",
+        "Cmdlet suchen",
+        "find command",
+        "help",
+        "examples"
+      ],
+      "code": "# Welche Befehle haben etwas mit Diensten zu tun? / which commands deal with services?\nGet-Command -Noun '*Service*' | Select-Object -Property Name, Source\n\n# Alle Befehle mit einem bestimmten Verb / all commands with a verb\nGet-Command -Verb 'Test' | Select-Object -First 10 -Property Name\n\n# Beispiele zu einem Befehl / examples for a command\nGet-Help -Name Get-ChildItem -Examples\n\n# Welche Eigenschaften hat das Ergebnis? / which properties does the result have?\nGet-Service | Get-Member -MemberType Property\n",
+      "explanation": {
+        "de": "PowerShell-Befehle heißen Verb-Nomen: Mit Get-Command -Noun oder -Verb (Platzhalter * erlaubt) findest du sie. Get-Help -Examples zeigt Beispiele (einmalig Update-Help als Administrator für die vollständige Hilfe). Get-Member zeigt, welche Eigenschaften und Methoden ein Ergebnis hat – die kannst du dann in Where-Object und Select-Object verwenden.",
+        "en": "PowerShell commands are named verb-noun: Get-Command -Noun or -Verb (wildcards * allowed) finds them. Get-Help -Examples shows examples (run Update-Help once as administrator for the full help). Get-Member shows which properties and methods a result has – you can then use them in Where-Object and Select-Object."
+      },
+      "topic": "a-get-command"
+    },
+    {
+      "id": "external-exit-code",
+      "title": {
+        "de": "Externes Programm starten und Erfolg prüfen ($LASTEXITCODE, Start-Process)",
+        "en": "Start an external program and check success ($LASTEXITCODE, Start-Process)"
+      },
+      "keywords": [
+        "Programm starten",
+        "exe",
+        "Exitcode",
+        "LASTEXITCODE",
+        "Start-Process",
+        "Wait",
+        "Rückgabewert",
+        "externes Programm",
+        "ping.exe",
+        "exit code",
+        "run program"
+      ],
+      "code": "# Konsolenprogramm direkt aufrufen / call a console program directly\n$ausgabe = ping.exe -n 1 localhost\nif ($LASTEXITCODE -eq 0) {\n    Write-Output 'ping.exe war erfolgreich.'\n}\nelse {\n    Write-Warning \"ping.exe meldet Exitcode $LASTEXITCODE\"\n}\n$ausgabe | Select-Object -Last 3\n\n# Programm starten, warten und Exitcode lesen / start, wait, read the exit code\n$prozess = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', 'exit 3' -Wait -PassThru -WindowStyle Hidden\nWrite-Output \"cmd.exe beendet mit Exitcode $($prozess.ExitCode)\"\n",
+      "explanation": {
+        "de": "Bei .exe-Programmen zeigt $LASTEXITCODE das Ergebnis: 0 heißt meistens Erfolg, alles andere Fehler – try/catch greift hier nicht. $? sagt nur, ob der letzte Befehl erfolgreich war. Start-Process -Wait wartet, bis das Programm fertig ist, -PassThru liefert das Prozess-Objekt mit ExitCode (hier absichtlich 3). Für Programme mit Fenster (z. B. notepad.exe) einfach -WindowStyle Hidden weglassen.",
+        "en": "For .exe programs $LASTEXITCODE shows the result: 0 usually means success, anything else an error – try/catch does not apply here. $? only tells whether the last command succeeded. Start-Process -Wait waits until the program has finished, -PassThru returns the process object with ExitCode (3 on purpose here). For programs with a window (e.g. notepad.exe) simply leave out -WindowStyle Hidden."
+      },
+      "topic": "b-last-status"
     }
   ]
 }
