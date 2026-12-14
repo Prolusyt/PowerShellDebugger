@@ -158,16 +158,24 @@ public sealed class RuntimeErrorExplainer
                 .ToList();
         if (entry == null)
         {
+            // a pasted error text may have neither a category nor a line number
+            bool hasCategory = !string.IsNullOrWhiteSpace(err.Category);
             return new RuntimeErrorExplanation
             {
                 Error = err,
                 Title = Loc.Pick("PowerShell hat einen Fehler gemeldet", "PowerShell reported an error"),
                 Why = Loc.Pick(
-                    "Für diesen Fehler gibt es (noch) keine eigene Erklärung. Lies die Meldung genau: Sie nennt meist den Befehl, den Parameter oder den Wert, der nicht gepasst hat. Die Kategorie lautet: " + err.Category + ".",
-                    "There is no specific explanation for this error yet. Read the message carefully: it usually names the command, parameter or value that did not fit. Category: " + err.Category + "."),
-                HowToFix = Loc.Pick(
-                    "Setze einen Haltepunkt auf die Zeile " + (err.Line > 0 ? err.Line.ToString() : "") + " und prüfe im Variablenfenster, welche Werte die Variablen dort haben.",
-                    "Set a breakpoint on line " + (err.Line > 0 ? err.Line.ToString() : "") + " and check the variable values there."),
+                    "Für diesen Fehler gibt es (noch) keine eigene Erklärung. Lies die Meldung genau: Sie nennt meist den Befehl, den Parameter oder den Wert, der nicht gepasst hat." +
+                    (hasCategory ? " Die Kategorie lautet: " + err.Category + "." : ""),
+                    "There is no specific explanation for this error yet. Read the message carefully: it usually names the command, parameter or value that did not fit." +
+                    (hasCategory ? " Category: " + err.Category + "." : "")),
+                HowToFix = err.Line > 0
+                    ? Loc.Pick(
+                        "Setze einen Haltepunkt auf die Zeile " + err.Line + " und prüfe im Variablenfenster, welche Werte die Variablen dort haben.",
+                        "Set a breakpoint on line " + err.Line + " and check the variable values there.")
+                    : Loc.Pick(
+                        "Setze einen Haltepunkt auf die Zeile, in der der Fehler auftritt, und prüfe im Variablenfenster, welche Werte die Variablen dort haben.",
+                        "Set a breakpoint on the line where the error occurs and check the variable values there."),
                 RelatedDiagnostics = related,
             };
         }

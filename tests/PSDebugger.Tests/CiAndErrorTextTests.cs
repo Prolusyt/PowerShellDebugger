@@ -138,6 +138,222 @@ public class CiAndErrorTextTests
         finally { Directory.Delete(dir, true); }
     }
 
+    /// <summary>Real console output keeps its colour codes; "␛" stands for the escape character.</summary>
+    private static string Esc(string text) => text.Replace('␛', '\u001b');
+
+    [Fact]
+    public void Console_prompts_separate_one_line_errors_and_are_never_part_of_a_message()
+    {
+        const string paste = """
+            PS C:\Users\me> Get-ChildItem C:\nope
+            Get-ChildItem: Cannot find path 'C:\nope' because it does not exist.
+            PS C:\Users\me> $x.Foo()
+            InvalidOperation: You cannot call a method on a null-valued expression.
+            """;
+        var all = ErrorTextParser.ParseAll(paste);
+        Assert.Equal(2, all.Count);
+        Assert.Equal(@"Cannot find path 'C:\nope' because it does not exist.", all[0].Message);
+        Assert.Equal("Get-ChildItem", all[0].CommandName);
+        Assert.Equal("You cannot call a method on a null-valued expression.", all[1].Message);
+        Assert.Equal("InvalidOperation", all[1].Category);
+        Assert.All(all, e => Assert.DoesNotContain("PS C:", e.Message));
+        Assert.Equal(new[] { "PathNotFound", "InvokeMethodOnNull" }, ErrorTextParser.ExplainAll(paste).Select(x => x.Entry?.Id));
+
+        // without the prompts every "Command: message" line is an error of its own
+        var bare = ErrorTextParser.ParseAll(string.Join("\n", paste.Split('\n').Where(l => !l.StartsWith("PS "))));
+        Assert.Equal(all.Select(e => e.Message), bare.Select(e => e.Message));
+    }
+
+    // pwsh -NoProfile -Command '$x=$null<NL>$x.Foo()<NL>Get-Item /nope<NL>1/0' 2>&1 (PowerShell 7.4)
+    private const string Ps7CommandLine = """
+        ␛[31;1mInvalidOperation: ␛[0m
+        ␛[31;1m␛[36;1mLine |␛[0m
+        ␛[31;1m␛[36;1m␛[36;1m   2 | ␛[0m ␛[36;1m$x.Foo()␛[0m
+        ␛[31;1m␛[36;1m␛[36;1m␛[0m␛[36;1m␛[0m␛[36;1m     | ␛[31;1m ~~~~~~~~␛[0m
+        ␛[31;1m␛[36;1m␛[36;1m␛[0m␛[36;1m␛[0m␛[36;1m␛[31;1m␛[31;1m␛[36;1m     | ␛[31;1mYou cannot call a method on a null-valued expression.␛[0m
+        ␛[31;1mGet-Item: ␛[0m
+        ␛[31;1m␛[36;1mLine |␛[0m
+        ␛[31;1m␛[36;1m␛[36;1m   3 | ␛[0m ␛[36;1mGet-Item /nope␛[0m
+        ␛[31;1m␛[36;1m␛[36;1m␛[0m␛[36;1m␛[0m␛[36;1m     | ␛[31;1m ~~~~~~~~~~~~~~␛[0m
+        ␛[31;1m␛[36;1m␛[36;1m␛[0m␛[36;1m␛[0m␛[36;1m␛[31;1m␛[31;1m␛[36;1m     | ␛[31;1mCannot find path '/nope' because it does not exist.␛[0m
+        ␛[31;1mRuntimeException: ␛[0m
+        ␛[31;1m␛[36;1mLine |␛[0m
+        ␛[31;1m␛[36;1m␛[36;1m   4 | ␛[0m ␛[36;1m1/0␛[0m
+        ␛[31;1m␛[36;1m␛[36;1m␛[0m␛[36;1m␛[0m␛[36;1m     | ␛[31;1m ~~~␛[0m
+        ␛[31;1m␛[36;1m␛[36;1m␛[0m␛[36;1m␛[0m␛[36;1m␛[31;1m␛[31;1m␛[36;1m     | ␛[31;1mAttempted to divide by zero.␛[0m
+        """;
+
+    [Fact]
+    public void PowerShell_7_grid_without_a_script_file_gives_one_error_per_header()
+    {
+        var text = Esc(Ps7CommandLine);
+        var all = ErrorTextParser.ParseAll(text);
+        Assert.Equal(3, all.Count);
+        Assert.Equal(new[] { 2, 3, 4 }, all.Select(e => e.Line));
+        Assert.Equal("You cannot call a method on a null-valued expression.", all[0].Message);
+        Assert.Equal("Cannot find path '/nope' because it does not exist.", all[1].Message);
+        Assert.Equal("Attempted to divide by zero.", all[2].Message);
+        Assert.Equal("Get-Item", all[1].CommandName);
+        Assert.Equal("1/0", all[2].LineText);
+        Assert.All(all, e => Assert.Equal("", e.ScriptName));   // a command line, not a script file
+        Assert.Equal(new[] { "InvokeMethodOnNull", "PathNotFound", "DivideByZero" }, ErrorTextParser.ExplainAll(text).Select(x => x.Entry?.Id));
+    }
+
+    // $ErrorView = 'NormalView'; & .\x.ps1 with "if ($a {" in x.ps1 (PowerShell 7.4)
+    private const string ParseErrorNormalView = """
+        At C:\Scripts\x.ps1:1 char:8
+        + if ($a {
+        +        ~
+        Unexpected token '{' in expression or statement.
+
+        At C:\Scripts\x.ps1:1 char:8
+        + if ($a {
+        +        ~
+        Missing closing ')' after expression in 'if' statement.
+        + CategoryInfo          : ParserError: (:) [], ParseException
+        + FullyQualifiedErrorId : UnexpectedToken
+        """;
+
+    // $ErrorView="NormalView"; Invoke-Expression "if (`$a {" (PowerShell 7.4)
+    private const string ParseErrorInvokeExpression = """
+        Invoke-Expression : At line:1 char:8
+        + if ($a {
+        +        ~
+        Unexpected token '{' in expression or statement.
+
+        At line:1 char:8
+        + if ($a {
+        +        ~
+        Missing closing ')' after expression in 'if' statement.
+
+        At line:1 char:8
+        + if ($a {
+        +        ~
+        Missing closing '}' in statement block or type definition.
+        At line:1 char:26
+        + $ErrorView="NormalView"; Invoke-Expression "if (`$a {"
+        +                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        + CategoryInfo          : ParserError: (:) [Invoke-Expression], ParseException
+        + FullyQualifiedErrorId : UnexpectedToken,Microsoft.PowerShell.Commands.InvokeExpressionCommand
+        """;
+
+    [Fact]
+    public void Parse_error_message_below_the_marker_line_is_found()
+    {
+        var e = Assert.Single(ErrorTextParser.ParseAll(ParseErrorNormalView));
+        Assert.Equal("Unexpected token '{' in expression or statement.", e.Message);
+        Assert.Equal(1, e.Line);
+        Assert.Equal(8, e.Column);
+        Assert.Equal(@"C:\Scripts\x.ps1", e.ScriptName);
+        Assert.Equal("if ($a {", e.LineText);
+        Assert.Equal("UnexpectedToken", e.FullyQualifiedErrorId);
+        Assert.Equal("ParserError", ErrorTextParser.Explain(ParseErrorNormalView)!.Entry?.Id);
+
+        // inside Invoke-Expression the position follows the command name
+        var iex = Assert.Single(ErrorTextParser.ParseAll(ParseErrorInvokeExpression));
+        Assert.Equal("Unexpected token '{' in expression or statement.", iex.Message);
+        Assert.Equal("Invoke-Expression", iex.CommandName);
+        Assert.Equal(1, iex.Line);
+        Assert.Equal(8, iex.Column);
+        Assert.Equal("if ($a {", iex.LineText);
+    }
+
+    // a script that writes "Starte Skript", "weiter" and "fertig" around two errors, piped in with 2>&1 (PowerShell 7.4)
+    private const string OutputAndErrorsNormalView = """
+        Starte Skript
+        Get-Item : Cannot find path '/nope' because it does not exist.
+        At C:\Scripts\x.ps1:2 char:1
+        + Get-Item /nope
+        + ~~~~~~~~~~~~~~
+        + CategoryInfo          : ObjectNotFound: (/nope:String) [Get-Item], ItemNotFoundException
+        + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
+        weiter
+        You cannot call a method on a null-valued expression.
+        At C:\Scripts\x.ps1:4 char:1
+        + $x.Foo()
+        + ~~~~~~~~
+        + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+        + FullyQualifiedErrorId : InvokeMethodOnNull
+        fertig
+        """;
+
+    private const string OutputAndErrorsConcise = """
+        Starte Skript
+        Get-Item: C:\Scripts\x.ps1:2
+        Line |
+           2 |  Get-Item /nope
+             |  ~~~~~~~~~~~~~~
+             | Cannot find path '/nope' because it does not exist.
+        weiter
+        InvalidOperation: C:\Scripts\x.ps1:4
+        Line |
+           4 |  $x.Foo()
+             |  ~~~~~~~~
+             | You cannot call a method on a null-valued expression.
+        fertig
+        """;
+
+    [Fact]
+    public void Console_output_between_the_errors_is_not_taken_for_an_error()
+    {
+        foreach (var text in new[] { OutputAndErrorsNormalView, OutputAndErrorsConcise })
+        {
+            var all = ErrorTextParser.ParseAll(text);
+            Assert.Equal(2, all.Count);
+            Assert.Equal("Cannot find path '/nope' because it does not exist.", all[0].Message);
+            Assert.Equal("You cannot call a method on a null-valued expression.", all[1].Message);
+            Assert.Equal(new[] { 2, 4 }, all.Select(e => e.Line));
+        }
+
+        // pwsh -Command '"Hallo"; $x.Foo(); "Ende"' 2>&1: a one-line error between output lines
+        var one = Assert.Single(ErrorTextParser.ParseAll("Hallo\nInvalidOperation: You cannot call a method on a null-valued expression.\nEnde\n"));
+        Assert.Equal("You cannot call a method on a null-valued expression.", one.Message);
+
+        // a paste of only a bare message is still one error
+        var german = Assert.Single(ErrorTextParser.ExplainAll("Sie können keine Methode für einen Ausdruck mit dem Wert NULL aufrufen."));
+        Assert.Equal("InvokeMethodOnNull", german.Entry?.Id);
+    }
+
+    [Fact]
+    public void Absurd_numbers_and_endless_lines_do_not_throw()
+    {
+        var e = Assert.Single(ErrorTextParser.ParseAll("Oops\nAt line:99999999999 char:1\n"));
+        Assert.Equal("Oops", e.Message);
+        Assert.Equal(0, e.Line);
+        Assert.Equal(0, Assert.Single(ErrorTextParser.ParseAll("Get-Item: C:\\Scripts\\x.ps1:99999999999\nLine |\n 99999999999 |  Get-Item x\n")).Line);
+
+        // CategoryRx must neither backtrack for seconds nor let its timeout escape
+        var endless = string.Concat(Enumerable.Repeat("CategoryInfo : a : (", 20000));
+        Assert.Null(Record.Exception(() => ErrorTextParser.ExplainAll(endless)));
+        Assert.Null(Record.Exception(() => ErrorTextParser.ExplainAll("Get-Item : x\n+ " + endless + "\n+ FullyQualifiedErrorId : X")));
+    }
+
+    [Fact]
+    public void Unknown_errors_mention_category_and_line_only_when_known()
+    {
+        var none = new RuntimeErrorExplainer();   // no entries: every error is unknown
+        var bare = none.Explain(new RuntimeErrorInfo { Message = "Kaputt" });
+        Assert.DoesNotContain(": .", bare.Why);
+        Assert.DoesNotContain("ategor", bare.Why);   // "Category" / "Kategorie"
+        Assert.DoesNotContain("  ", bare.HowToFix);  // no "line  and"
+
+        var full = none.Explain(new RuntimeErrorInfo { Message = "Kaputt", Category = "InvalidData", Line = 7 });
+        Assert.Contains(": InvalidData.", full.Why);
+        Assert.Contains(" 7 ", full.HowToFix);
+    }
+
+    [Fact]
+    public void A_FullyQualifiedErrorId_line_alone_is_matched_by_its_id()
+    {
+        const string text = "    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand";
+        var e = ErrorTextParser.Parse(text)!;
+        Assert.Equal("PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand", e.FullyQualifiedErrorId);
+        Assert.Equal("", e.Message);
+        Assert.Equal("PathNotFound", ErrorTextParser.Explain(text)!.Entry?.Id);
+        // an id without a message is not taken for the script's own "throw" (whose id is the message)
+        Assert.Equal("InvokeMethodOnNull", ErrorTextParser.Explain("+ FullyQualifiedErrorId : InvokeMethodOnNull")!.Entry?.Id);
+    }
+
     // ------------------------------------------------------------------ scanner and reports
 
     private static string MakeTree()

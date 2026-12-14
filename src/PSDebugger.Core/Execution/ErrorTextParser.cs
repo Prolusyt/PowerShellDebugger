@@ -9,7 +9,8 @@ namespace PSDebugger.Core.Execution;
 /// e-mail, a forum post) back into a <see cref="RuntimeErrorInfo"/>, so the runtime-error explainer
 /// can explain errors from scripts that did not run inside this program.
 /// Understands the Windows PowerShell 5.1 layout (English and German), the PowerShell 7
-/// ConciseView layout and a bare message. Nothing is executed.
+/// ConciseView layout and a bare message. Console prompts and the script's own output between the
+/// errors (a whole console window, or <c>.\skript.ps1 2>&amp;1</c> piped in) are skipped. Nothing is executed.
 /// </summary>
 /// <example>
 /// Windows PowerShell 5.1:
@@ -35,11 +36,12 @@ public static class ErrorTextParser
     private static readonly TimeSpan Timeout = TimeSpan.FromMilliseconds(250);
 
     private static readonly Regex FqidRx = new(@"FullyQualifiedErrorId\s*:\s*(?<v>\S.*)$", RegexOptions.CultureInvariant, Timeout);
-    private static readonly Regex CategoryRx = new(@"CategoryInfo\s*:\s*(?<cat>\w+)\s*:\s*\((?<target>.*)\)\s*\[(?<cmd>[^\]]*)\]\s*,\s*(?<reason>[\w.`]+)", RegexOptions.CultureInvariant, Timeout);
+    // anchored: it is matched against the line without its "+ " and must not try every position of a long line
+    private static readonly Regex CategoryRx = new(@"^CategoryInfo\s*:\s*(?<cat>\w+)\s*:\s*\((?<target>.*)\)\s*\[(?<cmd>[^\]]*)\]\s*,\s*(?<reason>[\w.`]+)", RegexOptions.CultureInvariant, Timeout);
     // "At C:\s.ps1:3 char:1", "At line:1 char:1", "In C:\s.ps1:3 Zeichen:1", "In Zeile:1 Zeichen:1"
     private static readonly Regex Pos51Rx = new(@"^\s*(?:At|In|Bei)\s+(?:(?:line|Zeile)\s*:\s*(?<line>\d+)|(?<file>.+?):(?<line>\d+))\s+(?:char|Zeichen)\s*:\s*(?<col>\d+)", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, Timeout);
-    // PS7 header "Get-Item: C:\s.ps1:3" or "InvalidOperation: C:\s.ps1:3"
-    private static readonly Regex Pos7HeaderRx = new(@"^(?<prefix>[A-Za-z][\w.-]*)\s*:\s+(?<file>.+?):(?<line>\d+)\s*$", RegexOptions.CultureInvariant, Timeout);
+    // PS7 header "Get-Item: C:\s.ps1:3" or "InvalidOperation: C:\s.ps1:3"; just "InvalidOperation:" for a command line (pwsh -Command)
+    private static readonly Regex Pos7HeaderRx = new(@"^(?<prefix>[A-Za-z][\w.-]*)\s*:(?:\s+(?<file>.+?):(?<line>\d+))?\s*$", RegexOptions.CultureInvariant, Timeout);
     private static readonly Regex Pos7CodeRx = new(@"^\s*(?<line>\d+)\s*\|\s?(?<code>.*)$", RegexOptions.CultureInvariant, Timeout);
     private static readonly Regex Pos7BarRx = new(@"^\s*\|\s?(?<text>.*)$", RegexOptions.CultureInvariant, Timeout);
     // "Get-Item : message" (5.1) / "Get-Item: message" (7) / "InvalidOperation: message"
@@ -130,60 +132,146 @@ public static class ErrorTextParser
     /// <summary>Parses every error in the text (a console often shows several one after another).</summary>
     public static List<RuntimeErrorInfo> ParseAll(string? text, IEnumerable<string>? knownExceptionTypes = null, int max = 20)
     {
-        var result = new List<RuntimeErrorInfo>();
-        if (string.IsNullOrWhiteSpace(text)) return result;
+        if (string.IsNullOrWhiteSpace(text)) return new List<RuntimeErrorInfo>();
         var known = knownExceptionTypes?.ToList();
-        var lines = AnsiRx.Replace(text, "").Replace("\r\n", "\n").Replace('\r', '\n').Split('\n')
+        var lines = StripAnsi(text).Replace("\r\n", "\n").Replace('\r', '\n').Split('\n')
             .Select(l => l.TrimEnd())
             .ToList();
+        var parsed = new List<(RuntimeErrorInfo Info, bool IsError)>();
         foreach (var block in SplitErrors(lines))
         {
-            var info = ParseBlock(block, known);
-            if (info != null) result.Add(info);
-            if (result.Count >= max) break;
+            var info = ParseBlock(block, known, out bool isError);
+            if (info != null) parsed.Add((info, isError));
         }
-        return result;
+        // Console output piped in with the errors ("Starte Skript", "fertig") ends up in blocks that show no sign of an
+        // error; they are dropped once a real error was found. A paste of only a bare message is still explained.
+        bool anyError = parsed.Any(p => p.IsError);
+        return parsed.Where(p => p.IsError || !anyError).Select(p => p.Info).Take(max).ToList();
     }
 
-    /// <summary>Splits console text into one block of lines per error.</summary>
-    private static IEnumerable<List<string>> SplitErrors(List<string> lines)
+    private static string StripAnsi(string text)
     {
+        try { return AnsiRx.Replace(text, ""); }
+        catch (RegexMatchTimeoutException) { return text.Replace("\u001b", ""); }
+    }
+
+    /// <summary>
+    /// Splits console text into one block of lines per error. Console prompts are dropped (a prompt is never part of a
+    /// message); console output between the errors ends up in blocks of its own.
+    /// </summary>
+    private static List<List<string>> SplitErrors(List<string> lines)
+    {
+        var blocks = new List<List<string>>();
         var current = new List<string>();
+        bool hasMessage = false;    // a line that may be (part of) the message
+        bool hasPosition = false;   // "At line:1 char:1" or CategoryInfo: the 5.1 layout of this error has started
+        bool afterCode = false;     // the last line was a "+ code" / "+ ~~~" line of the 5.1 layout
+        bool inGrid = false;        // inside a PS7 "Line |" grid
+        bool oneLiner = false;      // the block starts with a PS7 one-line error ("InvalidOperation: You cannot …")
+        bool oneLinerDone = false;  // … and its message has ended with a full stop
+
+        void Flush()
+        {
+            if (current.Any(x => x.Trim().Length > 0)) blocks.Add(current);
+            current = new List<string>();
+            hasMessage = hasPosition = afterCode = inGrid = oneLiner = oneLinerDone = false;
+        }
+
         for (int i = 0; i < lines.Count; i++)
         {
             var l = lines[i];
-            bool ps7Header = Pos7HeaderRx.IsMatch(l) && i + 1 < lines.Count && lines[i + 1].TrimStart().StartsWith("Line", StringComparison.OrdinalIgnoreCase) && lines[i + 1].Contains('|');
-            if (ps7Header && current.Any(x => x.Trim().Length > 0)) { yield return current; current = new List<string>(); }
-            current.Add(l);
-            // Windows PowerShell 5.1: FullyQualifiedErrorId is the last line of an error
-            if (FqidRx.IsMatch(l.TrimStart('+', ' ', '\t')))
+            // "PS C:\Users\me> $x.Foo()": the output of the next command starts
+            if (IsMatch(PromptRx, l)) { Flush(); continue; }
+            if (IsPs7Header(lines, i))
             {
-                yield return current;
-                current = new List<string>();
+                Flush();
+                current.Add(l);
+                hasMessage = inGrid = true;
+                continue;
             }
+            if (inGrid)
+            {
+                if (IsGridLine(l)) { current.Add(l); continue; }
+                Flush();   // the grid is over: console output or the next error follows
+            }
+            if (l.Trim().Length == 0) { current.Add(l); continue; }
+
+            var body = l.TrimStart('+', ' ', '\t');
+            if (IsMatch(FqidRx, body))
+            {
+                // Windows PowerShell 5.1: FullyQualifiedErrorId is the last line of an error
+                current.Add(l);
+                Flush();
+                continue;
+            }
+            if (body.StartsWith("CategoryInfo", StringComparison.Ordinal) || IsMatch(Pos51Rx, l))
+            {
+                current.Add(l);
+                hasPosition = true; afterCode = oneLinerDone = false;
+                continue;
+            }
+            if (l.TrimStart().StartsWith('+')) { current.Add(l); afterCode = true; continue; }
+
+            // a message line; "Get-Item : …" starts a new error after another message or after a finished 5.1 error
+            bool prefixLine = IsPrefixLine(l, out bool ps7Style, out string rest);
+            if (oneLinerDone || prefixLine && hasMessage && (!hasPosition || afterCode)) Flush();
+            if (prefixLine && !hasMessage) oneLiner = ps7Style;
+            current.Add(l);
+            hasMessage = true;
+            afterCode = false;
+            if (prefixLine && IsMatch(Pos51Rx, rest)) { hasPosition = true; oneLiner = false; }   // "Invoke-Expression : At line:1 char:8"
+            oneLinerDone = oneLiner && !hasPosition && EndsSentence(l);
         }
-        if (current.Any(x => x.Trim().Length > 0)) yield return current;
+        Flush();
+        return blocks;
     }
 
-    private static RuntimeErrorInfo? ParseBlock(List<string> blockLines, List<string>? knownExceptionTypes)
+    private static bool IsGridTitle(string l) => l.TrimStart().StartsWith("Line", StringComparison.OrdinalIgnoreCase) && l.Contains('|');
+
+    private static bool IsGridLine(string l) => IsGridTitle(l) || IsMatch(Pos7CodeRx, l) || IsMatch(Pos7BarRx, l);
+
+    /// <summary>A PS7 ConciseView header ("Get-Item: C:\s.ps1:3" or "InvalidOperation:") followed by the "Line |" grid.</summary>
+    private static bool IsPs7Header(List<string> lines, int i) =>
+        i + 1 < lines.Count && IsGridTitle(lines[i + 1]) && IsMatch(Pos7HeaderRx, lines[i]);
+
+    /// <summary>"Get-Item : message" (5.1) or "Get-Item: message" (PS7, <paramref name="ps7Style"/>).</summary>
+    private static bool IsPrefixLine(string line, out bool ps7Style, out string message)
     {
-        // drop a console prompt line in front of the error ("PS C:\Users\x> .\script.ps1")
-        var lines = blockLines.SkipWhile(l => string.IsNullOrWhiteSpace(l) || PromptRx.IsMatch(l)).ToList();
+        ps7Style = false; message = "";
+        var t = line.Trim();
+        var m = Find(PrefixRx, t);
+        if (!m.Success || !LooksLikePrefix(m.Groups["prefix"].Value)) return false;
+        ps7Style = t[m.Groups["prefix"].Length] == ':';
+        message = m.Groups["msg"].Value;
+        return true;
+    }
+
+    /// <summary>True when the line ends a sentence ("… does not exist." / "… format."").</summary>
+    private static bool EndsSentence(string line)
+    {
+        var t = line.TrimEnd().TrimEnd('"', '\'', ')', '”', '»');
+        return t.Length > 0 && t[^1] is '.' or '!' or '?';
+    }
+
+    private static RuntimeErrorInfo? ParseBlock(List<string> blockLines, List<string>? knownExceptionTypes, out bool isError)
+    {
+        isError = false;
+        var lines = blockLines.SkipWhile(string.IsNullOrWhiteSpace).ToList();
         while (lines.Count > 0 && string.IsNullOrWhiteSpace(lines[^1])) lines.RemoveAt(lines.Count - 1);
         if (lines.Count == 0) return null;
 
         var info = new RuntimeErrorInfo();
         string? reasonShort = null;
         var messageParts = new List<string>();
-        bool sawPs7Grid = false;
+        bool sawPs7Grid = false, sawPosition = false;
         string? prefixWord = null;
 
         foreach (var raw in lines)
         {
             var l = raw.TrimStart('+', ' ', '\t');
-            var m = FqidRx.Match(l);
+            var m = Find(FqidRx, l);
             if (m.Success && string.IsNullOrEmpty(info.FullyQualifiedErrorId)) { info.FullyQualifiedErrorId = m.Groups["v"].Value.Trim(); continue; }
-            m = CategoryRx.Match(l);
+            m = Find(CategoryRx, l);
             if (m.Success && string.IsNullOrEmpty(info.Category))
             {
                 info.Category = m.Groups["cat"].Value;
@@ -194,20 +282,23 @@ public static class ErrorTextParser
             }
         }
 
-        // ---- PowerShell 7 ConciseView with position ("Get-Item: C:\s.ps1:3" / "Line |" grid)
-        var header = Pos7HeaderRx.Match(lines[0]);
-        if (header.Success && lines.Skip(1).Take(2).Any(l => l.TrimStart().StartsWith("Line", StringComparison.OrdinalIgnoreCase) && l.Contains('|')))
+        // ---- PowerShell 7 ConciseView with position ("Get-Item: C:\s.ps1:3" or "Get-Item:" / "Line |" grid)
+        var header = Find(Pos7HeaderRx, lines[0]);
+        if (header.Success && lines.Skip(1).Take(2).Any(IsGridTitle))
         {
             sawPs7Grid = true;
             prefixWord = SetPrefix(info, header.Groups["prefix"].Value);
-            info.ScriptName = header.Groups["file"].Value.Trim();
-            info.Line = int.Parse(header.Groups["line"].Value);
+            if (header.Groups["file"].Success)
+            {
+                info.ScriptName = header.Groups["file"].Value.Trim();
+                info.Line = ToInt(header.Groups["line"].Value);
+            }
             bool afterMarker = false;
             foreach (var l in lines.Skip(1))
             {
-                var code = Pos7CodeRx.Match(l);
-                if (code.Success && !afterMarker) { info.Line = int.Parse(code.Groups["line"].Value); info.LineText = code.Groups["code"].Value.Trim(); continue; }
-                var bar = Pos7BarRx.Match(l);
+                var code = Find(Pos7CodeRx, l);
+                if (code.Success && !afterMarker) { info.Line = ToInt(code.Groups["line"].Value); info.LineText = code.Groups["code"].Value.Trim(); continue; }
+                var bar = Find(Pos7BarRx, l);
                 if (!bar.Success) continue;
                 var t = bar.Groups["text"].Value;
                 if (!afterMarker && t.TrimStart().StartsWith('~'))
@@ -225,38 +316,44 @@ public static class ErrorTextParser
         if (!sawPs7Grid)
         {
             // ---- Windows PowerShell 5.1 layout or a bare message
-            int i = 0;
-            for (; i < lines.Count; i++)
+            int pos = lines.FindIndex(l => PositionText(l, out _) != null);
+            if (pos >= 0)
             {
-                var l = lines[i];
-                var pos = Pos51Rx.Match(l);
-                if (pos.Success)
+                sawPosition = true;
+                var posText = PositionText(lines[pos], out var posPrefix)!;
+                var p = Find(Pos51Rx, posText);
+                info.Line = ToInt(p.Groups["line"].Value);
+                info.Column = ToInt(p.Groups["col"].Value);
+                if (p.Groups["file"].Success) info.ScriptName = p.Groups["file"].Value.Trim();
+                info.PositionMessage = string.Join("\n", new[] { posText }.Concat(lines.Skip(pos + 1)
+                    .TakeWhile(x => !x.TrimStart().StartsWith("+ CategoryInfo", StringComparison.Ordinal) && !x.Contains("CategoryInfo  "))));
+                // code line: "+ Get-Item C:\x" (not the "+ ~~~~" marker line)
+                for (int k = pos + 1; k < lines.Count; k++)
                 {
-                    info.Line = int.Parse(pos.Groups["line"].Value);
-                    info.Column = int.Parse(pos.Groups["col"].Value);
-                    if (pos.Groups["file"].Success) info.ScriptName = pos.Groups["file"].Value.Trim();
-                    info.PositionMessage = string.Join("\n", lines.Skip(i).TakeWhile(x => !x.TrimStart().StartsWith("+ CategoryInfo", StringComparison.Ordinal) && !x.Contains("CategoryInfo  ")));
-                    // code line: "+ Get-Item C:\x" (not the "+ ~~~~" marker line)
-                    for (int k = i + 1; k < lines.Count; k++)
-                    {
-                        var t = lines[k].TrimStart();
-                        if (!t.StartsWith('+')) break;
-                        var body = t.Substring(1).Trim();
-                        if (body.Length == 0 || body.StartsWith('~') || body.StartsWith("CategoryInfo") || body.StartsWith("FullyQualifiedErrorId")) continue;
-                        if (string.IsNullOrEmpty(info.LineText)) info.LineText = body.StartsWith("... ") ? body.Substring(4) : body;
-                    }
-                    break;
+                    var t = lines[k].TrimStart();
+                    if (!t.StartsWith('+')) break;
+                    var body = t.Substring(1).Trim();
+                    if (body.Length == 0 || IsMarkerOrInfo(body)) continue;
+                    if (string.IsNullOrEmpty(info.LineText)) info.LineText = body.StartsWith("... ") ? body.Substring(4) : body;
                 }
-                var t0 = l.TrimStart();
-                if (t0.StartsWith("+ CategoryInfo", StringComparison.Ordinal) || t0.StartsWith("CategoryInfo", StringComparison.Ordinal) ||
-                    t0.StartsWith("+ FullyQualifiedErrorId", StringComparison.Ordinal) || t0.StartsWith("FullyQualifiedErrorId", StringComparison.Ordinal))
-                    break;
-                if (l.Length == 0 && messageParts.Count > 0) break;
-                messageParts.Add(l.Trim());
+                if (posPrefix != null) prefixWord = SetPrefix(info, posPrefix);
+                // the message is above the position line; a parse error puts it below the "+ ~~~" marker instead
+                messageParts = posPrefix != null ? new List<string>() : MessageAbove(lines, pos);
+                if (messageParts.Count == 0) messageParts = MessageBelowMarker(lines, pos);
             }
-            if (messageParts.Count > 0)
+            else
             {
-                var first = PrefixRx.Match(messageParts[0]);
+                foreach (var l in lines)
+                {
+                    var t0 = l.TrimStart().TrimStart('+', ' ', '\t');
+                    if (t0.StartsWith("CategoryInfo", StringComparison.Ordinal) || t0.StartsWith("FullyQualifiedErrorId", StringComparison.Ordinal)) break;
+                    if (l.Length == 0 && messageParts.Count > 0) break;
+                    messageParts.Add(l.Trim());
+                }
+            }
+            if (messageParts.Count > 0 && prefixWord == null)
+            {
+                var first = Find(PrefixRx, messageParts[0]);
                 if (first.Success && LooksLikePrefix(first.Groups["prefix"].Value))
                 {
                     prefixWord = SetPrefix(info, first.Groups["prefix"].Value);
@@ -266,7 +363,8 @@ public static class ErrorTextParser
         }
 
         info.Message = string.Join(" ", messageParts.Where(p => p.Length > 0)).Trim();
-        if (info.Message.Length == 0) info.Message = lines[0].Trim();
+        // a paste of only "+ FullyQualifiedErrorId : …" or "+ CategoryInfo …" has no message: it is matched by its id
+        if (info.Message.Length == 0 && !IsMarkerOrInfo(lines[0].TrimStart().TrimStart('+', ' ', '\t'))) info.Message = lines[0].Trim();
 
         // exception type: CategoryInfo reason > prefix word that is an exception > nothing
         var shortName = reasonShort;
@@ -283,8 +381,93 @@ public static class ErrorTextParser
         info.Terminating = info.FullyQualifiedErrorId.Length > 0 && !info.FullyQualifiedErrorId.Contains(',') ||
                            info.ExceptionType.EndsWith("RuntimeException", StringComparison.Ordinal) ||
                            info.ExceptionType.EndsWith("MethodInvocationException", StringComparison.Ordinal);
+        // a block of plain text (console output) shows none of these signs of an error
+        isError = sawPs7Grid || sawPosition || reasonShort != null || info.FullyQualifiedErrorId.Length > 0 ||
+                  prefixWord != null && IsErrorPrefix(prefixWord);
         return info;
     }
+
+    /// <summary>A word in front of a message that only an error shows: a command (Verb-Noun), an error category or an
+    /// exception. Not just any CamelCase word: "DisplayName : Spooler" is Format-List output.</summary>
+    private static bool IsErrorPrefix(string p) =>
+        p.Contains('-') || p.EndsWith("Exception", StringComparison.Ordinal) || CategoryPrefixes.Contains(p);
+
+    /// <summary>The position part of a 5.1 line: "At line:1 char:8", or the same behind a command
+    /// ("Invoke-Expression : At line:1 char:8", <paramref name="prefix"/> is then "Invoke-Expression"); null otherwise.</summary>
+    private static string? PositionText(string line, out string? prefix)
+    {
+        prefix = null;
+        if (IsMatch(Pos51Rx, line)) return line.Trim();
+        var m = Find(PrefixRx, line.Trim());
+        if (!m.Success || !LooksLikePrefix(m.Groups["prefix"].Value) || !IsMatch(Pos51Rx, m.Groups["msg"].Value)) return null;
+        prefix = m.Groups["prefix"].Value;
+        return m.Groups["msg"].Value.Trim();
+    }
+
+    /// <summary>
+    /// The message above a 5.1 position line: from the "Get-Item : " line on, or else the line directly above it plus
+    /// lines above that clearly belong to it (a quotation still open, or a line wrapped by a narrow console). Console
+    /// output printed before the error ("weiter") is not part of it.
+    /// </summary>
+    private static List<string> MessageAbove(List<string> lines, int pos)
+    {
+        int end = pos;
+        while (end > 0 && string.IsNullOrWhiteSpace(lines[end - 1])) end--;
+        int top = end;   // the lines directly above the position, up to a blank or "+" line
+        while (top > 0 && !string.IsNullOrWhiteSpace(lines[top - 1]) && !lines[top - 1].TrimStart().StartsWith('+')) top--;
+        if (top == end) return new List<string>();
+
+        int start = -1;
+        for (int k = end - 1; k >= top && start < 0; k--)
+            if (IsPrefixLine(lines[k], out _, out _)) start = k;
+        if (start < 0)
+        {
+            start = end - 1;
+            while (start > top && BelongsToNextLine(lines[start - 1])) start--;
+        }
+        return lines.Skip(start).Take(end - start).Select(l => l.Trim()).ToList();
+    }
+
+    private static bool BelongsToNextLine(string line)
+    {
+        var t = line.Trim();
+        return t.Count(c => c == '"') % 2 == 1 ||                // 'Exception calling "X" with "1" argument(s): "Value cannot be null.'
+               t.Length >= 70 && !EndsSentence(t);                // hard-wrapped by an 80-column console
+    }
+
+    /// <summary>A parse error shows the position first ("At …", "+ code", "+ ~~~") and the message after the marker,
+    /// up to a blank line, the next position or CategoryInfo.</summary>
+    private static List<string> MessageBelowMarker(List<string> lines, int pos)
+    {
+        var parts = new List<string>();
+        int k = pos + 1;
+        while (k < lines.Count && lines[k].TrimStart().StartsWith('+') && !IsInfo(lines[k].TrimStart().TrimStart('+', ' ', '\t'))) k++;
+        for (; k < lines.Count; k++)
+        {
+            var l = lines[k];
+            if (l.Trim().Length == 0 || l.TrimStart().StartsWith('+') || PositionText(l, out _) != null) break;
+            parts.Add(l.Trim());
+        }
+        return parts;
+    }
+
+    private static bool IsInfo(string body) =>
+        body.StartsWith("CategoryInfo", StringComparison.Ordinal) || body.StartsWith("FullyQualifiedErrorId", StringComparison.Ordinal);
+
+    private static bool IsMarkerOrInfo(string body) => body.StartsWith('~') || IsInfo(body);
+
+    /// <summary>Regex match that never throws: pasted text can be anything, and a timeout counts as no match.</summary>
+    private static Match Find(Regex rx, string text)
+    {
+        try { return rx.Match(text); }
+        catch (RegexMatchTimeoutException) { return Match.Empty; }
+    }
+
+    private static bool IsMatch(Regex rx, string text) => Find(rx, text).Success;
+
+    /// <summary>A line or column number; 0 when it does not fit into an int ("At line:99999999999").</summary>
+    private static int ToInt(string digits) =>
+        int.TryParse(digits, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : 0;
 
     /// <summary>Stores the word in front of the message where it belongs; returns it.</summary>
     private static string SetPrefix(RuntimeErrorInfo info, string prefix)
