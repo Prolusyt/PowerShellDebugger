@@ -93,6 +93,7 @@ public static class CiReports
 
                 var message = d.Title;
                 if (!string.IsNullOrWhiteSpace(d.HowToFix)) message += " – " + d.HowToFix;
+                if (!string.IsNullOrWhiteSpace(d.SafetyNote)) message += " ⚠ " + d.SafetyNote;
                 var res = new JsonObject
                 {
                     ["ruleId"] = d.RuleId,
@@ -116,8 +117,10 @@ public static class CiReports
                     ["properties"] = new JsonObject
                     {
                         ["category"] = d.Category.ToString(),
+                        ["kind"] = d.Kind.ToString(),
                         ["severity"] = d.Severity.ToString(),
                         ["source"] = d.Source,
+                        ["fixIsSuggestion"] = d.FixIsSuggestion,
                     },
                 };
                 var fix = SarifFix(d, f);
@@ -306,6 +309,7 @@ public static class CiReports
                 ruleId = d.RuleId,
                 severity = d.Severity.ToString(),
                 category = d.Category.ToString(),
+                kind = d.Kind.ToString(),
                 line = d.Line,
                 column = d.Column,
                 endLine = d.EndLine,
@@ -315,6 +319,8 @@ public static class CiReports
                 howToFix = d.HowToFix,
                 correctedCode = string.IsNullOrEmpty(d.CorrectedCode) ? null : d.CorrectedCode,
                 hasFix = d.HasFix,
+                fixIsSuggestion = d.FixIsSuggestion,
+                safetyNote = string.IsNullOrWhiteSpace(d.SafetyNote) ? null : d.SafetyNote,
                 source = d.Source,
             }),
         }),
@@ -420,12 +426,14 @@ public static class CiReports
             foreach (var d in f.Result.Diagnostics)
             {
                 sb.Append("<div class=\"f\"><div><span class=\"").Append(d.Severity).Append(" lbl\">").Append(E(Labels.Severity(d.Severity))).Append("</span> · <code>")
-                  .Append(E(d.RuleId)).Append("</code> · ").Append(E(Loc.Pick("Zeile", "Line"))).Append(' ').Append(d.Line).Append(" · ").Append(E(Labels.Category(d.Category)))
+                  .Append(E(d.RuleId)).Append("</code> · ").Append(E(Loc.Pick("Zeile", "Line"))).Append(' ').Append(d.Line).Append(" · ").Append(E(Labels.Kind(d.Kind)))
                   .Append("</div><div class=\"lbl\">").Append(E(d.Title)).Append("</div>");
                 if (d.Line >= 1 && d.Line <= lines.Length) sb.Append("<pre>").Append(E(lines[d.Line - 1])).Append("</pre>");
                 if (!string.IsNullOrWhiteSpace(d.Why)) sb.Append("<div><span class=\"lbl\">").Append(E(Loc.Pick("Warum: ", "Why: "))).Append("</span>").Append(E(d.Why)).Append("</div>");
                 if (!string.IsNullOrWhiteSpace(d.HowToFix)) sb.Append("<div><span class=\"lbl\">").Append(E(Loc.Pick("So behebst du es: ", "How to fix: "))).Append("</span>").Append(E(d.HowToFix)).Append("</div>");
                 if (!string.IsNullOrWhiteSpace(d.CorrectedCode)) sb.Append("<pre>").Append(E(d.CorrectedCode)).Append("</pre>");
+                if (d.FixIsSuggestion && d.HasFix) sb.Append("<div class=\"muted\">").Append(E(Labels.SuggestionNote)).Append("</div>");
+                if (!string.IsNullOrWhiteSpace(d.SafetyNote)) sb.Append("<div class=\"Warning\"><span class=\"lbl\">").Append(E(Loc.Pick("Sicherheit: ", "Safety: "))).Append("</span>").Append(E(d.SafetyNote)).Append("</div>");
                 sb.Append("</div>");
             }
             sb.Append("</details>");

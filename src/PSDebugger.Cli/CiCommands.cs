@@ -84,8 +84,11 @@ internal static class CiCommands
         else Ui.Ok(summary);
         foreach (var w in written) Ui.Detail(Loc.Pick("Bericht gespeichert: ", "Report written: ") + w);
         if (failed)
-            Ui.Detail(Loc.Pick($"Exitcode 1: Befunde ab Schwere „{o.FailOn}“ (ändern mit --fail-on error|warning|info|none).",
-                               $"Exit code 1: findings of severity \"{o.FailOn}\" or worse (change with --fail-on error|warning|info|none)."));
+        {
+            var level = Labels.Severity(o.FailOn!.Value);
+            Ui.Detail(Loc.Pick($"Exitcode 1: Befunde ab Schwere „{level}“ (ändern mit --fail-on error|warning|info|none).",
+                               $"Exit code 1: findings of severity \"{level}\" or worse (change with --fail-on error|warning|info|none)."));
+        }
         return failed ? Commands.ExitFindings : Commands.ExitOk;
     }
 
