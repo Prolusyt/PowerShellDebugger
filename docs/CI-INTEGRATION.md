@@ -41,7 +41,7 @@ Eine rote Fehlermeldung aus einer anderen Konsole (oder aus einer E-Mail, einem 
 kann direkt erklärt werden:
 
 ```powershell
-PowerShellDebugger-CLI.exe error                       # Meldung einfügen, mit einer Zeile  ENDE  abschließen
+PowerShellDebugger-CLI.exe error                       # Meldung einfügen, mit einer Zeile  ###ENDE###  abschließen
 PowerShellDebugger-CLI.exe error fehler.txt            # aus einer Textdatei
 .\skript.ps1 2>&1 | PowerShellDebugger-CLI.exe error - # direkt aus der Pipeline
 PowerShellDebugger-CLI.exe error fehler.txt --script .\skript.ps1   # zusätzlich die statische Analyse der Zeile
@@ -110,7 +110,7 @@ jobs:
 ### Explaining copied error messages
 
 ```powershell
-PowerShellDebugger-CLI.exe error --en                    # paste, finish with a line containing only END
+PowerShellDebugger-CLI.exe error --en                    # paste, finish with a line containing only ###END###
 PowerShellDebugger-CLI.exe error error.txt --en
 .\script.ps1 2>&1 | PowerShellDebugger-CLI.exe error - --en
 PowerShellDebugger-CLI.exe error error.txt --script .\script.ps1 --en   # also runs static analysis on that line
