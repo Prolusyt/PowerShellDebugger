@@ -330,6 +330,7 @@ internal static class CiCommands
             Ui.Line($"{Labels.Severity(one.Severity)} · {Labels.Category(one.Category)}", Commands.SeverityColor(one.Severity));
             void Part(string label, string text)
             {
+                text = CiReports.Generic(text);
                 if (string.IsNullOrWhiteSpace(text)) return;
                 Ui.Line();
                 Ui.Line(label, ConsoleColor.White);
@@ -373,10 +374,10 @@ internal static class CiCommands
     }
 
     private static object RuleJson(RuleDefinition r, AppLanguage lang, bool full) => full
-        ? new
+        ? (object)new
         {
             id = r.Id, severity = r.Severity.ToString(), category = r.Category.ToString(), title = CiReports.Generic(r.Title.Get(lang)),
-            intent = r.Intent.Get(lang), why = CiReports.Generic(r.Why.Get(lang)), howToFix = CiReports.Generic(r.HowToFix.Get(lang)), fixExplanation = r.FixExplanation.Get(lang),
+            intent = CiReports.Generic(r.Intent.Get(lang)), why = CiReports.Generic(r.Why.Get(lang)), howToFix = CiReports.Generic(r.HowToFix.Get(lang)), fixExplanation = CiReports.Generic(r.FixExplanation.Get(lang)),
             kbTopic = r.KbTopic, variants = r.Variants.ToDictionary(v => v.Key, v => v.Value.Title.Get(lang)),
         }
         : new { id = r.Id, severity = r.Severity.ToString(), category = r.Category.ToString(), title = CiReports.Generic(r.Title.Get(lang)), intent = (string?)null, why = CiReports.Generic(r.Why.Get(lang)), howToFix = CiReports.Generic(r.HowToFix.Get(lang)), fixExplanation = (string?)null, kbTopic = r.KbTopic, variants = (Dictionary<string, string>?)null };
