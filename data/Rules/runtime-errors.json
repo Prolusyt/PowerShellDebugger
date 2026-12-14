@@ -111,6 +111,1816 @@
       "neverAutoFix": true
     },
     {
+      "id": "ThrowFromScript",
+      "errorIds": [
+        "^ScriptHalted$"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [],
+      "title": {
+        "de": "Dein Skript hat selbst einen Fehler ausgelöst (throw)",
+        "en": "Your script raised an error itself (throw)"
+      },
+      "why": {
+        "de": "Die Meldung stammt nicht von PowerShell, sondern von einer throw-Anweisung in deinem Skript (oder in einer Funktion/einem Modul, das du aufrufst). throw bricht die Ausführung absichtlich ab – meist weil eine Prüfung im Code fehlgeschlagen ist. Der Text der Meldung ist genau der Text, der hinter throw steht.",
+        "en": "The message does not come from PowerShell but from a throw statement in your script (or in a function/module you call). throw stops execution on purpose – usually because a check in the code failed. The message text is exactly the text written after throw."
+      },
+      "howToFix": {
+        "de": "Suche im Skript nach dem Meldungstext oder nach 'throw' und prüfe die Bedingung davor: Welcher Wert hat die Prüfung scheitern lassen? Wenn der Fehler erwartet ist, fange ihn mit try/catch ab, statt das ganze Skript abbrechen zu lassen.",
+        "en": "Search the script for the message text or for 'throw' and check the condition in front of it: which value made the check fail? If the error is expected, catch it with try/catch instead of letting the whole script stop."
+      },
+      "example": {
+        "de": "try {\n    if (-not (Test-Path $pfad)) { throw \"Datei $pfad fehlt\" }\n}\ncatch {\n    Write-Warning $_.Exception.Message\n}",
+        "en": "try {\n    if (-not (Test-Path $path)) { throw \"File $path is missing\" }\n}\ncatch {\n    Write-Warning $_.Exception.Message\n}"
+      },
+      "kbTopic": "i-function",
+      "neverAutoFix": false,
+      "matchesThrow": true
+    },
+    {
+      "id": "WriteErrorFromScript",
+      "errorIds": [
+        "^Microsoft\\.PowerShell\\.Commands\\.WriteErrorException"
+      ],
+      "exceptionTypes": [
+        "Microsoft.PowerShell.Commands.WriteErrorException"
+      ],
+      "messagePatterns": [],
+      "title": {
+        "de": "Fehler aus Write-Error (selbst gemeldet)",
+        "en": "Error from Write-Error (reported by the script itself)"
+      },
+      "why": {
+        "de": "Diese Meldung wurde mit Write-Error erzeugt – also von deinem eigenen Code oder einer Funktion, die du aufrufst, nicht von PowerShell selbst. Write-Error meldet einen nicht abbrechenden Fehler; mit -ErrorAction Stop (oder $ErrorActionPreference = 'Stop') wird daraus ein abbrechender Fehler.",
+        "en": "This message was produced with Write-Error – by your own code or by a function you call, not by PowerShell itself. Write-Error reports a non-terminating error; with -ErrorAction Stop (or $ErrorActionPreference = 'Stop') it becomes a terminating error."
+      },
+      "howToFix": {
+        "de": "Suche im Skript nach Write-Error und dem Meldungstext. Prüfe, warum die Bedingung davor zutrifft. Soll das Skript weiterlaufen, entferne -ErrorAction Stop oder fange den Fehler mit try/catch ab.",
+        "en": "Search the script for Write-Error and the message text. Check why the condition before it is true. If the script should continue, remove -ErrorAction Stop or catch the error with try/catch."
+      },
+      "example": {
+        "de": "if ($alter -lt 0) {\n    Write-Error \"Das Alter darf nicht negativ sein: $alter\"\n    return\n}",
+        "en": "if ($age -lt 0) {\n    Write-Error \"Age must not be negative: $age\"\n    return\n}"
+      },
+      "kbTopic": "i-function",
+      "neverAutoFix": false
+    },
+    {
+      "id": "CallDepthOverflow",
+      "errorIds": [
+        "^CallDepthOverflow"
+      ],
+      "exceptionTypes": [
+        "System.Management.Automation.ScriptCallDepthException"
+      ],
+      "messagePatterns": [
+        "call depth overflow",
+        "Aufruftiefe"
+      ],
+      "title": {
+        "de": "Endlose Rekursion – eine Funktion ruft sich immer wieder selbst auf",
+        "en": "Endless recursion – a function keeps calling itself"
+      },
+      "why": {
+        "de": "Eine Funktion (oder ein Skript) ruft sich selbst auf, ohne je aufzuhören. PowerShell erlaubt nur eine begrenzte Aufruftiefe; ist sie erreicht, bricht das Skript ab. Häufige Ursache: Die Abbruchbedingung fehlt, oder eine Funktion heißt genauso wie der Befehl, den sie aufrufen soll (z. B. function Get-Date { Get-Date … }).",
+        "en": "A function (or script) calls itself without ever stopping. PowerShell only allows a limited call depth; once it is reached, the script stops. Common cause: the stop condition is missing, or a function has the same name as the command it is supposed to call (e.g. function Get-Date { Get-Date … })."
+      },
+      "howToFix": {
+        "de": "Prüfe die Funktion: Gibt es eine Bedingung, bei der sie nicht mehr sich selbst aufruft? Wird der Wert bei jedem Aufruf kleiner? Benenne Funktionen nicht wie vorhandene Befehle.",
+        "en": "Check the function: is there a condition under which it no longer calls itself? Does the value get smaller with every call? Do not name functions like existing commands."
+      },
+      "example": {
+        "de": "function Fakultaet([int]$n) {\n    if ($n -le 1) { return 1 }      # Abbruchbedingung\n    return $n * (Fakultaet ($n - 1))\n}",
+        "en": "function Factorial([int]$n) {\n    if ($n -le 1) { return 1 }      # stop condition\n    return $n * (Factorial ($n - 1))\n}"
+      },
+      "kbTopic": "i-function",
+      "neverAutoFix": false
+    },
+    {
+      "id": "FormatOperatorError",
+      "errorIds": [
+        "^FormatError"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Error formatting a string",
+        "Fehler beim Formatieren einer Zeichenfolge"
+      ],
+      "title": {
+        "de": "Fehler im Format-Operator -f",
+        "en": "Error in the format operator -f"
+      },
+      "why": {
+        "de": "Der Formatstring links von -f passt nicht zu den Werten rechts davon. Meist steht ein Platzhalter wie {1} im Text, obwohl nur ein Wert übergeben wurde (die Zählung beginnt bei {0}), oder eine geschweifte Klammer ist nicht geschlossen. Echte geschweifte Klammern im Text müssen verdoppelt werden: {{ und }}.",
+        "en": "The format string left of -f does not match the values on the right. Usually a placeholder like {1} is in the text although only one value was given (counting starts at {0}), or a curly brace is not closed. Literal curly braces in the text must be doubled: {{ and }}."
+      },
+      "howToFix": {
+        "de": "Zähle die Platzhalter: {0} ist der erste Wert, {1} der zweite usw. Gib genauso viele Werte nach -f an (durch Kommas getrennt). Prüfe Formatangaben wie {0:N2} auf Tippfehler.",
+        "en": "Count the placeholders: {0} is the first value, {1} the second and so on. Pass as many values after -f (separated by commas). Check format specifiers like {0:N2} for typos."
+      },
+      "example": {
+        "de": "'{0} hat {1} Dateien' -f $ordner, $anzahl\n'{0:N2} GB' -f ($bytes / 1GB)",
+        "en": "'{0} has {1} files' -f $folder, $count\n'{0:N2} GB' -f ($bytes / 1GB)"
+      },
+      "kbTopic": "b-strings",
+      "neverAutoFix": false
+    },
+    {
+      "id": "ConvertBaseDigits",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^FormatException",
+        "^ArgumentException",
+        "^MethodInvocationException"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Could not find any recognizable digits",
+        "Additional non-parsable characters",
+        "Exception calling \"ToInt(16|32|64)\" .*Invalid Base",
+        "erkennbaren Ziffern",
+        "nicht analysierbare Zeichen"
+      ],
+      "title": {
+        "de": "Die Zeichenfolge ist keine gültige Zahl in diesem Zahlensystem",
+        "en": "The string is not a valid number in this number base"
+      },
+      "why": {
+        "de": "[Convert]::ToInt32(text, basis) kann den Text nicht als Zahl lesen. Der Text enthält Zeichen, die es in diesem Zahlensystem nicht gibt (z. B. 'g' im Hexadezimalsystem oder '2' im Binärsystem), Leerzeichen bzw. ein Präfix wie '0x', oder die Basis ist ungültig – erlaubt sind nur 2, 8, 10 und 16.",
+        "en": "[Convert]::ToInt32(text, base) cannot read the text as a number. The text contains characters that do not exist in that base (e.g. 'g' in hexadecimal or '2' in binary), spaces or a prefix like '0x', or the base is invalid – only 2, 8, 10 and 16 are allowed."
+      },
+      "howToFix": {
+        "de": "Gib den Text vor der Umwandlung aus und prüfe ihn. Entferne Leerzeichen mit .Trim(). Verwende nur die Basen 2, 8, 10 oder 16.",
+        "en": "Output the text before converting and check it. Remove spaces with .Trim(). Only use the bases 2, 8, 10 or 16."
+      },
+      "example": {
+        "de": "[Convert]::ToInt32('ff', 16)      # 255\n[Convert]::ToInt32('1010', 2)     # 10\n[Convert]::ToString(255, 2)       # '11111111'",
+        "en": "[Convert]::ToInt32('ff', 16)      # 255\n[Convert]::ToInt32('1010', 2)     # 10\n[Convert]::ToString(255, 2)       # '11111111'"
+      },
+      "kbTopic": "b-numbers",
+      "neverAutoFix": false
+    },
+    {
+      "id": "NumberTooLarge",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^InvalidCast",
+        "^CannotConvertArgument",
+        "^ParameterArgumentTransformationError",
+        "^OverflowException",
+        "^RuntimeException$"
+      ],
+      "exceptionTypes": [
+        "System.OverflowException"
+      ],
+      "messagePatterns": [
+        "was either too large or too small",
+        "zu groß oder zu klein",
+        "Arithmetic operation resulted in an overflow",
+        "arithmetische Operation hat einen Überlauf"
+      ],
+      "title": {
+        "de": "Die Zahl ist zu groß (oder zu klein) für diesen Datentyp",
+        "en": "The number is too large (or too small) for this data type"
+      },
+      "why": {
+        "de": "Jeder Zahlentyp hat einen festen Wertebereich: [int] reicht nur bis 2147483647, [byte] nur von 0 bis 255, [uint32] erlaubt keine negativen Zahlen. Der Wert passt nicht hinein – zum Beispiel durch eine Rechnung, die über die Grenze hinausgeht, oder durch eine Typangabe, die zu klein gewählt ist.",
+        "en": "Every number type has a fixed range: [int] only goes up to 2147483647, [byte] only from 0 to 255, [uint32] does not allow negative numbers. The value does not fit – for example because a calculation goes beyond the limit, or because the declared type is too small."
+      },
+      "howToFix": {
+        "de": "Verwende einen größeren Typ: [long] (bis ca. 9,2 Trillionen) oder [double]/[decimal] für Kommazahlen. Prüfe bei Parametern, ob der Wert sinnvoll ist (z. B. keine negative Zahl für -Depth).",
+        "en": "Use a larger type: [long] (up to about 9.2 quintillion) or [double]/[decimal] for decimals. For parameters, check whether the value makes sense (e.g. no negative number for -Depth)."
+      },
+      "example": {
+        "de": "[long]$summe = 0\nGet-ChildItem -File | ForEach-Object { $summe += $_.Length }",
+        "en": "[long]$sum = 0\nGet-ChildItem -File | ForEach-Object { $sum += $_.Length }"
+      },
+      "kbTopic": "b-numbers",
+      "neverAutoFix": false
+    },
+    {
+      "id": "DateTimeConversion",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^InvalidCast",
+        "^FormatException",
+        "^CannotConvertArgument",
+        "^ParameterArgumentTransformationError",
+        "^MethodInvocationException"
+      ],
+      "exceptionTypes": [
+        "System.FormatException"
+      ],
+      "messagePatterns": [
+        "to type \"System\\.DateTime\"",
+        "valid DateTime",
+        "is not supported in calendar",
+        "in den Typ \"System\\.DateTime\"",
+        "gültiges DateTime"
+      ],
+      "title": {
+        "de": "Der Text ist kein gültiges Datum",
+        "en": "The text is not a valid date"
+      },
+      "why": {
+        "de": "PowerShell konnte den Text nicht in ein Datum ([datetime]) umwandeln. Bei der Umwandlung mit [datetime]'…' gilt immer das amerikanische/invariante Format (Monat/Tag/Jahr oder Jahr-Monat-Tag) – ein deutsches Datum wie '31.12.2024' wird dabei nicht erkannt. Oder das Datum existiert gar nicht (z. B. 31.02.) bzw. der Text enthält etwas anderes als ein Datum.",
+        "en": "PowerShell could not convert the text into a date ([datetime]). The [datetime]'…' cast always uses the US/invariant format (month/day/year or year-month-day) – a German-style date like '31.12.2024' is not recognized. Or the date does not exist (e.g. Feb 31) or the text contains something other than a date."
+      },
+      "howToFix": {
+        "de": "Schreibe Datumswerte im Format 'yyyy-MM-dd' (z. B. '2024-12-31') oder lies sie mit Get-Date -Date (verwendet die Ländereinstellung) bzw. [datetime]::ParseExact mit dem passenden Format ein. Gib den Text vorher aus, um zu sehen, was wirklich drinsteht.",
+        "en": "Write dates in the 'yyyy-MM-dd' format (e.g. '2024-12-31') or read them with Get-Date -Date (uses the regional settings) or [datetime]::ParseExact with the matching format. Output the text first to see what it really contains."
+      },
+      "example": {
+        "de": "$datum = [datetime]'2024-12-31'\n$datum = [datetime]::ParseExact('31.12.2024', 'dd.MM.yyyy', $null)",
+        "en": "$date = [datetime]'2024-12-31'\n$date = [datetime]::ParseExact('31.12.2024', 'dd.MM.yyyy', $null)"
+      },
+      "kbTopic": "l-get-date",
+      "neverAutoFix": false
+    },
+    {
+      "id": "ComparisonFailure",
+      "errorIds": [
+        "^ComparisonFailure"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Could not compare \".*\" to \""
+      ],
+      "title": {
+        "de": "Die beiden Werte können nicht verglichen werden",
+        "en": "The two values cannot be compared"
+      },
+      "why": {
+        "de": "Bei -gt, -lt, -ge oder -le wandelt PowerShell den rechten Wert in den Typ des linken Werts um. Das ist hier gescheitert – zum Beispiel wird ein Datum mit einem Text verglichen, der kein Datum ist, oder eine Zahl mit einem Text, der keine Zahl ist.",
+        "en": "With -gt, -lt, -ge or -le PowerShell converts the right value into the type of the left value. That failed here – for example a date is compared with a text that is not a date, or a number with a text that is not a number."
+      },
+      "howToFix": {
+        "de": "Achte darauf, dass beide Seiten vom gleichen Typ sind. Bei Datumsvergleichen erzeugst du den Vergleichswert mit Get-Date bzw. (Get-Date).AddDays(-7). Bei Zahlen verwende [int] oder [double] vor dem Text.",
+        "en": "Make sure both sides have the same type. For date comparisons create the comparison value with Get-Date or (Get-Date).AddDays(-7). For numbers put [int] or [double] in front of the text."
+      },
+      "example": {
+        "de": "$grenze = (Get-Date).AddDays(-7)\nGet-ChildItem | Where-Object LastWriteTime -gt $grenze",
+        "en": "$limit = (Get-Date).AddDays(-7)\nGet-ChildItem | Where-Object LastWriteTime -gt $limit"
+      },
+      "kbTopic": "b-comparison-operators",
+      "neverAutoFix": false
+    },
+    {
+      "id": "InvalidXml",
+      "errorIds": [
+        "^InvalidCastToXmlDocument"
+      ],
+      "errorIdsWithMessage": [
+        "^InvalidCast"
+      ],
+      "exceptionTypes": [
+        "System.Xml.XmlException"
+      ],
+      "messagePatterns": [
+        "System\\.Xml\\.XmlDocument"
+      ],
+      "title": {
+        "de": "Der Text ist kein gültiges XML",
+        "en": "The text is not valid XML"
+      },
+      "why": {
+        "de": "Mit [xml] wandelt PowerShell einen Text in ein XML-Dokument um. Der Text ist aber kein vollständiges, gültiges XML – zum Beispiel fehlt ein schließendes Tag, es gibt mehr als ein Wurzelelement, oder es wurde nur eine einzelne Zeile statt des ganzen Dateiinhalts übergeben.",
+        "en": "With [xml] PowerShell turns a text into an XML document. But the text is not complete, valid XML – for example a closing tag is missing, there is more than one root element, or only a single line was passed instead of the whole file content."
+      },
+      "howToFix": {
+        "de": "Lies XML-Dateien mit Get-Content -Raw ein, damit der ganze Inhalt als ein Text ankommt. Prüfe die Datei in einem Editor auf fehlende oder falsch verschachtelte Tags.",
+        "en": "Read XML files with Get-Content -Raw so the whole content arrives as one text. Check the file in an editor for missing or wrongly nested tags."
+      },
+      "example": {
+        "de": "[xml]$config = Get-Content -Path .\\config.xml -Raw\n$config.settings.name",
+        "en": "[xml]$config = Get-Content -Path .\\config.xml -Raw\n$config.settings.name"
+      },
+      "kbTopic": "b-data-types",
+      "neverAutoFix": false
+    },
+    {
+      "id": "TypeNotFound",
+      "errorIds": [
+        "^TypeNotFound"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Unable to find type \\[",
+        "Cannot find type \\[",
+        "Der Typ \\[.*\\] (wurde nicht gefunden|kann nicht gefunden werden)"
+      ],
+      "title": {
+        "de": "Der Typ (die .NET-Klasse) wurde nicht gefunden",
+        "en": "The type (.NET class) was not found"
+      },
+      "why": {
+        "de": "In eckigen Klammern [ ] oder bei New-Object steht ein Typname, den PowerShell nicht kennt. Entweder ist er falsch geschrieben, es fehlt der Namespace (z. B. [IO.File] statt [File]), oder die Assembly bzw. das Modul, das den Typ enthält, ist noch nicht geladen. Auch [checked] oder ähnliche Wörter aus anderen Sprachen sind in PowerShell keine Typen.",
+        "en": "Inside square brackets [ ] or with New-Object there is a type name PowerShell does not know. Either it is misspelled, the namespace is missing (e.g. [IO.File] instead of [File]), or the assembly or module containing the type is not loaded yet. Words from other languages such as [checked] are not types in PowerShell either."
+      },
+      "howToFix": {
+        "de": "Prüfe die Schreibweise und den vollständigen Namen (z. B. [System.IO.Path]). Lade fehlende Assemblys mit Add-Type -AssemblyName (z. B. System.Windows.Forms) bzw. das Modul mit Import-Module, bevor du den Typ verwendest.",
+        "en": "Check the spelling and the full name (e.g. [System.IO.Path]). Load missing assemblies with Add-Type -AssemblyName (e.g. System.Windows.Forms) or the module with Import-Module before using the type."
+      },
+      "example": {
+        "de": "Add-Type -AssemblyName System.Windows.Forms\n[System.Windows.Forms.MessageBox]::Show('Hallo')",
+        "en": "Add-Type -AssemblyName System.Windows.Forms\n[System.Windows.Forms.MessageBox]::Show('Hello')"
+      },
+      "kbTopic": "b-data-types",
+      "neverAutoFix": false
+    },
+    {
+      "id": "AddTypeCompileError",
+      "errorIds": [
+        "^SOURCE_CODE_ERROR",
+        "^COMPILER_ERRORS",
+        "^TYPE_ALREADY_EXISTS"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "error CS\\d{4}",
+        "Compilation errors occurred",
+        "Kompilierungsfehler"
+      ],
+      "title": {
+        "de": "Add-Type: Der C#-Code lässt sich nicht kompilieren",
+        "en": "Add-Type: the C# code does not compile"
+      },
+      "why": {
+        "de": "Add-Type übersetzt den angegebenen C#-Quelltext. Der Compiler hat darin einen Fehler gefunden (z. B. fehlendes Semikolon, falscher Typ oder ein Tippfehler). Die Meldung enthält die Zeile/Spalte im C#-Code und die Compiler-Fehlernummer (CS…).",
+        "en": "Add-Type compiles the given C# source code. The compiler found an error in it (e.g. a missing semicolon, wrong type or a typo). The message contains the line/column in the C# code and the compiler error number (CS…)."
+      },
+      "howToFix": {
+        "de": "Lies die erste Compiler-Meldung: (Zeile,Spalte) zeigt auf die Stelle im C#-Text, nicht im PowerShell-Skript. Achte auf Semikolons, geschweifte Klammern und public vor Klasse und Methoden. Hinweis: Ein bereits geladener Typ kann in derselben Sitzung nicht geändert werden – starte dafür PowerShell neu.",
+        "en": "Read the first compiler message: (line,column) points to the place in the C# text, not in the PowerShell script. Watch for semicolons, curly braces and public in front of class and methods. Note: a type that is already loaded cannot be changed in the same session – restart PowerShell for that."
+      },
+      "example": {
+        "de": "Add-Type -TypeDefinition @'\npublic class Rechner {\n    public static int Plus(int a, int b) { return a + b; }\n}\n'@\n[Rechner]::Plus(2, 3)",
+        "en": "Add-Type -TypeDefinition @'\npublic class Calculator {\n    public static int Add(int a, int b) { return a + b; }\n}\n'@\n[Calculator]::Add(2, 3)"
+      },
+      "kbTopic": "b-data-types",
+      "neverAutoFix": false
+    },
+    {
+      "id": "HashtableDuplicateKey",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^ArgumentException",
+        "^MethodInvocationException"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Item has already been added",
+        "An item with the same key has already been added",
+        "Element wurde bereits hinzugefügt",
+        "Element mit dem gleichen Schlüssel wurde bereits hinzugefügt"
+      ],
+      "title": {
+        "de": "Dieser Schlüssel ist in der Hashtable schon vorhanden",
+        "en": "This key already exists in the hashtable"
+      },
+      "why": {
+        "de": "Mit .Add(schlüssel, wert) darf jeder Schlüssel nur einmal in eine Hashtable (oder ein Dictionary) eingetragen werden. Der Schlüssel aus der Meldung ist bereits vorhanden – oft, weil die Schleife denselben Namen zweimal liefert.",
+        "en": "With .Add(key, value) each key may only be added once to a hashtable (or dictionary). The key from the message already exists – often because the loop delivers the same name twice."
+      },
+      "howToFix": {
+        "de": "Verwende die Zuweisung $h[schlüssel] = wert – sie legt neue Schlüssel an und überschreibt vorhandene. Oder prüfe vorher mit $h.ContainsKey(schlüssel).",
+        "en": "Use the assignment $h[key] = value – it creates new keys and overwrites existing ones. Or check first with $h.ContainsKey(key)."
+      },
+      "example": {
+        "de": "$anzahl = @{}\nforeach ($p in Get-Process) {\n    if ($anzahl.ContainsKey($p.Name)) { $anzahl[$p.Name]++ }\n    else { $anzahl[$p.Name] = 1 }\n}",
+        "en": "$count = @{}\nforeach ($p in Get-Process) {\n    if ($count.ContainsKey($p.Name)) { $count[$p.Name]++ }\n    else { $count[$p.Name] = 1 }\n}"
+      },
+      "kbTopic": "b-data-types",
+      "neverAutoFix": false
+    },
+    {
+      "id": "DuplicateKeyInHashLiteral",
+      "errorIds": [
+        "^DuplicateKeyInHashLiteral"
+      ],
+      "errorIdsWithMessage": [
+        "^ParseException",
+        "^ParserError"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Duplicate keys '.*' are not allowed in hash literals",
+        "Doppelte Schlüssel"
+      ],
+      "title": {
+        "de": "Derselbe Schlüssel steht zweimal in @{ }",
+        "en": "The same key appears twice in @{ }"
+      },
+      "why": {
+        "de": "In einer Hashtable-Schreibweise @{ … } muss jeder Schlüssel eindeutig sein. Groß-/Kleinschreibung zählt dabei nicht: Name und name sind derselbe Schlüssel. Weil das ein Syntaxfehler ist, wurde das Skript gar nicht erst gestartet.",
+        "en": "In a hashtable literal @{ … } every key must be unique. Case does not matter: Name and name are the same key. Because this is a syntax error, the script did not start at all."
+      },
+      "howToFix": {
+        "de": "Entferne den doppelten Eintrag oder gib ihm einen anderen Namen.",
+        "en": "Remove the duplicate entry or give it another name."
+      },
+      "example": {
+        "de": "$person = @{\n    Name  = 'Anna'\n    Alter = 30\n}",
+        "en": "$person = @{\n    Name = 'Anna'\n    Age  = 30\n}"
+      },
+      "kbTopic": "b-data-types",
+      "neverAutoFix": false
+    },
+    {
+      "id": "HashtableAddition",
+      "errorIds": [
+        "^AddHashTableToNonHashTable"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "A hash table can only be added to another hash table",
+        "Hashtabelle kann nur"
+      ],
+      "title": {
+        "de": "Eine Hashtable kann nur mit einer anderen Hashtable addiert werden",
+        "en": "A hashtable can only be added to another hashtable"
+      },
+      "why": {
+        "de": "Mit + lassen sich zwei Hashtables zusammenfügen (@{a=1} + @{b=2}). Hier steht aber auf einer Seite eine Hashtable und auf der anderen etwas anderes, z. B. eine Zahl, ein Text oder ein Array.",
+        "en": "+ can merge two hashtables (@{a=1} + @{b=2}). Here, however, one side is a hashtable and the other side is something else, e.g. a number, a text or an array."
+      },
+      "howToFix": {
+        "de": "Einen einzelnen Eintrag fügst du mit $h['Schlüssel'] = Wert hinzu. Willst du mehrere Hashtables sammeln, verwende ein Array: $liste = @(); $liste += @{ … }.",
+        "en": "Add a single entry with $h['key'] = value. To collect several hashtables use an array: $list = @(); $list += @{ … }."
+      },
+      "example": {
+        "de": "$einstellungen = @{ Farbe = 'blau' }\n$einstellungen['Groesse'] = 12",
+        "en": "$settings = @{ Color = 'blue' }\n$settings['Size'] = 12"
+      },
+      "kbTopic": "b-arithmetic-operators",
+      "neverAutoFix": false
+    },
+    {
+      "id": "FixedSizeCollection",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^NotSupportedException",
+        "^MethodInvocationException"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Collection was of a fixed size",
+        "Auflistung hatte eine feste Größe"
+      ],
+      "title": {
+        "de": "Ein Array hat eine feste Größe – .Add() und .Remove() funktionieren nicht",
+        "en": "An array has a fixed size – .Add() and .Remove() do not work"
+      },
+      "why": {
+        "de": "Arrays in PowerShell (z. B. $a = 1,2,3 oder @()) haben eine feste Länge. Die Methoden .Add() und .Remove() gibt es zwar, sie lösen aber diesen Fehler aus.",
+        "en": "Arrays in PowerShell (e.g. $a = 1,2,3 or @()) have a fixed length. The methods .Add() and .Remove() exist, but they throw this error."
+      },
+      "howToFix": {
+        "de": "Füge Elemente mit += hinzu (es entsteht ein neues Array) oder verwende eine Liste, die wachsen kann: [System.Collections.Generic.List[object]]. Zum Entfernen filtere mit Where-Object.",
+        "en": "Add elements with += (a new array is created) or use a list that can grow: [System.Collections.Generic.List[object]]. To remove, filter with Where-Object."
+      },
+      "example": {
+        "de": "$liste = [System.Collections.Generic.List[string]]::new()\n$liste.Add('Anna')\n$liste.Remove('Anna') | Out-Null\n# oder: $array = $array | Where-Object { $_ -ne 'Anna' }",
+        "en": "$list = [System.Collections.Generic.List[string]]::new()\n$list.Add('Anna')\n$list.Remove('Anna') | Out-Null\n# or: $array = $array | Where-Object { $_ -ne 'Anna' }"
+      },
+      "kbTopic": "b-arrays",
+      "neverAutoFix": false
+    },
+    {
+      "id": "CollectionModified",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "InvalidOperationException"
+      ],
+      "exceptionTypes": [
+        "System.InvalidOperationException"
+      ],
+      "messagePatterns": [
+        "Collection was modified",
+        "Auflistung wurde geändert"
+      ],
+      "title": {
+        "de": "Die Sammlung wurde während der Schleife verändert",
+        "en": "The collection was changed during the loop"
+      },
+      "why": {
+        "de": "Während foreach über eine Liste oder Hashtable läuft, darf diese nicht verändert werden (kein Hinzufügen oder Entfernen). Sonst weiß die Schleife nicht mehr, welches Element als Nächstes kommt, und bricht ab.",
+        "en": "While foreach is looping over a list or hashtable, it must not be changed (no adding or removing). Otherwise the loop no longer knows which element comes next and stops."
+      },
+      "howToFix": {
+        "de": "Laufe über eine Kopie: foreach ($k in @($h.Keys)) bzw. foreach ($x in @($liste)). Oder erzeuge mit Where-Object eine neue, gefilterte Sammlung.",
+        "en": "Loop over a copy: foreach ($k in @($h.Keys)) or foreach ($x in @($list)). Or create a new, filtered collection with Where-Object."
+      },
+      "example": {
+        "de": "foreach ($schluessel in @($tabelle.Keys)) {\n    if ($tabelle[$schluessel] -eq 0) { $tabelle.Remove($schluessel) }\n}",
+        "en": "foreach ($key in @($table.Keys)) {\n    if ($table[$key] -eq 0) { $table.Remove($key) }\n}"
+      },
+      "kbTopic": "c-foreach-statement",
+      "neverAutoFix": false
+    },
+    {
+      "id": "ReadOnlyProperty",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^PropertyAssignmentException",
+        "^SetValueInvocationException",
+        "^PropertyNotFound"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "is a ReadOnly property",
+        "schreibgeschützte Eigenschaft"
+      ],
+      "title": {
+        "de": "Diese Eigenschaft kann nur gelesen, nicht geändert werden",
+        "en": "This property is read-only"
+      },
+      "why": {
+        "de": "Die Eigenschaft ist schreibgeschützt (ReadOnly). Beispiele: .Length eines Textes, .Count eines Arrays oder .Year eines Datums. Du kannst ihren Wert lesen, aber nicht direkt zuweisen.",
+        "en": "The property is read-only. Examples: .Length of a text, .Count of an array or .Year of a date. You can read its value, but not assign it directly."
+      },
+      "howToFix": {
+        "de": "Erzeuge stattdessen einen neuen Wert: z. B. mit .Substring() für Texte, mit .AddYears() für Datumswerte oder mit Get-Date -Year für ein anderes Jahr. Welche Eigenschaften änderbar sind, zeigt Get-Member ({get;set;}).",
+        "en": "Create a new value instead: e.g. with .Substring() for texts, .AddYears() for dates or Get-Date -Year for another year. Get-Member shows which properties can be changed ({get;set;})."
+      },
+      "example": {
+        "de": "$datum = Get-Date\n$naechstesJahr = $datum.AddYears(1)\n$kurz = $text.Substring(0, 5)",
+        "en": "$date = Get-Date\n$nextYear = $date.AddYears(1)\n$short = $text.Substring(0, 5)"
+      },
+      "kbTopic": "d-properties-methods",
+      "neverAutoFix": false
+    },
+    {
+      "id": "PropertyAssignmentFailed",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^PropertyAssignmentException",
+        "^PropertyNotFound$"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Verify that the property exists and can be set",
+        "festgelegt werden kann"
+      ],
+      "title": {
+        "de": "Die Eigenschaft gibt es nicht – der Wert kann nicht gesetzt werden",
+        "en": "The property does not exist – the value cannot be set"
+      },
+      "why": {
+        "de": "Du weist einer Eigenschaft einen Wert zu ($objekt.Name = …), aber das Objekt hat keine Eigenschaft mit diesem Namen – oder die Variable ist leer ($null). Neue Eigenschaften lassen sich nicht einfach per Zuweisung anlegen.",
+        "en": "You assign a value to a property ($object.Name = …), but the object has no property with this name – or the variable is empty ($null). New properties cannot simply be created by assignment."
+      },
+      "howToFix": {
+        "de": "Prüfe den Namen mit $objekt | Get-Member und ob die Variable überhaupt einen Wert hat. Eine neue Eigenschaft fügst du mit Add-Member hinzu, oder du erzeugst gleich ein eigenes Objekt mit [pscustomobject]@{ … }.",
+        "en": "Check the name with $object | Get-Member and whether the variable has a value at all. Add a new property with Add-Member, or create your own object right away with [pscustomobject]@{ … }."
+      },
+      "example": {
+        "de": "$datei = Get-Item .\\bericht.txt\n$datei | Add-Member -NotePropertyName Kategorie -NotePropertyValue 'Bericht'\n$info = [pscustomobject]@{ Name = $datei.Name; Kategorie = 'Bericht' }",
+        "en": "$file = Get-Item .\\report.txt\n$file | Add-Member -NotePropertyName Category -NotePropertyValue 'Report'\n$info = [pscustomobject]@{ Name = $file.Name; Category = 'Report' }"
+      },
+      "kbTopic": "d-get-member",
+      "neverAutoFix": false
+    },
+    {
+      "id": "StrictModeFunctionCallWithParens",
+      "errorIds": [
+        "^StrictModeFunctionCallWithParens"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "called as if it were a method",
+        "wie eine Methode aufgerufen"
+      ],
+      "title": {
+        "de": "Funktion wie eine Methode aufgerufen – f(a, b) statt f a b",
+        "en": "Function called like a method – f(a, b) instead of f a b"
+      },
+      "why": {
+        "de": "In PowerShell werden Funktionen und Cmdlets ohne Klammern und ohne Kommas aufgerufen. f(1, 2) übergibt nicht zwei Parameter, sondern EIN Array (1,2) an den ersten Parameter. Im Strict Mode meldet PowerShell das als Fehler.",
+        "en": "In PowerShell functions and cmdlets are called without parentheses and without commas. f(1, 2) does not pass two parameters but ONE array (1,2) to the first parameter. In strict mode PowerShell reports this as an error."
+      },
+      "howToFix": {
+        "de": "Trenne die Argumente mit Leerzeichen und lass die Klammern weg – am besten mit Parameternamen.",
+        "en": "Separate the arguments with spaces and drop the parentheses – preferably with parameter names."
+      },
+      "example": {
+        "de": "function Addiere($a, $b) { $a + $b }\nAddiere 1 2\nAddiere -a 1 -b 2",
+        "en": "function Add-Numbers($a, $b) { $a + $b }\nAdd-Numbers 1 2\nAdd-Numbers -a 1 -b 2"
+      },
+      "kbTopic": "i-named-parameters",
+      "neverAutoFix": false
+    },
+    {
+      "id": "ReadKeyNotSupported",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "."
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Exception calling \"ReadKey\"",
+        "Ausnahme beim Aufrufen von \"ReadKey\"",
+        "Cannot read keys when either application does not have a console",
+        "ReadKey wird vom Debugger-Host nicht unterstützt"
+      ],
+      "title": {
+        "de": "Tastendruck lesen (ReadKey) ist hier nicht möglich",
+        "en": "Reading a key press (ReadKey) is not possible here"
+      },
+      "why": {
+        "de": "$Host.UI.RawUI.ReadKey() und [Console]::ReadKey() funktionieren nur in einem echten Konsolenfenster. Im Debugger, in der ISE, in VS Code-Ausgaben oder wenn die Eingabe umgeleitet ist, gibt es keine Tastatur-Konsole, von der gelesen werden kann.",
+        "en": "$Host.UI.RawUI.ReadKey() and [Console]::ReadKey() only work in a real console window. In the debugger, the ISE, VS Code output or with redirected input there is no keyboard console to read from."
+      },
+      "howToFix": {
+        "de": "Verwende Read-Host für Eingaben bzw. für 'Weiter mit Enter'. Wenn das Skript nur warten soll, nimm Start-Sleep.",
+        "en": "Use Read-Host for input or for 'press Enter to continue'. If the script should just wait, use Start-Sleep."
+      },
+      "example": {
+        "de": "Read-Host 'Weiter mit Enter' | Out-Null",
+        "en": "Read-Host 'Press Enter to continue' | Out-Null"
+      },
+      "kbTopic": "a-ise-vs-console",
+      "neverAutoFix": false
+    },
+    {
+      "id": "NonInteractivePrompt",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^InvalidOperation",
+        "^HostException",
+        "PSInvalidOperationException"
+      ],
+      "exceptionTypes": [
+        "System.Management.Automation.Host.HostException"
+      ],
+      "messagePatterns": [
+        "NonInteractive mode",
+        "nicht interaktiven Modus",
+        "Read and Prompt functionality is not available"
+      ],
+      "title": {
+        "de": "Eingabe oder Rückfrage nicht möglich (nicht interaktiver Modus)",
+        "en": "Input or confirmation not possible (non-interactive mode)"
+      },
+      "why": {
+        "de": "PowerShell läuft hier ohne Möglichkeit für Rückfragen. Read-Host, Get-Credential, eine Bestätigungsfrage (-Confirm) oder die Rückfrage von Remove-Item bei einem Ordner mit Inhalt können daher nicht beantwortet werden.",
+        "en": "PowerShell runs without the possibility to ask questions here. Read-Host, Get-Credential, a confirmation prompt (-Confirm) or Remove-Item's question for a folder with contents therefore cannot be answered."
+      },
+      "howToFix": {
+        "de": "Übergib die Werte als Parameter oder Variable, statt sie abzufragen. Bei Remove-Item für Ordner mit Inhalt: -Recurse angeben (Vorsicht: löscht alles darin – erst mit -WhatIf testen). Bestätigungen kannst du mit -Confirm:$false überspringen, wenn du sicher bist.",
+        "en": "Pass values as parameters or variables instead of asking for them. For Remove-Item on a folder with contents: specify -Recurse (careful: deletes everything inside – test with -WhatIf first). You can skip confirmations with -Confirm:$false if you are sure."
+      },
+      "example": {
+        "de": "param([string]$Name = 'Welt')\n\"Hallo $Name\"\nRemove-Item .\\Alt -Recurse -WhatIf",
+        "en": "param([string]$Name = 'World')\n\"Hello $Name\"\nRemove-Item .\\Old -Recurse -WhatIf"
+      },
+      "kbTopic": "a-run-scripts",
+      "neverAutoFix": true
+    },
+    {
+      "id": "SwitchOrBoolParameterValue",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^CannotConvertArgument",
+        "^ParameterArgumentTransformationError"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "SwitchParameter",
+        "Boolean parameters accept only Boolean values",
+        "Boolesche Parameter"
+      ],
+      "title": {
+        "de": "Ein Schalter-Parameter bekommt einen Text statt $true/$false",
+        "en": "A switch parameter gets a text instead of $true/$false"
+      },
+      "why": {
+        "de": "Schalter wie -Recurse oder -Force brauchen keinen Wert – sie sind eingeschaltet, sobald sie dastehen. Wenn du doch einen Wert angibst, muss er $true oder $false sein (mit Doppelpunkt: -Recurse:$false). Texte wie \"ja\", \"no\" oder \"false\" werden nicht akzeptiert; [bool]-Parameter nehmen nur $true, $false oder Zahlen.",
+        "en": "Switches like -Recurse or -Force need no value – they are on as soon as they are present. If you do pass a value, it must be $true or $false (with a colon: -Recurse:$false). Texts like \"yes\", \"no\" or \"false\" are not accepted; [bool] parameters only take $true, $false or numbers."
+      },
+      "howToFix": {
+        "de": "Lass den Wert weg (-Recurse) oder schreibe -Recurse:$true bzw. -Recurse:$false – mit Doppelpunkt und ohne Anführungszeichen.",
+        "en": "Drop the value (-Recurse) or write -Recurse:$true or -Recurse:$false – with a colon and without quotes."
+      },
+      "example": {
+        "de": "Get-ChildItem -Path C:\\Temp -Recurse\nGet-ChildItem -Path C:\\Temp -Recurse:$false",
+        "en": "Get-ChildItem -Path C:\\Temp -Recurse\nGet-ChildItem -Path C:\\Temp -Recurse:$false"
+      },
+      "kbTopic": "a-parameters",
+      "neverAutoFix": false
+    },
+    {
+      "id": "InvalidEncoding",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^ParameterArgumentTransformationError",
+        "^CannotConvertArgument",
+        "^ArgumentException",
+        "^MethodInvocationException"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "is not a supported encoding name",
+        "kein unterstützter Codierungsname",
+        "FileSystemCmdletProviderEncoding"
+      ],
+      "title": {
+        "de": "Unbekannte Zeichenkodierung bei -Encoding",
+        "en": "Unknown character encoding for -Encoding"
+      },
+      "why": {
+        "de": "Der Wert für -Encoding ist kein Kodierungsname, den diese PowerShell-Version kennt. Windows PowerShell 5.1 kennt nur feste Namen wie UTF8, Unicode, ASCII, Default, Oem; PowerShell 7 kennt z. B. utf8, utf8BOM, utf8NoBOM, unicode, ascii, ansi (ab 7.4) und Codepage-Nummern.",
+        "en": "The value for -Encoding is not an encoding name this PowerShell version knows. Windows PowerShell 5.1 only knows fixed names like UTF8, Unicode, ASCII, Default, Oem; PowerShell 7 knows e.g. utf8, utf8BOM, utf8NoBOM, unicode, ascii, ansi (7.4+) and code page numbers."
+      },
+      "howToFix": {
+        "de": "Verwende -Encoding UTF8 – das funktioniert in beiden Versionen. Die erlaubten Werte zeigt die Tab-Vervollständigung nach -Encoding.",
+        "en": "Use -Encoding UTF8 – it works in both versions. Tab completion after -Encoding shows the allowed values."
+      },
+      "example": {
+        "de": "Get-Content -Path .\\daten.txt -Encoding UTF8\nSet-Content -Path .\\neu.txt -Value $text -Encoding UTF8",
+        "en": "Get-Content -Path .\\data.txt -Encoding UTF8\nSet-Content -Path .\\new.txt -Value $text -Encoding UTF8"
+      },
+      "kbTopic": "f-encoding",
+      "neverAutoFix": false
+    },
+    {
+      "id": "EnumValueNotValid",
+      "errorIds": [
+        "^SubstringDisambiguationEnumParse",
+        "^EnumParse"
+      ],
+      "errorIdsWithMessage": [
+        "^CannotConvertArgument",
+        "^ParameterArgumentTransformationError",
+        "^InvalidCast",
+        "^RuntimeException$"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Unable to match the identifier name",
+        "to a valid enumerator name",
+        "gültigen Enumeratornamen"
+      ],
+      "title": {
+        "de": "Dieser Wert ist für diese Auswahl nicht erlaubt",
+        "en": "This value is not allowed for this choice"
+      },
+      "why": {
+        "de": "Der Parameter bzw. Typ erwartet einen Wert aus einer festen Liste (eine Enumeration, z. B. Running/Stopped, Sunday/Monday oder Directory/File). Der angegebene Text gehört nicht dazu – oft ein Tippfehler oder ein deutsches Wort statt des englischen Namens.",
+        "en": "The parameter or type expects a value from a fixed list (an enumeration, e.g. Running/Stopped, Sunday/Monday or Directory/File). The given text is not one of them – often a typo or a German word instead of the English name."
+      },
+      "howToFix": {
+        "de": "Die Meldung zählt alle erlaubten Werte auf – wähle einen davon. Die Namen sind immer englisch. In der Konsole zeigt dir die Tab-Taste nach dem Parameter die gültigen Werte.",
+        "en": "The message lists all allowed values – pick one of them. The names are always English. In the console the Tab key after the parameter shows the valid values."
+      },
+      "example": {
+        "de": "Get-Service | Where-Object Status -eq 'Running'\n(Get-Date).DayOfWeek -eq [System.DayOfWeek]::Monday",
+        "en": "Get-Service | Where-Object Status -eq 'Running'\n(Get-Date).DayOfWeek -eq [System.DayOfWeek]::Monday"
+      },
+      "kbTopic": "a-get-help",
+      "neverAutoFix": false
+    },
+    {
+      "id": "ArrayGivenForSingleValue",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^CannotConvertArgument",
+        "^ParameterArgumentTransformationError"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "System\\.Object\\[\\].{1,60}System\\.String"
+      ],
+      "title": {
+        "de": "Mehrere Werte an einen Parameter übergeben, der nur einen Wert annimmt",
+        "en": "Several values passed to a parameter that only takes one value"
+      },
+      "why": {
+        "de": "Der Parameter erwartet genau einen Text (string), du hast aber ein Array übergeben – z. B. -Filter '*.txt','*.log'. Manche Parameter (wie -Path oder -Include) nehmen mehrere Werte, -Filter aber nur einen.",
+        "en": "The parameter expects exactly one text (string), but you passed an array – e.g. -Filter '*.txt','*.log'. Some parameters (like -Path or -Include) take several values, but -Filter only takes one."
+      },
+      "howToFix": {
+        "de": "Verwende einen Parameter, der mehrere Werte annimmt (bei Get-ChildItem: -Include zusammen mit -Recurse oder einem Pfad mit \\*), oder rufe den Befehl für jeden Wert einzeln auf. Welche Parameter Arrays annehmen, zeigt Get-Help <Befehl> -Parameter <Name> (Typ mit []).",
+        "en": "Use a parameter that takes several values (for Get-ChildItem: -Include together with -Recurse or a path ending in \\*), or call the command once per value. Get-Help <command> -Parameter <name> shows which parameters take arrays (type with [])."
+      },
+      "example": {
+        "de": "Get-ChildItem -Path C:\\Daten\\* -Include *.txt, *.log\n'*.txt', '*.log' | ForEach-Object { Get-ChildItem -Path C:\\Daten -Filter $_ }",
+        "en": "Get-ChildItem -Path C:\\Data\\* -Include *.txt, *.log\n'*.txt', '*.log' | ForEach-Object { Get-ChildItem -Path C:\\Data -Filter $_ }"
+      },
+      "kbTopic": "e-multiple-patterns",
+      "neverAutoFix": false
+    },
+    {
+      "id": "ParameterNotInSet",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^ParameterArgumentValidationError"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "does not belong to the set",
+        "ValidateSet"
+      ],
+      "title": {
+        "de": "Wert ist nicht in der Liste der erlaubten Werte (ValidateSet)",
+        "en": "Value is not in the list of allowed values (ValidateSet)"
+      },
+      "why": {
+        "de": "Der Parameter akzeptiert nur bestimmte Werte, die mit [ValidateSet(…)] festgelegt sind. Der übergebene Wert gehört nicht dazu. Die erlaubten Werte stehen in der Meldung.",
+        "en": "The parameter only accepts certain values defined with [ValidateSet(…)]. The value passed is not one of them. The allowed values are listed in the message."
+      },
+      "howToFix": {
+        "de": "Wähle einen der Werte aus der Meldung (Tab-Vervollständigung hilft). Prüfe auf Tippfehler und überflüssige Leerzeichen. Ist es deine eigene Funktion, ergänze den Wert im ValidateSet.",
+        "en": "Pick one of the values from the message (tab completion helps). Check for typos and extra spaces. If it is your own function, add the value to the ValidateSet."
+      },
+      "example": {
+        "de": "function Set-Ampel {\n    param([ValidateSet('Rot', 'Gelb', 'Gruen')][string]$Farbe)\n    \"Ampel: $Farbe\"\n}\nSet-Ampel -Farbe Gruen",
+        "en": "function Set-TrafficLight {\n    param([ValidateSet('Red', 'Yellow', 'Green')][string]$Color)\n    \"Light: $Color\"\n}\nSet-TrafficLight -Color Green"
+      },
+      "kbTopic": "a-parameters",
+      "neverAutoFix": false
+    },
+    {
+      "id": "ParameterOutOfRange",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^ParameterArgumentValidationError"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "(maximum|minimum) allowed range",
+        "zulässigen? Bereich",
+        "ValidateRange"
+      ],
+      "title": {
+        "de": "Wert liegt außerhalb des erlaubten Bereichs (ValidateRange)",
+        "en": "Value is outside the allowed range (ValidateRange)"
+      },
+      "why": {
+        "de": "Der Parameter erlaubt nur Zahlen in einem bestimmten Bereich (z. B. -First ab 0, -Seconds nicht negativ oder [ValidateRange(1,10)] in einer eigenen Funktion). Der übergebene Wert ist zu groß oder zu klein.",
+        "en": "The parameter only allows numbers within a certain range (e.g. -First from 0, -Seconds not negative or [ValidateRange(1,10)] in your own function). The value passed is too large or too small."
+      },
+      "howToFix": {
+        "de": "Lies die Grenzen in der Meldung ab und prüfe, wie der Wert berechnet wurde (Haltepunkt setzen, Variable ansehen). Begrenze berechnete Werte z. B. mit [Math]::Max(0, $wert).",
+        "en": "Read the limits from the message and check how the value was calculated (set a breakpoint, inspect the variable). Clamp calculated values e.g. with [Math]::Max(0, $value)."
+      },
+      "example": {
+        "de": "$sekunden = [Math]::Max(0, $ende - $jetzt)\nStart-Sleep -Seconds $sekunden",
+        "en": "$seconds = [Math]::Max(0, $end - $now)\nStart-Sleep -Seconds $seconds"
+      },
+      "kbTopic": "a-parameters",
+      "neverAutoFix": false
+    },
+    {
+      "id": "ParameterPatternMismatch",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^ParameterArgumentValidationError"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "does not match the \".*\" pattern",
+        "ValidatePattern"
+      ],
+      "title": {
+        "de": "Wert passt nicht zum vorgegebenen Muster (ValidatePattern)",
+        "en": "Value does not match the required pattern (ValidatePattern)"
+      },
+      "why": {
+        "de": "Der Parameter prüft den Wert mit einem regulären Ausdruck ([ValidatePattern(…)]). Der übergebene Text passt nicht zu diesem Muster – z. B. Buchstaben, wo nur Ziffern erlaubt sind.",
+        "en": "The parameter checks the value with a regular expression ([ValidatePattern(…)]). The text passed does not match this pattern – e.g. letters where only digits are allowed."
+      },
+      "howToFix": {
+        "de": "Sieh dir das Muster in der Meldung an und passe den Wert an. Ist es deine eigene Funktion, teste das Muster vorher mit 'wert' -match 'muster'.",
+        "en": "Look at the pattern in the message and adjust the value. If it is your own function, test the pattern first with 'value' -match 'pattern'."
+      },
+      "example": {
+        "de": "function Get-Kunde {\n    param([ValidatePattern('^\\d{5}$')][string]$Plz)\n}\nGet-Kunde -Plz '12345'",
+        "en": "function Get-Customer {\n    param([ValidatePattern('^\\d{5}$')][string]$ZipCode)\n}\nGet-Customer -ZipCode '12345'"
+      },
+      "kbTopic": "e-match",
+      "neverAutoFix": false
+    },
+    {
+      "id": "ParameterValidationScriptFailed",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^ParameterArgumentValidationError"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "validation script for the argument",
+        "did not return a result of True",
+        "Validierungsskript",
+        "ValidateScript"
+      ],
+      "title": {
+        "de": "Die Prüfung des Parameters (ValidateScript) ist fehlgeschlagen",
+        "en": "The parameter check (ValidateScript) failed"
+      },
+      "why": {
+        "de": "Der Parameter prüft jeden Wert mit einem eigenen Skriptblock ([ValidateScript({ … })]). Für deinen Wert hat dieser Skriptblock nicht $true geliefert – zum Beispiel existiert ein Pfad nicht oder eine Zahl ist zu klein.",
+        "en": "The parameter checks every value with its own script block ([ValidateScript({ … })]). For your value this script block did not return $true – for example a path does not exist or a number is too small."
+      },
+      "howToFix": {
+        "de": "Lies die Bedingung in der Meldung und prüfe deinen Wert damit (z. B. Test-Path für Pfade). Ist es deine eigene Funktion, gib im Skriptblock mit throw eine verständliche Meldung aus.",
+        "en": "Read the condition in the message and check your value against it (e.g. Test-Path for paths). If it is your own function, use throw inside the script block to give a clear message."
+      },
+      "example": {
+        "de": "param(\n    [ValidateScript({ if (Test-Path $_) { $true } else { throw \"Pfad $_ fehlt\" } })]\n    [string]$Pfad\n)",
+        "en": "param(\n    [ValidateScript({ if (Test-Path $_) { $true } else { throw \"Path $_ is missing\" } })]\n    [string]$Path\n)"
+      },
+      "kbTopic": "i-param",
+      "neverAutoFix": false
+    },
+    {
+      "id": "ParameterNullOrEmpty",
+      "errorIds": [
+        "^ParameterArgumentValidationErrorNullNotAllowed",
+        "^ParameterArgumentValidationErrorEmptyStringNotAllowed",
+        "^ParameterArgumentValidationErrorEmptyArrayNotAllowed",
+        "^ParameterArgumentValidationErrorEmptyCollectionNotAllowed",
+        "^NullPathNotPermitted"
+      ],
+      "errorIdsWithMessage": [
+        "^ParameterArgumentValidationError"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "because it is null",
+        "because it is an empty string",
+        "because it is an empty array",
+        "The argument is null or empty",
+        "da es NULL ist",
+        "da es sich um eine leere Zeichenfolge handelt",
+        "Das Argument ist NULL oder leer"
+      ],
+      "title": {
+        "de": "Der Parameter bekommt einen leeren Wert ($null oder '')",
+        "en": "The parameter receives an empty value ($null or '')"
+      },
+      "why": {
+        "de": "Dem Parameter wurde $null, ein leerer Text oder ein leeres Array übergeben, er braucht aber einen echten Wert. Meist ist die Variable leer, weil sie falsch geschrieben ist, nie gesetzt wurde oder ein vorheriger Befehl nichts gefunden hat.",
+        "en": "The parameter was given $null, an empty text or an empty array, but it needs a real value. Usually the variable is empty because it is misspelled, was never set or a previous command found nothing."
+      },
+      "howToFix": {
+        "de": "Setze einen Haltepunkt vor die Zeile und sieh dir die Variable im Variablenfenster an. Prüfe den Namen (Tippfehler?) und fange leere Werte ab, z. B. mit if (-not $pfad) { … }.",
+        "en": "Set a breakpoint before the line and look at the variable in the variables window. Check the name (typo?) and handle empty values, e.g. with if (-not $path) { … }."
+      },
+      "example": {
+        "de": "$pfad = Join-Path $PSScriptRoot 'daten.txt'\nif ([string]::IsNullOrWhiteSpace($pfad)) { throw 'Kein Pfad angegeben' }\nGet-Content -Path $pfad",
+        "en": "$path = Join-Path $PSScriptRoot 'data.txt'\nif ([string]::IsNullOrWhiteSpace($path)) { throw 'No path given' }\nGet-Content -Path $path"
+      },
+      "kbTopic": "b-null",
+      "neverAutoFix": false
+    },
+    {
+      "id": "CommandNotFoundScriptInCurrentDir",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^CommandNotFoundException"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "The term '[^'\\\\/]+\\.ps1' is not recognized",
+        "Die Benennung \"[^\"\\\\/]+\\.ps1\" wurde nicht"
+      ],
+      "title": {
+        "de": "Skript im aktuellen Ordner ohne .\\ aufgerufen",
+        "en": "Script in the current folder called without .\\"
+      },
+      "why": {
+        "de": "PowerShell startet Skripte aus dem aktuellen Ordner aus Sicherheitsgründen nicht nur über den Dateinamen. Du musst den Pfad angeben – mindestens .\\ davor. Oder die Datei liegt gar nicht im aktuellen Ordner.",
+        "en": "For security reasons PowerShell does not start scripts in the current folder by their file name alone. You have to give a path – at least .\\ in front. Or the file is not in the current folder at all."
+      },
+      "howToFix": {
+        "de": "Schreibe .\\skript.ps1 statt skript.ps1. Mit Get-Location siehst du den aktuellen Ordner, mit Test-Path .\\skript.ps1, ob die Datei dort liegt. Für Skripte neben dem eigenen Skript verwende $PSScriptRoot.",
+        "en": "Write .\\script.ps1 instead of script.ps1. Get-Location shows the current folder, Test-Path .\\script.ps1 whether the file is there. For scripts next to your own script use $PSScriptRoot."
+      },
+      "example": {
+        "de": ".\\Aufgabe1.ps1\n& \"$PSScriptRoot\\Hilfsfunktionen.ps1\"",
+        "en": ".\\Task1.ps1\n& \"$PSScriptRoot\\Helpers.ps1\""
+      },
+      "kbTopic": "a-run-scripts",
+      "neverAutoFix": false
+    },
+    {
+      "id": "WindowsPowerShellOnlyCommand",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^CommandNotFoundException"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "['\"](Get-WmiObject|Invoke-WmiMethod|Set-WmiInstance|Remove-WmiObject|Register-WmiEvent|Get-EventLog|New-EventLog|Write-EventLog|Clear-EventLog|Limit-EventLog|Remove-EventLog|Show-EventLog)['\"]"
+      ],
+      "title": {
+        "de": "Dieser Befehl existiert in PowerShell 7 nicht mehr",
+        "en": "This command no longer exists in PowerShell 7"
+      },
+      "why": {
+        "de": "Einige ältere Befehle gibt es nur in Windows PowerShell 5.1, nicht in PowerShell 7: vor allem die WMI-Befehle (Get-WmiObject, Invoke-WmiMethod …) und die klassischen Ereignisprotokoll-Befehle (Get-EventLog, New-EventLog, Write-EventLog …). Dein Skript läuft gerade mit PowerShell 7.",
+        "en": "Some older commands only exist in Windows PowerShell 5.1, not in PowerShell 7: mainly the WMI commands (Get-WmiObject, Invoke-WmiMethod …) and the classic event log commands (Get-EventLog, New-EventLog, Write-EventLog …). Your script is currently running with PowerShell 7."
+      },
+      "howToFix": {
+        "de": "Verwende die modernen Nachfolger: Get-CimInstance statt Get-WmiObject, Invoke-CimMethod statt Invoke-WmiMethod, Get-WinEvent statt Get-EventLog. Oder wähle in der Werkzeugleiste Windows PowerShell 5.1 als Engine, wenn die Aufgabe diese Befehle verlangt.",
+        "en": "Use the modern successors: Get-CimInstance instead of Get-WmiObject, Invoke-CimMethod instead of Invoke-WmiMethod, Get-WinEvent instead of Get-EventLog. Or choose Windows PowerShell 5.1 as the engine in the toolbar if the task requires these commands."
+      },
+      "example": {
+        "de": "Get-CimInstance -ClassName Win32_OperatingSystem\nGet-WinEvent -LogName System -MaxEvents 10",
+        "en": "Get-CimInstance -ClassName Win32_OperatingSystem\nGet-WinEvent -LogName System -MaxEvents 10"
+      },
+      "kbTopic": "n-get-ciminstance",
+      "neverAutoFix": false
+    },
+    {
+      "id": "ModuleNotFound",
+      "errorIds": [
+        "^Modules_ModuleNotFound",
+        "^Modules_ModuleWithVersionNotFound",
+        "^ScriptRequiresMissingModules"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "was not loaded because no valid module file was found",
+        "gültige Moduldatei"
+      ],
+      "title": {
+        "de": "Das Modul wurde nicht gefunden",
+        "en": "The module was not found"
+      },
+      "why": {
+        "de": "Import-Module (oder #Requires -Modules) sucht das Modul in den Modulordnern ($env:PSModulePath). Dort gibt es kein Modul mit diesem Namen: Es ist nicht installiert, falsch geschrieben, nur für die andere PowerShell-Version installiert oder es ist ein Windows-Feature (z. B. ActiveDirectory über RSAT).",
+        "en": "Import-Module (or #Requires -Modules) looks for the module in the module folders ($env:PSModulePath). There is no module with this name: it is not installed, misspelled, only installed for the other PowerShell version, or it is a Windows feature (e.g. ActiveDirectory via RSAT)."
+      },
+      "howToFix": {
+        "de": "Prüfe mit Get-Module -ListAvailable <Name>, ob das Modul vorhanden ist. Installiere es mit Install-Module <Name> -Scope CurrentUser (aus der PowerShell Gallery) bzw. über die Windows-Features. Für ein eigenes Modul gib den Pfad an: Import-Module .\\MeinModul.psm1.",
+        "en": "Check with Get-Module -ListAvailable <name> whether the module exists. Install it with Install-Module <name> -Scope CurrentUser (from the PowerShell Gallery) or via Windows features. For your own module give the path: Import-Module .\\MyModule.psm1."
+      },
+      "example": {
+        "de": "if (-not (Get-Module -ListAvailable -Name Pester)) {\n    Install-Module -Name Pester -Scope CurrentUser\n}\nImport-Module -Name Pester",
+        "en": "if (-not (Get-Module -ListAvailable -Name Pester)) {\n    Install-Module -Name Pester -Scope CurrentUser\n}\nImport-Module -Name Pester"
+      },
+      "kbTopic": "a-get-command",
+      "neverAutoFix": true
+    },
+    {
+      "id": "HelpNotFound",
+      "errorIds": [
+        "^HelpNotFound"
+      ],
+      "exceptionTypes": [
+        "Microsoft.PowerShell.Commands.HelpNotFoundException"
+      ],
+      "messagePatterns": [
+        "Get-Help could not find",
+        "Get-Help konnte .* nicht finden"
+      ],
+      "title": {
+        "de": "Keine Hilfe zu diesem Namen gefunden",
+        "en": "No help found for this name"
+      },
+      "why": {
+        "de": "Get-Help hat weder einen Befehl noch ein Hilfethema mit diesem Namen gefunden. Entweder ist der Name falsch geschrieben, der Befehl gehört zu einem Modul, das nicht installiert ist, oder die Hilfedateien sind noch nicht heruntergeladen.",
+        "en": "Get-Help found neither a command nor a help topic with this name. Either the name is misspelled, the command belongs to a module that is not installed, or the help files have not been downloaded yet."
+      },
+      "howToFix": {
+        "de": "Suche den Befehl mit Get-Command *teil* (Platzhalter). Lade die Hilfe mit Update-Help (als Administrator) herunter oder öffne sie online mit Get-Help <Befehl> -Online.",
+        "en": "Look for the command with Get-Command *part* (wildcards). Download help with Update-Help (as administrator) or open it online with Get-Help <command> -Online."
+      },
+      "example": {
+        "de": "Get-Command *service*\nGet-Help Get-Service -Online",
+        "en": "Get-Command *service*\nGet-Help Get-Service -Online"
+      },
+      "kbTopic": "a-update-help",
+      "neverAutoFix": false
+    },
+    {
+      "id": "GetMemberNoObject",
+      "errorIds": [
+        "^NoObjectInGetMember"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "You must specify an object for the Get-Member cmdlet",
+        "Objekt für das.{0,3}Get-Member"
+      ],
+      "title": {
+        "de": "Get-Member hat kein Objekt bekommen",
+        "en": "Get-Member received no object"
+      },
+      "why": {
+        "de": "Get-Member zeigt die Eigenschaften und Methoden der Objekte, die über die Pipeline ankommen. Es kam aber nichts an: Der Befehl vor dem | hat nichts zurückgegeben, oder die Variable ist leer ($null).",
+        "en": "Get-Member shows the properties and methods of the objects arriving through the pipeline. But nothing arrived: the command before the | returned nothing, or the variable is empty ($null)."
+      },
+      "howToFix": {
+        "de": "Prüfe den Befehl vor Get-Member einzeln – liefert er überhaupt etwas? Prüfe die Variable auf Tippfehler. Für einen leeren Wert: $null -eq $variable.",
+        "en": "Run the command before Get-Member on its own – does it return anything at all? Check the variable for typos. For an empty value: $null -eq $variable."
+      },
+      "example": {
+        "de": "$dienste = Get-Service\n$dienste | Get-Member\nGet-Member -InputObject $dienste[0]",
+        "en": "$services = Get-Service\n$services | Get-Member\nGet-Member -InputObject $services[0]"
+      },
+      "kbTopic": "d-get-member",
+      "neverAutoFix": false
+    },
+    {
+      "id": "VariableNotFound",
+      "errorIds": [
+        "^VariableNotFound"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Cannot find a variable with (the )?name",
+        "keine Variable mit dem Namen"
+      ],
+      "title": {
+        "de": "Keine Variable mit diesem Namen gefunden",
+        "en": "No variable with this name found"
+      },
+      "why": {
+        "de": "Get-Variable, Remove-Variable, Clear-Variable und Set-Variable -Option erwarten den Namen der Variablen OHNE $. Schreibst du Get-Variable $name, wird der Inhalt von $name als Variablenname verwendet. Oder die Variable existiert in diesem Bereich (Scope) nicht.",
+        "en": "Get-Variable, Remove-Variable, Clear-Variable and Set-Variable -Option expect the name of the variable WITHOUT $. If you write Get-Variable $name, the content of $name is used as the variable name. Or the variable does not exist in this scope."
+      },
+      "howToFix": {
+        "de": "Schreibe den Namen ohne $: Get-Variable -Name zaehler. Mit -ErrorAction SilentlyContinue vermeidest du den Fehler, wenn die Variable fehlen darf.",
+        "en": "Write the name without $: Get-Variable -Name counter. Use -ErrorAction SilentlyContinue to avoid the error when the variable may be missing."
+      },
+      "example": {
+        "de": "$zaehler = 5\nGet-Variable -Name zaehler\nRemove-Variable -Name zaehler -ErrorAction SilentlyContinue",
+        "en": "$counter = 5\nGet-Variable -Name counter\nRemove-Variable -Name counter -ErrorAction SilentlyContinue"
+      },
+      "kbTopic": "j-variable-provider",
+      "neverAutoFix": false
+    },
+    {
+      "id": "ContentOnDirectory",
+      "errorIds": [
+        "^GetContainerContentException"
+      ],
+      "errorIdsWithMessage": [
+        "^System\\.NotSupportedException",
+        "^ClearContent",
+        "^GetContentWriterUnauthorizedAccessError",
+        "^GetContentReaderUnauthorizedAccessError"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "because it is a directory",
+        "Please use 'Get-ChildItem' instead",
+        "da es sich um ein Verzeichnis handelt"
+      ],
+      "title": {
+        "de": "Get-Content/Set-Content auf einen Ordner statt auf eine Datei",
+        "en": "Get-Content/Set-Content used on a folder instead of a file"
+      },
+      "why": {
+        "de": "Get-Content, Set-Content, Add-Content und Clear-Content arbeiten nur mit Dateien. Der angegebene Pfad zeigt aber auf einen Ordner – oft fehlt der Dateiname am Ende des Pfads.",
+        "en": "Get-Content, Set-Content, Add-Content and Clear-Content only work with files. The given path, however, points to a folder – often the file name is missing at the end of the path."
+      },
+      "howToFix": {
+        "de": "Hänge den Dateinamen an den Pfad an (Join-Path). Willst du den Inhalt eines Ordners sehen, verwende Get-ChildItem.",
+        "en": "Append the file name to the path (Join-Path). If you want to see the contents of a folder, use Get-ChildItem."
+      },
+      "example": {
+        "de": "$datei = Join-Path -Path $ordner -ChildPath 'liste.txt'\nGet-Content -Path $datei\nGet-ChildItem -Path $ordner",
+        "en": "$file = Join-Path -Path $folder -ChildPath 'list.txt'\nGet-Content -Path $file\nGet-ChildItem -Path $folder"
+      },
+      "kbTopic": "f-get-content",
+      "neverAutoFix": false
+    },
+    {
+      "id": "TargetFolderMissing",
+      "errorIds": [
+        "^GetContentWriterDirectoryNotFoundError"
+      ],
+      "errorIdsWithMessage": [
+        "^FileOpenFailure",
+        "^CopyFileInfoItemIOError",
+        "^CopyDirectoryInfoItemIOError",
+        "^MoveFileInfoItemIOError",
+        "^MoveDirectoryItemIOError",
+        "^CopyItemIOError"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Could not find a part of the path",
+        "Ein Teil des Pfades .* konnte nicht gefunden werden"
+      ],
+      "title": {
+        "de": "Der Zielordner existiert nicht",
+        "en": "The target folder does not exist"
+      },
+      "why": {
+        "de": "Beim Schreiben oder Kopieren muss der Ordner, in den die Datei soll, bereits existieren. Set-Content, Out-File, Export-Csv, Copy-Item und Move-Item legen fehlende Ordner nicht automatisch an.",
+        "en": "When writing or copying, the folder the file should go into must already exist. Set-Content, Out-File, Export-Csv, Copy-Item and Move-Item do not create missing folders automatically."
+      },
+      "howToFix": {
+        "de": "Lege den Ordner vorher an: New-Item -ItemType Directory -Path <Ordner> -Force (-Force legt auch Zwischenordner an und meldet keinen Fehler, wenn der Ordner schon existiert). Prüfe den Pfad auf Tippfehler.",
+        "en": "Create the folder first: New-Item -ItemType Directory -Path <folder> -Force (-Force also creates intermediate folders and does not complain if the folder already exists). Check the path for typos."
+      },
+      "example": {
+        "de": "$ziel = 'C:\\Temp\\Berichte'\nNew-Item -ItemType Directory -Path $ziel -Force | Out-Null\nGet-Process | Export-Csv -Path (Join-Path $ziel 'prozesse.csv')",
+        "en": "$target = 'C:\\Temp\\Reports'\nNew-Item -ItemType Directory -Path $target -Force | Out-Null\nGet-Process | Export-Csv -Path (Join-Path $target 'processes.csv')"
+      },
+      "kbTopic": "f-new-item",
+      "neverAutoFix": false
+    },
+    {
+      "id": "MoveRenameTargetExists",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^RenameItemIOError",
+        "^MoveFileInfoItemIOError",
+        "^MoveDirectoryItemIOError",
+        "^CopyFileInfoItemIOError",
+        "^RenameItem",
+        "^MoveItem"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "The file '.*' already exists",
+        "Cannot create a file when that file already exists",
+        "Datei kann nicht erstellt werden, wenn sie bereits vorhanden ist"
+      ],
+      "title": {
+        "de": "Am Ziel gibt es schon eine Datei mit diesem Namen",
+        "en": "A file with this name already exists at the target"
+      },
+      "why": {
+        "de": "Rename-Item, Move-Item oder Copy-Item wollen eine Datei an eine Stelle schreiben, an der bereits eine Datei gleichen Namens liegt. Damit nichts aus Versehen verloren geht, überschreibt PowerShell sie nicht.",
+        "en": "Rename-Item, Move-Item or Copy-Item want to write a file to a place where a file with the same name already exists. So that nothing is lost by accident, PowerShell does not overwrite it."
+      },
+      "howToFix": {
+        "de": "Wähle einen anderen Namen (z. B. mit Datum), prüfe vorher mit Test-Path oder überschreibe bewusst mit -Force (Move-Item, Copy-Item). Vorsicht: Die alte Datei ist danach weg.",
+        "en": "Choose another name (e.g. with a date), check first with Test-Path or overwrite deliberately with -Force (Move-Item, Copy-Item). Careful: the old file is gone afterwards."
+      },
+      "example": {
+        "de": "$neu = 'bericht_{0:yyyy-MM-dd}.txt' -f (Get-Date)\nif (-not (Test-Path $neu)) { Rename-Item -Path .\\bericht.txt -NewName $neu }",
+        "en": "$new = 'report_{0:yyyy-MM-dd}.txt' -f (Get-Date)\nif (-not (Test-Path $new)) { Rename-Item -Path .\\report.txt -NewName $new }"
+      },
+      "kbTopic": "f-rename-item",
+      "neverAutoFix": true
+    },
+    {
+      "id": "RenameItemNewNameIsPath",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^Argument,Microsoft\\.PowerShell\\.Commands\\.RenameItemCommand",
+        "^RenameItemArgumentError",
+        "^Argument"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Cannot rename the specified target, because it represents a path or device name",
+        "da es einen Pfad oder Gerätenamen darstellt"
+      ],
+      "title": {
+        "de": "Rename-Item: -NewName darf nur ein Name sein, kein Pfad",
+        "en": "Rename-Item: -NewName must be a name only, not a path"
+      },
+      "why": {
+        "de": "Rename-Item ändert nur den Namen – die Datei bleibt im selben Ordner. Bei -NewName steht aber ein Pfad (mit \\ oder /). Zum Verschieben in einen anderen Ordner ist Move-Item da.",
+        "en": "Rename-Item only changes the name – the file stays in the same folder. But -NewName contains a path (with \\ or /). Use Move-Item to move a file into another folder."
+      },
+      "howToFix": {
+        "de": "Gib bei -NewName nur den neuen Dateinamen an. Willst du die Datei auch verschieben, verwende Move-Item -Destination.",
+        "en": "Pass only the new file name to -NewName. If you also want to move the file, use Move-Item -Destination."
+      },
+      "example": {
+        "de": "Rename-Item -Path C:\\Temp\\alt.txt -NewName neu.txt\nMove-Item -Path C:\\Temp\\alt.txt -Destination C:\\Archiv\\neu.txt",
+        "en": "Rename-Item -Path C:\\Temp\\old.txt -NewName new.txt\nMove-Item -Path C:\\Temp\\old.txt -Destination C:\\Archive\\new.txt"
+      },
+      "kbTopic": "f-rename-item",
+      "neverAutoFix": false
+    },
+    {
+      "id": "CopyOntoItself",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^CopyError",
+        "^CopyFileInfoItemIOError",
+        "^CopyItem"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "with itself",
+        "mit sich selbst"
+      ],
+      "title": {
+        "de": "Quelle und Ziel sind dieselbe Datei",
+        "en": "Source and destination are the same file"
+      },
+      "why": {
+        "de": "Copy-Item soll eine Datei auf sich selbst kopieren – Quelle und Ziel zeigen auf dieselbe Datei. Meist fehlt beim Ziel der andere Ordner, oder eine Variable enthält nicht den erwarteten Pfad.",
+        "en": "Copy-Item is supposed to copy a file onto itself – source and destination point to the same file. Usually the other folder is missing from the destination, or a variable does not contain the expected path."
+      },
+      "howToFix": {
+        "de": "Gib als Ziel einen anderen Ordner oder Dateinamen an. Lass dir Quelle und Ziel vorher ausgeben, um Variablen zu prüfen.",
+        "en": "Use a different folder or file name as the destination. Output source and destination first to check the variables."
+      },
+      "example": {
+        "de": "Copy-Item -Path .\\daten.txt -Destination .\\daten_kopie.txt\nCopy-Item -Path .\\daten.txt -Destination C:\\Sicherung\\",
+        "en": "Copy-Item -Path .\\data.txt -Destination .\\data_copy.txt\nCopy-Item -Path .\\data.txt -Destination C:\\Backup\\"
+      },
+      "kbTopic": "f-copy-item",
+      "neverAutoFix": false
+    },
+    {
+      "id": "InvalidPathSyntax",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "."
+      ],
+      "exceptionTypes": [
+        "System.NotSupportedException",
+        "System.ArgumentException",
+        "System.IO.IOException"
+      ],
+      "messagePatterns": [
+        "Illegal characters in path",
+        "Unzulässige Zeichen im Pfad",
+        "The filename, directory name, or volume label syntax is incorrect",
+        "Die Syntax für den Dateinamen, Verzeichnisnamen oder die Datenträgerbezeichnung ist falsch",
+        "The given path's format is not supported",
+        "Das angegebene Pfadformat wird nicht unterstützt"
+      ],
+      "title": {
+        "de": "Der Pfad enthält unzulässige Zeichen oder ist falsch aufgebaut",
+        "en": "The path contains invalid characters or is malformed"
+      },
+      "why": {
+        "de": "Datei- und Ordnernamen dürfen unter Windows bestimmte Zeichen nicht enthalten: \\ / : * ? \" < > |. Ein Doppelpunkt ist nur direkt nach dem Laufwerksbuchstaben erlaubt (C:). Häufige Ursache: Datum/Uhrzeit mit Doppelpunkten im Dateinamen (z. B. 12:30) oder Anführungszeichen bzw. Zeilenumbrüche, die aus einer Variablen mit in den Pfad gerutscht sind.",
+        "en": "On Windows file and folder names must not contain certain characters: \\ / : * ? \" < > |. A colon is only allowed right after the drive letter (C:). Common cause: a date/time with colons in the file name (e.g. 12:30) or quotes or line breaks from a variable that slipped into the path."
+      },
+      "howToFix": {
+        "de": "Erzeuge Zeitstempel ohne Doppelpunkt (z. B. Get-Date -Format 'yyyy-MM-dd_HH-mm'). Gib den Pfad vor der Verwendung aus und entferne Leerzeichen/Zeilenumbrüche mit .Trim().",
+        "en": "Create timestamps without a colon (e.g. Get-Date -Format 'yyyy-MM-dd_HH-mm'). Output the path before using it and remove spaces/line breaks with .Trim()."
+      },
+      "example": {
+        "de": "$name = 'log_{0}.txt' -f (Get-Date -Format 'yyyy-MM-dd_HH-mm')\n'Start' | Out-File -FilePath (Join-Path $env:TEMP $name)",
+        "en": "$name = 'log_{0}.txt' -f (Get-Date -Format 'yyyy-MM-dd_HH-mm')\n'Start' | Out-File -FilePath (Join-Path $env:TEMP $name)"
+      },
+      "kbTopic": "a-paths",
+      "neverAutoFix": false
+    },
+    {
+      "id": "PathTooLong",
+      "errorIds": [
+        "PathTooLong"
+      ],
+      "exceptionTypes": [
+        "System.IO.PathTooLongException"
+      ],
+      "messagePatterns": [
+        "path, file name, or both are too long",
+        "Pfad und/oder Dateiname ist zu lang"
+      ],
+      "title": {
+        "de": "Der Pfad ist zu lang",
+        "en": "The path is too long"
+      },
+      "why": {
+        "de": "Der vollständige Pfad (Ordner + Dateiname) ist länger, als Windows bzw. .NET hier erlauben – klassisch 260 Zeichen. Das passiert bei tief verschachtelten Ordnern oder wenn eine Variable versehentlich sehr viel Text enthält.",
+        "en": "The full path (folder + file name) is longer than Windows or .NET allow here – traditionally 260 characters. This happens with deeply nested folders or when a variable accidentally contains a lot of text."
+      },
+      "howToFix": {
+        "de": "Gib den Pfad aus und prüfe seine Länge ($pfad.Length). Kürze Ordner- und Dateinamen oder arbeite in einem Ordner näher am Laufwerk (z. B. C:\\Daten). In PowerShell 7 unter Windows 10/11 können lange Pfade über die Systemeinstellung LongPathsEnabled erlaubt werden.",
+        "en": "Output the path and check its length ($path.Length). Shorten folder and file names or work in a folder closer to the drive root (e.g. C:\\Data). In PowerShell 7 on Windows 10/11 long paths can be enabled with the LongPathsEnabled system setting."
+      },
+      "example": {
+        "de": "\"Pfadlänge: $($pfad.Length)\"\nif ($pfad.Length -gt 250) { Write-Warning 'Pfad zu lang' }",
+        "en": "\"Path length: $($path.Length)\"\nif ($path.Length -gt 250) { Write-Warning 'Path too long' }"
+      },
+      "kbTopic": "a-paths",
+      "neverAutoFix": false
+    },
+    {
+      "id": "InvalidWildcardPattern",
+      "errorIds": [
+        "WildcardPatternException"
+      ],
+      "errorIdsWithMessage": [
+        "."
+      ],
+      "exceptionTypes": [
+        "System.Management.Automation.WildcardPatternException"
+      ],
+      "messagePatterns": [
+        "wildcard character pattern is not valid",
+        "Platzhalterzeichenmuster ist ungültig"
+      ],
+      "title": {
+        "de": "Ungültiges Platzhaltermuster – eckige Klammern im Namen",
+        "en": "Invalid wildcard pattern – square brackets in the name"
+      },
+      "why": {
+        "de": "Bei -like und bei Pfaden (-Path) haben [ und ] eine Sonderbedeutung: [abc] steht für eines der Zeichen a, b oder c. Eine einzelne, nicht geschlossene [ ist deshalb ein ungültiges Muster. Das passiert oft bei Dateinamen wie 'Foto [1].jpg'.",
+        "en": "With -like and with paths (-Path), [ and ] have a special meaning: [abc] stands for one of the characters a, b or c. A single, unclosed [ is therefore an invalid pattern. This often happens with file names like 'Photo [1].jpg'."
+      },
+      "howToFix": {
+        "de": "Verwende für Pfade mit eckigen Klammern -LiteralPath statt -Path. Bei -like maskierst du die Klammern mit Backtick (`[) oder mit [WildcardPattern]::Escape($text).",
+        "en": "Use -LiteralPath instead of -Path for paths with square brackets. With -like escape the brackets with a backtick (`[) or with [WildcardPattern]::Escape($text)."
+      },
+      "example": {
+        "de": "Get-Item -LiteralPath 'C:\\Bilder\\Foto [1].jpg'\n$name -like ('*' + [WildcardPattern]::Escape('[1]') + '*')",
+        "en": "Get-Item -LiteralPath 'C:\\Pictures\\Photo [1].jpg'\n$name -like ('*' + [WildcardPattern]::Escape('[1]') + '*')"
+      },
+      "kbTopic": "e-wildcard-ranges-sets",
+      "neverAutoFix": false
+    },
+    {
+      "id": "CsvDuplicateHeader",
+      "errorIds": [
+        "^AlreadyPresentPSMemberInfoInternalCollectionAdd"
+      ],
+      "errorIdsWithMessage": [
+        "^Argument,Microsoft\\.PowerShell\\.Commands\\.(Import|ConvertFrom)CsvCommand"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "The member \".*\" is already present",
+        "Member \".*\" ist bereits vorhanden"
+      ],
+      "title": {
+        "de": "CSV: Eine Spaltenüberschrift kommt doppelt vor",
+        "en": "CSV: a column header appears twice"
+      },
+      "why": {
+        "de": "Import-Csv und ConvertFrom-Csv machen aus jeder Spaltenüberschrift eine Eigenschaft. Zwei Spalten mit demselben Namen (auch leere Überschriften) sind nicht möglich. Oft liegt es am falschen Trennzeichen oder an einer Datei ohne Kopfzeile.",
+        "en": "Import-Csv and ConvertFrom-Csv turn every column header into a property. Two columns with the same name (including empty headers) are not possible. Often the delimiter is wrong or the file has no header row."
+      },
+      "howToFix": {
+        "de": "Sieh dir die erste Zeile der Datei an (Get-Content -TotalCount 1). Benenne doppelte Spalten um oder gib eigene Namen mit -Header an. Bei deutschen Excel-Dateien ist das Trennzeichen oft ein Semikolon: -Delimiter ';'.",
+        "en": "Look at the first line of the file (Get-Content -TotalCount 1). Rename duplicate columns or provide your own names with -Header. Files from German Excel often use a semicolon: -Delimiter ';'."
+      },
+      "example": {
+        "de": "Get-Content .\\liste.csv -TotalCount 1\nImport-Csv .\\liste.csv -Delimiter ';'\nImport-Csv .\\liste.csv -Header Name, Vorname, Ort",
+        "en": "Get-Content .\\list.csv -TotalCount 1\nImport-Csv .\\list.csv -Delimiter ';'\nImport-Csv .\\list.csv -Header Name, FirstName, City"
+      },
+      "kbTopic": "d-objects-vs-text",
+      "neverAutoFix": false
+    },
+    {
+      "id": "ConvertFromJsonFailed",
+      "errorIds": [
+        "^System\\.ArgumentException,Microsoft\\.PowerShell\\.Commands\\.ConvertFromJsonCommand",
+        "^JsonStringInBadFormat"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Conversion from JSON failed",
+        "Invalid JSON primitive",
+        "Ungültiger JSON-Grundtyp",
+        "Invalid object passed in, ':' or '}' expected"
+      ],
+      "title": {
+        "de": "Der Text ist kein gültiges JSON",
+        "en": "The text is not valid JSON"
+      },
+      "why": {
+        "de": "ConvertFrom-Json konnte den Text nicht lesen. Entweder ist das JSON fehlerhaft (fehlende Klammer, Komma zu viel, einfache statt doppelte Anführungszeichen), oder es kommt gar kein JSON an – z. B. eine HTML-Fehlerseite oder eine Datei, die zeilenweise statt am Stück übergeben wird.",
+        "en": "ConvertFrom-Json could not read the text. Either the JSON is broken (missing bracket, extra comma, single instead of double quotes) or no JSON arrives at all – e.g. an HTML error page or a file passed line by line instead of as a whole."
+      },
+      "howToFix": {
+        "de": "Lies Dateien mit Get-Content -Raw ein. Gib den Text vor der Umwandlung aus und prüfe Klammern und Anführungszeichen (in JSON immer doppelte). Die Position in der Meldung (line/position) zeigt die fehlerhafte Stelle.",
+        "en": "Read files with Get-Content -Raw. Output the text before converting and check brackets and quotes (always double quotes in JSON). The position in the message (line/position) shows the broken spot."
+      },
+      "example": {
+        "de": "$daten = Get-Content -Path .\\config.json -Raw | ConvertFrom-Json\n$daten.Name",
+        "en": "$data = Get-Content -Path .\\config.json -Raw | ConvertFrom-Json\n$data.Name"
+      },
+      "kbTopic": "d-objects-vs-text",
+      "neverAutoFix": false
+    },
+    {
+      "id": "WebConnectionFailed",
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^WebCmdletWebResponseException",
+        "^System\\.Net\\.",
+        "^WebException",
+        "^HttpRequestException",
+        "^System\\.Threading\\.Tasks\\.TaskCanceledException",
+        "^WebCmdletTimeoutException",
+        "^OperationTimeout"
+      ],
+      "exceptionTypes": [
+        "System.Net.Http.HttpRequestException",
+        "System.Net.WebException",
+        "System.Threading.Tasks.TaskCanceledException"
+      ],
+      "messagePatterns": [
+        "No such host is known",
+        "Name or service not known",
+        "nodename nor servname provided",
+        "The remote name could not be resolved",
+        "Der Remotename konnte nicht aufgelöst werden",
+        "Der angegebene Host ist unbekannt",
+        "Unable to connect to the remote server",
+        "Es konnte keine Verbindung mit dem Remoteserver hergestellt werden",
+        "actively refused",
+        "Connection refused",
+        "Zielcomputer die Verbindung verweigerte",
+        "The operation has timed out",
+        "Der Vorgang hat das Zeitlimit überschritten",
+        "HttpClient\\.Timeout",
+        "A connection attempt failed",
+        "Ein Verbindungsversuch ist fehlgeschlagen"
+      ],
+      "title": {
+        "de": "Der Server ist nicht erreichbar (Name, Netzwerk oder Zeitüberschreitung)",
+        "en": "The server cannot be reached (name, network or timeout)"
+      },
+      "why": {
+        "de": "Invoke-WebRequest/Invoke-RestMethod hat gar keine Antwort vom Server bekommen. Entweder ist der Servername falsch geschrieben bzw. nicht per DNS auflösbar, es besteht keine Internet- oder Netzwerkverbindung (Proxy, Firewall), der Server lehnt die Verbindung ab, oder er hat nicht rechtzeitig geantwortet.",
+        "en": "Invoke-WebRequest/Invoke-RestMethod got no answer from the server at all. Either the server name is misspelled or cannot be resolved via DNS, there is no internet or network connection (proxy, firewall), the server refuses the connection, or it did not answer in time."
+      },
+      "howToFix": {
+        "de": "Prüfe die Adresse (Tippfehler, http/https). Teste die Verbindung mit Resolve-DnsName <Server> und Test-NetConnection <Server> -Port 443. Fange Netzwerkfehler mit try/catch ab und erhöhe ggf. -TimeoutSec.",
+        "en": "Check the address (typos, http/https). Test the connection with Resolve-DnsName <server> and Test-NetConnection <server> -Port 443. Catch network errors with try/catch and increase -TimeoutSec if needed."
+      },
+      "example": {
+        "de": "try {\n    $antwort = Invoke-RestMethod -Uri 'https://api.example.com/daten' -TimeoutSec 30\n}\ncatch {\n    Write-Warning \"Server nicht erreichbar: $($_.Exception.Message)\"\n}",
+        "en": "try {\n    $response = Invoke-RestMethod -Uri 'https://api.example.com/data' -TimeoutSec 30\n}\ncatch {\n    Write-Warning \"Server not reachable: $($_.Exception.Message)\"\n}"
+      },
+      "kbTopic": "k-test-connection",
+      "neverAutoFix": false
+    },
+    {
+      "id": "WebHttpError",
+      "errorIds": [
+        "^WebCmdletWebResponseException"
+      ],
+      "exceptionTypes": [
+        "Microsoft.PowerShell.Commands.HttpResponseException"
+      ],
+      "messagePatterns": [
+        "Response status code does not indicate success",
+        "The remote server returned an error",
+        "Der Remoteserver hat einen Fehler zurückgegeben"
+      ],
+      "title": {
+        "de": "Der Webserver hat mit einem Fehlercode geantwortet (z. B. 404 oder 500)",
+        "en": "The web server answered with an error code (e.g. 404 or 500)"
+      },
+      "why": {
+        "de": "Die Verbindung zum Server hat geklappt, aber der Server hat die Anfrage abgelehnt. Der HTTP-Statuscode sagt, warum: 400 = Anfrage fehlerhaft, 401/403 = keine Berechtigung bzw. Anmeldung fehlt, 404 = Adresse gibt es nicht, 429 = zu viele Anfragen, 5xx = Fehler auf dem Server.",
+        "en": "The connection to the server worked, but the server rejected the request. The HTTP status code tells you why: 400 = bad request, 401/403 = no permission or login missing, 404 = address does not exist, 429 = too many requests, 5xx = error on the server."
+      },
+      "howToFix": {
+        "de": "Prüfe die URL (Pfad, Parameter), die Anmeldedaten (-Headers, -Credential) und die Methode (-Method). Den Statuscode bekommst du im catch-Block über $_.Exception.Response.StatusCode. Bei 5xx-Fehlern hilft oft nur später erneut versuchen.",
+        "en": "Check the URL (path, parameters), the credentials (-Headers, -Credential) and the method (-Method). In the catch block you get the status code via $_.Exception.Response.StatusCode. For 5xx errors often the only option is to retry later."
+      },
+      "example": {
+        "de": "try {\n    Invoke-RestMethod -Uri $url\n}\ncatch {\n    $code = [int]$_.Exception.Response.StatusCode\n    Write-Warning \"HTTP-Fehler $code\"\n}",
+        "en": "try {\n    Invoke-RestMethod -Uri $url\n}\ncatch {\n    $code = [int]$_.Exception.Response.StatusCode\n    Write-Warning \"HTTP error $code\"\n}"
+      },
+      "kbTopic": "k-network-cmdlets-overview",
+      "neverAutoFix": false
+    },
+    {
+      "id": "WebInvalidUri",
+      "errorIds": [
+        "^System\\.UriFormatException"
+      ],
+      "errorIdsWithMessage": [
+        "^WebCmdletIEDomNotSupportedException",
+        "^CannotConvertArgument",
+        "^ParameterArgumentTransformationError",
+        "^NotSupportedException"
+      ],
+      "exceptionTypes": [
+        "System.UriFormatException"
+      ],
+      "messagePatterns": [
+        "Invalid URI",
+        "Ungültiger URI",
+        "scheme is not supported",
+        "System\\.Uri\""
+      ],
+      "title": {
+        "de": "Die Webadresse (URI) ist ungültig",
+        "en": "The web address (URI) is invalid"
+      },
+      "why": {
+        "de": "Die Adresse bei -Uri ist keine vollständige, gültige URL. Häufig fehlt http:// bzw. https://, das Protokoll ist falsch geschrieben (htp://), oder die Variable mit der Adresse ist leer bzw. enthält Leerzeichen.",
+        "en": "The address for -Uri is not a complete, valid URL. Often http:// or https:// is missing, the protocol is misspelled (htp://), or the variable with the address is empty or contains spaces."
+      },
+      "howToFix": {
+        "de": "Schreibe die Adresse vollständig mit https:// am Anfang. Gib die Variable vorher aus, um zu sehen, was wirklich drinsteht.",
+        "en": "Write the full address with https:// at the start. Output the variable first to see what it really contains."
+      },
+      "example": {
+        "de": "$url = 'https://www.example.com/api/status'\nInvoke-WebRequest -Uri $url -UseBasicParsing",
+        "en": "$url = 'https://www.example.com/api/status'\nInvoke-WebRequest -Uri $url -UseBasicParsing"
+      },
+      "kbTopic": "k-network-cmdlets-overview",
+      "neverAutoFix": false
+    },
+    {
+      "id": "TestConnectionFailed",
+      "errorIds": [
+        "^TestConnectionException"
+      ],
+      "exceptionTypes": [
+        "System.Net.NetworkInformation.PingException"
+      ],
+      "messagePatterns": [
+        "Testing connection to computer .* failed",
+        "Fehler beim Testen der Verbindung"
+      ],
+      "title": {
+        "de": "Test-Connection: Der Computer antwortet nicht",
+        "en": "Test-Connection: the computer does not answer"
+      },
+      "why": {
+        "de": "Test-Connection schickt Ping-Anfragen. Der Zielname konnte nicht aufgelöst werden (Tippfehler, DNS), der Computer ist ausgeschaltet bzw. nicht im Netz, oder eine Firewall blockiert Ping (ICMP) – viele Server antworten absichtlich nicht auf Ping.",
+        "en": "Test-Connection sends ping requests. The target name could not be resolved (typo, DNS), the computer is switched off or not on the network, or a firewall blocks ping (ICMP) – many servers deliberately do not answer pings."
+      },
+      "howToFix": {
+        "de": "Verwende -Quiet, um nur $true/$false zu erhalten, statt einen Fehler auszulösen. Prüfe den Namen mit Resolve-DnsName. Für einen bestimmten Dienst teste den Port: Test-NetConnection <Name> -Port 443.",
+        "en": "Use -Quiet to just get $true/$false instead of an error. Check the name with Resolve-DnsName. For a specific service test the port: Test-NetConnection <name> -Port 443."
+      },
+      "example": {
+        "de": "if (Test-Connection -ComputerName server01 -Count 1 -Quiet) {\n    'erreichbar'\n} else {\n    'nicht erreichbar'\n}",
+        "en": "if (Test-Connection -ComputerName server01 -Count 1 -Quiet) {\n    'reachable'\n} else {\n    'not reachable'\n}"
+      },
+      "kbTopic": "k-test-connection",
+      "neverAutoFix": false
+    },
+    {
+      "id": "RemotingConnectionFailed",
+      "errorIds": [
+        "PSSessionStateBroken",
+        "PSSessionOpenFailed",
+        "^CreateRemoteRunspaceFailed",
+        "PSRemotingTransportException",
+        "^WinRMOperationTimeout"
+      ],
+      "exceptionTypes": [
+        "System.Management.Automation.Remoting.PSRemotingTransportException"
+      ],
+      "messagePatterns": [
+        "Connecting to remote server .* failed",
+        "Verbindungsaufbau mit dem Remoteserver",
+        "WinRM cannot complete the operation",
+        "WinRM kann den Vorgang nicht abschließen",
+        "requires WSMan"
+      ],
+      "title": {
+        "de": "Keine Remoteverbindung zum Computer möglich (WinRM)",
+        "en": "No remote connection to the computer possible (WinRM)"
+      },
+      "why": {
+        "de": "Invoke-Command, Enter-PSSession oder New-PSSession brauchen PowerShell-Remoting (WinRM). Die Verbindung kam nicht zustande: Der Computername ist falsch oder nicht erreichbar, Remoting ist auf dem Ziel nicht aktiviert, die Firewall blockiert Port 5985/5986, oder dir fehlen die Rechte (Anmeldung/Administrator). Ohne Domäne muss außerdem TrustedHosts konfiguriert sein.",
+        "en": "Invoke-Command, Enter-PSSession or New-PSSession need PowerShell remoting (WinRM). The connection could not be made: the computer name is wrong or unreachable, remoting is not enabled on the target, the firewall blocks port 5985/5986, or you lack permissions (credentials/administrator). Outside a domain TrustedHosts must be configured as well."
+      },
+      "howToFix": {
+        "de": "Prüfe den Namen und die Erreichbarkeit (Test-NetConnection <Name> -Port 5985). Auf dem Zielcomputer muss ein Administrator Enable-PSRemoting ausführen. Gib bei Bedarf -Credential an. Diese Einstellungen betreffen die Sicherheit – ändere sie nur in Absprache.",
+        "en": "Check the name and reachability (Test-NetConnection <name> -Port 5985). An administrator must run Enable-PSRemoting on the target computer. Pass -Credential if needed. These settings affect security – only change them after checking with whoever is responsible."
+      },
+      "example": {
+        "de": "Test-NetConnection -ComputerName server01 -Port 5985\nInvoke-Command -ComputerName server01 -Credential (Get-Credential) -ScriptBlock { Get-Service }",
+        "en": "Test-NetConnection -ComputerName server01 -Port 5985\nInvoke-Command -ComputerName server01 -Credential (Get-Credential) -ScriptBlock { Get-Service }"
+      },
+      "kbTopic": "k-network-cmdlets-overview",
+      "neverAutoFix": true
+    },
+    {
+      "id": "CimInvalidClass",
+      "errorIds": [
+        "^HRESULT 0x80041010"
+      ],
+      "errorIdsWithMessage": [
+        "^GetWMIManagementException",
+        "^HRESULT 0x"
+      ],
+      "exceptionTypes": [
+        "Microsoft.Management.Infrastructure.CimException"
+      ],
+      "messagePatterns": [
+        "Invalid class",
+        "Ungültige Klasse"
+      ],
+      "title": {
+        "de": "CIM/WMI: Diese Klasse gibt es nicht",
+        "en": "CIM/WMI: this class does not exist"
+      },
+      "why": {
+        "de": "Get-CimInstance (bzw. Get-WmiObject) hat die angegebene Klasse im Namespace nicht gefunden. Meist ist der Klassenname falsch geschrieben (z. B. Win32_Processor, nicht Win32_CPU), oder die Klasse liegt in einem anderen Namespace als root/cimv2.",
+        "en": "Get-CimInstance (or Get-WmiObject) did not find the given class in the namespace. Usually the class name is misspelled (e.g. Win32_Processor, not Win32_CPU), or the class lives in another namespace than root/cimv2."
+      },
+      "howToFix": {
+        "de": "Suche den richtigen Namen mit Get-CimClass -ClassName *teil*. Gib bei Klassen außerhalb von root/cimv2 den Namespace mit -Namespace an.",
+        "en": "Find the right name with Get-CimClass -ClassName *part*. For classes outside root/cimv2 specify the namespace with -Namespace."
+      },
+      "example": {
+        "de": "Get-CimClass -ClassName *Processor*\nGet-CimInstance -ClassName Win32_Processor | Select-Object Name, LoadPercentage",
+        "en": "Get-CimClass -ClassName *Processor*\nGet-CimInstance -ClassName Win32_Processor | Select-Object Name, LoadPercentage"
+      },
+      "kbTopic": "n-get-ciminstance",
+      "neverAutoFix": false
+    },
+    {
+      "id": "CimInvalidQuery",
+      "errorIds": [
+        "^HRESULT 0x80041017"
+      ],
+      "errorIdsWithMessage": [
+        "^GetWMIManagementException",
+        "^HRESULT 0x"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "Invalid query",
+        "Ungültige Abfrage"
+      ],
+      "title": {
+        "de": "CIM/WMI: Der Filter oder die Abfrage ist ungültig",
+        "en": "CIM/WMI: the filter or query is invalid"
+      },
+      "why": {
+        "de": "Der Text bei -Filter bzw. -Query ist WQL (eine SQL-ähnliche Abfragesprache), keine PowerShell-Syntax. Typische Fehler: -eq statt =, fehlende einfache Anführungszeichen um Texte, * statt % als Platzhalter oder einfache Backslashes in Pfaden (müssen verdoppelt werden).",
+        "en": "The text for -Filter or -Query is WQL (an SQL-like query language), not PowerShell syntax. Typical mistakes: -eq instead of =, missing single quotes around texts, * instead of % as wildcard, or single backslashes in paths (they must be doubled)."
+      },
+      "howToFix": {
+        "de": "Schreibe den Filter in WQL: Vergleiche mit =, <, >, LIKE; Texte in einfache Anführungszeichen; Platzhalter %; Backslashes verdoppeln. Den ganzen Filter in doppelte Anführungszeichen setzen.",
+        "en": "Write the filter in WQL: compare with =, <, >, LIKE; texts in single quotes; wildcard %; double the backslashes. Put the whole filter in double quotes."
+      },
+      "example": {
+        "de": "Get-CimInstance -ClassName Win32_Process -Filter \"Name = 'notepad.exe'\"\nGet-CimInstance -ClassName Win32_Service -Filter \"Name LIKE 'Win%'\"",
+        "en": "Get-CimInstance -ClassName Win32_Process -Filter \"Name = 'notepad.exe'\"\nGet-CimInstance -ClassName Win32_Service -Filter \"Name LIKE 'Win%'\""
+      },
+      "kbTopic": "n-get-ciminstance",
+      "neverAutoFix": false
+    },
+    {
+      "id": "NoMatchingEvents",
+      "errorIds": [
+        "^NoMatchingEventsFound",
+        "^GetEventLogNoEntriesFound"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "No events were found that match the specified selection criteria",
+        "Es wurden keine Ereignisse gefunden",
+        "No matches found"
+      ],
+      "title": {
+        "de": "Keine Ereignisse gefunden, die zum Filter passen",
+        "en": "No events found that match the filter"
+      },
+      "why": {
+        "de": "Get-WinEvent (bzw. Get-EventLog) meldet einen Fehler, wenn kein einziges Ereignis zu den Kriterien passt – auch wenn eigentlich alles richtig ist. Der Filter (LogName, Id, Level, StartTime …) ist zu eng, oder im Zeitraum gab es solche Ereignisse einfach nicht.",
+        "en": "Get-WinEvent (or Get-EventLog) reports an error when not a single event matches the criteria – even if everything is actually correct. The filter (LogName, Id, Level, StartTime …) is too narrow, or there simply were no such events in that period."
+      },
+      "howToFix": {
+        "de": "Wenn 'nichts gefunden' ein normales Ergebnis ist, verwende -ErrorAction SilentlyContinue und prüfe danach, ob etwas zurückkam. Sonst lockere den Filter (z. B. längerer Zeitraum).",
+        "en": "If 'nothing found' is a normal result, use -ErrorAction SilentlyContinue and check afterwards whether anything came back. Otherwise loosen the filter (e.g. a longer period)."
+      },
+      "example": {
+        "de": "$ereignisse = Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 2; StartTime = (Get-Date).AddDays(-1) } -ErrorAction SilentlyContinue\nif (-not $ereignisse) { 'Keine Fehler in den letzten 24 Stunden' }",
+        "en": "$events = Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 2; StartTime = (Get-Date).AddDays(-1) } -ErrorAction SilentlyContinue\nif (-not $events) { 'No errors in the last 24 hours' }"
+      },
+      "kbTopic": "n-get-winevent",
+      "neverAutoFix": false
+    },
+    {
+      "id": "EventLogNotFound",
+      "errorIds": [
+        "^NoMatchingLogsFound"
+      ],
+      "errorIdsWithMessage": [
+        "GetEventLogCommand$",
+        "GetWinEventCommand$"
+      ],
+      "exceptionTypes": [],
+      "messagePatterns": [
+        "There is not an event log on the .* computer that matches",
+        "The event log '.*' on computer '.*' does not exist",
+        "Ereignisprotokoll .* (ist nicht vorhanden|nicht gefunden)"
+      ],
+      "title": {
+        "de": "Dieses Ereignisprotokoll gibt es nicht",
+        "en": "This event log does not exist"
+      },
+      "why": {
+        "de": "Der Name bei -LogName gehört zu keinem Ereignisprotokoll auf diesem Computer. Häufig ist er falsch geschrieben oder auf Deutsch angegeben (die Namen sind englisch: Application, System, Security), oder das Protokoll gehört zu einer Rolle/Software, die nicht installiert ist. Für Security braucht man außerdem Administratorrechte.",
+        "en": "The name for -LogName does not belong to any event log on this computer. It is often misspelled or given in German (the names are English: Application, System, Security), or the log belongs to a role/software that is not installed. Security also requires administrator rights."
+      },
+      "howToFix": {
+        "de": "Liste die vorhandenen Protokolle mit Get-WinEvent -ListLog * auf und verwende den genauen Namen aus der Spalte LogName.",
+        "en": "List the existing logs with Get-WinEvent -ListLog * and use the exact name from the LogName column."
+      },
+      "example": {
+        "de": "Get-WinEvent -ListLog * | Where-Object RecordCount -gt 0 | Select-Object LogName, RecordCount\nGet-WinEvent -LogName Application -MaxEvents 5",
+        "en": "Get-WinEvent -ListLog * | Where-Object RecordCount -gt 0 | Select-Object LogName, RecordCount\nGet-WinEvent -LogName Application -MaxEvents 5"
+      },
+      "kbTopic": "n-get-winevent",
+      "neverAutoFix": false
+    },
+    {
       "id": "CommandNotFound",
       "errorIds": [
         "CommandNotFoundException"
@@ -908,6 +2718,9 @@
     {
       "id": "OpAdditionNotSupported",
       "errorIds": [],
+      "errorIdsWithMessage": [
+        "^MethodNotFound"
+      ],
       "exceptionTypes": [],
       "messagePatterns": [
         "op_Addition",
