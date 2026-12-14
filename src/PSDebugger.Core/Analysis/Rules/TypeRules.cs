@@ -55,6 +55,8 @@ internal static class TypeRules
                 bool invalid = false;
                 try { _ = new Regex(re.Value); } catch (ArgumentException) { invalid = true; }
                 bool wildcardLike = Regex.IsMatch(re.Value, @"^\*|\*\.|^[^\\]*\?\w|\*$") && !re.Value.Contains(".*");
+                // an unnecessary escape such as \_ is reported (with a better fix) by PSD6011
+                if (invalid && PatternRules.FixEscapes(re.Value) != null) invalid = wildcardLike = false;
                 if (invalid || wildcardLike)
                 {
                     bool not = op is TokenKind.Inotmatch or TokenKind.Cnotmatch;
@@ -66,7 +68,8 @@ internal static class TypeRules
                 }
             }
             if (op is TokenKind.Ilike or TokenKind.Clike or TokenKind.Inotlike or TokenKind.Cnotlike && bin.Right is StringConstantExpressionAst lk
-                && lk.Value.IndexOfAny(new[] { '*', '?', '[' }) < 0)
+                && lk.Value.IndexOfAny(new[] { '*', '?', '[' }) < 0
+                && !PatternRules.LooksLikeRegex(lk.Value))   // a regular expression with -like is PSD6010 (use -match, not -eq)
             {
                 bool not = op is TokenKind.Inotlike or TokenKind.Cnotlike;
                 var opExt = bin.ErrorPosition;
@@ -95,6 +98,7 @@ internal static class TypeRules
         {
             if (conv.Child is not StringConstantExpressionAst s) continue;
             var tn = conv.Type.TypeName.Name.ToLowerInvariant();
+            if (EnumValues.Check(ctx, conv.Type.TypeName.Name, s, "enum")) continue;
             bool fails = tn switch
             {
                 "int" or "int32" or "long" or "int64" or "byte" or "short" => !long.TryParse(s.Value.Trim(), NumberStyles.Integer | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out _)
@@ -140,7 +144,8 @@ internal static class TypeRules
     private static void CheckRandomRange(AnalysisContext ctx)
     {
         var texts = ctx.Script.FindAll<StringConstantExpressionAst>().Select(s => s.Value)
-            .Concat(ctx.Script.FindAll<ExpandableStringExpressionAst>().Select(s => s.Value)).ToList();
+            .Concat(ctx.Script.FindAll<ExpandableStringExpressionAst>().Select(s => s.Value))
+            .Concat(ctx.Task.Comments.Split('\n')).ToList();   // the task text: "Zufallszahl von 1 bis 100"
         if (texts.Count == 0) return;
         void Check(ExpressionAst maxArg, long max, long? min, string call)
         {

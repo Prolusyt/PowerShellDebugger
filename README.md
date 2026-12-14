@@ -19,7 +19,7 @@ German user interface by default, English available.
 
 | Area | Features |
 |---|---|
-| Analysis (never runs code) | syntax errors from the PowerShell parser, 70 rules with German/English explanations in 7 parts (where, what was intended, why it is wrong, how to fix, corrected code, why it works), 5.1-vs-7 compatibility, security warnings, School Mode style hints, unknown commands/parameters/properties from offline metadata |
+| Analysis (never runs code) | syntax errors from the PowerShell parser, 112 rules with German/English explanations in 7 parts (where, what was intended, why it is wrong, how to fix, corrected code, why it works), each with its kind of error (parser, syntax, runtime, type, object/pipeline, logic, task deviation, security, compatibility, style); logic and task errors of learners (wrong command or property for the task, `-like` with a regex, `Substring` lengths, date formats, number bases, random limits, loop mistakes, function instead of script, registry values …), 5.1-vs-7 compatibility, security warnings, School Mode style hints, unknown commands/parameters/properties from offline metadata. Corrections that depend on the task are only suggestions and are never applied by "Fix all" |
 | Corrections | diff preview, apply one or several fixes as one undo step, copy the corrected line, save as a separate `_korrigiert.ps1` copy. The original is never replaced silently. Formatter (Ctrl+Alt+L) only applies its result if the token stream is unchanged |
 | Debugger | start, pause, continue, step into/over/out, stop, restart; line, conditional, command and variable breakpoints; call stack with arguments; variables (Name / Value / Type / Scope, expandable); watches evaluated with a side-effect filter; `Read-Host`, `$Host.UI.PromptForChoice`, script parameters dialog; run time limit |
 | Output | separate views for output, errors (with explanations), warnings, verbose, debug, information, run status and duration; estimated output (without running) and expected-vs-actual comparison |
@@ -35,6 +35,7 @@ German user interface by default, English available.
 | Learning path and statistics | 12 lessons with topics and checked exercises, statistics of your most frequent mistakes (local only) with matching exercises, printable cheat sheet (PDF) |
 | Presentation, profiles, modules | presentation mode (30 % bigger, key overlay), named parameter profiles per script (secrets are not stored), "New PowerShell module" (manifest, Public/Private, Pester test) |
 | Short forms | aliases such as `gps`, `gsv`, `select`, `?`, `%` and abbreviated parameters (`-desc`) are understood; alias completion and hover, write out / shorten short forms, alias table, CLI `aliases` / `expand` / `shorten` |
+| Folders, build servers, error messages | `scan` checks a whole folder (nothing runs) with compiler-style output and reports for CI: **SARIF 2.1.0** (GitHub code scanning, VS Code), **JUnit XML**, self-contained **HTML**, JSON, `--fail-on` exit codes; `watch` re-checks on every save; **explain a copied red error message** (Windows PowerShell 5.1 German/English, PowerShell 7 – CLI `error` and Tools › Explain an error message); `rules` lists every rule (also as Markdown). See [docs/CI-INTEGRATION.md](docs/CI-INTEGRATION.md) |
 | Tools | wildcard/regex tester, safe expression evaluator, pipeline builder, object inspector, path helper, working-directory selector, script compare, exports (text/HTML/PDF), run log export (text/HTML/PDF) |
 
 ## Safety principles
@@ -80,6 +81,7 @@ publishes `v<version>` (version from the project files, text from `docs/RELEASE-
 * [User guide (English)](docs/UserGuide-en.md)
 * [Architecture](docs/ARCHITECTURE.md)
 * [Limitations](docs/LIMITATIONS.md)
+* [Folders, build servers (SARIF/JUnit/HTML) and error messages](docs/CI-INTEGRATION.md)
 * [Test report](docs/TEST-REPORT.md)
 * [Data schemas](docs/DATA-SCHEMAS.md)
 * [Third-party notices](THIRD-PARTY-NOTICES.md)

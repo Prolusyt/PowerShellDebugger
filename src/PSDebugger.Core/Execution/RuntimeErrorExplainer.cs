@@ -11,6 +11,11 @@ public sealed class RuntimeErrorEntry
 {
     public string Id { get; set; } = "";
     public List<string> ErrorIds { get; set; } = new();
+    /// <summary>
+    /// FullyQualifiedErrorId regexes that select this entry only when one of <see cref="MessagePatterns"/>
+    /// matches the message as well (for generic ids such as FormatException or ArgumentException).
+    /// </summary>
+    public List<string> ErrorIdsWithMessage { get; set; } = new();
     public List<string> ExceptionTypes { get; set; } = new();
     public List<string> MessagePatterns { get; set; } = new();
     public LocText Title { get; set; } = LocText.Empty;
@@ -20,8 +25,11 @@ public sealed class RuntimeErrorEntry
     public string? KbTopic { get; set; }
     /// <summary>Never offer an automatic fix (execution policy, access denied…).</summary>
     public bool NeverAutoFix { get; set; }
+    /// <summary>Selects this entry for errors raised by the script's own <c>throw</c> statement.</summary>
+    public bool MatchesThrow { get; set; }
 
     internal List<Regex> ErrorIdRegex { get; } = new();
+    internal List<Regex> ErrorIdWithMessageRegex { get; } = new();
     internal List<Regex> MessageRegex { get; } = new();
 }
 
@@ -58,8 +66,9 @@ public sealed class RuntimeErrorExplanation
 
 /// <summary>
 /// Matches runtime errors (ErrorRecords reported by the worker) against data/Rules/runtime-errors.json
-/// and explains them for beginners: FullyQualifiedErrorId first, then exception type, then message
-/// text (English and German PowerShell wording).
+/// and explains them for beginners: the script's own <c>throw</c> first, then FullyQualifiedErrorId
+/// (optionally combined with the message), then exception type, then message text (English and German
+/// PowerShell wording). Within each step the first entry in file order wins.
 /// </summary>
 public sealed class RuntimeErrorExplainer
 {
@@ -80,6 +89,7 @@ public sealed class RuntimeErrorExplainer
             var entry = e.Deserialize<RuntimeErrorEntry>(opts);
             if (entry == null) continue;
             foreach (var p in entry.ErrorIds) TryAdd(entry.ErrorIdRegex, p);
+            foreach (var p in entry.ErrorIdsWithMessage) TryAdd(entry.ErrorIdWithMessageRegex, p);
             foreach (var p in entry.MessagePatterns) TryAdd(entry.MessageRegex, p);
             ex.Entries.Add(entry);
         }
@@ -103,40 +113,69 @@ public sealed class RuntimeErrorExplainer
             }
             return false;
         }
-        return Entries.FirstOrDefault(e => Any(e.ErrorIdRegex, err.FullyQualifiedErrorId))
+        if (IsScriptThrow(err) && Entries.FirstOrDefault(e => e.MatchesThrow) is { } thrown) return thrown;
+        return Entries.FirstOrDefault(e => Any(e.ErrorIdRegex, err.FullyQualifiedErrorId)
+                                           || (Any(e.ErrorIdWithMessageRegex, err.FullyQualifiedErrorId) && Any(e.MessageRegex, err.Message)))
             ?? Entries.FirstOrDefault(e => e.ExceptionTypes.Any(t => string.Equals(t, err.ExceptionType, StringComparison.OrdinalIgnoreCase)) && (e.MessageRegex.Count == 0 || Any(e.MessageRegex, err.Message)))
             ?? Entries.FirstOrDefault(e => Any(e.MessageRegex, err.Message))
             ?? Entries.FirstOrDefault(e => e.ExceptionTypes.Any(t => string.Equals(t, err.ExceptionType, StringComparison.OrdinalIgnoreCase)));
     }
 
+    /// <summary>
+    /// <c>throw "text"</c> (or <c>throw $exception</c>) in a script produces an ErrorRecord whose
+    /// FullyQualifiedErrorId is the message itself and whose category is OperationStopped;
+    /// a bare <c>throw</c> yields "ScriptHalted" for both.
+    /// </summary>
+    internal static bool IsScriptThrow(RuntimeErrorInfo err)
+    {
+        var id = err.FullyQualifiedErrorId?.Trim() ?? "";
+        if (id.Length == 0 || !string.Equals(id, err.Message?.Trim(), StringComparison.Ordinal)) return false;
+        return string.IsNullOrEmpty(err.Category) || string.Equals(err.Category, "OperationStopped", StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <param name="scriptText">Script text, to attach static diagnostics of the failing line (optional).</param>
-    public RuntimeErrorExplanation Explain(RuntimeErrorInfo err, string? scriptText = null, string? scriptPath = null)
+    public RuntimeErrorExplanation Explain(RuntimeErrorInfo err, string? scriptText = null, string? scriptPath = null) =>
+        Explain(err, scriptText != null && err.Line > 0 ? AnalyzeQuietly(scriptText, scriptPath) : null);
+
+    /// <summary>Static diagnostics of a script for <see cref="Explain(RuntimeErrorInfo, IReadOnlyList{Diagnostic}?)"/>;
+    /// empty when the analyzer fails (an explanation must never fail because of it).</summary>
+    public static IReadOnlyList<Diagnostic> AnalyzeQuietly(string scriptText, string? scriptPath, AnalysisOptions? options = null)
+    {
+        try { return Analyzer.Default.Analyze(scriptText, scriptPath, options).Diagnostics; }
+        catch { return Array.Empty<Diagnostic>(); }
+    }
+
+    /// <param name="scriptDiagnostics">Static diagnostics of the script the error came from (optional): the errors and
+    /// warnings on the failing line are attached.</param>
+    public RuntimeErrorExplanation Explain(RuntimeErrorInfo err, IReadOnlyList<Diagnostic>? scriptDiagnostics)
     {
         var lang = Loc.Language;
         var entry = Match(err);
-        var related = new List<Diagnostic>();
-        if (scriptText != null && err.Line > 0)
-        {
-            try
-            {
-                related = Analyzer.Default.Analyze(scriptText, scriptPath).Diagnostics
-                    .Where(d => d.Line <= err.Line && d.EndLine >= err.Line && d.Severity is Severity.Error or Severity.Warning)
-                    .ToList();
-            }
-            catch { /* explanation must never fail because of the analyzer */ }
-        }
+        var related = scriptDiagnostics == null || err.Line <= 0
+            ? new List<Diagnostic>()
+            : scriptDiagnostics
+                .Where(d => d.Line <= err.Line && d.EndLine >= err.Line && d.Severity is Severity.Error or Severity.Warning)
+                .ToList();
         if (entry == null)
         {
+            // a pasted error text may have neither a category nor a line number
+            bool hasCategory = !string.IsNullOrWhiteSpace(err.Category);
             return new RuntimeErrorExplanation
             {
                 Error = err,
                 Title = Loc.Pick("PowerShell hat einen Fehler gemeldet", "PowerShell reported an error"),
                 Why = Loc.Pick(
-                    "Für diesen Fehler gibt es (noch) keine eigene Erklärung. Lies die Meldung genau: Sie nennt meist den Befehl, den Parameter oder den Wert, der nicht gepasst hat. Die Kategorie lautet: " + err.Category + ".",
-                    "There is no specific explanation for this error yet. Read the message carefully: it usually names the command, parameter or value that did not fit. Category: " + err.Category + "."),
-                HowToFix = Loc.Pick(
-                    "Setze einen Haltepunkt auf die Zeile " + (err.Line > 0 ? err.Line.ToString() : "") + " und prüfe im Variablenfenster, welche Werte die Variablen dort haben.",
-                    "Set a breakpoint on line " + (err.Line > 0 ? err.Line.ToString() : "") + " and check the variable values there."),
+                    "Für diesen Fehler gibt es (noch) keine eigene Erklärung. Lies die Meldung genau: Sie nennt meist den Befehl, den Parameter oder den Wert, der nicht gepasst hat." +
+                    (hasCategory ? " Die Kategorie lautet: " + err.Category + "." : ""),
+                    "There is no specific explanation for this error yet. Read the message carefully: it usually names the command, parameter or value that did not fit." +
+                    (hasCategory ? " Category: " + err.Category + "." : "")),
+                HowToFix = err.Line > 0
+                    ? Loc.Pick(
+                        "Setze einen Haltepunkt auf die Zeile " + err.Line + " und prüfe im Variablenfenster, welche Werte die Variablen dort haben.",
+                        "Set a breakpoint on line " + err.Line + " and check the variable values there.")
+                    : Loc.Pick(
+                        "Setze einen Haltepunkt auf die Zeile, in der der Fehler auftritt, und prüfe im Variablenfenster, welche Werte die Variablen dort haben.",
+                        "Set a breakpoint on the line where the error occurs and check the variable values there."),
                 RelatedDiagnostics = related,
             };
         }

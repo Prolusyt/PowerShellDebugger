@@ -20,6 +20,19 @@ public static class ScriptAnalyzerRunner
         return Convert(result, text);
     }
 
+    /// <summary>Kind of mistake for a PSScriptAnalyzer rule: most of its rules are best-practice and style checks,
+    /// only a few point at real logic mistakes.</summary>
+    public static DiagnosticKind KindOf(string rule, string severity, DiagnosticCategory category)
+    {
+        if (severity == "ParseError") return DiagnosticKind.Parser;
+        if (category == DiagnosticCategory.Security) return DiagnosticKind.Security;
+        if (rule.Contains("Compatible", StringComparison.OrdinalIgnoreCase)) return DiagnosticKind.Compatibility;
+        if (rule.Contains("PossibleIncorrect", StringComparison.OrdinalIgnoreCase) || rule.Contains("DeclaredVarsMoreThanAssignments", StringComparison.OrdinalIgnoreCase)
+            || rule.Contains("MisleadingBacktick", StringComparison.OrdinalIgnoreCase))
+            return DiagnosticKind.Logic;
+        return DiagnosticKind.Style;
+    }
+
     internal static List<Diagnostic> Convert(JsonElement result, string text)
     {
         var list = new List<Diagnostic>();
@@ -46,6 +59,7 @@ public static class ScriptAnalyzerRunner
                 Why = S("Message"),
                 HowToFix = "",
             };
+            d.Kind = KindOf(rule, sev, d.Category);
             d.StartOffset = Offset(lineStarts, text, d.Line, d.Column);
             d.EndOffset = Math.Max(d.StartOffset, Offset(lineStarts, text, d.EndLine, d.EndColumn));
             if (d.Line > 0 && d.Line <= lineStarts.Count) d.OriginalCode = LineText(text, lineStarts, d.Line);

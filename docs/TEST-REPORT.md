@@ -436,3 +436,116 @@ Not executed yet (the automated self-test only covers "every window opens"). Eac
   `$pi` in another, the list showed the spelling found first; assigned variables now come first, spelled as assigned.
 * **Not tested:** the selection dialog clicked by hand (only driven by the self-test) and the console version's
   numbered selection typed by a person.
+
+## 1.2.0: logic and task errors (CI run 49257827589)
+
+* 659/659 automated tests with Windows PowerShell 5.1 and PowerShell 7 (Linux: 659/659 with PowerShell 7.4). New:
+  `LogicAndTaskRuleTests` (81 tests). The 20 required cases (Get-Service instead of Get-Process, Used instead of
+  Free, -Directory instead of -File, -like instead of -match, FullName/Name, -ExpandProperty with several properties,
+  `$_` outside a pipeline, Substring indices, random limits, updates at the wrong place in a loop, log file start
+  index, registry values, missing -PassThru, pipeline order, conversions without error handling, number bases, time
+  formats, file size and encoding, repeated event log registration, function instead of script) plus 18 further cases.
+  Each: the finding, its kind, safe correction or suggestion; the correction is applied and analysed again – the
+  finding is gone, 0 parse errors, no new errors, no 5.1 compatibility finding.
+* 36 correct scripts must not raise an error or warning of the 36 new rules; two combined scripts with 4 and 5
+  mistakes report all of them, and applying every correction leaves a clean, parseable script; "Fix all" applies
+  safe corrections only (suggestions stay open); a finding on a line that changes the system carries a safety note;
+  analysing `Remove-Item` / `Set-ItemProperty` / `Stop-Process explorer` runs nothing (the temp file still exists);
+  every new rule has German and English texts; a value after a misspelled parameter (`-Nmae Spooler`) is no longer
+  offered a second parameter name.
+* Example regression: new collection entry `Schulbeispiele/09-Logik-und-Aufgabenfehler` (5 model solutions,
+  5 broken variants with their expected rules). The 92 existing example scripts: no finding of the 36 new rules
+  (no false alarms), all expected findings unchanged.
+* 25 probe scripts (one or more per required case) analysed with the console version: all detected except
+  `Get-Process | Select-Object Name, Id | Stop-Process -WhatIf`, which is correct (Id binds by property name).
+  Their corrected versions checked with PSScriptAnalyzer `PSUseCompatibleSyntax` for 5.1: 0 findings (a control
+  script with `?:` and `??` gives 2).
+* Windows runner: 659/659 with Windows PowerShell 5.1 and 659/659 with PowerShell 7; package
+  `PowerShellDebugger-1.2.0-win-x64` (portable folder + single-file .exe) built; offline acceptance checks run by
+  Windows PowerShell 5.1 16/16 (folder build) and 16/16 (single-file CLI); setup script end-to-end passed.
+* GUI: compiled on Linux, XAML check 0 problems; GUI self-test on Windows passed for the folder and the single-file
+  build, including "Fix all" (no errors or warnings left after it).
+* **Not tested:** the new GUI elements (kind in the detail head, ✎ badge, "Vorschlag" tag, safety box) clicked by
+  hand; the task-context heuristics with real pupils' scripts beyond the exercise examples.
+
+## 1.2.0: folders and CI reports, error messages, runtime errors, recipes (CI run 49256916357)
+
+Built from two parallel sessions plus two helper agents and merged on one branch.
+
+* 872/872 automated tests on Linux with PowerShell 7.4.6 after merging both sessions (worker integration
+  tests included); on Windows (CI run 49256916357) all tests with Windows PowerShell 5.1 and PowerShell 7, the
+  GUI self-test (including the new steps "analysis: whole folder" and "tool: explain error message"), packaging
+  and the offline acceptance checks passed. New:
+  * error-text parser: Windows PowerShell 5.1 in English and German (prompt line skipped), PowerShell 7 ConciseView
+    with colour codes, several errors in one paste, a bare message, a path at the start is not taken for a command;
+    real `pwsh` output of a failing script is parsed and explained;
+  * folder scan: tool folders (`node_modules`) and `--exclude` skipped, rule filter, missing folder reported;
+    SARIF 2.1.0 checked structurally (rule index, URIs with forward slashes and `%20`, fixes, `%SRCROOT%`), JUnit
+    XML (failures only at the threshold, none with `--fail-on none`), HTML (no `<script>`, no external links,
+    script text escaped), JSON totals;
+  * runtime errors: about 125 cases with error id, exception type, category and message recorded with PowerShell
+    7.4.6, each must select the expected entry (about 20 of them check that older entries still match); all 101
+    entries have German and English texts, valid regexes and existing knowledge-base topics;
+  * how-to recipes: 124 recipes unique, bilingual, parse without errors, analysed for 5.1 and 7 without errors or
+    warnings, no destructive command outside comments, 68 German/English questions find the new recipe among the
+    first three;
+* By hand on Linux: `scan Examples` (92 files, before the ten examples of `09-Logik-und-Aufgabenfehler` were merged) with SARIF, JUnit and HTML (screenshot of the HTML report checked),
+  `error` with 5.1 English/German text and real PowerShell 7 output (2 errors, both explained), `watch` re-analysed
+  a file 3 s after it was changed, `rules`, `rules PSD2002`, `rules --markdown`.
+* GUI: compiled, XAML check 0 problems; the two new windows/commands were added to the GUI self-test.
+* **Not tested:** the two new GUI windows clicked by hand (only the automated self-test); Windows-only runtime
+  errors (CIM, event log, remoting, too-long paths) and the German message patterns were not produced on a real
+  Windows machine and come from knowledge of the Windows texts.
+
+## 1.2.0: review before release (CI run 49268810187)
+
+Both sessions' work was merged on one branch (the 659/659 and 872/872 above are the totals of each branch before
+the merge) and then reviewed in four parts by separate reviewers who ran the code: the 36 new rules, the
+console commands/error-text parser/reports, the runtime-error and recipe data, and the GUI and documentation.
+Every finding was reproduced before it was fixed; each fix has a regression test.
+
+* 983/983 automated tests on Linux with PowerShell 7.4.6; on Windows (CI run 49268810187) all tests with Windows
+  PowerShell 5.1 and PowerShell 7, the GUI self-test, packaging and the offline acceptance checks passed.
+* Rules (32 + 2 new tests): PSD6010 took ordinary wildcards and paths (`C:\Daten\*`, `*.*`) for regular
+  expressions and its "safe" fix produced invalid ones; crashes in the task rules (a member expression in a
+  `param()` default, a huge number in a comment) silently dropped a whole rule set; fixes that changed what a
+  correct script does (PSD5013, PSD4009, PSD4012, PSD2015, PSD7008) are now suggestions or not reported; Error
+  severity on correct code (`Wait-Process notepad`, `[int]$x = "0xFF"`, a foreach variable reusing a name);
+  14 warning false positives; wrong texts (PSD6020 encodings, PSD6017). All 102 example scripts: the expected
+  findings of `09-Logik-und-Aufgabenfehler` are still found, the correct examples get no new-rule finding.
+* Error-text parser (7 new tests, real `pwsh` output): one-line PowerShell 7 errors with prompt lines were merged
+  into one; a grid header without a file was not recognised; the message of a 5.1 parse error was lost; normal
+  script output piped in with `2>&1` was mixed into the messages; huge line numbers and pathological input
+  threw. The open script's findings are only attached to errors that name that script.
+* Folder scan and reports (27 new tests): `**` in `--exclude` lost the folder boundary and `.\Tests\` did not
+  work; `watch` ignored `--exclude`/`--include`; more scripts than the file limit passed silently (now a failure,
+  `--max-files`); SARIF root URI and JUnit names with unusual characters; full paths in compiler lines.
+* Data (36 new tests): the explanation of "target exists" claimed Copy-Item does not overwrite (it does,
+  silently); access denied on a folder now first asks whether the path is a folder; HTTP errors and SSL/TLS
+  failures are told apart; a recipe whose `-ErrorVariable` demo showed nothing; wildcard brackets; small wording.
+* GUI (by code review, compiled; XAML check 0 problems; 7 new tests for the shared parts): "Save as corrected copy" applied suggestions;
+  PSScriptAnalyzer findings were labelled "logic error"; the error-message window analysed on the UI thread and
+  could blame the wrong open script; the folder scan had no limit on listed findings and no guard against a
+  second run; the new commands were missing from Find Action.
+* **Not tested:** the GUI windows clicked by hand; German Windows PowerShell 5.1 message texts of the new
+  runtime-error patterns on a real German Windows.
+
+## 1.2.0: test cases A–C (Schulbeispiele › 10)
+
+The four exercises A (`Set-HiddenFiles.ps1`), B1 (`suchmich.log` of exactly 2 MiB), B2 (`Rename-Newfiles`) and
+C (`Schachbrett.ps1`) were added word for word as model solutions, each with one broken variant.
+
+* Model solutions: no error or warning. The findings are only notes and tips that are correct: registry change
+  (PSD8004) and `Stop-Process` (PSD8003) in A, `explorer.exe` without `-FilePath` (PSD2010, tip), `Out-File`
+  writes a file (PSD8001) in B1, `-WhatIf` is only a dry run (PSD8001, tip) in B2, nothing in C. B1 is checked
+  against its own task comment ("genau 2 MiB"): ASCII + `-NoNewline` gives 2,097,152 bytes, so PSD6020 stays silent.
+* Typical mistakes in these exercises that were **not** found before and now are:
+  `$mode -eq 1 -or 2` (new PSD3009: the 2 is not compared, the condition is always true),
+  `$zeile + $spalte % 2 -eq 0` (new PSD3010: `%` before `+`) and `[ConsoleColor]$b1 = "Gelb"` (PSD6002, new
+  variant for enumerations, suggests `"Yellow"`). Already found: `if ($mode = 0)` (PSD3005), `Out-File` without
+  `-Encoding`/`-NoNewline` (PSD6020: 4,194,310 instead of 2,097,152 bytes), `Out-GridView` without `-PassThru` (PSD5014).
+* 21 new tests in `ExerciseRuleTests` (each rule with correct counterparts that must stay silent, German and
+  English texts, the fixes); the example regression covers the 8 new files. All 110 example scripts: expected
+  findings only. 1012 tests in total (992 passed, 20 Windows-only skipped on Linux).
+* **Not run here:** the scripts themselves (they change the registry, restart Explorer, write to `$HOME` or open
+  `Out-GridView`); this needs Windows.

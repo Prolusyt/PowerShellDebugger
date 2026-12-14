@@ -122,6 +122,28 @@ Die Analyse läuft beim Tippen automatisch (abschaltbar: Analyse → Beim Tippen
     Pfad mehr (Korrektur: `ForEach-Object { Remove-Item -LiteralPath $_.FullName }`).
   * Ein berechneter Wert, der überschrieben wird, bevor ihn etwas liest (`$umfang = 2*$pi*$radius` und gleich danach
     `$umfang = [Math]::Round($radius)`).
+* **Logik- und Aufgabenfehler** (ab 1.2): Skripte, die ohne Fehlermeldung laufen, aber nicht das tun, was die
+  Aufgabe verlangt. Dafür liest die Analyse auch die Kommentare und Texte im Skript („Anzahl der laufenden
+  Prozesse“, „freier Speicher“, „genau 1 MiB“ …). Beispiele:
+  * `(Get-Service).Count` unter „Anzahl der laufenden Prozesse“, `-Directory`, obwohl Dateien gezählt werden,
+    `.Used` statt `.Free` für freien Speicher, `Move-Item -Path $_.Name` statt `$_.FullName`.
+  * `-like '^\d{8}_\d{6}'` (Platzhalter statt regulärer Ausdruck – richtig: `-match`), `-ExpandProperty FullName, Length`,
+    `Select-Object -First 10 | Sort-Object …` (falsche Reihenfolge), `Out-GridView` ohne `-PassThru`.
+  * `Substring(4, 6)` bei `20251231_235959.jpg` (das zweite Argument ist die Länge), `Get-Date -Format "yyyy-mm-dd"`
+    (`mm` sind Minuten), `[Convert]::ToInt32($hex, 2)`, `Get-Random -Minimum 20 -Maximum 5`.
+  * Die Geheimzahl des Ratespiels wird in jeder Runde neu gezogen, `$lastline = $lastline + $lines.Count` in der
+    Logdatei-Überwachung, die CPU-Last wird nur einmal vor der Schleife gemessen, `New-EventLog` steht in der Schleife.
+  * `hex2bin.ps1` definiert nur `function hex2bin` und ruft sie nie auf, `$args[0]` neben `param(…)`, `Addiere(1, 2)`.
+  * Registry: `HideFileExt` mit dem Wert `"nein"`, ein falsch geschriebener Wertname oder der falsche Schlüssel;
+    `Stop-Process -Name explorer.exe`.
+* Jeder Befund nennt seine **Fehlerart**: Parserfehler, Syntaxfehler, Laufzeitfehler, Typfehler, Objekt-/Pipelinefehler,
+  Logikfehler, Aufgabenabweichung, Sicherheitswarnung, Kompatibilität 5.1 / 7 oder Stil.
+* **Korrekturvorschlag (bitte prüfen)**: Hängt eine Korrektur von der Aufgabe ab oder gibt es mehrere mögliche
+  Korrekturen, wird sie nur als Vorschlag gezeigt. Du kannst sie einzeln übernehmen; **Alle … korrigieren** übernimmt
+  sie nie von selbst.
+* **⚠ Sicherheit**: Steht ein Befund in einer Zeile, die etwas am System ändert (Löschen, Prozesse beenden, Registry,
+  Ereignisprotokoll …), steht unter der Lösung ein Sicherheitshinweis: erst mit `-WhatIf` oder im Übungsmodus testen.
+  Die Analyse selbst führt nie etwas aus.
 * **Schulmodus** (Standard: an) zeigt zusätzliche Stil- und Lernhinweise, z. B. ausgeschriebene
   Befehlsnamen statt Aliasse.
 * **Ziel-PowerShell** (Analyse → Ziel-PowerShell): 5.1, 7 oder beide. Bei „5.1“ werden
@@ -137,6 +159,10 @@ Im Tab **Korrekturen** stehen alle Befunde mit automatischer Korrektur.
 * **Korrigierte Zeile kopieren** legt nur die Zeile in die Zwischenablage.
 * **Als korrigierte Kopie speichern** schreibt eine neue Datei (`Name_korrigiert.ps1`).
   Die Originaldatei wird dabei nie überschrieben.
+* Jede Korrektur wird vorher geprüft: Würde sie neue Parserfehler erzeugen, wird sie nicht angeboten.
+  **Korrekturvorschläge** (siehe Kapitel 4) sind als solche markiert und werden nur übernommen, wenn du sie
+  auswählst. In der Konsolenversion übernimmt `fix -y` nur sichere Korrekturen; Vorschläge einer Regel nur mit
+  `--rules PSDxxxx`.
 
 Der Code wird nie ohne deine Aktion verändert. **Formatieren** (Strg+Alt+L) übernimmt das
 Ergebnis nur, wenn sich dadurch nachweislich nur Leerraum und Einrückung ändern.
@@ -200,7 +226,7 @@ Ergebnis nur, wenn sich dadurch nachweislich nur Leerraum und Einrückung änder
 * **Hilfe** (F1): Erklärung zum Befehl oder Begriff am Cursor, offline.
 * **Befehlsreferenz** (Umschalt+F1): Befehle mit Beschreibung, Parametern, Beispielen;
   Beispiele lassen sich in den Editor einfügen.
-* **Beispiele** (Extras › Beispiele): zwei Sammlungen mit zusammen 28 Beispielen und 92 Skripten –
+* **Beispiele** (Extras › Beispiele): zwei Sammlungen mit zusammen 30 Beispielen und 110 Skripten –
   die *Schulbeispiele* mit absichtlich fehlerhaften Varianten (`*_Fehler1.ps1` …) und die Sammlung
   *Unterricht* mit Lösungen zu **Übungsblatt 04** (Windows PowerShell I), **Übungsblatt 05**
   (Windows PowerShell II) und den Beispielen aus dem **PowerShell Survival Guide** (dort inklusive
@@ -519,7 +545,7 @@ Verändern der Testdaten normal ausführen (mit Bestätigung); Lesen geht in bei
 **Wie mache ich …?** – **Extras › Wie mache ich …?** (Strg+Umschalt+H): Aufgabe in eigenen Worten eintippen,
 z. B. „Dateien größer als 1 MB“, „CSV einlesen“, „Fotos nach Jahr sortieren“, „Zahl abfragen“ oder auf Englisch
 „files bigger than 1MB“, „Schaltjahr“, „hex in binär“, „zufällige Datei“, „Wochentag“, „Balken mit Farbe“ oder
-„Out-GridView auswählen“. Gesucht wird offline in rund 70 Rezepten, in allen Beispielen der Referenz und im
+„Out-GridView auswählen“. Gesucht wird offline in 124 Rezepten, in allen Beispielen der Referenz und im
 Spickzettel; Umlaute, Mehrzahl und ähnliche Wörter (Ordner/Verzeichnis/folder) werden erkannt. **Im Skript
 einfügen** setzt den Code an der Cursor-Position ein (ein Schritt, Strg+Z) – ausgeführt wird nichts. Gibt es einen
 Testdaten-Ordner, zeigen die Beispielpfade gleich auf ihn. Ist im Editor ein Wort markiert, wird danach gesucht.
@@ -540,7 +566,22 @@ PowerShellDebugger-CLI msdoku Get-Service 7.6
 PowerShellDebugger-CLI expand Skript.ps1 --out Skript_lang.ps1
 PowerShellDebugger-CLI regex '^\d{4}$' 2024 24
 PowerShellDebugger-CLI engines
+PowerShellDebugger-CLI scan .\Skripte --html bericht.html     # ganzen Ordner prüfen, Bericht als HTML
+PowerShellDebugger-CLI watch .\Skripte                        # bei jedem Speichern neu prüfen
+PowerShellDebugger-CLI error fehler.txt --script Skript.ps1   # kopierte rote Fehlermeldung erklären
+PowerShellDebugger-CLI rules PSD2002                          # eine Regel nachschlagen
 ```
+
+**Neu in 1.2:** `scan` prüft alle Skripte eines Ordners und schreibt auf Wunsch Berichte für Build-Server
+(SARIF für GitHub Code Scanning, JUnit-XML, HTML); `watch` prüft bei jedem Speichern neu; `error` erklärt eine
+kopierte Fehlermeldung (Windows PowerShell 5.1 deutsch/englisch und PowerShell 7) – in der Oberfläche unter
+**Extras › Fehlermeldung erklären …**; `rules` zeigt alle Regeln. Details: [CI-INTEGRATION.md](CI-INTEGRATION.md).
+
+In der Oberfläche prüft **Analyse › Ganzen Ordner analysieren …** alle Skripte eines Ordners: Die Befunde stehen
+im Reiter „Suchen“, nach Dateien geordnet; ein Doppelklick öffnet die Datei an der Zeile. **Analyse ›
+Ordnerbericht speichern (HTML) …** speichert das Ergebnis als eigenständige HTML-Seite. Ist im Editor ein Skript
+geöffnet, zeigt **Fehlermeldung erklären** zu einer Meldung aus genau diesem Skript (gleicher Dateiname) auch die
+Befunde der statischen Analyse in der gemeldeten Zeile.
 
 `--json` liefert maschinenlesbare Ausgabe; `--en` schaltet auf Englisch. Exitcodes:
 0 = ok, 1 = Befunde / Syntaxfehler, 2 = Bedienfehler, 3 = Ausführung fehlgeschlagen.

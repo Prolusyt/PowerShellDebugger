@@ -1,0 +1,162 @@
+{
+  "errtext.title": {
+    "de": "Fehlermeldung erklären",
+    "en": "Explain an error message"
+  },
+  "errtext.menu": {
+    "de": "Fehlermeldung erklären …",
+    "en": "Explain an error message …"
+  },
+  "errtext.intro": {
+    "de": "Füge hier eine rote Fehlermeldung ein – aus einer anderen Konsole, einer E-Mail oder einem Forum. Verstanden werden Windows PowerShell 5.1 (Deutsch und Englisch), PowerShell 7 und einzelne Meldungszeilen. Es wird nichts ausgeführt.",
+    "en": "Paste a red error message here – from another console, an e-mail or a forum. Windows PowerShell 5.1 (German and English), PowerShell 7 and single message lines are understood. Nothing is executed."
+  },
+  "errtext.input": {
+    "de": "Fehlermeldung",
+    "en": "Error message"
+  },
+  "errtext.paste": {
+    "de": "Aus der Zwischenablage einfügen",
+    "en": "Paste from clipboard"
+  },
+  "errtext.clear": {
+    "de": "Leeren",
+    "en": "Clear"
+  },
+  "errtext.examples": {
+    "de": "Beispiele:",
+    "en": "Examples:"
+  },
+  "errtext.empty": {
+    "de": "Am besten die ganze Meldung kopieren – mit den Zeilen „In …:3 Zeichen:1“, CategoryInfo und FullyQualifiedErrorId. Mehrere Fehler auf einmal gehen auch.",
+    "en": "Copy the whole message if you can – with the lines \"At …:3 char:1\", CategoryInfo and FullyQualifiedErrorId. Several errors at once work too."
+  },
+  "errtext.status": {
+    "de": "{0} Fehler erkannt.",
+    "en": "{0} error(s) recognised."
+  },
+  "errtext.statusScript": {
+    "de": "{0} Fehler erkannt · die betroffenen Zeilen wurden im geöffneten Skript statisch geprüft.",
+    "en": "{0} error(s) recognised · the affected lines were checked statically in the open script."
+  },
+  "errtext.message": {
+    "de": "Meldung",
+    "en": "Message"
+  },
+  "errtext.command": {
+    "de": "Befehl",
+    "en": "Command"
+  },
+  "errtext.location": {
+    "de": "Stelle",
+    "en": "Location"
+  },
+  "errtext.lineCol": {
+    "de": "Zeile {0}, Spalte {1}",
+    "en": "line {0}, column {1}"
+  },
+  "errtext.code": {
+    "de": "Code",
+    "en": "Code"
+  },
+  "errtext.target": {
+    "de": "Betroffen",
+    "en": "Target"
+  },
+  "errtext.why": {
+    "de": "Warum",
+    "en": "Why"
+  },
+  "errtext.fix": {
+    "de": "So behebst du es",
+    "en": "How to fix"
+  },
+  "errtext.example": {
+    "de": "Beispiel",
+    "en": "Example"
+  },
+  "errtext.noAutoFix": {
+    "de": "Hier gibt es bewusst keine automatische Korrektur – entscheide selbst, was passieren soll.",
+    "en": "There is deliberately no automatic fix here – decide yourself what should happen."
+  },
+  "errtext.related": {
+    "de": "Die statische Analyse meldet {0} in Zeile {1}: {2}",
+    "en": "Static analysis reports {0} on line {1}: {2}"
+  },
+  "errtext.openScriptHint": {
+    "de": "Tipp: Öffne {0} im Editor – dann prüft die statische Analyse auch die gemeldete Zeile.",
+    "en": "Tip: open {0} in the editor – static analysis then checks the reported line too."
+  },
+  "errtext.exampleDe51": {
+    "de": "Windows PowerShell 5.1 (Deutsch)",
+    "en": "Windows PowerShell 5.1 (German)"
+  },
+  "errtext.exampleEn51": {
+    "de": "Windows PowerShell 5.1 (Englisch)",
+    "en": "Windows PowerShell 5.1 (English)"
+  },
+  "errtext.unknown": {
+    "de": "Für diesen Fehler gibt es noch keine eigene Erklärung. Die Meldung selbst nennt meist den Befehl, Parameter oder Wert, der nicht gepasst hat.",
+    "en": "There is no specific explanation for this error yet. The message itself usually names the command, parameter or value that did not fit."
+  },
+  "scan.menu": {
+    "de": "Ganzen Ordner analysieren …",
+    "en": "Analyze a whole folder …"
+  },
+  "scan.reportMenu": {
+    "de": "Ordnerbericht speichern (HTML) …",
+    "en": "Save folder report (HTML) …"
+  },
+  "scan.pick": {
+    "de": "Ordner mit PowerShell-Skripten wählen",
+    "en": "Choose a folder with PowerShell scripts"
+  },
+  "scan.running": {
+    "de": "Analysiere alle Skripte in {0} … (es wird nichts ausgeführt)",
+    "en": "Analyzing every script in {0} … (nothing is executed)"
+  },
+  "scan.fileCounts": {
+    "de": "{0} Fehler · {1} Warnungen · {2} Hinweise",
+    "en": "{0} errors · {1} warnings · {2} hints"
+  },
+  "scan.summary": {
+    "de": "{0} Skripte geprüft: {1} Fehler, {2} Warnungen, {3} Hinweise – {4}. Doppelklick öffnet die Stelle.",
+    "en": "{0} scripts checked: {1} errors, {2} warnings, {3} hints – {4}. Double-click opens the location."
+  },
+  "scan.tab": {
+    "de": "Ordner-Analyse",
+    "en": "Folder analysis"
+  },
+  "scan.banner": {
+    "de": "Ordner-Analyse: {0} Skripte, {1} Befunde – unten im Reiter. Als HTML-Bericht: Analyse › Ordnerbericht speichern.",
+    "en": "Folder analysis: {0} scripts, {1} findings – see the tab below. As an HTML report: Analyze › Save folder report."
+  },
+  "scan.busy": {
+    "de": "Die Ordner-Analyse läuft noch.",
+    "en": "The folder analysis is still running."
+  },
+  "scan.limitItems": {
+    "de": "Hier sind nur die ersten {0} Befunde aufgelistet – der HTML-Bericht (Analyse › Ordnerbericht speichern) enthält alle.",
+    "en": "Only the first {0} findings are listed here – the HTML report (Analyze › Save folder report) has all of them."
+  },
+  "scan.limitFiles": {
+    "de": "Achtung: {0} weitere Skripte wurden nicht geprüft (Grenze: {1} Dateien). Wähle einen kleineren Ordner.",
+    "en": "Note: {0} more scripts were not checked (limit: {1} files). Choose a smaller folder."
+  },
+  "scan.noScan": {
+    "de": "Analysiere zuerst einen Ordner (Analyse › Ganzen Ordner analysieren).",
+    "en": "Analyze a folder first (Analyze › Analyze a whole folder)."
+  },
+  "scan.reportTitle": {
+    "de": "Ordnerbericht",
+    "en": "Folder report"
+  },
+  "scan.reportFile": {
+    "de": "Analysebericht",
+    "en": "analysis-report"
+  },
+  "scan.filterHtml": {
+    "de": "HTML-Seite (*.html)|*.html",
+    "en": "HTML page (*.html)|*.html"
+  }
+}

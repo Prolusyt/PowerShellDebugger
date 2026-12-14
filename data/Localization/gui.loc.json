@@ -503,6 +503,18 @@
   "de": "Warum die Korrektur funktioniert",
   "en": "Why the correction works"
  },
+ "gui.detail.kind": {
+  "de": "Fehlerart",
+  "en": "Kind of mistake"
+ },
+ "gui.detail.safety": {
+  "de": "Sicherheit",
+  "en": "Safety"
+ },
+ "gui.detail.suggestionOnly": {
+  "de": "Nur ein Vorschlag: Die Korrektur hängt von der Aufgabenstellung ab oder es gibt mehrere Möglichkeiten. Prüfe sie, bevor du sie übernimmst. „Alle korrigieren“ übernimmt Vorschläge nicht automatisch.",
+  "en": "Suggestion only: the correction depends on the task or there are several options. Check it before applying it. 'Fix all' does not apply suggestions automatically."
+ },
  "gui.detail.goTo": {
   "de": "Zur Stelle springen",
   "en": "Go to location"
@@ -1650,6 +1662,14 @@
  "gui.diag.fixable": {
   "de": "Automatisch korrigierbar",
   "en": "Can be fixed automatically"
+ },
+ "gui.diag.suggestion": {
+  "de": "Korrekturvorschlag – bitte prüfen; „Alle korrigieren“ übernimmt ihn nicht",
+  "en": "Suggested correction – please check; 'Fix all' does not apply it"
+ },
+ "gui.diag.suggestionTag": {
+  "de": "Vorschlag",
+  "en": "suggestion"
  },
  "gui.diag.filterErrors": {
   "de": "Fehler anzeigen/ausblenden – das Skript bricht hier wahrscheinlich ab",

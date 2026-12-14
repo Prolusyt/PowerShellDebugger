@@ -45,8 +45,11 @@ public sealed class DiagnosticItem : Observable
         }
     }
     public System.Windows.Visibility ShortFixVisibility => string.IsNullOrWhiteSpace(Diagnostic.HowToFix) ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
-    public System.Windows.Visibility FixBadgeVisibility => Diagnostic.HasFix ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
-    public string ToolTipText => $"{Labels.Severity(Diagnostic.Severity)} · {Labels.Category(Diagnostic.Category)} · {Diagnostic.RuleId} · {Location}";
+    /// <summary>✔ only for corrections that are safe to apply; suggestions get their own badge.</summary>
+    public System.Windows.Visibility FixBadgeVisibility => Diagnostic.HasSafeFix ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+    public System.Windows.Visibility SuggestionBadgeVisibility => Diagnostic.HasFix && Diagnostic.FixIsSuggestion ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+    public string SuggestionTag => Loc.T("gui.diag.suggestionTag");
+    public string ToolTipText => $"{Labels.Severity(Diagnostic.Severity)} · {Labels.Kind(Diagnostic.Kind)} · {Labels.Category(Diagnostic.Category)} · {Diagnostic.RuleId} · {Location}";
     public string Title => Diagnostic.Title;
     public string SeverityText => Labels.Severity(Diagnostic.Severity);
     public string CategoryText => Labels.Category(Diagnostic.Category);

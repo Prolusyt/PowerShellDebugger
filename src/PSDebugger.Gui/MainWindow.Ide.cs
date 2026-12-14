@@ -154,8 +154,11 @@ public partial class MainWindow
         Add("OnReference", "gui.cmd.reference", "analyze", R(OnReference), new[] { K(Key.F1, S) });
         Add("OnMicrosoftDocs", "gui.cmd.msdocs", "analyze", R(OnMicrosoftDocs), new[] { K(Key.F1, C) });
         Add("OnSubmissionCheck", "exam.cmd.submissionCheck", "analyze", R(OnSubmissionCheck), new[] { K(Key.F7, C | S) });
+        Add("OnScanFolder", "scan.menu", "analyze", R(OnScanFolder), N());
+        Add("OnScanReport", "scan.reportMenu", "analyze", R(OnScanReport), N());
         Add("OnHowTo", "exam.cmd.howTo", "tools", R(OnHowTo), new[] { K(Key.H, C | S) });
         Add("OnTestData", "exam.cmd.testData", "tools", R(OnTestData), N());
+        Add("OnExplainErrorText", "errtext.menu", "tools", R(OnExplainErrorText), N());
 
         // run / debug
         Add("OnDebugStart", "gui.cmd.debugStart", "debug", () => { if (IsPaused) OnContinue(this, new RoutedEventArgs()); else OnDebugStart(this, new RoutedEventArgs()); },
@@ -820,7 +823,7 @@ public partial class MainWindow
             menu.Items.Add(mi);
         }
         foreach (var d in diags.Where(d => d.HasFix).Take(8))
-            Item(Loc.T("ide.quickfix.apply", d.Title), "", "Sev.Success", () => _ = ApplyFixesAsync(new[] { d }));
+            Item(Loc.T("ide.quickfix.apply", d.Title + (d.FixIsSuggestion ? " (" + Loc.T("gui.diag.suggestionTag") + ")" : "")), "", d.FixIsSuggestion ? "Sev.Warning" : "Sev.Success", () => _ = ApplyFixesAsync(new[] { d }));
         foreach (var d in diags.Take(8))
             Item(Loc.T("ide.quickfix.explain", d.Title), "", d.Severity == Severity.Error ? "Sev.Error" : "Sev.Warning", () => ShowDiagnosticInList(d));
         if (menu.Items.Count > 0) menu.Items.Add(new Separator());

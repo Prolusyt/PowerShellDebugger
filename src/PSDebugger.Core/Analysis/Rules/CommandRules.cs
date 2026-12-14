@@ -9,6 +9,12 @@ namespace PSDebugger.Core.Analysis.Rules;
 /// <summary>PSD2001–PSD2010: commands, parameters and parameter values.</summary>
 internal static class CommandRules
 {
+    /// <summary>Skips the value that follows an unknown parameter written without a colon (-Nmae Spooler).</summary>
+    private static void SkipValueOfUnknown(CommandParameterAst cp, IReadOnlyList<CommandElementAst> els, ref int i)
+    {
+        if (cp.Argument == null && i + 1 < els.Count && els[i + 1] is ExpressionAst && els[i + 1] is not CommandParameterAst) i++;
+    }
+
     private static readonly HashSet<string> NativePrograms = new(StringComparer.OrdinalIgnoreCase)
     {
         "ping", "ipconfig", "netstat", "nslookup", "tracert", "pathping", "cmd", "notepad", "explorer", "robocopy", "xcopy", "sc", "net",
@@ -267,14 +273,20 @@ internal static class CommandRules
                     }
                     // does the parameter exist in the other PowerShell version?
                     var other = ctx.Db.Get(meta.Name, ctx.PrimaryVersion == CommandDatabase.V51 ? CommandDatabase.V7 : CommandDatabase.V51);
-                    if (!isFunction && other?.HasParameterInfo == true && CommandDatabase.MatchParameter(other, pname).Kind is ParamMatchKind.Exact or ParamMatchKind.Prefix)
+                    if (!isFunction && other?.HasParameterInfo == true && CommandDatabase.MatchParameter(other, pname) is { Kind: ParamMatchKind.Exact or ParamMatchKind.Prefix } otherMatch)
                     {
                         if (ctx.PrimaryVersion == CommandDatabase.V51)
                             ctx.Report("PSD9001", cp.Extent, A(("command", meta.Name), ("item", "-" + pname), ("variant", "parameter")));
+                        if (otherMatch.Parameter is { Switch: false }) SkipValueOfUnknown(cp, els, ref i);
                         break;
                     }
                     var names = match.Candidates.SelectMany(p => new[] { p.Name }.Concat(p.Aliases)).ToList();
                     var closest = TextUtil.Closest(pname, names);
+                    // -Nmae Spooler: the value belongs to the misspelled parameter and is not a positional value
+                    // (otherwise PSD2010 would offer "-Nmae -Name Spooler"); a value after a misspelled switch stays positional
+                    var meant = closest == null ? null : match.Candidates.FirstOrDefault(p => p.Name.Equals(closest, StringComparison.OrdinalIgnoreCase)
+                        || p.Aliases.Contains(closest, StringComparer.OrdinalIgnoreCase));
+                    if (meant is not { Switch: true }) SkipValueOfUnknown(cp, els, ref i);
                     var args = A(("command", meta.Name), ("param", "-" + pname), ("suggestion", closest != null ? "-" + closest : ""),
                         ("valid", string.Join(", ", (meta.Parameters ?? new()).Where(p => !p.Dynamic).Select(p => "-" + p.Name).Take(14))));
                     var edits = closest != null ? new[] { new TextEdit(cp.Extent.StartOffset + 1, pname.Length, closest) } : Array.Empty<TextEdit>();

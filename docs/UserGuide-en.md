@@ -86,8 +86,20 @@ mistakes of exercises are recognised on purpose: `Get-Random -Minimum 1 -Maximum
 (the upper limit is not included – fix: `-Maximum 11`, also for `$low`/`$high` and `$rnd.Next(…)`);
 `… | Select-Object FullName, Length | … | Remove-Item` (the path is lost – fix:
 `ForEach-Object { Remove-Item -LiteralPath $_.FullName }`); a computed value overwritten before anything reads it
-(`$area = 2*$pi*$r` followed by `$area = [Math]::Round($r)`). **School Mode** (on by
-default) adds style and learning hints. **Target PowerShell** (5.1 / 7 / both) controls
+(`$area = 2*$pi*$r` followed by `$area = [Math]::Round($r)`).
+
+Since 1.2 the analysis also finds **logic and task errors** – scripts that run without an error but do not do what
+the task asks. It reads the comments and texts of the script for this ("Anzahl der laufenden Prozesse", "genau 1 MiB"
+…): `(Get-Service).Count` for "count the processes", `-Directory` while files are counted, `.Used` for free space,
+`-like '^\d{8}'` (needs `-match`), `-ExpandProperty FullName, Length`, `Select-Object -First 10 | Sort-Object`,
+`Out-GridView` without `-PassThru`, `Substring(4, 6)` on a time stamp, `Get-Date -Format "yyyy-mm-dd"`,
+`[Convert]::ToInt32($hex, 2)`, the secret number drawn again in every round, `$lastline = $lastline + $lines.Count`,
+the CPU load measured only once, `New-EventLog` inside a loop, a script that only defines a function, a wrong
+`HideFileExt` value and more. Every finding names its **kind** (parser, syntax, runtime, type, object/pipeline, logic,
+task deviation, security, compatibility, style). A correction that depends on the task or has several possible
+answers is a **suggestion (please check)**: it can be applied one by one, but **Fix all** never applies it. A finding
+on a line that changes the system gets a **⚠ Safety** note (test with `-WhatIf` or in practice mode first).
+**School Mode** (on by default) adds style and learning hints. **Target PowerShell** (5.1 / 7 / both) controls
 compatibility findings.
 
 ## 5. Corrections
@@ -95,7 +107,9 @@ compatibility findings.
 The **Corrections** tab lists every finding with an automatic fix, with a before/after diff.
 Apply one, or tick several and apply them together – always **one** undo step (Ctrl+Z).
 "Copy corrected line" copies only that line. "Save as corrected copy" writes a new file
-(`Name_corrected.ps1`); the original file is never overwritten. **Format** (Ctrl+Alt+L) only
+(`Name_corrected.ps1`); the original file is never overwritten. Every correction is checked first: one that
+would add parse errors is not offered. Suggestions are only applied when you choose them; in the console,
+`fix -y` applies safe corrections only, suggestions of a rule only with `--rules PSDxxxx`. **Format** (Ctrl+Alt+L) only
 applies its result if only whitespace and indentation change.
 
 ## 6. Debugging
@@ -134,7 +148,7 @@ comparison of your expected output with the real one.
 
 * **Explain** (F8) in three levels; **Pipeline** view (static types per stage; *Observe* runs
   only that pipeline after confirmation and shows the real objects); **Help** (F1) and
-  **Command reference** (Shift+F1) offline; **Examples** (two collections, 28 examples, 92
+  **Command reference** (Shift+F1) offline; **Examples** (two collections, 30 examples, 110
   scripts): school examples with deliberately broken variants, and lesson examples for exercise
   sheets 04/05 and the PowerShell Survival Guide. Search (optionally in the code) and filter by
   collection, source, topic, kind, level and safety (read-only, -WhatIf simulation, writes to a test
@@ -391,8 +405,8 @@ created here are ever deleted or refilled. In practice mode scripts may change t
 folder, so run normally (with confirmation) to change the test data; reading works in both modes.
 
 **How do I …?** – **Tools › How do I …?** (Ctrl+Shift+H): describe a task in your own words, e.g. "files bigger than
-1MB", "read CSV", "leap year", "hex to binary", "random file", "weekday", or in German. It searches offline in about
-70 recipes, all reference examples and the cheat sheet;
+1MB", "read CSV", "leap year", "hex to binary", "random file", "weekday", or in German. It searches offline in 124
+recipes, all reference examples and the cheat sheet;
 umlauts, plurals and similar words are recognized. **Insert into script** puts the code at the cursor (one step,
 Ctrl+Z) – nothing is run. When a test-data folder exists, the example paths point to it.
 
@@ -411,7 +425,21 @@ PowerShellDebugger-CLI aliases gsv
 PowerShellDebugger-CLI msdocs Get-Service 7.6
 PowerShellDebugger-CLI expand script.ps1 --out script_long.ps1
 PowerShellDebugger-CLI engines --json
+PowerShellDebugger-CLI scan .\scripts --sarif results.sarif --en   # whole folder, report for build servers
+PowerShellDebugger-CLI watch .\scripts --en                        # check again on every save
+PowerShellDebugger-CLI error error.txt --script script.ps1 --en    # explain a copied red error message
+PowerShellDebugger-CLI rules PSD2002 --en                          # look up a rule
 ```
+
+**New in 1.2:** `scan` checks every script in a folder and can write reports for build servers (SARIF for
+GitHub code scanning, JUnit XML, HTML); `watch` re-checks on every save; `error` explains a copied error
+message (Windows PowerShell 5.1 German/English and PowerShell 7) – in the GUI under
+**Tools › Explain an error message …**; `rules` lists all rules. Details: [CI-INTEGRATION.md](CI-INTEGRATION.md).
+
+In the GUI, **Analyze › Analyze a whole folder …** checks every script in a folder: the findings appear in the Find
+tab, grouped by file; a double-click opens the file at the line. **Analyze › Save folder report (HTML) …** saves
+the result as one self-contained HTML page. When a script is open in the editor, **Explain an error message** also
+shows the static-analysis findings on the reported line for messages from exactly that script (same file name).
 
 Exit codes: 0 ok, 1 findings / syntax errors, 2 usage error, 3 run failed. With redirected
 input, real execution needs `--yes` or `--practice`.

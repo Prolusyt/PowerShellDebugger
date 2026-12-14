@@ -27,12 +27,35 @@ internal sealed class CliOptions
     public bool IncludeHints { get; set; } = true;
     public List<string> Rules { get; } = new();
     public List<string> Positional { get; } = new();
+    // scan / CI reports
+    public string? Sarif { get; set; }
+    public string? JUnit { get; set; }
+    public string? Html { get; set; }
+    /// <summary>--fail-on error|warning|info|hint|none: lowest severity that makes scan return exit code 1.</summary>
+    public PSDebugger.Core.Model.Severity? FailOn { get; set; } = PSDebugger.Core.Model.Severity.Error;
+    public List<string> Exclude { get; } = new();
+    public List<string> Include { get; } = new();
+    public bool NoRecurse { get; set; }
+    /// <summary>--max-files: safety limit of a folder scan (more scripts make the scan fail instead of passing silently).</summary>
+    public int MaxFiles { get; set; } = 5000;
+    /// <summary>--script: the script an error message belongs to (error command).</summary>
+    public string? Script { get; set; }
+    public bool Markdown { get; set; }
 
     public AnalysisOptions ToAnalysisOptions() => new() { SchoolMode = SchoolMode, Targets = Target };
 
     /// <summary>Parses options; returns an error message or null.</summary>
     public static string? Parse(string[] args, CliOptions o)
     {
+        // the language first, so messages about other options are already in it ("--fail-on x --en")
+        for (int i = 0; i < args.Length && args[i] != "--"; i++)
+        {
+            var l = args[i].ToLowerInvariant();
+            if (l == "--en") Loc.Language = AppLanguage.English;
+            else if (l == "--de") Loc.Language = AppLanguage.German;
+            else if (l is "--lang" or "--language" && i + 1 < args.Length)
+                Loc.Language = args[i + 1].StartsWith("en", StringComparison.OrdinalIgnoreCase) ? AppLanguage.English : AppLanguage.German;
+        }
         for (int i = 0; i < args.Length; i++)
         {
             var a = args[i];
@@ -78,6 +101,31 @@ internal sealed class CliOptions
                     case "--debug-stream": o.ShowDebug = true; break;
                     case "--no-hints": o.IncludeHints = false; break;
                     case "--rules": o.Rules.AddRange(Next().Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
+                    case "--sarif": o.Sarif = Next(); break;
+                    case "--junit": o.JUnit = Next(); break;
+                    case "--html": o.Html = Next(); break;
+                    case "--fail-on":
+                        var fo = Next().ToLowerInvariant();
+                        o.FailOn = fo switch
+                        {
+                            "error" or "errors" or "fehler" => PSDebugger.Core.Model.Severity.Error,
+                            "warning" or "warnings" or "warnung" => PSDebugger.Core.Model.Severity.Warning,
+                            "info" or "information" => PSDebugger.Core.Model.Severity.Information,
+                            "hint" or "hints" or "hinweis" or "all" or "alle" => PSDebugger.Core.Model.Severity.Hint,
+                            "none" or "never" or "nie" or "keine" => null,
+                            _ => throw new ArgumentException(Loc.Pick("--fail-on erwartet error, warning, info, hint oder none.", "--fail-on expects error, warning, info, hint or none.")),
+                        };
+                        break;
+                    case "--exclude": o.Exclude.AddRange(Next().Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
+                    case "--include": o.Include.AddRange(Next().Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
+                    case "--no-recurse": o.NoRecurse = true; break;
+                    case "--max-files":
+                        o.MaxFiles = int.TryParse(Next(), out var mf) && mf > 0
+                            ? mf
+                            : throw new ArgumentException(Loc.Pick("--max-files erwartet eine Zahl größer als 0.", "--max-files expects a number greater than 0."));
+                        break;
+                    case "--script": o.Script = Next(); break;
+                    case "--markdown": case "--md": o.Markdown = true; break;
                     case "--":
                         // everything after "--" is passed to the script
                         for (i++; i < args.Length; i++) o.ScriptArguments.Add(args[i]);
