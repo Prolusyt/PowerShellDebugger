@@ -439,8 +439,8 @@ Not executed yet (the automated self-test only covers "every window opens"). Eac
 
 ## 1.2.0: logic and task errors (CI run 49257341203)
 
-* 658/658 automated tests with Windows PowerShell 5.1 and PowerShell 7 (Linux: 658/658 with PowerShell 7.4). New:
-  `LogicAndTaskRuleTests` (80 tests). The 20 required cases (Get-Service instead of Get-Process, Used instead of
+* 659/659 automated tests with Windows PowerShell 5.1 and PowerShell 7 (Linux: 659/659 with PowerShell 7.4). New:
+  `LogicAndTaskRuleTests` (81 tests). The 20 required cases (Get-Service instead of Get-Process, Used instead of
   Free, -Directory instead of -File, -like instead of -match, FullName/Name, -ExpandProperty with several properties,
   `$_` outside a pipeline, Substring indices, random limits, updates at the wrong place in a loop, log file start
   index, registry values, missing -PassThru, pipeline order, conversions without error handling, number bases, time
@@ -451,7 +451,8 @@ Not executed yet (the automated self-test only covers "every window opens"). Eac
   mistakes report all of them, and applying every correction leaves a clean, parseable script; "Fix all" applies
   safe corrections only (suggestions stay open); a finding on a line that changes the system carries a safety note;
   analysing `Remove-Item` / `Set-ItemProperty` / `Stop-Process explorer` runs nothing (the temp file still exists);
-  every new rule has German and English texts.
+  every new rule has German and English texts; a value after a misspelled parameter (`-Nmae Spooler`) is no longer
+  offered a second parameter name.
 * Example regression: new collection entry `Schulbeispiele/09-Logik-und-Aufgabenfehler` (5 model solutions,
   5 broken variants with their expected rules). The 92 existing example scripts: no finding of the 36 new rules
   (no false alarms), all expected findings unchanged.

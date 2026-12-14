@@ -59,6 +59,12 @@ Speicher", "genau 1 MiB", "zwischen 1 und 100" …). Without such a hint they st
 New in **Schulbeispiele › 09 Logik- und Aufgabenfehler**: five model solutions with a broken variant each – guessing
 game, sorting photos by date, hex2bin as a script, watching a log file, CPU load to the event log.
 
+### Fixed
+
+* `Get-Service -Nmae Spooler`: besides the correct suggestion `-Name` (PSD2002), the hint "value without parameter
+  name" (PSD2010) offered `Get-Service -Nmae -Name Spooler`. A value after a misspelled parameter now belongs to that
+  parameter; after a misspelled switch (`-Recurce C:\Temp`) it is still a positional value.
+
 ### Unchanged
 
 All existing rules, corrections, settings and the interface stay as they were. Only PSD6002 got one more variant
