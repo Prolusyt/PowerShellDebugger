@@ -307,4 +307,25 @@ public class RuleReviewRegressionTests
         Assert.Contains("Invalid input", en.Fix[0].NewText);
         Assert.Equal("The script", InEnglish(() => Assert.Single(Find(fn, "PSD2013"))).Title.Split(" only")[0]);
     }
+
+    // ================================================================= loop variables and counting loops
+
+    [Fact]
+    public void PSD6013_a_foreach_variable_is_not_the_earlier_fixed_text()
+    {
+        const string code = "$name = \"Max\"\nWrite-Host \"Hallo $name\"\n$namen = \"Alexander\", \"Bernhard\"\nforeach ($name in $namen) { $name.Substring(0, 5) }\n";
+        Assert.Empty(Find(code, "PSD6013"));
+        // positive control: the fixed text really is too short
+        Assert.Single(Find("$name = \"Max\"\n$name.Substring(0, 5)\n", "PSD6013"));
+    }
+
+    [Fact]
+    public void PSD7012_a_counter_walking_through_a_list_is_not_a_monitoring_loop()
+    {
+        const string counting = "# Dienste überwachen: Status aller Dienste aus der Liste ausgeben\n$namen = Get-Content dienste.txt\n$i = 0\nwhile ($i -lt $namen.Count) {\n    Get-Service -Name $namen[$i]\n    $i++\n}\n";
+        Assert.Empty(Find(counting, "PSD7012"));
+        // positive control: an endless monitoring loop without a pause
+        const string monitoring = "# Dienst dauerhaft überwachen\nwhile ($true) {\n    $s = Get-Service -Name Spooler\n    if ($s.Status -ne 'Running') { Write-Warning 'gestoppt' }\n}\n";
+        Assert.Single(Find(monitoring, "PSD7012"));
+    }
 }

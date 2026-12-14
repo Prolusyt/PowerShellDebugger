@@ -238,7 +238,7 @@ internal static class FileOutputRules
             case ParenExpressionAst { Pipeline: PipelineAst { PipelineElements: [CommandExpressionAst ce] } }: return CharCount(ctx, ce.Expression, depth + 1);
             case VariableExpressionAst v:
             {
-                if (Flow.Assignments(ctx.Script.Ast, v.VariablePath.UserPath).Count != 1) return null;
+                if (Flow.Assignments(ctx.Script.Ast, v.VariablePath.UserPath).Count != 1 || Flow.HasOtherWriters(ctx.Script.Ast, v.VariablePath.UserPath)) return null;
                 return Flow.LastAssignment(ctx, v)?.Right is CommandExpressionAst rc ? CharCount(ctx, rc.Expression, depth + 1) : null;
             }
             default: return null;

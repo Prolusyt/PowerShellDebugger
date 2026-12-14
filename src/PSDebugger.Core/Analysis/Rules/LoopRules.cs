@@ -281,6 +281,22 @@ internal static class LoopRules
         }
     }
 
+    /// <summary>"while ($i -lt $list.Count) { …; $i++ }": a counter walks through a list or up to a fixed number – the loop
+    /// ends by itself, even in a script about monitoring.</summary>
+    private static bool CountsThroughList(LoopStatementAst loop)
+    {
+        var cond = loop.Condition is PipelineAst { PipelineElements: [CommandExpressionAst ce] } ? ce.Expression : null;
+        if (cond is not BinaryExpressionAst { Operator: TokenKind.Ilt or TokenKind.Ile or TokenKind.Igt or TokenKind.Ige or TokenKind.Clt or TokenKind.Cle or TokenKind.Cgt or TokenKind.Cge } b) return false;
+        static bool Bound(ExpressionAst e) =>
+            e is ConstantExpressionAst || e is MemberExpressionAst { Member: StringConstantExpressionAst { Value: var m } } && (m.Equals("Count", StringComparison.OrdinalIgnoreCase) || m.Equals("Length", StringComparison.OrdinalIgnoreCase));
+        bool Counter(ExpressionAst e) => e is VariableExpressionAst v && loop.Body.Find(x =>
+            x is UnaryExpressionAst { TokenKind: TokenKind.PlusPlus or TokenKind.MinusMinus or TokenKind.PostfixPlusPlus or TokenKind.PostfixMinusMinus } u
+                && u.Child is VariableExpressionAst uv && uv.VariablePath.UserPath.Equals(v.VariablePath.UserPath, StringComparison.OrdinalIgnoreCase)
+            || x is AssignmentStatementAst { Operator: TokenKind.PlusEquals or TokenKind.MinusEquals, Left: VariableExpressionAst av }
+                && av.VariablePath.UserPath.Equals(v.VariablePath.UserPath, StringComparison.OrdinalIgnoreCase), true) != null;
+        return Counter(b.Left) && Bound(b.Right) || Counter(b.Right) && Bound(b.Left);
+    }
+
     private static void NoSleep(AnalysisContext ctx, LoopStatementAst loop)
     {
         if (!IsEndless(loop) && loop is not (WhileStatementAst or DoWhileStatementAst or DoUntilStatementAst)) return;
@@ -291,7 +307,7 @@ internal static class LoopRules
         if (Flow.EnclosingLoop(loop) is { } outer && outer.Body.Find(x => x is CommandAst c && Is(CanonicalName(ctx, c), "Start-Sleep"), true) != null) return;
         // a while loop that is not endless and changes its condition is a normal loop
         if (!IsEndless(loop) && loop.Condition != null && Variables(loop.Condition).Any(v => AssignedVariables(loop.Body).Contains(v.VariablePath.UserPath))
-            && !MonitorWords.IsMatch(ctx.Task.AllText)) return;
+            && (!MonitorWords.IsMatch(ctx.Task.AllText) || CountsThroughList(loop))) return;
         var body = loop.Body;
         var last = body.Statements.LastOrDefault();
         var edits = last != null && Flow.OnOwnLines(ctx, last)

@@ -110,6 +110,36 @@ internal static class Flow
         root.FindAll(x => x is AssignmentStatementAst a && TypeInference.AssignedName(a.Left)?.Equals(name, StringComparison.OrdinalIgnoreCase) == true, true)
             .Cast<AssignmentStatementAst>().ToList();
 
+    /// <summary>True when the variable also gets values in other ways than "=": as a foreach loop variable, a parameter,
+    /// through Set-Variable/New-Variable or a common parameter such as -OutVariable. Rules that treat "assigned once"
+    /// as "has this one fixed value" must check this too.</summary>
+    public static bool HasOtherWriters(Ast root, string name)
+    {
+        bool Is(string? n) => n != null && n.Equals(name, StringComparison.OrdinalIgnoreCase);
+        return root.Find(x => x switch
+        {
+            ForEachStatementAst f => Is(f.Variable.VariablePath.UserPath),
+            ParameterAst p => Is(p.Name.VariablePath.UserPath),
+            CommandParameterAst cp when cp.ParameterName.Equals("OutVariable", StringComparison.OrdinalIgnoreCase)
+                || cp.ParameterName.Equals("ov", StringComparison.OrdinalIgnoreCase)
+                || cp.ParameterName.Equals("PipelineVariable", StringComparison.OrdinalIgnoreCase)
+                || cp.ParameterName.Equals("pv", StringComparison.OrdinalIgnoreCase)
+                || cp.ParameterName.Equals("ErrorVariable", StringComparison.OrdinalIgnoreCase)
+                || cp.ParameterName.Equals("ev", StringComparison.OrdinalIgnoreCase) =>
+                Is((cp.Argument as StringConstantExpressionAst)?.Value) || cp.Parent is CommandAst c && NextArgument(c, cp) is StringConstantExpressionAst { Value: var v } && Is(v.TrimStart('+')),
+            CommandAst c when c.GetCommandName() is { } cn && (cn.Equals("Set-Variable", StringComparison.OrdinalIgnoreCase) || cn.Equals("New-Variable", StringComparison.OrdinalIgnoreCase)
+                || cn.Equals("sv", StringComparison.OrdinalIgnoreCase)) =>
+                c.CommandElements.Skip(1).OfType<StringConstantExpressionAst>().Any(s => Is(s.Value)),
+            _ => false,
+        }, true) != null;
+    }
+
+    private static CommandElementAst? NextArgument(CommandAst c, CommandParameterAst p)
+    {
+        int i = c.CommandElements.IndexOf(p);
+        return i >= 0 && i + 1 < c.CommandElements.Count ? c.CommandElements[i + 1] : null;
+    }
+
     /// <summary>Constant whole number: 10, -1, 1MB, (2 * 8), [int]5 – null if not constant (or too large for a long).</summary>
     public static long? Int(ExpressionAst? e)
     {

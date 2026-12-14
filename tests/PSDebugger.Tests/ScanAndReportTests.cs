@@ -9,6 +9,7 @@ using PSDebugger.Core.Model;
 namespace PSDebugger.Tests;
 
 /// <summary>Folder scan options, the file limit and report details found in the 1.2.0 review.</summary>
+[Collection("Localization")]
 public class ScanAndReportTests
 {
     [Theory]

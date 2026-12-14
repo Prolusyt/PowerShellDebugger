@@ -112,7 +112,8 @@ internal static class StringRules
     private static string? StaticTarget(AnalysisContext ctx, ExpressionAst e)
     {
         if (e is StringConstantExpressionAst s) return s.Value;
-        if (e is not VariableExpressionAst v || Flow.Assignments(ctx.Script.Ast, v.VariablePath.UserPath).Count != 1) return null;
+        if (e is not VariableExpressionAst v || Flow.Assignments(ctx.Script.Ast, v.VariablePath.UserPath).Count != 1
+            || Flow.HasOtherWriters(ctx.Script.Ast, v.VariablePath.UserPath)) return null;
         var asg = Flow.LastAssignment(ctx, v);
         return asg?.Right is CommandExpressionAst { Expression: StringConstantExpressionAst sc } ? sc.Value : null;
     }
@@ -157,6 +158,7 @@ internal static class StringRules
             var name = v.VariablePath.UserPath;
             var asgs = Flow.Assignments(ctx.Script.Ast, name);
             if (asgs.Count != 1 || asgs[0].Operator != TokenKind.Equals || asgs[0].Extent.StartOffset > ix.Extent.StartOffset) continue;
+            if (Flow.HasOtherWriters(ctx.Script.Ast, name)) continue;
             if (TypeInference.ScopeOf(asgs[0]) != TypeInference.ScopeOf(ix)) continue;
             int? count = asgs[0].Right is CommandExpressionAst ce ? ce.Expression switch
             {
@@ -212,6 +214,7 @@ internal static class StringRules
     {
         if (e is StringConstantExpressionAst s) return s;
         if (e is VariableExpressionAst v && Flow.Assignments(ctx.Script.Ast, v.VariablePath.UserPath) is [var only]
+            && !Flow.HasOtherWriters(ctx.Script.Ast, v.VariablePath.UserPath)
             && only.Right is CommandExpressionAst { Expression: StringConstantExpressionAst sc }) return sc;
         return null;
     }
