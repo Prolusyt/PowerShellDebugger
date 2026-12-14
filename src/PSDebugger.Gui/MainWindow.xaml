@@ -160,6 +160,7 @@
                 <MenuItem Header="{l:T gui.cmd.pipelineBuilder}" Click="OnPipelineBuilder" />
                 <MenuItem Header="{l:T gui.cmd.objectInspector}" Click="OnObjectInspector" />
                 <MenuItem Header="{l:T gui.cmd.pathHelper}" Click="OnPathHelper" />
+                <MenuItem Tag="OnExplainErrorText" Header="{l:T errtext.menu}" Click="OnExplainErrorText" />
                 <MenuItem Header="{l:T gui.cmd.compare}" Click="OnCompare" />
                 <Separator />
                 <MenuItem Header="{l:T gui.cmd.engines}" Click="OnEngines" />

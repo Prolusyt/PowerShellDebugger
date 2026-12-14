@@ -142,6 +142,7 @@ public partial class MainWindow
             await Step("tool: pipeline builder", () => Sync(() => OnPipelineBuilder(this, new RoutedEventArgs())));
             await Step("tool: object inspector", () => Sync(() => OnObjectInspector(this, new RoutedEventArgs())));
             await Step("tool: path helper", () => Sync(() => OnPathHelper(this, new RoutedEventArgs())));
+            await Step("tool: explain error message", () => Sync(() => OnExplainErrorText(this, new RoutedEventArgs())));
             await Step("tool: compare", () => Sync(() => OnCompare(this, new RoutedEventArgs())));
             await Step("tool: learning path", () => Sync(() => OpenLearningPath()));
             await Step("tool: mistake statistics", () => Sync(() => OpenMistakeStats()));
