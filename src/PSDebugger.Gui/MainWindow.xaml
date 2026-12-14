@@ -97,6 +97,8 @@
                 <MenuItem Tag="OnHelpAtCaret" Header="{l:T gui.cmd.helpAtCaret}" InputGestureText="F1" Click="OnHelpAtCaret" />
                 <MenuItem Tag="OnScriptAnalyzer" Header="{l:T ext.cmd.pssa}" Click="OnScriptAnalyzer" />
                 <MenuItem Tag="OnSubmissionCheck" Header="{l:T exam.cmd.submissionCheck}" ToolTip="{l:T exam.cmd.submissionCheckTip}" InputGestureText="Strg+Umschalt+F7" Click="OnSubmissionCheck" />
+                <MenuItem Tag="OnScanFolder" Header="{l:T scan.menu}" Click="OnScanFolder" />
+                <MenuItem Tag="OnScanReport" Header="{l:T scan.reportMenu}" Click="OnScanReport" />
                 <Separator />
                 <MenuItem x:Name="SchoolModeItem" Header="{l:T gui.cmd.schoolMode}" IsCheckable="True" Click="OnSchoolMode" />
                 <MenuItem x:Name="AnalyzeLiveItem" Header="{l:T gui.cmd.analyzeLive}" IsCheckable="True" Click="OnAnalyzeLive" />
