@@ -48,6 +48,9 @@ namespace PSDebugger.Worker
         }
 
         public int? LastExitRequest { get; set; }
+
+        /// <summary>A new run starts: colours a script left switched on (ESC[31m without ESC[0m) end with it.</summary>
+        public void ResetOutputStyle() => _ui.ResetOutputStyle();
     }
 
     public sealed class DebugHostUI : PSHostUserInterface
@@ -71,12 +74,12 @@ namespace PSDebugger.Worker
         public override Dictionary<string, PSObject> Prompt(string caption, string message, Collection<FieldDescription> descriptions)
         {
             var result = new Dictionary<string, PSObject>();
-            if (!string.IsNullOrEmpty(caption)) _out.Write("host", caption + "\n");
-            if (!string.IsNullOrEmpty(message)) _out.Write("host", message + "\n");
+            if (!string.IsNullOrEmpty(caption)) _out.Write("host", AnsiText.Strip(caption) + "\n");
+            if (!string.IsNullOrEmpty(message)) _out.Write("host", AnsiText.Strip(message) + "\n");
             foreach (var fd in descriptions)
             {
-                string label = string.IsNullOrEmpty(fd.Label) ? fd.Name : StripHotkey(fd.Label);
-                var extra = new Dictionary<string, object> { { "field", fd.Name }, { "type", fd.ParameterTypeFullName ?? "" }, { "help", fd.HelpMessage ?? "" } };
+                string label = AnsiText.Strip(string.IsNullOrEmpty(fd.Label) ? fd.Name : StripHotkey(fd.Label));
+                var extra = new Dictionary<string, object> { { "field", fd.Name }, { "type", fd.ParameterTypeFullName ?? "" }, { "help", AnsiText.Strip(fd.HelpMessage ?? "") } };
                 string text = _input.RequestInput(label, "prompt", extra);
                 if (text == null) throw new PipelineStoppedException();
                 _out.Write("input", label + ": " + text + "\n");
@@ -104,9 +107,9 @@ namespace PSDebugger.Worker
         public override int PromptForChoice(string caption, string message, Collection<ChoiceDescription> choices, int defaultChoice)
         {
             var list = new List<object>();
-            foreach (var c in choices) list.Add(new Dictionary<string, object> { { "label", c.Label }, { "help", c.HelpMessage ?? "" } });
-            var extra = new Dictionary<string, object> { { "caption", caption ?? "" }, { "choices", list }, { "default", defaultChoice } };
-            string text = _input.RequestInput(message ?? caption ?? "", "choice", extra);
+            foreach (var c in choices) list.Add(new Dictionary<string, object> { { "label", AnsiText.Strip(c.Label) }, { "help", AnsiText.Strip(c.HelpMessage ?? "") } });
+            var extra = new Dictionary<string, object> { { "caption", AnsiText.Strip(caption ?? "") }, { "choices", list }, { "default", defaultChoice } };
+            string text = _input.RequestInput(AnsiText.Strip(message ?? caption ?? ""), "choice", extra);
             if (text == null) throw new PipelineStoppedException();
             if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int idx) && idx >= 0 && idx < choices.Count) return idx;
             // allow typing the hot key / label
@@ -131,7 +134,7 @@ namespace PSDebugger.Worker
             string user = userName;
             if (string.IsNullOrEmpty(user))
             {
-                user = _input.RequestInput((message ?? "Benutzername") , "readline", new Dictionary<string, object> { { "caption", caption ?? "" } });
+                user = _input.RequestInput(AnsiText.Strip(message ?? "Benutzername"), "readline", new Dictionary<string, object> { { "caption", AnsiText.Strip(caption ?? "") } });
                 if (user == null) throw new PipelineStoppedException();
             }
             string pw = _input.RequestInput("Passwort für " + user, "secure", null);
@@ -183,15 +186,23 @@ namespace PSDebugger.Worker
         private bool TakeHostColors(string value, out string fg, out string bg)
         {
             fg = _hostFg; bg = _hostBg;
-            bool match = _hostText != null && _hostText == (value ?? "");
+            bool match = _hostText != null && (_hostText == (value ?? "") || AnsiText.Strip(_hostText) == AnsiText.Strip(value ?? ""));
             _hostText = null;
             return match;
         }
 
+        // ANSI escape sequences. PowerShell 7 writes them into formatted output (table headers, list labels, file
+        // names) and $PSStyle strings even with $PSStyle.OutputRendering = 'PlainText': only its console host removes
+        // them, a custom host gets them as they are. Here they are removed and their colours become output colours,
+        // like a terminal: a colour lasts until the next reset (_style keeps it from one write to the next).
+        private readonly AnsiStyle _style = new AnsiStyle();
+
+        internal void ResetOutputStyle() { _style.Reset(); _hostText = null; }
+
         public override void Write(string value)
         {
-            if (TakeHostColors(value, out var fg, out var bg)) _out.Write("host", value, fg, bg);
-            else _out.Write("host", value);
+            if (TakeHostColors(value, out var fg, out var bg)) WriteHost("host", value, fg, bg);
+            else WriteHost("host", value, null, null);
         }
 
         // Write-Host passes the host's colours when no -ForegroundColor/-BackgroundColor is given: the normal
@@ -199,7 +210,7 @@ namespace PSDebugger.Worker
         public override void Write(ConsoleColor foregroundColor, ConsoleColor backgroundColor, string value)
         {
             _hostText = null;
-            _out.Write("host", value, ColorName(foregroundColor, DebugRawUI.NormalForeground), ColorName(backgroundColor, DebugRawUI.NormalBackground));
+            WriteHost("host", value, ColorName(foregroundColor, DebugRawUI.NormalForeground), ColorName(backgroundColor, DebugRawUI.NormalBackground));
         }
 
         public override void WriteLine(ConsoleColor foregroundColor, ConsoleColor backgroundColor, string value)
@@ -216,17 +227,49 @@ namespace PSDebugger.Worker
             if (TakeHostColors(value, out var fg, out var bg))
             {
                 // the line break carries no colour (a background would otherwise fill the rest of the line)
-                _out.Write("host", value, fg, bg);
+                WriteHost("host", value, fg, bg);
                 _out.Write("host", "\n");
                 return;
             }
-            _out.Write(_out.ConsumeInformation(value) ? "information" : "host", value + "\n");
+            string stream = _out.ConsumeInformation(value) ? "information" : "host";
+            WriteHost(stream, value, null, null);
+            _out.Write(stream, "\n");
         }
 
-        public override void WriteErrorLine(string value) => _out.Write("hosterror", value + "\n");
-        public override void WriteDebugLine(string message) => _out.Write("debug", DebugPrefix + message + "\n");
-        public override void WriteVerboseLine(string message) => _out.Write("verbose", VerbosePrefix + message + "\n");
-        public override void WriteWarningLine(string message) => _out.Write("warning", WarningPrefix + message + "\n");
+        /// <summary>
+        /// Writes text without escape sequences; their colours become the colours of the pieces. <paramref name="fg"/>/<paramref name="bg"/>:
+        /// Write-Host -ForegroundColor/-BackgroundColor (console colour names), the text starts in them and a reset inside it
+        /// goes back to them. Without them the text continues in the colours the output had (the normal colour after a reset).
+        /// </summary>
+        private void WriteHost(string stream, string value, string fg, string bg)
+        {
+            if (string.IsNullOrEmpty(value)) return;
+            bool explicitColors = fg != null || bg != null;
+            if (!explicitColors && value.IndexOf(AnsiText.Esc) < 0 && _style.IsNormal) { _out.Write(stream, value); return; }
+            foreach (var piece in AnsiText.Split(value, explicitColors ? new AnsiStyle(fg, bg) : _style))
+                WritePiece(stream, piece.Text, piece.Foreground, piece.Background);
+        }
+
+        /// <summary>Line breaks inside coloured text are written without the colour (a background would fill the rest of the line).</summary>
+        private void WritePiece(string stream, string text, string fg, string bg)
+        {
+            if (fg == null && bg == null) { _out.Write(stream, text); return; }
+            int start = 0, nl;
+            while ((nl = text.IndexOf('\n', start)) >= 0)
+            {
+                int end = nl > start && text[nl - 1] == '\r' ? nl - 1 : nl;
+                _out.Write(stream, text.Substring(start, end - start), fg, bg);
+                _out.Write(stream, text.Substring(end, nl + 1 - end));
+                start = nl + 1;
+            }
+            _out.Write(stream, text.Substring(start), fg, bg);
+        }
+
+        // These streams have their own colour in the program: escape sequences are only removed.
+        public override void WriteErrorLine(string value) => _out.Write("hosterror", AnsiText.Strip(value) + "\n");
+        public override void WriteDebugLine(string message) => _out.Write("debug", DebugPrefix + AnsiText.Strip(message) + "\n");
+        public override void WriteVerboseLine(string message) => _out.Write("verbose", VerbosePrefix + AnsiText.Strip(message) + "\n");
+        public override void WriteWarningLine(string message) => _out.Write("warning", WarningPrefix + AnsiText.Strip(message) + "\n");
         public override void WriteProgress(long sourceId, ProgressRecord record) { /* progress is reported via the Progress stream */ }
     }
 

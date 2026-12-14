@@ -93,6 +93,57 @@ public class WorkerIntegrationTests
     }
 
     [PowerShellFact]
+    public async Task Ansi_escape_sequences_do_not_reach_the_output()
+    {
+        // PowerShell 7 formats table headers, list labels and directory names with ANSI sequences even with
+        // $PSStyle.OutputRendering = 'PlainText'; 1.2.0 showed them as "ESC[32;1mUnixMode ESC[0m" in the output.
+        using var dir = new TempDir();
+        dir.Write(Path.Combine("ansi", "datei.txt"), "x\n");
+        Directory.CreateDirectory(Path.Combine(dir.Path, "ansi", "Unterordner"));
+        var script = dir.Write("Ansi.ps1", """
+            Get-ChildItem -Path $PSScriptRoot\ansi
+            "$($PSStyle.Foreground.Red)rot$($PSStyle.Reset) im Text"
+            Select-String -Path $PSScriptRoot\ansi\datei.txt -Pattern x
+            $e = [char]27
+            "${e}[31mrot${e}[0m auch in 5.1"
+            Write-Host "gelb ${e}[91mhellrot${e}[0m gelb" -ForegroundColor Yellow
+            Write-Host "Link: ${e}]8;;https://example.org/${e}\Beispiel${e}]8;;${e}\"
+            Write-Warning "${e}[31mWarnung${e}[0m"
+            Write-Error "${e}[31mFehler${e}[0m"
+            """);
+        await using var s = NewSession();
+        await s.RunAsync(new RunOptions { ScriptPath = script, WorkingDirectory = dir.Path }).WaitAsync(Wait);
+
+        Assert.All(s.Output, o => Assert.DoesNotContain('\u001b', o.Text));
+        Assert.All(s.Errors, e => Assert.DoesNotContain('\u001b', e.Message + e.PositionMessage + e.TargetName));
+        var text = AllOutput(s);
+        Assert.Contains("Unterordner", text);
+        Assert.Contains("datei.txt", text);
+        Assert.Contains("LastWriteTime", text);
+        Assert.Contains("rot im Text", text);
+        Assert.Contains("rot auch in 5.1", text);
+        Assert.Contains("Link: Beispiel", text);
+        Assert.Contains(s.Output, o => o.Stream == OutputStreams.Warning && o.Text.Contains("Warnung"));
+        Assert.Contains(s.Errors, e => e.Message.Contains("Fehler"));
+
+        // the colours of the sequences become output colours (Windows PowerShell 5.1 too: these come from the script)
+        var host = s.Output.Where(o => o.Stream == OutputStreams.Host).ToList();
+        Assert.Contains(host, o => o.Text == "rot" && o.Foreground == ConsoleColor.DarkRed && o.Background == null);
+        Assert.Contains(host, o => o.Text.StartsWith(" auch in 5.1") && o.Foreground == null && o.Background == null);
+        // inside Write-Host -ForegroundColor text: the sequence's colour, then back to the Write-Host colour
+        Assert.Contains(host, o => o.Text == "hellrot" && o.Foreground == ConsoleColor.Red);
+        Assert.Equal(2, host.Count(o => o.Text.Contains("gelb") && o.Foreground == ConsoleColor.Yellow));
+        if (TestEngine.Get()!.Kind == EngineKind.PowerShell7)
+        {
+            // PowerShell 7's formatting: bold green table headers, directories on a blue background, $PSStyle colours
+            Assert.Contains(host, o => o.Text.Contains("LastWriteTime") && o.Foreground == ConsoleColor.Green);
+            Assert.Contains(host, o => o.Text == "Unterordner" && o.Foreground == null && o.Background == ConsoleColor.DarkBlue);
+            Assert.Equal(2, host.Count(o => o.Text == "rot" && o.Foreground == ConsoleColor.DarkRed));
+        }
+        Assert.All(host.Where(o => o.Foreground != null || o.Background != null), o => Assert.DoesNotContain("\n", o.Text));
+    }
+
+    [PowerShellFact]
     public async Task Runs_script_and_captures_streams_errors_and_exit_code()
     {
         using var dir = new TempDir();

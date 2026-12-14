@@ -569,6 +569,33 @@ the worker's host received the colours (`Write(ConsoleColor, ConsoleColor, strin
 * Worker, feature and colour tests (33) also with PowerShell 7.6.11: all passed.
 * By hand: `PowerShellDebugger-CLI run Schachbrett.ps1` in a pseudo-terminal prints `ESC[33mX` and `ESC[35m-`
   (yellow and magenta) in a chessboard pattern, with PowerShell 7.4.6 and 7.6.11. XAML check: 0 problems.
-* Found on the way, **not fixed here** (also in 1.2.0): with PowerShell 7, `Get-ChildItem` folder names and texts
-  built with `$PSStyle` reach the output with raw ANSI escape codes.
+* Found on the way, also in 1.2.0: with PowerShell 7, `Get-ChildItem` folder names and texts built with `$PSStyle`
+  reach the output with raw ANSI escape codes – fixed next, see below.
 * **Not tested by hand:** the colours in the GUI windows (needs Windows); covered only by compiling and the GUI self-test.
+
+## 1.2.1: ANSI escape codes in the output (PowerShell 7)
+
+With PowerShell 7 the output panel and `PowerShellDebugger-CLI run` showed raw escape codes, e.g.
+`^[[44;1mUnterordner^[[0m` and `^[[32;1mIgnoreCase : ^[[0m`. The script of the bug report (`Get-ChildItem`, a
+`$PSStyle` string, `Select-String`) gave 44 ESC characters on 12 lines with 7.4.6 and with 7.6.11.
+
+* Cause, found with a trace of the worker's host: PowerShell 7 formats table headers, list labels and file names with
+  ANSI sequences, and `$PSStyle.OutputRendering = 'PlainText'` (set by the worker) does not stop that for a custom
+  host – only PowerShell's own console host removes them. Every path reached `DebugHostUI` unchanged: `WriteLine`
+  (formatted output, `Write-Host`, `Write-Information`), `Write(ConsoleColor, ConsoleColor, string)`,
+  `WriteWarningLine`, and the error records (`Write-Error` message). Native programs were already clean (Core strips
+  the worker's own stdout). `OutputRendering` stays `PlainText` (`Host` was tried before and leaks the same codes).
+* Fix: new `AnsiText` in the worker. `DebugHostUI` removes CSI, OSC (hyperlinks, window titles) and other escape
+  sequences from everything it writes; SGR colours become the existing `fg`/`bg` output colours, as the Windows
+  console maps them (`ESC[31m` DarkRed, `ESC[91m` Red, bold makes the 8 basic colours bright: table headers Green;
+  256 and true colours: nearest console colour). Like a terminal, a colour lasts until a reset; each run starts
+  without colour. Inside `Write-Host -ForegroundColor` text a reset goes back to the Write-Host colour. Warning,
+  verbose, debug and error lines, prompts and error records are only cleaned.
+* Result: 0 ESC characters for the bug report script and for a wider script (warning, hyperlink, `Write-Error`),
+  with 7.4.6 and 7.6.11. In a pseudo-terminal the CLI prints the headers green, the folder on blue and "rot" red with
+  its own colours.
+* Tests: 7 unit tests for `AnsiText` (compiled into the test project, so no PowerShell is needed) and the worker test
+  `Ansi_escape_sequences_do_not_reach_the_output`, which fails with the 1.2.1 worker before this fix (escape
+  characters in the host chunks) and passes after it. 1031/1031 tests with PowerShell 7.4.6 and with 7.6.11
+  (`Write_Host_colours_reach_the_output` included).
+* **Not tested here:** Windows PowerShell 5.1 and the GUI (needs Windows; the worker test also runs there in CI).

@@ -26,4 +26,9 @@
     <ProjectReference Include="..\..\src\PSDebugger.Worker\PSDebugger.Worker.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- plain C# without PowerShell types: compiled in here so that it can be tested without starting a worker -->
+    <Compile Include="..\..\src\PSDebugger.Worker\AnsiText.cs" Link="Linked\AnsiText.cs" />
+  </ItemGroup>
+
 </Project>

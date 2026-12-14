@@ -215,6 +215,7 @@ namespace PSDebugger.Worker
             _transparentPause = false;
             _pendingBreakpoints = null;
             _out.Reset();
+            _host.ResetOutputStyle();
             Respond(msg, true, null, null);
             // PowerShell needs a large stack for deep recursion; 16 MB like powershell.exe
             _runThread = new Thread(() => RunWorker(msg), 16 * 1024 * 1024) { IsBackground = true, Name = "PSDebugger-Run" };
@@ -581,18 +582,19 @@ foreach ($t in @($r.Tests)) {
             var d = new Dictionary<string, object>
             {
                 { "terminating", terminating },
-                { "message", er.ErrorDetails?.Message ?? er.Exception?.Message ?? er.ToString() },
+                // Write-Error "$($PSStyle.Foreground.Red)…": no escape sequences in the error views (see AnsiText)
+                { "message", AnsiText.Strip(er.ErrorDetails?.Message ?? er.Exception?.Message ?? er.ToString()) },
                 { "fullyQualifiedErrorId", er.FullyQualifiedErrorId ?? "" },
                 { "category", er.CategoryInfo?.Category.ToString() ?? "" },
                 { "categoryReason", er.CategoryInfo?.Reason ?? "" },
                 { "exceptionType", er.Exception?.GetType().FullName ?? "" },
-                { "targetName", er.CategoryInfo?.TargetName ?? "" },
+                { "targetName", AnsiText.Strip(er.CategoryInfo?.TargetName ?? "") },
                 { "scriptName", inv?.ScriptName ?? "" },
                 { "line", inv?.ScriptLineNumber ?? 0 },
                 { "column", inv?.OffsetInLine ?? 0 },
                 { "lineText", inv?.Line ?? "" },
                 { "commandName", inv?.MyCommand?.Name ?? "" },
-                { "positionMessage", inv?.PositionMessage ?? "" },
+                { "positionMessage", AnsiText.Strip(inv?.PositionMessage ?? "") },
                 { "scriptStackTrace", er.ScriptStackTrace ?? "" }
             };
             // Parse errors carry their position in the exception instead of InvocationInfo

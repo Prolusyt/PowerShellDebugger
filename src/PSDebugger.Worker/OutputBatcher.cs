@@ -68,7 +68,7 @@ namespace PSDebugger.Worker
         {
             lock (_lock)
             {
-                _expectedInformation.Enqueue(text ?? "");
+                _expectedInformation.Enqueue(AnsiText.Strip(text ?? ""));
                 while (_expectedInformation.Count > 50) _expectedInformation.Dequeue();
             }
         }
@@ -79,7 +79,8 @@ namespace PSDebugger.Worker
             lock (_lock)
             {
                 if (_expectedInformation.Count == 0) return false;
-                if (_expectedInformation.Peek() != (line ?? "")) return false;
+                // compared without escape sequences: the host may get the text with or without them
+                if (_expectedInformation.Peek() != AnsiText.Strip(line ?? "")) return false;
                 _expectedInformation.Dequeue();
                 return true;
             }
