@@ -23,6 +23,27 @@ public static class Labels
         _ => c.ToString()
     };
 
+    /// <summary>Kind of mistake (Parserfehler, Logikfehler, Aufgabenabweichung, ...).</summary>
+    public static string Kind(DiagnosticKind k) => k switch
+    {
+        DiagnosticKind.Parser => Loc.Pick("Parserfehler", "Parser error"),
+        DiagnosticKind.Syntax => Loc.Pick("Syntaxfehler", "Syntax error"),
+        DiagnosticKind.Runtime => Loc.Pick("Laufzeitfehler", "Runtime error"),
+        DiagnosticKind.Type => Loc.Pick("Typfehler", "Type error"),
+        DiagnosticKind.ObjectPipeline => Loc.Pick("Objekt-/Pipelinefehler", "Object/pipeline error"),
+        DiagnosticKind.Logic => Loc.Pick("Logikfehler", "Logic error"),
+        DiagnosticKind.TaskDeviation => Loc.Pick("Aufgabenabweichung", "Deviation from the task"),
+        DiagnosticKind.Security => Loc.Pick("Sicherheitswarnung", "Security warning"),
+        DiagnosticKind.Compatibility => Loc.Pick("Kompatibilität 5.1 / 7", "Compatibility 5.1 / 7"),
+        DiagnosticKind.Style => Loc.Pick("Stil", "Style"),
+        _ => k.ToString()
+    };
+
+    /// <summary>"Nur Vorschlag" note for corrections that depend on the task text or have alternatives.</summary>
+    public static string SuggestionNote => Loc.Pick(
+        "Nur ein Vorschlag: Die Korrektur hängt von der Aufgabenstellung ab bzw. es gibt mehrere Möglichkeiten. Prüfe sie, bevor du sie übernimmst – „Alle korrigieren“ übernimmt sie nicht automatisch.",
+        "Suggestion only: the correction depends on the task or there are several options. Check it before applying – 'Fix all' does not apply it automatically.");
+
     public static string Severity(Severity s) => s switch
     {
         Model.Severity.Error => Loc.Pick("Fehler", "Error"),
@@ -73,7 +94,7 @@ public static class Exporter
     {
         var de = Loc.Language == AppLanguage.German;
         var sb = new StringBuilder();
-        sb.AppendLine($"[{Labels.Severity(d.Severity)}] {Labels.Category(d.Category)} – {d.RuleId}");
+        sb.AppendLine($"[{Labels.Severity(d.Severity)}] {Labels.Kind(d.Kind)} · {Labels.Category(d.Category)} – {d.RuleId}");
         sb.AppendLine(d.Title);
         sb.AppendLine((de ? "1. Wo: Zeile " : "1. Where: line ") + d.Line + (de ? ", Spalte " : ", column ") + d.Column);
         sb.AppendLine((de ? "2. Originalcode:" : "2. Original code:"));
@@ -87,6 +108,8 @@ public static class Exporter
             foreach (var l in d.CorrectedCode.Split('\n')) sb.AppendLine("     " + l.TrimEnd('\r'));
         }
         if (!string.IsNullOrWhiteSpace(d.FixExplanation)) sb.AppendLine((de ? "7. Warum die Korrektur funktioniert: " : "7. Why the fix works: ") + d.FixExplanation);
+        if (d.FixIsSuggestion) sb.AppendLine("   " + Labels.SuggestionNote);
+        if (!string.IsNullOrWhiteSpace(d.SafetyNote)) sb.AppendLine((de ? "8. Sicherheit: " : "8. Safety: ") + d.SafetyNote);
         return sb.ToString().TrimEnd();
     }
 
@@ -134,9 +157,9 @@ public static class Exporter
         },
         diagnostics = r.Diagnostics.Select(d => new
         {
-            d.RuleId, category = d.Category.ToString(), severity = d.Severity.ToString(), d.Line, d.Column, d.EndLine, d.EndColumn,
+            d.RuleId, category = d.Category.ToString(), severity = d.Severity.ToString(), kind = d.Kind.ToString(), d.Line, d.Column, d.EndLine, d.EndColumn,
             d.Title, d.Fragment, d.OriginalCode, d.Intent, d.Why, d.HowToFix, d.CorrectedCode, d.FixExplanation, d.KbTopic,
-            hasFix = d.HasFix, fix = d.Fix
+            hasFix = d.HasFix, fixIsSuggestion = d.FixIsSuggestion, safetyNote = d.SafetyNote, fix = d.Fix
         }),
         notes = r.Notes,
     }, Json);
@@ -165,6 +188,7 @@ public static class Exporter
         foreach (var d in r.Diagnostics)
         {
             sb.Append("<div class=\"diag ").Append(d.Severity).Append("\"><span class=\"tag\">").Append(H(Labels.Severity(d.Severity))).Append("</span>")
+              .Append("<span class=\"tag\">").Append(H(Labels.Kind(d.Kind))).Append("</span>")
               .Append("<span class=\"tag\">").Append(H(Labels.Category(d.Category))).Append("</span><span class=\"tag\">").Append(H(d.RuleId)).Append("</span>")
               .Append("<h3>").Append(H(d.Title)).Append("</h3><dl>");
             sb.Append("<dt>").Append(H(de ? "1. Wo" : "1. Where")).Append("</dt><dd>").Append(H((de ? "Zeile " : "Line ") + d.Line + (de ? ", Spalte " : ", column ") + d.Column)).Append("</dd>");
@@ -176,6 +200,8 @@ public static class Exporter
             if (!string.IsNullOrWhiteSpace(d.CorrectedCode))
                 sb.Append("<dt>").Append(H(de ? "6. Korrigierter Code" : "6. Corrected code")).Append("</dt><dd><pre>").Append(H(d.CorrectedCode)).Append("</pre></dd>");
             Item(de ? "7. Warum die Korrektur funktioniert" : "7. Why the fix works", d.FixExplanation);
+            if (d.FixIsSuggestion) Item(de ? "Hinweis zur Korrektur" : "Note on the fix", Labels.SuggestionNote);
+            Item(de ? "8. Sicherheit" : "8. Safety", d.SafetyNote);
             sb.Append("</dl></div>");
         }
         if (r.Diagnostics.Count == 0) sb.Append("<p>").Append(H(de ? "Keine Auffälligkeiten gefunden." : "No findings.")).Append("</p>");
@@ -270,7 +296,7 @@ public static class Exporter
         foreach (var d in r.Diagnostics)
         {
             pdf.Space(4);
-            pdf.Paragraph($"{Labels.Severity(d.Severity)} · {Labels.Category(d.Category)} · {d.RuleId}", PdfColor(d.Severity), font: PdfWriter.Font.Bold, size: 9);
+            pdf.Paragraph($"{Labels.Severity(d.Severity)} · {Labels.Kind(d.Kind)} · {Labels.Category(d.Category)} · {d.RuleId}", PdfColor(d.Severity), font: PdfWriter.Font.Bold, size: 9);
             pdf.Paragraph(d.Title, font: PdfWriter.Font.Bold, size: 11);
             pdf.Paragraph((de ? "1. Wo: Zeile " : "1. Where: line ") + d.Line + (de ? ", Spalte " : ", column ") + d.Column, indent: 8);
             if (!string.IsNullOrWhiteSpace(d.OriginalCode)) { pdf.Paragraph(de ? "2. Originalcode:" : "2. Original code:", indent: 8); pdf.Code(d.OriginalCode, 20); }
@@ -280,6 +306,8 @@ public static class Exporter
             Item(de ? "5. So behebst du es: " : "5. How to fix it: ", d.HowToFix);
             if (!string.IsNullOrWhiteSpace(d.CorrectedCode)) { pdf.Paragraph(de ? "6. Korrigierter Code:" : "6. Corrected code:", indent: 8); pdf.Code(d.CorrectedCode, 20, PdfWriter.Green); }
             Item(de ? "7. Warum die Korrektur funktioniert: " : "7. Why the fix works: ", d.FixExplanation);
+            if (d.FixIsSuggestion) Item("", Labels.SuggestionNote);
+            Item(de ? "8. Sicherheit: " : "8. Safety: ", d.SafetyNote);
             pdf.Rule();
         }
         if (r.Diagnostics.Count == 0) pdf.Paragraph(de ? "Keine Auffälligkeiten gefunden." : "No findings.");

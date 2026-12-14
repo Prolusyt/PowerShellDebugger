@@ -29,6 +29,16 @@ public sealed class Analyzer
         ("controlflow", ControlFlowRules.Run),
         ("security", SecurityRules.Run),
         ("compatibility", CompatibilityRules.Run),
+        // task, object and logic checks for typical learner mistakes (A-Q)
+        ("task", TaskRules.Run),
+        ("objects", ObjectRules.Run),
+        ("patterns", PatternRules.Run),
+        ("strings", StringRules.Run),
+        ("loops", LoopRules.Run),
+        ("conversions", ConversionRules.Run),
+        ("files", FileOutputRules.Run),
+        ("scripts", ScriptStructureRules.Run),
+        ("system", SystemRules.Run),
     };
 
     public Analyzer(CommandDatabase? db = null, KnowledgeBase? kb = null, RuleCatalog? catalog = null)
@@ -67,6 +77,8 @@ public sealed class Analyzer
         }
         result.Diagnostics = Consolidate(result.Diagnostics)
             .OrderBy(d => d.Line).ThenBy(d => d.Severity).ThenBy(d => d.Column).ToList();
+        VerifyFixes(script, result.Diagnostics);
+        AttachSafetyNotes(result.Diagnostics);
         result.Duration = sw.Elapsed;
         return result;
     }
@@ -76,6 +88,17 @@ public sealed class Analyzer
         id.StartsWith("PSD2", StringComparison.Ordinal) || id is "PSD3001" or "PSD3002" or "PSD3003" or "PSD3006"
         || id.StartsWith("PSD5", StringComparison.Ordinal) || id.StartsWith("PSD7", StringComparison.Ordinal);
 
+    /// <summary>
+    /// Rule → rules it replaces on the same line: Get-ItemProperty -Value is a wrong command (PSD2011), not a wrong
+    /// parameter (PSD2002); Stop-Process notepad is a name at the -Id position (PSD2016), not only a style hint (PSD2010).
+    /// </summary>
+    private static readonly Dictionary<string, string[]> Supersedes = new()
+    {
+        ["PSD2011"] = new[] { "PSD2002" },
+        ["PSD2016"] = new[] { "PSD2010" },
+        ["PSD4008"] = new[] { "PSD2010" },
+    };
+
     /// <summary>Removes follow-up noise: duplicate messages on one line, "unknown command" next to a version finding
     /// for the same command, and semantic findings on lines that already have a parser error.</summary>
     internal static List<Diagnostic> Consolidate(List<Diagnostic> list)
@@ -84,12 +107,18 @@ public sealed class Analyzer
                                               && d.RuleId is "PSD1001" or "PSD1003" or "PSD1004")
                                   .Select(d => d.Line).ToHashSet();
         var versionStarts = list.Where(d => d.RuleId is "PSD9001" or "PSD9002").Select(d => d.StartOffset).ToHashSet();
+        // a more specific finding replaces the general one on the same line (one cause, one message)
+        var superseded = new HashSet<(string, int)>();
+        foreach (var d in list)
+            if (Supersedes.TryGetValue(d.RuleId, out var weaker))
+                foreach (var w in weaker) superseded.Add((w, d.Line));
         var seen = new HashSet<(string, int, string)>();
         var output = new List<Diagnostic>();
         foreach (var d in list)
         {
             if (parseErrorLines.Contains(d.Line) && IsSemanticRule(d.RuleId)) continue;
             if (d.RuleId == "PSD2001" && versionStarts.Contains(d.StartOffset)) continue;
+            if (superseded.Contains((d.RuleId, d.Line))) continue;
             if (!seen.Add((d.RuleId, d.Line, d.Title))) continue;
             output.Add(d);
         }
@@ -114,11 +143,14 @@ public sealed class Analyzer
         var (line, col) = s.PositionOf(start);
         var (eline, ecol) = s.PositionOf(end);
 
+        var category = f.CategoryOverride ?? variant?.Category ?? def.Category;
         var d = new Diagnostic
         {
             RuleId = f.RuleId,
-            Category = f.CategoryOverride ?? variant?.Category ?? def.Category,
+            Category = category,
             Severity = f.SeverityOverride ?? variant?.Severity ?? def.Severity,
+            Kind = variant?.Kind ?? def.Kind ?? RuleCatalog.DefaultKind(f.RuleId, category),
+            FixIsSuggestion = f.Suggestion && f.Edits.Count > 0,
             Line = line, Column = col, EndLine = eline, EndColumn = ecol,
             StartOffset = start, EndOffset = end,
             Title = Text(def.Title, variant?.Title),
@@ -156,6 +188,48 @@ public sealed class Analyzer
             d.CorrectedCode = corr;
         }
         return d;
+    }
+
+    /// <summary>
+    /// A correction must never make a script unreadable: every fix is applied to a copy and parsed again.
+    /// A fix that adds parser errors is dropped (the explanation stays, the finding then has no automatic fix).
+    /// </summary>
+    internal static void VerifyFixes(ParsedScript script, List<Diagnostic> diagnostics)
+    {
+        int before = script.Errors.Length;
+        foreach (var d in diagnostics)
+        {
+            if (d.Fix.Count == 0) continue;
+            var corrected = ApplyEdits(script.Text, d.Fix);
+            if (corrected == script.Text) continue;
+            System.Management.Automation.Language.Parser.ParseInput(corrected, out _, out var errors);
+            if (errors.Length <= before) continue;
+            d.Fix = new List<TextEdit>();
+            d.CorrectedCode = "";
+            d.FixIsSuggestion = false;
+            d.HowToFix = (d.HowToFix + " " + Loc.Pick("(Die automatische Korrektur wurde verworfen, weil der Code danach nicht mehr lesbar wäre – bitte von Hand ändern.)",
+                "(The automatic fix was discarded because the code would no longer parse – please change it by hand.)")).Trim();
+        }
+    }
+
+    /// <summary>
+    /// Findings on lines that also delete files, stop processes, change services or the registry get a
+    /// safety note, so that a learner who tests the correction is warned before running it for real.
+    /// </summary>
+    internal static void AttachSafetyNotes(List<Diagnostic> diagnostics)
+    {
+        var security = diagnostics.Where(x => x.Category == DiagnosticCategory.Security && x.RuleId.StartsWith("PSD8", StringComparison.Ordinal)
+                                              && !x.Title.Contains("-WhatIf", StringComparison.OrdinalIgnoreCase)).ToList();
+        if (security.Count == 0) return;
+        foreach (var d in diagnostics)
+        {
+            if (d.Category == DiagnosticCategory.Security) continue;
+            var hit = security.FirstOrDefault(sec => sec.Line <= d.EndLine && d.Line <= sec.EndLine);
+            if (hit == null) continue;
+            d.SafetyNote = Loc.Pick(
+                $"Achtung, diese Zeile verändert das System: {hit.Title}. Teste die Korrektur zuerst mit -WhatIf oder im Übungsmodus, bevor du sie wirklich ausführst.",
+                $"Careful, this line changes the system: {hit.Title}. Test the correction with -WhatIf or in practice mode before you run it for real.");
+        }
     }
 
     /// <summary>Applies the fixes of the given diagnostics (non-overlapping, from the end) and returns the new text.</summary>

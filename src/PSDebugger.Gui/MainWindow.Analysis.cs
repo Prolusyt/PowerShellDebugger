@@ -144,7 +144,7 @@ public partial class MainWindow
     /// <summary>One sentence at the top: what was found, how much can be fixed automatically, and a button for it.</summary>
     private void ShowAnalysisSummary(AnalysisResult result, int errors, int warnings, int tips)
     {
-        int fixable = result.Diagnostics.Count(d => d.HasFix && d.Severity is Severity.Error or Severity.Warning);
+        int fixable = result.Diagnostics.Count(d => d.HasSafeFix && d.Severity is Severity.Error or Severity.Warning);
         string brush;
         if (errors + warnings == 0)
         {
@@ -170,7 +170,8 @@ public partial class MainWindow
     private void OnFixAllFindings(object sender, RoutedEventArgs e)
     {
         if (Current?.Analysis is not { } a) return;
-        var list = a.Diagnostics.Where(d => d.HasFix && d.Severity is Severity.Error or Severity.Warning).ToList();
+        // suggestions (depend on the task / several options) are applied one by one, never by "fix all"
+        var list = a.Diagnostics.Where(d => d.HasSafeFix && d.Severity is Severity.Error or Severity.Warning).ToList();
         if (list.Count == 0) return;
         _ = ApplyFixesAsync(list);
     }
@@ -262,7 +263,7 @@ public partial class MainWindow
         hs.Children.Add(new TextBlock { Text = d.Title, FontWeight = FontWeights.SemiBold, FontSize = 14, TextWrapping = TextWrapping.Wrap, Foreground = ThemeManager.Brush("Fg.Default") });
         hs.Children.Add(new TextBlock
         {
-            Text = $"{Labels.Severity(d.Severity)} · {Labels.Category(d.Category)} · {d.RuleId}",
+            Text = $"{Labels.Severity(d.Severity)} · {Labels.Kind(d.Kind)} · {Labels.Category(d.Category)} · {d.RuleId}",
             Foreground = ThemeManager.Brush(sevKey), FontSize = 11.5, Margin = new Thickness(0, 3, 0, 0),
         });
         if (d.Severity is Severity.Information or Severity.Hint || d.Category == DiagnosticCategory.PotentialProblem)
@@ -296,6 +297,8 @@ public partial class MainWindow
             sp.Children.Add(new TextBlock { Text = d.HowToFix, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
         bool hasCorrected = !string.IsNullOrEmpty(d.CorrectedCode);
         if (hasCorrected) sp.Children.Add(BuildDiffView(d.OriginalCode, d.CorrectedCode));
+        if (d.FixIsSuggestion)
+            sp.Children.Add(new TextBlock { Text = Loc.T("gui.detail.suggestionOnly"), FontStyle = FontStyles.Italic, FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Foreground = ThemeManager.Brush("Sev.Warning"), Margin = new Thickness(0, 4, 0, 0) });
         else if (!d.HasFix)
             sp.Children.Add(new TextBlock { Text = Loc.T("gui.detail.noAutoFix"), FontStyle = FontStyles.Italic, FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Foreground = ThemeManager.Brush("Fg.Subtle") });
 
@@ -318,6 +321,15 @@ public partial class MainWindow
         }
         solution.Child = sp;
         target.Children.Add(solution);
+
+        // safety: the line changes the system (registry, processes, services, files)
+        if (!string.IsNullOrWhiteSpace(d.SafetyNote))
+            target.Children.Add(new Border
+            {
+                Background = ThemeManager.Brush("Bg.Warning"), BorderBrush = ThemeManager.Brush("Sev.Warning"), BorderThickness = new Thickness(2, 0, 0, 0),
+                CornerRadius = new CornerRadius(4), Padding = new Thickness(10, 6, 10, 6), Margin = new Thickness(0, 0, 0, 10),
+                Child = new TextBlock { Text = "⚠ " + Loc.T("gui.detail.safety") + ": " + d.SafetyNote, TextWrapping = TextWrapping.Wrap, Foreground = ThemeManager.Brush("Fg.Default") },
+            });
 
         // 2) the explanation below
         target.Children.Add(new TextBlock { Text = Loc.T("gui.detail.explanation"), FontWeight = FontWeights.SemiBold, FontSize = 13, Margin = new Thickness(0, 2, 0, 2), Foreground = ThemeManager.Brush("Fg.Subtle") });

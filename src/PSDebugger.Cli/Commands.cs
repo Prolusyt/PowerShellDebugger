@@ -92,7 +92,7 @@ internal static class Commands
         var icon = d.Severity switch { Severity.Error => "✗", Severity.Warning => "⚠", Severity.Information => "ℹ", _ => "·" };
         Ui.Line();
         Ui.Write($"{icon} {Loc.Pick("Zeile", "Line")} {d.Line}, {Loc.Pick("Spalte", "column")} {d.Column}  ", c);
-        Ui.Write($"[{Labels.Severity(d.Severity)} · {Labels.Category(d.Category)} · {d.RuleId}]  ", ConsoleColor.Gray);
+        Ui.Write($"[{Labels.Severity(d.Severity)} · {Labels.Kind(d.Kind)} · {d.RuleId}]  ", ConsoleColor.Gray);
         Ui.Line(d.Title, c);
         if (d.Line >= 1 && d.Line <= lines.Length)
         {
@@ -114,7 +114,7 @@ internal static class Commands
         Part("✔ " + Loc.Pick("Lösung", "Solution"), d.HowToFix, ConsoleColor.Green);
         if (!string.IsNullOrWhiteSpace(d.CorrectedCode))
         {
-            Ui.Line("    " + Loc.Pick("Korrektur", "Correction") + ":", ConsoleColor.White);
+            Ui.Line("    " + (d.FixIsSuggestion ? Loc.Pick("Korrekturvorschlag (bitte prüfen)", "Suggested correction (please check)") : Loc.Pick("Korrektur", "Correction")) + ":", ConsoleColor.White);
             var diff = TextDiff.Compare(d.OriginalCode, d.CorrectedCode);
             foreach (var l in diff.Lines)
             {
@@ -126,6 +126,8 @@ internal static class Commands
         Part(Loc.Pick("Was der Code tun soll", "What the code tries to do"), d.Intent, ConsoleColor.Cyan);
         Part(Loc.Pick("Warum", "Why"), d.Why, ConsoleColor.Cyan);
         Part(Loc.Pick("Warum das funktioniert", "Why the fix works"), d.FixExplanation, ConsoleColor.Gray);
+        if (d.FixIsSuggestion) Ui.Detail("    " + Labels.SuggestionNote);
+        Part("⚠ " + Loc.Pick("Sicherheit", "Safety"), d.SafetyNote, ConsoleColor.Yellow);
         if (d.KbTopic != null && KnowledgeBase.Default.GetTopic(d.KbTopic) is { } t)
             Ui.Detail("    " + Loc.Pick("Mehr dazu: ", "More: ") + $"reference {t.Id}  ({t.Title.Get(Loc.Language)})");
     }
@@ -237,7 +239,8 @@ internal static class Commands
                 if (Ui.Confirm(Loc.Pick("Diese Korrektur übernehmen?", "Apply this correction?"), defaultYes: d.Severity == Severity.Error)) chosen.Add(d);
             }
         }
-        else chosen = fixable.Where(d => d.Severity is Severity.Error or Severity.Warning || o.Rules.Count > 0).ToList();
+        // suggestions (depend on the task / several options) are only applied interactively or when their rule is named with --rule
+        else chosen = fixable.Where(d => (d.Severity is Severity.Error or Severity.Warning && !d.FixIsSuggestion) || o.Rules.Count > 0).ToList();
         if (chosen.Count == 0)
         {
             Ui.Info(Loc.Pick("Keine Korrektur ausgewählt – nichts gespeichert.", "No correction selected – nothing saved."));

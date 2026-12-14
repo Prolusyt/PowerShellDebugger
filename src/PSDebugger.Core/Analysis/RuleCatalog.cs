@@ -10,6 +10,8 @@ public sealed class RuleDefinition
     public string Id { get; set; } = "";
     public DiagnosticCategory Category { get; set; }
     public Severity Severity { get; set; }
+    /// <summary>Kind of mistake; null = derived from the rule id and category (<see cref="RuleCatalog.DefaultKind"/>).</summary>
+    public DiagnosticKind? Kind { get; set; }
     public LocText Title { get; set; } = LocText.Empty;
     public LocText Why { get; set; } = LocText.Empty;
     public LocText HowToFix { get; set; } = LocText.Empty;
@@ -25,6 +27,7 @@ public sealed class RuleVariant
 {
     public Severity? Severity { get; set; }
     public DiagnosticCategory? Category { get; set; }
+    public DiagnosticKind? Kind { get; set; }
     public LocText Title { get; set; } = LocText.Empty;
     public LocText Why { get; set; } = LocText.Empty;
     public LocText HowToFix { get; set; } = LocText.Empty;
@@ -79,6 +82,25 @@ public sealed class RuleCatalog
             }
         }
         return cat;
+    }
+
+    /// <summary>Kind of mistake for rules that do not name one in rules.json.</summary>
+    public static DiagnosticKind DefaultKind(string ruleId, DiagnosticCategory category)
+    {
+        switch (category)
+        {
+            case DiagnosticCategory.Security: return DiagnosticKind.Security;
+            case DiagnosticCategory.Compatibility: return DiagnosticKind.Compatibility;
+            case DiagnosticCategory.Style: return DiagnosticKind.Style;
+        }
+        if (ruleId is "PSD1001" or "PSD1002" or "PSD1003" or "PSD1004" or "PSD1005") return DiagnosticKind.Parser;
+        if (ruleId.StartsWith("PSD1", StringComparison.Ordinal)) return DiagnosticKind.Syntax;
+        if (ruleId.StartsWith("PSD5", StringComparison.Ordinal)) return DiagnosticKind.ObjectPipeline;
+        if (ruleId.StartsWith("PSD6", StringComparison.Ordinal) && category == DiagnosticCategory.RuntimeError) return DiagnosticKind.Type;
+        if (category == DiagnosticCategory.RuntimeError) return DiagnosticKind.Runtime;
+        if (ruleId.StartsWith("PSD8", StringComparison.Ordinal)) return DiagnosticKind.Security;
+        if (ruleId.StartsWith("PSD9", StringComparison.Ordinal)) return DiagnosticKind.Compatibility;
+        return DiagnosticKind.Logic;
     }
 
     public RuleDefinition Get(string id) =>

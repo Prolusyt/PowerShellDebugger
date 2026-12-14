@@ -1367,6 +1367,364 @@
         }
       }
     },
+    "PSD2011": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "TaskDeviation",
+      "kbTopic": "a-get-command",
+      "title": {
+        "de": "{command} passt nicht zur Aufgabe – gemeint ist wohl {correct}",
+        "en": "{command} does not fit the task – {correct} is probably meant"
+      },
+      "intent": {
+        "de": "Hier soll mit dem passenden Befehl gearbeitet werden: {correct}.",
+        "en": "The matching command is meant to be used here: {correct}."
+      },
+      "why": {
+        "de": "{command} ist ein gültiger Befehl und läuft ohne Fehlermeldung – er liefert aber andere Objekte, als die Aufgabe verlangt. Das Ergebnis ist deshalb falsch, obwohl das Skript scheinbar funktioniert.",
+        "en": "{command} is a valid command and runs without an error message – but it returns other objects than the task asks for. The result is wrong although the script seems to work."
+      },
+      "howToFix": {
+        "de": "Verwende {correct}.",
+        "en": "Use {correct}."
+      },
+      "fixExplanation": {
+        "de": "{correct} liefert genau die Objekte, um die es in der Aufgabe geht.",
+        "en": "{correct} returns exactly the objects the task is about."
+      },
+      "variants": {
+        "serviceForProcess": {
+          "why": {
+            "de": "Die Aufgabe (Kommentar, Variablenname oder Ausgabetext) spricht von Prozessen, also von laufenden Programmen. {command} liefert aber Dienste (Windows-Hintergrunddienste wie „Spooler“). Prozesse und Dienste sind verschiedene Dinge: Get-Process liefert z. B. notepad oder chrome, Get-Service liefert Dienste mit Status Running/Stopped. Das Skript zählt bzw. zeigt deshalb die falschen Objekte.",
+            "en": "The task (comment, variable name or output text) talks about processes, i.e. running programs. {command} returns services (Windows background services like 'Spooler'). Processes and services are different things: Get-Process returns e.g. notepad or chrome, Get-Service returns services with status Running/Stopped. The script therefore counts or shows the wrong objects."
+          },
+          "howToFix": {
+            "de": "Verwende Get-Process. Beispiel: (Get-Process).Count zählt alle laufenden Prozesse.",
+            "en": "Use Get-Process. Example: (Get-Process).Count counts all running processes."
+          }
+        },
+        "processForService": {
+          "why": {
+            "de": "Die Aufgabe spricht von Diensten (Services). {command} liefert aber Prozesse (laufende Programme). Dienste haben einen Status (Running/Stopped) und einen Starttyp – das alles gibt es nur bei Get-Service.",
+            "en": "The task talks about services. {command} returns processes (running programs) instead. Services have a status (Running/Stopped) and a start type – only Get-Service provides that."
+          },
+          "howToFix": {
+            "de": "Verwende Get-Service. Beispiel: Get-Service | Where-Object Status -eq 'Running'",
+            "en": "Use Get-Service. Example: Get-Service | Where-Object Status -eq 'Running'"
+          }
+        },
+        "stopServiceForProcess": {
+          "why": {
+            "de": "{detail} ist ein Programm (Prozess), kein Dienst. Stop-Service beendet nur Windows-Dienste und meldet hier „Dienst nicht gefunden“. Ein Programm beendest du mit Stop-Process.",
+            "en": "{detail} is a program (process), not a service. Stop-Service only stops Windows services and reports 'service not found' here. A program is stopped with Stop-Process."
+          },
+          "howToFix": {
+            "de": "Verwende Stop-Process -Name … (zum Testen zuerst mit -WhatIf).",
+            "en": "Use Stop-Process -Name … (test with -WhatIf first)."
+          }
+        },
+        "stopProcessForService": {
+          "why": {
+            "de": "{detail} ist ein Windows-Dienst. Stop-Process würde den Prozess des Dienstes hart beenden (wie „Task beenden“) – Windows hält den Dienst dann für abgestürzt und startet ihn eventuell neu. Dienste beendest du sauber mit Stop-Service.",
+            "en": "{detail} is a Windows service. Stop-Process would kill the service's process (like 'End task') – Windows then treats the service as crashed and may restart it. Services are stopped cleanly with Stop-Service."
+          },
+          "howToFix": {
+            "de": "Verwende Stop-Service -Name … (zum Testen zuerst mit -WhatIf, meistens sind Administratorrechte nötig).",
+            "en": "Use Stop-Service -Name … (test with -WhatIf first; administrator rights are usually needed)."
+          }
+        },
+        "getForSet": {
+          "why": {
+            "de": "{command} liest nur einen Wert, ändert aber nichts. Weil Parameter wie -Value übergeben werden, soll hier offensichtlich ein Wert gesetzt werden – das macht Set-ItemProperty. Mit Get-ItemProperty bekommst du außerdem die Fehlermeldung, dass es den Parameter -Value nicht gibt.",
+            "en": "{command} only reads a value and changes nothing. Because parameters like -Value are passed, a value is obviously meant to be set here – that is what Set-ItemProperty does. Get-ItemProperty also reports that there is no parameter -Value."
+          },
+          "howToFix": {
+            "de": "Verwende Set-ItemProperty -Path … -Name … -Value …",
+            "en": "Use Set-ItemProperty -Path … -Name … -Value …"
+          }
+        },
+        "setForGet": {
+          "why": {
+            "de": "{command} SCHREIBT einen Wert. Hier wird aber kein neuer Wert angegeben, das Ergebnis wird gespeichert oder ausgegeben – gemeint ist das Lesen eines Wertes mit Get-ItemProperty. Set-ItemProperty ohne -Value fragt sonst nach einem Wert oder ändert die Registry.",
+            "en": "{command} WRITES a value. Here no new value is given and the result is stored or printed – reading a value with Get-ItemProperty is meant. Set-ItemProperty without -Value prompts for a value or changes the registry."
+          },
+          "howToFix": {
+            "de": "Verwende Get-ItemProperty -Path … -Name …",
+            "en": "Use Get-ItemProperty -Path … -Name …"
+          }
+        },
+        "getItemForChildren": {
+          "why": {
+            "de": "Get-Item liefert nur den Ordner SELBST (ein einziges Objekt), nicht die Dateien darin. Laut Aufgabe sollen aber die Dateien bzw. Unterordner im Ordner bearbeitet werden – dafür gibt es Get-ChildItem.",
+            "en": "Get-Item returns only the folder ITSELF (a single object), not the files in it. According to the task the files or subfolders in the folder are meant – that is Get-ChildItem."
+          },
+          "howToFix": {
+            "de": "Verwende Get-ChildItem -Path … (bei Bedarf mit -File oder -Recurse).",
+            "en": "Use Get-ChildItem -Path … (with -File or -Recurse if needed)."
+          }
+        },
+        "contentForDate": {
+          "why": {
+            "de": "Get-Content liest den Inhalt einer Datei. Hier soll aber offensichtlich das aktuelle Datum bzw. die Uhrzeit ermittelt werden (Format-Angabe oder Datums-Wörter) – das liefert Get-Date.",
+            "en": "Get-Content reads the content of a file. Here the current date or time is obviously meant (format string or date words) – that is Get-Date."
+          },
+          "howToFix": {
+            "de": "Verwende Get-Date, z. B. Get-Date -Format 'dd.MM.yyyy'",
+            "en": "Use Get-Date, e.g. Get-Date -Format 'dd.MM.yyyy'"
+          }
+        },
+        "dateForContent": {
+          "why": {
+            "de": "Get-Date liefert das aktuelle Datum, kann aber keine Datei lesen. {detail} ist ein Dateipfad – gemeint ist Get-Content (Inhalt einer Datei lesen).",
+            "en": "Get-Date returns the current date but cannot read a file. {detail} is a file path – Get-Content (read the content of a file) is meant."
+          },
+          "howToFix": {
+            "de": "Verwende Get-Content -Path …",
+            "en": "Use Get-Content -Path …"
+          }
+        }
+      }
+    },
+    "PSD2012": {
+      "category": "RuntimeError",
+      "severity": "Error",
+      "kind": "Runtime",
+      "kbTopic": "n-monitoring-loop",
+      "title": {
+        "de": "CIM-Klasse {value} gibt es nicht – gemeint ist {corrected}",
+        "en": "CIM class {value} does not exist – {corrected} is meant"
+      },
+      "intent": {
+        "de": "Hier sollen Informationen über den Computer mit {command} abgefragt werden.",
+        "en": "Information about the computer is meant to be queried with {command} here."
+      },
+      "why": {
+        "de": "Windows kennt keine Klasse namens {value}. {command} bricht beim Ausführen mit „Ungültige Klasse“ (Invalid class) ab. Die Klassennamen sind fest vorgegeben, z. B. Win32_Processor (CPU), Win32_LogicalDisk (Laufwerke), Win32_OperatingSystem (Betriebssystem und Arbeitsspeicher).",
+        "en": "Windows has no class named {value}. {command} stops with 'Invalid class' at run time. The class names are fixed, e.g. Win32_Processor (CPU), Win32_LogicalDisk (drives), Win32_OperatingSystem (OS and memory)."
+      },
+      "howToFix": {
+        "de": "Schreibe {corrected}. Welche Eigenschaften eine Klasse hat, zeigt z. B. Get-CimInstance {corrected} | Get-Member",
+        "en": "Write {corrected}. The properties of a class are shown by e.g. Get-CimInstance {corrected} | Get-Member"
+      },
+      "fixExplanation": {
+        "de": "{corrected} ist der richtige Klassenname; die Abfrage liefert dann Objekte mit den erwarteten Eigenschaften.",
+        "en": "{corrected} is the correct class name; the query then returns objects with the expected properties."
+      }
+    },
+    "PSD2013": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Logic",
+      "kbTopic": "i-function",
+      "title": {
+        "de": "{file} definiert nur die Funktion {function} – sie wird nie aufgerufen",
+        "en": "{file} only defines the function {function} – it is never called"
+      },
+      "intent": {
+        "de": "Das Skript soll beim Ausführen etwas tun (die Funktion {function} ausführen).",
+        "en": "The script is meant to do something when it runs (run the function {function})."
+      },
+      "why": {
+        "de": "Eine Funktion ist nur eine Definition: function {function} { … } legt fest, WAS passieren soll, führt den Code aber nicht aus. Startest du das Skript, wird die Funktion definiert und das Skript ist sofort fertig – es passiert nichts, auch die Argumente (z. B. .\\skript.ps1 hallo) werden nicht verwendet. Ein Skript (.ps1) braucht entweder keinen function-Rahmen (param(...) steht dann ganz oben im Skript) oder einen Aufruf der Funktion am Ende.",
+        "en": "A function is only a definition: function {function} { … } defines WHAT should happen but does not run the code. When you start the script, the function is defined and the script ends immediately – nothing happens and the arguments (e.g. .\\script.ps1 hello) are not used. A script (.ps1) needs either no function wrapper (param(...) is then at the very top of the script) or a call of the function at the end."
+      },
+      "howToFix": {
+        "de": "Variante 1: den function-Rahmen weglassen und param(...) an den Anfang des Skripts stellen. Variante 2: am Ende des Skripts die Funktion aufrufen: {call}",
+        "en": "Option 1: remove the function wrapper and put param(...) at the top of the script. Option 2: call the function at the end of the script: {call}"
+      },
+      "fixExplanation": {
+        "de": "{call} ruft die Funktion auf und gibt ihr die Argumente weiter, mit denen das Skript gestartet wurde.",
+        "en": "{call} calls the function and passes on the arguments the script was started with."
+      },
+      "variants": {
+        "sameName": {
+          "why": {
+            "de": "Die Datei heißt wie die Funktion ({file}). Wahrscheinlich soll das Skript selbst wie ein Befehl funktionieren, z. B. .\\{file} hallo. Die Datei definiert aber nur die Funktion {function} und ruft sie nie auf: Beim Start passiert nichts. Bei einem Skript gehört param(...) direkt an den Anfang der Datei – ein function-Rahmen ist nicht nötig.",
+            "en": "The file has the same name as the function ({file}). The script itself is probably meant to work like a command, e.g. .\\{file} hello. But the file only defines the function {function} and never calls it: nothing happens when it starts. In a script, param(...) belongs at the top of the file – no function wrapper is needed."
+          }
+        }
+      }
+    },
+    "PSD2014": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Logic",
+      "kbTopic": "i-param",
+      "title": {
+        "de": "{expr} trotz param(...) – die Argumente stehen in {names}",
+        "en": "{expr} despite param(...) – the arguments are in {names}"
+      },
+      "intent": {
+        "de": "Hier sollen die beim Aufruf übergebenen Argumente gelesen werden.",
+        "en": "The arguments passed when calling are meant to be read here."
+      },
+      "why": {
+        "de": "Sobald es einen param(...)-Block gibt, verteilt PowerShell die Argumente auf die Parameter ({names}). $args enthält dann nur noch Argumente, die zu KEINEM Parameter passen – meistens ist $args also leer und $args.Count ist 0, obwohl beim Aufruf etwas übergeben wurde.",
+        "en": "As soon as there is a param(...) block, PowerShell assigns the arguments to the parameters ({names}). $args then only contains arguments that fit NO parameter – so $args is usually empty and $args.Count is 0 although something was passed."
+      },
+      "howToFix": {
+        "de": "Verwende die Parameter (z. B. {first}) statt $args – oder entferne den param-Block und arbeite nur mit $args.",
+        "en": "Use the parameters (e.g. {first}) instead of $args – or remove the param block and work with $args only."
+      },
+      "fixExplanation": {
+        "de": "Der Parameter enthält den übergebenen Wert, egal ob er beim Aufruf mit Namen oder nur als Wert angegeben wurde.",
+        "en": "The parameter contains the passed value, whether it was given by name or just as a value."
+      },
+      "variants": {
+        "advanced": {
+          "why": {
+            "de": "Das Skript bzw. die Funktion hat [CmdletBinding()] oder [Parameter()]-Attribute. Dann ist $args IMMER leer – zusätzliche Argumente führen sogar zu einem Fehler. Die Argumente stehen in den Parametern {names}.",
+            "en": "The script or function has [CmdletBinding()] or [Parameter()] attributes. Then $args is ALWAYS empty – extra arguments even cause an error. The arguments are in the parameters {names}."
+          }
+        }
+      }
+    },
+    "PSD2015": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Syntax",
+      "kbTopic": "i-named-parameters",
+      "title": {
+        "de": "{call} – Befehle werden ohne Klammern und Kommas aufgerufen",
+        "en": "{call} – commands are called without parentheses and commas"
+      },
+      "intent": {
+        "de": "Hier soll {command} mit {count} Werten aufgerufen werden.",
+        "en": "{command} is meant to be called with {count} values here."
+      },
+      "why": {
+        "de": "In PowerShell werden Funktionen und Befehle NICHT wie in C#, Java oder Python mit name(a, b) aufgerufen. (a, b) ist für PowerShell EIN Wert: eine Liste mit {count} Elementen. Sie landet komplett im ersten Parameter, die übrigen Parameter bleiben leer bzw. behalten ihren Standardwert.",
+        "en": "In PowerShell, functions and commands are NOT called like in C#, Java or Python with name(a, b). (a, b) is ONE value for PowerShell: a list with {count} elements. It all goes into the first parameter, the other parameters stay empty or keep their default value."
+      },
+      "howToFix": {
+        "de": "Schreibe die Werte durch Leerzeichen getrennt ohne Klammern: {corrected} – oder mit Parameternamen, z. B. {command} -Text … -Anzahl …",
+        "en": "Write the values separated by spaces without parentheses: {corrected} – or with parameter names, e.g. {command} -Text … -Count …"
+      },
+      "fixExplanation": {
+        "de": "Ohne Klammern und Kommas bekommt jeder Parameter seinen eigenen Wert.",
+        "en": "Without parentheses and commas every parameter gets its own value."
+      }
+    },
+    "PSD2016": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Runtime",
+      "kbTopic": "g-stop-process",
+      "title": {
+        "de": "Prozessname {value} – ohne .exe schreiben: {corrected}",
+        "en": "Process name {value} – write it without .exe: {corrected}"
+      },
+      "intent": {
+        "de": "Hier soll der Prozess {corrected} gefunden bzw. beendet werden.",
+        "en": "The process {corrected} is meant to be found or stopped here."
+      },
+      "why": {
+        "de": "Prozessnamen stehen in PowerShell OHNE Dateiendung: Der Prozess von notepad.exe heißt „notepad“. {command} -Name {value} findet deshalb keinen Prozess und meldet „Es wurde kein Prozess mit dem Namen … gefunden“.",
+        "en": "Process names in PowerShell have NO file extension: the process of notepad.exe is called 'notepad'. {command} -Name {value} therefore finds no process and reports 'Cannot find a process with the name …'."
+      },
+      "howToFix": {
+        "de": "Schreibe {corrected} (ohne .exe).",
+        "en": "Write {corrected} (without .exe)."
+      },
+      "fixExplanation": {
+        "de": "Get-Process zeigt die Namen genau so an, wie -Name sie erwartet – ohne .exe.",
+        "en": "Get-Process shows the names exactly as -Name expects them – without .exe."
+      },
+      "variants": {
+        "positionalId": {
+          "title": {
+            "de": "{command} {value} – der erste Wert ohne Parameternamen ist die Prozess-ID",
+            "en": "{command} {value} – the first value without a parameter name is the process ID"
+          },
+          "why": {
+            "de": "Bei {command} gehört ein Wert ohne Parameternamen zu -Id (einer Zahl wie 4711). Der Text „{value}“ ist keine Zahl – PowerShell bricht mit „Der Parameter 'Id' kann nicht gebunden werden“ ab.",
+            "en": "With {command}, a value without a parameter name belongs to -Id (a number like 4711). The text '{value}' is not a number – PowerShell stops with 'Cannot bind parameter Id'."
+          },
+          "howToFix": {
+            "de": "Schreibe -Name davor: {command} -Name {corrected} (zum Testen mit -WhatIf).",
+            "en": "Put -Name in front: {command} -Name {corrected} (test with -WhatIf)."
+          },
+          "fixExplanation": {
+            "de": "Mit -Name sucht {command} den Prozess über seinen Namen.",
+            "en": "With -Name, {command} looks up the process by its name."
+          }
+        }
+      }
+    },
+    "PSD2017": {
+      "category": "RuntimeError",
+      "severity": "Error",
+      "kind": "Runtime",
+      "kbTopic": "n-write-eventlog",
+      "title": {
+        "de": "{command}: ungültiger Wert {value}",
+        "en": "{command}: invalid value {value}"
+      },
+      "intent": {
+        "de": "Hier soll ein Eintrag im Windows-Ereignisprotokoll geschrieben oder gelesen werden.",
+        "en": "An entry in the Windows event log is meant to be written or read here."
+      },
+      "why": {
+        "de": "Der Wert {value} ist für {command} nicht gültig; der Befehl bricht beim Ausführen ab.",
+        "en": "The value {value} is not valid for {command}; the command stops at run time."
+      },
+      "howToFix": {
+        "de": "Verwende {corrected}.",
+        "en": "Use {corrected}."
+      },
+      "fixExplanation": {
+        "de": "Mit dem gültigen Wert findet Windows das Protokoll bzw. kann den Eintrag speichern.",
+        "en": "With the valid value Windows finds the log or can store the entry."
+      },
+      "variants": {
+        "logName": {
+          "title": {
+            "de": "Protokollname {value} – das Protokoll heißt {corrected}",
+            "en": "Log name {value} – the log is called {corrected}"
+          },
+          "why": {
+            "de": "Die Ereignisanzeige zeigt auf einem deutschen Windows „Anwendung“ an – der echte Name des Protokolls ist aber immer „Application“ (bzw. „System“, „Security“). Mit -LogName {value} findet {command} kein Protokoll und bricht ab.",
+            "en": "Event Viewer shows a translated display name on non-English Windows – the real name of the log is always 'Application' (or 'System', 'Security'). With -LogName {value}, {command} finds no log and stops."
+          },
+          "howToFix": {
+            "de": "Schreibe -LogName {corrected}.",
+            "en": "Write -LogName {corrected}."
+          }
+        },
+        "eventId": {
+          "title": {
+            "de": "Ereignis-ID {value} ist zu groß",
+            "en": "Event ID {value} is out of range"
+          },
+          "why": {
+            "de": "Eine Ereignis-ID muss zwischen 0 und 65535 liegen. {value} liegt außerhalb – Write-EventLog bricht mit einem Fehler ab.",
+            "en": "An event ID must be between 0 and 65535. {value} is outside that range – Write-EventLog stops with an error."
+          },
+          "howToFix": {
+            "de": "Wähle eine ID zwischen 0 und 65535, z. B. 1001.",
+            "en": "Choose an ID between 0 and 65535, e.g. 1001."
+          },
+          "fixExplanation": {
+            "de": "Mit einer ID im erlaubten Bereich wird der Eintrag gespeichert.",
+            "en": "With an ID in the allowed range the entry is stored."
+          }
+        },
+        "entryType": {
+          "title": {
+            "de": "-EntryType {value} gibt es nicht – erlaubt: Error, Warning, Information",
+            "en": "-EntryType {value} does not exist – allowed: Error, Warning, Information"
+          },
+          "why": {
+            "de": "-EntryType kennt nur Error, Warning, Information, SuccessAudit und FailureAudit – und zwar auf Englisch, auch auf einem deutschen Windows. „{value}“ ist kein gültiger Wert; Write-EventLog bricht ab.",
+            "en": "-EntryType only knows Error, Warning, Information, SuccessAudit and FailureAudit – in English, on every Windows language. '{value}' is not valid; Write-EventLog stops."
+          },
+          "howToFix": {
+            "de": "Schreibe -EntryType {corrected}.",
+            "en": "Write -EntryType {corrected}."
+          }
+        }
+      }
+    },
     "PSD3001": {
       "category": "PotentialProblem",
       "severity": "Warning",
@@ -1637,6 +1995,32 @@
         "en": "A variable only holds its last value. Whatever was in it before is gone after a new assignment – unless the new assignment uses it."
       }
     },
+    "PSD3008": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Logic",
+      "kbTopic": "b-variables",
+      "title": {
+        "de": "Tausch ohne Hilfsvariable: danach haben {a} und {b} denselben Wert",
+        "en": "Swap without a helper variable: afterwards {a} and {b} have the same value"
+      },
+      "intent": {
+        "de": "Hier sollen die Werte von {a} und {b} getauscht werden.",
+        "en": "The values of {a} and {b} are meant to be swapped here."
+      },
+      "why": {
+        "de": "Nach {a} = {b} ist der alte Wert von {a} verloren. Die zweite Zeile {b} = {a} kopiert deshalb nur den NEUEN Wert zurück – beide Variablen enthalten danach den Wert von {b}. Beispiel: $a = 1; $b = 2; $a = $b; $b = $a → $a = 2, $b = 2.",
+        "en": "After {a} = {b} the old value of {a} is lost. The second line {b} = {a} therefore only copies the NEW value back – both variables then contain the value of {b}. Example: $a = 1; $b = 2; $a = $b; $b = $a → $a = 2, $b = 2."
+      },
+      "howToFix": {
+        "de": "Tausche in einer Zeile: {swap} – oder merke dir den alten Wert in einer Hilfsvariablen ($temp = {a}; {a} = {b}; {b} = $temp).",
+        "en": "Swap in one line: {swap} – or keep the old value in a helper variable ($temp = {a}; {a} = {b}; {b} = $temp)."
+      },
+      "fixExplanation": {
+        "de": "{swap} liest zuerst BEIDE alten Werte und weist sie dann über Kreuz zu.",
+        "en": "{swap} first reads BOTH old values and then assigns them crosswise."
+      }
+    },
     "PSD4001": {
       "category": "PotentialProblem",
       "severity": "Information",
@@ -1860,6 +2244,362 @@
       "fixExplanation": {
         "de": "-ErrorAction SilentlyContinue blendet die Meldungen aus, -ErrorVariable sammelt sie trotzdem in einer Variablen. So verlierst du keine Information.",
         "en": "-ErrorAction SilentlyContinue hides the messages, -ErrorVariable still collects them in a variable. That way no information is lost."
+      }
+    },
+    "PSD4008": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "ObjectPipeline",
+      "kbTopic": "d-objects-vs-text",
+      "title": {
+        "de": "Get-ChildItem -Name liefert nur Texte – {member} gibt es dann nicht",
+        "en": "Get-ChildItem -Name returns only text – {member} does not exist then"
+      },
+      "intent": {
+        "de": "Hier sollen Dateien mit ihren Eigenschaften (z. B. {member}) verarbeitet werden.",
+        "en": "Files with their properties (e.g. {member}) are meant to be processed here."
+      },
+      "why": {
+        "de": "Mit dem Schalter -Name gibt Get-ChildItem keine Datei-Objekte zurück, sondern nur die Namen als Text (String). Ein Text hat keine Eigenschaft {member} (Zeile {line}: {use}) – das Ergebnis ist leer bzw. $null.",
+        "en": "With the switch -Name, Get-ChildItem returns no file objects, only the names as text (strings). A string has no property {member} (line {line}: {use}) – the result is empty or $null."
+      },
+      "howToFix": {
+        "de": "Entferne -Name. Den Namen bekommst du später trotzdem über .Name.",
+        "en": "Remove -Name. You still get the name later via .Name."
+      },
+      "fixExplanation": {
+        "de": "Ohne -Name liefert Get-ChildItem vollständige Datei-Objekte mit Name, FullName, Length, LastWriteTime usw.",
+        "en": "Without -Name, Get-ChildItem returns full file objects with Name, FullName, Length, LastWriteTime etc."
+      },
+      "variants": {
+        "length": {
+          "why": {
+            "de": "Mit dem Schalter -Name gibt Get-ChildItem nur die Namen als Text zurück. .Length ist dann die Anzahl der ZEICHEN des Namens, nicht die Dateigröße in Byte (Zeile {line}: {use}). Das Skript rechnet ohne Fehlermeldung mit falschen Werten.",
+            "en": "With the switch -Name, Get-ChildItem returns only the names as text. .Length is then the number of CHARACTERS of the name, not the file size in bytes (line {line}: {use}). The script calculates with wrong values without any error message."
+          }
+        },
+        "filter": {
+          "title": {
+            "de": "-Name {pattern} – -Name ist ein Schalter, das Muster gehört zu -Filter",
+            "en": "-Name {pattern} – -Name is a switch, the pattern belongs to -Filter"
+          },
+          "intent": {
+            "de": "Hier sollen nur Dateien gefunden werden, die zum Muster {pattern} passen.",
+            "en": "Only files matching the pattern {pattern} are meant to be found here."
+          },
+          "why": {
+            "de": "Bei Get-ChildItem ist -Name ein Schalter (nur Namen ausgeben) und nimmt keinen Wert. Das Muster {pattern} wird dadurch als -Path gelesen – das Ergebnis enthält nur Namen (Texte) statt Dateien, und der Ordner ist nicht der gewünschte.",
+            "en": "With Get-ChildItem, -Name is a switch (output names only) and takes no value. The pattern {pattern} is therefore read as -Path – the result contains only names (strings) instead of files, and the folder is not the intended one."
+          },
+          "howToFix": {
+            "de": "Schreibe -Filter {pattern}.",
+            "en": "Write -Filter {pattern}."
+          },
+          "fixExplanation": {
+            "de": "-Filter wählt die Dateien nach dem Muster aus und liefert vollständige Datei-Objekte.",
+            "en": "-Filter selects the files by the pattern and returns full file objects."
+          }
+        }
+      }
+    },
+    "PSD4009": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "TaskDeviation",
+      "kbTopic": "f-recurse-force-file-directory",
+      "title": {
+        "de": "{param} passt nicht zur Aufgabe – gemeint ist wohl {correct}",
+        "en": "{param} does not fit the task – {correct} is probably meant"
+      },
+      "intent": {
+        "de": "Hier soll Get-ChildItem die richtigen Einträge liefern ({correct}).",
+        "en": "Get-ChildItem is meant to return the right entries here ({correct})."
+      },
+      "why": {
+        "de": "{param} sorgt dafür, dass Get-ChildItem nur Ordner (-Directory) bzw. nur Dateien (-File) liefert. Der restliche Code ({evidence}) arbeitet aber mit der anderen Art – das Ergebnis ist leer oder falsch, ohne Fehlermeldung.",
+        "en": "{param} makes Get-ChildItem return only folders (-Directory) or only files (-File). The rest of the code ({evidence}) works with the other kind – the result is empty or wrong, without an error message."
+      },
+      "howToFix": {
+        "de": "Verwende {correct}.",
+        "en": "Use {correct}."
+      },
+      "fixExplanation": {
+        "de": "{correct} liefert genau die Einträge, mit denen der Code danach arbeitet.",
+        "en": "{correct} returns exactly the entries the following code works with."
+      },
+      "variants": {
+        "directoryLength": {
+          "why": {
+            "de": "-Directory liefert nur ORDNER. Danach wird aber .Length verwendet ({evidence}) – die Dateigröße gibt es nur bei Dateien. Ordner haben in Windows PowerShell 5.1 keine Größe (.Length ist leer bzw. 1). Für Dateien und ihre Größe brauchst du -File.",
+            "en": "-Directory returns only FOLDERS. But .Length is used afterwards ({evidence}) – the size only exists for files. Folders have no size (.Length is empty or 1). For files and their size you need -File."
+          }
+        },
+        "directoryForFiles": {
+          "why": {
+            "de": "-Directory liefert nur ORDNER. Der Code ({evidence}) sucht aber Dateien (z. B. mit einem Muster wie *.jpg oder einer Variablen für Dateien). Das Ergebnis ist leer, weil Ordner keine Dateien sind.",
+            "en": "-Directory returns only FOLDERS. But the code ({evidence}) looks for files (e.g. with a pattern like *.jpg or a variable for files). The result is empty because folders are not files."
+          }
+        },
+        "fileForFolders": {
+          "why": {
+            "de": "-File liefert nur DATEIEN. Laut Variablenname/Aufgabe ({evidence}) geht es aber um Ordner – das Ergebnis enthält keinen einzigen Ordner.",
+            "en": "-File returns only FILES. According to the variable name/task ({evidence}) folders are meant – the result contains no folder at all."
+          }
+        }
+      }
+    },
+    "PSD4010": {
+      "category": "PotentialProblem",
+      "severity": "Warning",
+      "kind": "TaskDeviation",
+      "kbTopic": "f-recurse-force-file-directory",
+      "title": {
+        "de": "Unterordner sollen durchsucht werden – {command} fehlt -Recurse",
+        "en": "Subfolders are meant to be searched – {command} is missing -Recurse"
+      },
+      "intent": {
+        "de": "Hier sollen auch die Dateien in allen Unterordnern gefunden werden.",
+        "en": "The files in all subfolders are meant to be found here as well."
+      },
+      "why": {
+        "de": "Ohne -Recurse liefert Get-ChildItem nur den Inhalt des angegebenen Ordners selbst. Dateien in Unterordnern werden nicht gefunden – laut Aufgabe sollen sie aber dabei sein.",
+        "en": "Without -Recurse, Get-ChildItem only returns the content of the given folder itself. Files in subfolders are not found – but according to the task they should be included."
+      },
+      "howToFix": {
+        "de": "Ergänze -Recurse (bei Systemordnern zusätzlich -ErrorAction SilentlyContinue).",
+        "en": "Add -Recurse (for system folders also -ErrorAction SilentlyContinue)."
+      },
+      "fixExplanation": {
+        "de": "-Recurse durchsucht den Ordner und alle Unterordner beliebig tief.",
+        "en": "-Recurse searches the folder and all subfolders at any depth."
+      }
+    },
+    "PSD4011": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Logic",
+      "kbTopic": "f-recurse-force-file-directory",
+      "title": {
+        "de": "Filter {filter} ergibt mit {name} = \"{value}\" das Muster {result}",
+        "en": "Filter {filter} becomes {result} with {name} = \"{value}\""
+      },
+      "intent": {
+        "de": "Hier sollen Dateien mit einer bestimmten Endung gefunden werden.",
+        "en": "Files with a certain extension are meant to be found here."
+      },
+      "why": {
+        "de": "{name} enthält bereits einen Punkt (\"{value}\"). Zusammen mit dem Punkt im Muster entsteht {result} – zwei Punkte hintereinander. So heißt keine Datei, es wird nichts gefunden.",
+        "en": "{name} already contains a dot (\"{value}\"). Together with the dot in the pattern this gives {result} – two dots in a row. No file is named like that, nothing is found."
+      },
+      "howToFix": {
+        "de": "Nimm einen der beiden Punkte weg: entweder im Muster (\"*$Extension\") oder im Wert (\"jpg\" statt \".jpg\"). Robust für beide Schreibweisen: \"*.\" + $Extension.TrimStart('.')",
+        "en": "Remove one of the two dots: either in the pattern (\"*$Extension\") or in the value (\"jpg\" instead of \".jpg\"). Robust for both spellings: \"*.\" + $Extension.TrimStart('.')"
+      },
+      "fixExplanation": {
+        "de": "Ohne den doppelten Punkt passt das Muster zu Dateinamen wie foto.jpg.",
+        "en": "Without the double dot the pattern matches file names like photo.jpg."
+      },
+      "variants": {
+        "emptyExtension": {
+          "title": {
+            "de": "Filter {filter} ergibt bei leerer Endung {result}",
+            "en": "Filter {filter} becomes {result} with an empty extension"
+          },
+          "why": {
+            "de": "Wenn {name} leer ist, entsteht das Muster {result}. Das passt nur zu Dateien OHNE Endung – nicht zu allen Dateien, wie man bei „leer = alle“ erwarten würde.",
+            "en": "If {name} is empty, the pattern becomes {result}. That only matches files WITHOUT an extension – not all files as 'empty = all' would suggest."
+          },
+          "howToFix": {
+            "de": "Prüfe vorher, ob die Endung leer ist: if ($Extension -eq '') { $filter = '*' } else { $filter = \"*.$Extension\" }",
+            "en": "Check first whether the extension is empty: if ($Extension -eq '') { $filter = '*' } else { $filter = \"*.$Extension\" }"
+          }
+        },
+        "extensionNoDot": {
+          "title": {
+            "de": ".Extension ist \"{correct}\", nicht \"{value}\" – der Vergleich ist nie wahr",
+            "en": ".Extension is \"{correct}\", not \"{value}\" – the comparison is never true"
+          },
+          "why": {
+            "de": "Die Eigenschaft .Extension enthält die Endung MIT Punkt, z. B. \"{correct}\". Der Vergleich mit \"{value}\" (ohne Punkt) ist deshalb nie wahr – es wird keine Datei gefunden.",
+            "en": "The property .Extension contains the extension WITH the dot, e.g. \"{correct}\". The comparison with \"{value}\" (without dot) is therefore never true – no file is found."
+          },
+          "howToFix": {
+            "de": "Vergleiche mit \"{correct}\".",
+            "en": "Compare with \"{correct}\"."
+          },
+          "fixExplanation": {
+            "de": "Mit dem Punkt stimmt der Vergleichswert mit .Extension überein.",
+            "en": "With the dot the value matches .Extension."
+          }
+        },
+        "extensionVariable": {
+          "title": {
+            "de": ".Extension hat einen Punkt – {name} (\"{value}\") nicht",
+            "en": ".Extension has a dot – {name} (\"{value}\") does not"
+          },
+          "why": {
+            "de": "Die Eigenschaft .Extension enthält die Endung MIT Punkt (\"{correct}\"). {name} hat als Standardwert \"{value}\" ohne Punkt – der Vergleich ist nie wahr.",
+            "en": "The property .Extension contains the extension WITH the dot (\"{correct}\"). {name} defaults to \"{value}\" without a dot – the comparison is never true."
+          },
+          "howToFix": {
+            "de": "Ergänze den Punkt beim Vergleich: (\".\" + {name}.TrimStart(\".\")) – das funktioniert mit und ohne Punkt in {name}.",
+            "en": "Add the dot when comparing: (\".\" + {name}.TrimStart(\".\")) – this works with and without a dot in {name}."
+          },
+          "fixExplanation": {
+            "de": "TrimStart entfernt einen eventuell vorhandenen Punkt, danach wird genau ein Punkt ergänzt.",
+            "en": "TrimStart removes a dot if present, then exactly one dot is added."
+          }
+        }
+      }
+    },
+    "PSD4012": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "TaskDeviation",
+      "kbTopic": "m-safe-inspection",
+      "title": {
+        "de": "Registry-Wert {name}: falscher Name, Pfad oder Wert",
+        "en": "Registry value {name}: wrong name, path or value"
+      },
+      "intent": {
+        "de": "Hier soll eine Explorer-Einstellung in der Registry geändert werden.",
+        "en": "An Explorer setting in the registry is meant to be changed here."
+      },
+      "why": {
+        "de": "Explorer liest seine Einstellungen nur aus genau festgelegten Werten unter HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced.",
+        "en": "Explorer reads its settings only from exactly defined values under HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced."
+      },
+      "howToFix": {
+        "de": "Prüfe Pfad, Namen und Wert. Teste Registry-Änderungen nur im Übungsmodus oder mit -WhatIf.",
+        "en": "Check path, name and value. Test registry changes only in practice mode or with -WhatIf."
+      },
+      "fixExplanation": {
+        "de": "Mit dem richtigen Namen und Typ liest Explorer den Wert beim nächsten Start.",
+        "en": "With the right name and type Explorer reads the value at its next start."
+      },
+      "variants": {
+        "valueName": {
+          "title": {
+            "de": "Registry-Wert {name} gibt es nicht – Explorer liest {corrected}",
+            "en": "Registry value {name} does not exist – Explorer reads {corrected}"
+          },
+          "why": {
+            "de": "Explorer kennt keinen Wert namens {name}. Set-ItemProperty legt ihn trotzdem ohne Fehlermeldung an – die Einstellung ändert sich aber nicht, weil Explorer nur {corrected} liest ({meaning}).",
+            "en": "Explorer knows no value named {name}. Set-ItemProperty creates it anyway without an error – but the setting does not change because Explorer only reads {corrected} ({meaning})."
+          },
+          "howToFix": {
+            "de": "Schreibe -Name {corrected}. Achtung bei „Show…“-Namen: {corrected} bedeutet {meaning}.",
+            "en": "Write -Name {corrected}. Careful with 'Show…' names: {corrected} means {meaning}."
+          }
+        },
+        "keyPath": {
+          "title": {
+            "de": "{name} steht unter ...\\Explorer\\Advanced, nicht unter {path}",
+            "en": "{name} lives under ...\\Explorer\\Advanced, not under {path}"
+          },
+          "why": {
+            "de": "Der Wert {name} gehört in den Unterschlüssel Advanced. Unter {path} legt Set-ItemProperty einen neuen, wirkungslosen Wert an – Explorer liest dort nicht.",
+            "en": "The value {name} belongs in the subkey Advanced. Under {path}, Set-ItemProperty creates a new value that has no effect – Explorer does not read it there."
+          },
+          "howToFix": {
+            "de": "Verwende den Pfad {corrected}.",
+            "en": "Use the path {corrected}."
+          }
+        },
+        "value": {
+          "severity": "Error",
+          "category": "RuntimeError",
+          "kind": "Type",
+          "title": {
+            "de": "{name} erwartet eine Zahl, nicht {value}",
+            "en": "{name} expects a number, not {value}"
+          },
+          "why": {
+            "de": "{name} ist ein DWORD-Wert (eine Zahl): {meaning}. Texte wie „{value}“ (ja/nein, true/false) versteht Explorer nicht; ist der Wert schon als DWORD vorhanden, bricht Set-ItemProperty mit einem Umwandlungsfehler ab.",
+            "en": "{name} is a DWORD value (a number): {meaning}. Texts like '{value}' (yes/no, true/false) are not understood by Explorer; if the value already exists as DWORD, Set-ItemProperty stops with a conversion error."
+          },
+          "howToFix": {
+            "de": "Setze eine Zahl: {meaning}.",
+            "en": "Set a number: {meaning}."
+          }
+        },
+        "valueRange": {
+          "title": {
+            "de": "{name} = {value} hat keine Bedeutung",
+            "en": "{name} = {value} has no meaning"
+          },
+          "why": {
+            "de": "Für {name} gelten nur diese Werte: {meaning}. {value} ist nicht dabei – das Ergebnis ist unklar oder die Einstellung bleibt unverändert.",
+            "en": "Only these values are valid for {name}: {meaning}. {value} is not one of them – the result is unclear or the setting stays unchanged."
+          },
+          "howToFix": {
+            "de": "Verwende einen der Werte: {meaning}.",
+            "en": "Use one of the values: {meaning}."
+          }
+        },
+        "valueType": {
+          "kind": "Type",
+          "title": {
+            "de": "{name} muss vom Typ DWord sein, nicht {type}",
+            "en": "{name} must be of type DWord, not {type}"
+          },
+          "why": {
+            "de": "Explorer liest {name} als Zahl (REG_DWORD). Mit -PropertyType/-Type {type} wird ein Text gespeichert, den Explorer ignoriert.",
+            "en": "Explorer reads {name} as a number (REG_DWORD). With -PropertyType/-Type {type} a text is stored that Explorer ignores."
+          },
+          "howToFix": {
+            "de": "Verwende -PropertyType DWord (New-ItemProperty) bzw. -Type DWord (Set-ItemProperty).",
+            "en": "Use -PropertyType DWord (New-ItemProperty) or -Type DWord (Set-ItemProperty)."
+          },
+          "fixExplanation": {
+            "de": "Als DWORD gespeichert liest Explorer den Wert richtig.",
+            "en": "Stored as DWORD, Explorer reads the value correctly."
+          }
+        },
+        "machineKey": {
+          "title": {
+            "de": "{name} unter HKLM wirkt nicht für den Benutzer",
+            "en": "{name} under HKLM has no effect for the user"
+          },
+          "why": {
+            "de": "Die Explorer-Einstellung {name} gilt pro Benutzer und steht unter HKCU (HKEY_CURRENT_USER). Unter HKLM ({path}) braucht das Skript Administratorrechte und Explorer liest den Wert dort nicht.",
+            "en": "The Explorer setting {name} is per user and lives under HKCU (HKEY_CURRENT_USER). Under HKLM ({path}) the script needs administrator rights and Explorer does not read the value there."
+          },
+          "howToFix": {
+            "de": "Verwende HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced.",
+            "en": "Use HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced."
+          }
+        },
+        "explorerRestart": {
+          "kind": "Security",
+          "title": {
+            "de": "Explorer-Neustart: {command} beendet die Taskleiste und alle Explorer-Fenster",
+            "en": "Explorer restart: {command} ends the taskbar and all Explorer windows"
+          },
+          "why": {
+            "de": "Stop-Process -Name explorer beendet den Windows-Explorer: Taskleiste, Startmenü und alle geöffneten Ordnerfenster verschwinden kurz. Windows startet die Taskleiste normalerweise automatisch neu. Das ist kein Fehler im Code, verändert aber den laufenden PC – nicht unbeabsichtigt ausführen.",
+            "en": "Stop-Process -Name explorer ends Windows Explorer: taskbar, start menu and all open folder windows disappear briefly. Windows usually restarts the taskbar automatically. This is not a code error, but it changes the running PC – do not run it by accident."
+          },
+          "howToFix": {
+            "de": "Teste das Skript im Übungsmodus bzw. mit -WhatIf. Alternativ kann der Benutzer Explorer im Task-Manager neu starten oder sich ab- und wieder anmelden.",
+            "en": "Test the script in practice mode or with -WhatIf. Alternatively the user can restart Explorer in Task Manager or sign out and in again."
+          }
+        },
+        "explorerStart": {
+          "kind": "Security",
+          "title": {
+            "de": "Explorer wird beendet und neu gestartet",
+            "en": "Explorer is stopped and started again"
+          },
+          "why": {
+            "de": "Nach Stop-Process -Name explorer startet Windows die Taskleiste meistens selbst neu. Start-Process explorer öffnet dann zusätzlich ein Ordnerfenster bzw. startet einen zweiten Explorer. Beides verändert den laufenden PC – nicht unbeabsichtigt ausführen.",
+            "en": "After Stop-Process -Name explorer, Windows usually restarts the taskbar itself. Start-Process explorer then also opens a folder window or starts a second Explorer. Both change the running PC – do not run it by accident."
+          },
+          "howToFix": {
+            "de": "Teste das Skript im Übungsmodus. Prüfe nach Stop-Process mit Get-Process explorer -ErrorAction SilentlyContinue, ob Explorer schon wieder läuft, bevor du ihn startest.",
+            "en": "Test the script in practice mode. After Stop-Process, check with Get-Process explorer -ErrorAction SilentlyContinue whether Explorer is already running again before starting it."
+          }
+        }
       }
     },
     "PSD5001": {
@@ -2291,6 +3031,296 @@
         }
       }
     },
+    "PSD5011": {
+      "category": "RuntimeError",
+      "severity": "Error",
+      "kind": "ObjectPipeline",
+      "kbTopic": "d-select-expandproperty",
+      "title": {
+        "de": "-ExpandProperty kann nur EINE Eigenschaft auspacken: {properties}",
+        "en": "-ExpandProperty can only expand ONE property: {properties}"
+      },
+      "intent": {
+        "de": "Hier sollen die Eigenschaften {properties} ausgewählt werden.",
+        "en": "The properties {properties} are meant to be selected here."
+      },
+      "why": {
+        "de": "-ExpandProperty nimmt genau einen Eigenschaftsnamen und gibt dessen Wert „ausgepackt“ weiter (z. B. nur die Texte statt Objekte). Mit mehreren Namen bricht Select-Object ab: „System.Object[] kann nicht in den Typ System.String für den Parameter ExpandProperty konvertiert werden“.",
+        "en": "-ExpandProperty takes exactly one property name and passes its value 'unpacked' (e.g. only the strings instead of objects). With several names Select-Object stops: 'Cannot convert System.Object[] to the type System.String required by parameter ExpandProperty'."
+      },
+      "howToFix": {
+        "de": "Für mehrere Spalten: -Property {properties}. Für die reinen Werte einer Eigenschaft: -ExpandProperty {first}.",
+        "en": "For several columns: -Property {properties}. For the plain values of one property: -ExpandProperty {first}."
+      },
+      "fixExplanation": {
+        "de": "-Property behält Objekte mit den gewählten Eigenschaften; -ExpandProperty liefert die Werte genau einer Eigenschaft.",
+        "en": "-Property keeps objects with the chosen properties; -ExpandProperty returns the values of exactly one property."
+      }
+    },
+    "PSD5012": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "ObjectPipeline",
+      "kbTopic": "d-select-object",
+      "title": {
+        "de": "{command} kann mit den Objekten von {select} nichts anfangen",
+        "en": "{command} cannot use the objects from {select}"
+      },
+      "intent": {
+        "de": "Hier sollen die Objekte aus der Pipeline an {command} übergeben werden.",
+        "en": "The objects from the pipeline are meant to be passed to {command} here."
+      },
+      "why": {
+        "de": "Select-Object erzeugt NEUE Objekte, die nur noch die Eigenschaften {properties} haben – es sind keine Prozess- bzw. Dienst-Objekte mehr. {command} erkennt sie nur über eine passende Eigenschaft ({bindable}). Keine davon ist dabei – PowerShell meldet „Das Eingabeobjekt kann an keine Parameter gebunden werden“.",
+        "en": "Select-Object creates NEW objects that only have the properties {properties} – they are no longer process or service objects. {command} only recognizes them by a matching property ({bindable}). None of them is included – PowerShell reports 'The input object cannot be bound to any parameters'."
+      },
+      "howToFix": {
+        "de": "Entferne Select-Object vor {command} (zum Anzeigen kann es danach bzw. in einer eigenen Zeile stehen) – oder wähle eine passende Eigenschaft mit aus, z. B. Id.",
+        "en": "Remove Select-Object before {command} (for display it can come afterwards or on its own line) – or include a matching property, e.g. Id."
+      },
+      "fixExplanation": {
+        "de": "Ohne Select-Object bekommt {command} die vollständigen Objekte und weiß genau, welcher Prozess bzw. Dienst gemeint ist.",
+        "en": "Without Select-Object, {command} receives the full objects and knows exactly which process or service is meant."
+      },
+      "variants": {
+        "nameOnly": {
+          "severity": "Warning",
+          "category": "PotentialProblem",
+          "title": {
+            "de": "{command} bekommt nach {select} nur den Namen – es trifft ALLE Prozesse mit diesem Namen",
+            "en": "{command} only gets the name after {select} – it hits ALL processes with that name"
+          },
+          "why": {
+            "de": "Select-Object lässt nur {properties} übrig. {command} findet die Prozesse dann über den NAMEN: Bei mehreren Prozessen mit gleichem Namen (z. B. mehrere chrome-Fenster) werden alle beendet, nicht nur der ausgewählte. Mit der Id oder dem ursprünglichen Objekt wäre es eindeutig.",
+            "en": "Select-Object leaves only {properties}. {command} then finds the processes by NAME: if several processes have the same name (e.g. several chrome windows), all of them are stopped, not just the selected one. With the Id or the original object it would be unambiguous."
+          },
+          "howToFix": {
+            "de": "Entferne Select-Object vor {command} oder wähle die Id mit aus (Select-Object Name, Id).",
+            "en": "Remove Select-Object before {command} or include the Id (Select-Object Name, Id)."
+          }
+        }
+      }
+    },
+    "PSD5013": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Logic",
+      "kbTopic": "d-select-object",
+      "title": {
+        "de": "{select} vor {sort}: es wird nur der Anfang der UNsortierten Liste sortiert",
+        "en": "{select} before {sort}: only the start of the UNsorted list gets sorted"
+      },
+      "intent": {
+        "de": "Hier sollen die ersten Einträge einer sortierten Liste ausgewählt werden (z. B. die größten Dateien).",
+        "en": "The first entries of a sorted list are meant to be selected here (e.g. the largest files)."
+      },
+      "why": {
+        "de": "Die Pipeline arbeitet von links nach rechts. {select} nimmt zuerst die ersten Elemente in zufälliger Reihenfolge, erst danach wird sortiert. Das Ergebnis sind nicht die größten/kleinsten Einträge, sondern irgendwelche – nur hübsch sortiert.",
+        "en": "The pipeline works from left to right. {select} first takes the first elements in random order, only then they are sorted. The result is not the largest/smallest entries but arbitrary ones – just nicely sorted."
+      },
+      "howToFix": {
+        "de": "Erst sortieren, dann auswählen: … | {sort} | {select}",
+        "en": "Sort first, then select: … | {sort} | {select}"
+      },
+      "fixExplanation": {
+        "de": "Sort-Object sortiert die ganze Liste; Select-Object {limit} nimmt danach die richtigen Einträge.",
+        "en": "Sort-Object sorts the whole list; Select-Object {limit} then takes the right entries."
+      },
+      "variants": {
+        "direction": {
+          "title": {
+            "de": "Sortierrichtung passt nicht: {sort} | {select} liefert nicht {wanted}",
+            "en": "Sort direction does not fit: {sort} | {select} does not return {wanted}"
+          },
+          "why": {
+            "de": "Sort-Object sortiert ohne -Descending aufsteigend (kleinste zuerst), mit -Descending absteigend (größte zuerst). {select} nimmt danach die Einträge am Anfang – laut Aufgabe sollen es aber {wanted} sein. Das Ergebnis ist genau das Gegenteil.",
+            "en": "Sort-Object sorts ascending without -Descending (smallest first) and descending with -Descending (largest first). {select} then takes the entries at the beginning – but according to the task it should be {wanted}. The result is exactly the opposite."
+          },
+          "howToFix": {
+            "de": "Ändere die Sortierrichtung (-Descending ergänzen bzw. entfernen) oder verwende -Last statt -First.",
+            "en": "Change the sort direction (add or remove -Descending) or use -Last instead of -First."
+          },
+          "fixExplanation": {
+            "de": "Mit der passenden Sortierrichtung stehen {wanted} vorne.",
+            "en": "With the right sort direction, {wanted} come first."
+          }
+        }
+      }
+    },
+    "PSD5014": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "ObjectPipeline",
+      "kbTopic": "d-format-must-be-last",
+      "title": {
+        "de": "Out-GridView ohne -PassThru gibt nichts weiter",
+        "en": "Out-GridView without -PassThru passes nothing on"
+      },
+      "intent": {
+        "de": "Hier soll der Benutzer im Fenster Einträge auswählen, die danach weiterverarbeitet werden.",
+        "en": "The user is meant to pick entries in the window that are processed afterwards."
+      },
+      "why": {
+        "de": "Out-GridView zeigt die Daten nur an. Ohne -PassThru (oder -OutputMode) gibt es die ausgewählten Zeilen NICHT weiter – {next} bekommt nichts, auch wenn der Benutzer etwas markiert und OK klickt.",
+        "en": "Out-GridView only displays the data. Without -PassThru (or -OutputMode) it does NOT pass the selected rows on – {next} receives nothing, even if the user selects something and clicks OK."
+      },
+      "howToFix": {
+        "de": "Ergänze -PassThru (oder -OutputMode Single für genau eine Auswahl). Mit -Title \"…\" bekommt das Fenster eine Anleitung.",
+        "en": "Add -PassThru (or -OutputMode Single for exactly one selection). -Title \"…\" gives the window an instruction."
+      },
+      "fixExplanation": {
+        "de": "Mit -PassThru gibt Out-GridView die markierten Zeilen nach OK an die Pipeline bzw. die Variable weiter.",
+        "en": "With -PassThru, Out-GridView passes the selected rows to the pipeline or variable after OK."
+      },
+      "variants": {
+        "assigned": {
+          "why": {
+            "de": "Out-GridView zeigt die Daten nur an. Ohne -PassThru gibt es nichts zurück – die Variable bleibt leer ($null), auch wenn der Benutzer etwas auswählt.",
+            "en": "Out-GridView only displays the data. Without -PassThru it returns nothing – the variable stays empty ($null), even if the user selects something."
+          }
+        }
+      }
+    },
+    "PSD5016": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "TaskDeviation",
+      "kbTopic": "d-get-member",
+      "title": {
+        "de": "Eigenschaft {property} passt nicht zur Aufgabe – gemeint ist wohl {correct}",
+        "en": "Property {property} does not fit the task – {correct} is probably meant"
+      },
+      "intent": {
+        "de": "Hier soll der Wert der Eigenschaft {correct} verwendet werden.",
+        "en": "The value of the property {correct} is meant to be used here."
+      },
+      "why": {
+        "de": "{property} gibt es, der Code läuft also ohne Fehler – laut Aufgabe ist aber {correct} gemeint. Das Ergebnis ist deshalb falsch.",
+        "en": "{property} exists, so the code runs without an error – but according to the task {correct} is meant. The result is therefore wrong."
+      },
+      "howToFix": {
+        "de": "Verwende {correct}.",
+        "en": "Use {correct}."
+      },
+      "fixExplanation": {
+        "de": "{correct} enthält genau den Wert, den die Aufgabe verlangt.",
+        "en": "{correct} contains exactly the value the task asks for."
+      },
+      "variants": {
+        "usedForFree": {
+          "why": {
+            "de": "Die Aufgabe fragt nach dem FREIEN Speicherplatz. {property} ist aber der BELEGTE (bzw. gesamte) Platz. Freien Platz liefert {correct} – das Skript gibt sonst ohne Fehlermeldung die falsche Zahl aus.",
+            "en": "The task asks for the FREE space. {property} is the USED (or total) space. Free space is returned by {correct} – otherwise the script prints the wrong number without an error message."
+          }
+        },
+        "freeForUsed": {
+          "why": {
+            "de": "Die Aufgabe fragt nach dem BELEGTEN Speicherplatz. {property} ist aber der FREIE Platz. Belegten Platz liefert {correct}.",
+            "en": "The task asks for the USED space. {property} is the FREE space. Used space is returned by {correct}."
+          }
+        },
+        "creationForModified": {
+          "why": {
+            "de": "Die Aufgabe spricht von der letzten ÄNDERUNG. CreationTime ist aber der Zeitpunkt, an dem die Datei ERSTELLT (auf diesen PC kopiert) wurde. Die letzte Änderung steht in LastWriteTime.",
+            "en": "The task talks about the last MODIFICATION. CreationTime is the time the file was CREATED (copied to this PC). The last modification is in LastWriteTime."
+          }
+        },
+        "modifiedForCreation": {
+          "why": {
+            "de": "Die Aufgabe spricht vom ERSTELLEN der Datei. LastWriteTime ist aber der Zeitpunkt der letzten Änderung. Das Erstelldatum steht in CreationTime.",
+            "en": "The task talks about CREATING the file. LastWriteTime is the time of the last change. The creation date is in CreationTime."
+          }
+        },
+        "nameForPath": {
+          "kind": "ObjectPipeline",
+          "title": {
+            "de": "{command} mit .Name findet die Datei nicht – verwende .FullName",
+            "en": "{command} with .Name does not find the file – use .FullName"
+          },
+          "why": {
+            "de": ".Name ist nur der Dateiname ohne Ordner (z. B. foto.jpg). {command} sucht diesen Namen im AKTUELLEN Ordner der Konsole – die Dateien kommen aber aus einem anderen Ordner bzw. aus Unterordnern ({source}). Ergebnis: „Pfad nicht gefunden“ oder es wird eine falsche Datei mit gleichem Namen erwischt.",
+            "en": ".Name is only the file name without the folder (e.g. photo.jpg). {command} looks for this name in the CURRENT folder of the console – but the files come from another folder or from subfolders ({source}). Result: 'path not found' or a wrong file with the same name is hit."
+          },
+          "howToFix": {
+            "de": "Verwende .FullName (vollständiger Pfad, z. B. C:\\Bilder\\2024\\foto.jpg).",
+            "en": "Use .FullName (full path, e.g. C:\\Pictures\\2024\\photo.jpg)."
+          },
+          "fixExplanation": {
+            "de": ".FullName enthält Laufwerk, Ordner und Dateinamen – die Datei wird immer gefunden.",
+            "en": ".FullName contains drive, folder and file name – the file is always found."
+          }
+        },
+        "thresholdForValue": {
+          "kind": "Logic",
+          "title": {
+            "de": "Ausgabe zeigt den Schwellwert {limit} statt des gemessenen Werts {measured}",
+            "en": "Output shows the threshold {limit} instead of the measured value {measured}"
+          },
+          "intent": {
+            "de": "Hier soll der gemessene Wert {measured} gemeldet werden.",
+            "en": "The measured value {measured} is meant to be reported here."
+          },
+          "why": {
+            "de": "Die Bedingung vergleicht den gemessenen Wert {measured} mit dem Grenzwert {limit}. Der Text darin soll den aktuellen Wert melden, gibt aber {limit} aus – es erscheint also immer dieselbe Zahl (der Schwellwert), egal wie hoch die Auslastung wirklich ist.",
+            "en": "The condition compares the measured value {measured} with the limit {limit}. The text inside is meant to report the current value but prints {limit} – so always the same number (the threshold) appears, no matter how high the load really is."
+          },
+          "howToFix": {
+            "de": "Gib im Text {measured} aus (und bei Bedarf zusätzlich den Schwellwert: \"... {measured} % (Grenze {limit} %)\").",
+            "en": "Print {measured} in the text (and the threshold too if wanted: \"... {measured} % (limit {limit} %)\")."
+          },
+          "fixExplanation": {
+            "de": "So zeigt die Meldung den tatsächlich gemessenen Wert.",
+            "en": "This way the message shows the value actually measured."
+          }
+        }
+      }
+    },
+    "PSD5017": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Logic",
+      "kbTopic": "b-string-interpolation",
+      "title": {
+        "de": "In \"…{expr}…\" wird nur {var} eingesetzt – [...] bleibt Text",
+        "en": "In \"…{expr}…\" only {var} is inserted – [...] stays text"
+      },
+      "intent": {
+        "de": "Hier soll der Wert von {expr} im Text erscheinen.",
+        "en": "The value of {expr} is meant to appear in the text."
+      },
+      "why": {
+        "de": "In Texten mit \"...\" setzt PowerShell nur den einfachen Variablennamen ein. Bei {expr} wird {var} eingesetzt (bei einem Array: alle Elemente mit Leerzeichen) und der Index [..] bleibt als Text stehen. Beispiel: $zeilen = 'a','b'; \"$zeilen[1]\" ergibt „a b[1]“ statt „b“.",
+        "en": "In \"...\" strings PowerShell only inserts the plain variable name. For {expr}, {var} is inserted (for an array: all elements separated by spaces) and the index [..] stays as text. Example: $lines = 'a','b'; \"$lines[1]\" gives 'a b[1]' instead of 'b'."
+      },
+      "howToFix": {
+        "de": "Schreibe $({expr}) – alles in $( ) wird zuerst ausgewertet.",
+        "en": "Write $({expr}) – everything inside $( ) is evaluated first."
+      },
+      "fixExplanation": {
+        "de": "Der Teilausdruck $( ) berechnet {expr} komplett, bevor der Wert in den Text eingesetzt wird.",
+        "en": "The subexpression $( ) evaluates {expr} completely before the value is inserted into the text."
+      },
+      "variants": {
+        "missingDollar": {
+          "title": {
+            "de": "$({expr}) – vor _ fehlt das $",
+            "en": "$({expr}) – the $ before _ is missing"
+          },
+          "why": {
+            "de": "In $( ) steht Code. {expr} ist ohne $ kein Variablenzugriff, sondern der Versuch, einen Befehl namens „_“ bzw. „{expr}“ auszuführen – PowerShell meldet „Die Benennung wurde nicht erkannt“.",
+            "en": "$( ) contains code. {expr} without $ is not a variable access but an attempt to run a command named '_' or '{expr}' – PowerShell reports 'The term is not recognized'."
+          },
+          "howToFix": {
+            "de": "Schreibe ein $ vor den Unterstrich, z. B. $($_.FullName).",
+            "en": "Put a $ before the underscore, e.g. $($_.FullName)."
+          },
+          "fixExplanation": {
+            "de": "Mit $ liest PowerShell die Pipeline-Variable $_ und ihre Eigenschaft.",
+            "en": "With $ PowerShell reads the pipeline variable $_ and its property."
+          }
+        }
+      }
+    },
     "PSD6001": {
       "category": "LikelyLogicError",
       "severity": "Warning",
@@ -2381,6 +3411,24 @@
           "fixExplanation": {
             "de": "Das Format Jahr-Monat-Tag ist eindeutig und funktioniert auf jedem Computer.",
             "en": "The year-month-day format is unambiguous and works on every computer."
+          }
+        },
+        "paramDefault": {
+          "title": {
+            "de": "Standardwert '{value}' passt nicht zum Typ [{type}]",
+            "en": "Default value '{value}' does not fit the type [{type}]"
+          },
+          "why": {
+            "de": "Der Parameter ist als [{type}] deklariert, der Standardwert '{value}' ist aber keine Zahl. Wird das Skript bzw. die Funktion ohne diesen Parameter aufgerufen, bricht PowerShell mit „Cannot process argument transformation“ ab.",
+            "en": "The parameter is declared as [{type}], but the default value '{value}' is not a number. When the script or function is called without this parameter, PowerShell stops with 'Cannot process argument transformation'."
+          },
+          "howToFix": {
+            "de": "Verwende einen Zahlen-Standardwert (z. B. 0 oder 10) oder ändere den Typ in [string].",
+            "en": "Use a numeric default (e.g. 0 or 10) or change the type to [string]."
+          },
+          "fixExplanation": {
+            "de": "Der Standardwert muss sich in den Typ des Parameters umwandeln lassen.",
+            "en": "The default value must be convertible to the parameter's type."
           }
         }
       }
@@ -2626,6 +3674,819 @@
         "en": "Get-Random -Minimum 1 -Maximum 11 returns 1 to 10. The lower limit is included, the upper one is not – almost all random functions work like that."
       }
     },
+    "PSD6010": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Logic",
+      "kbTopic": "e-regex-vs-wildcards",
+      "title": {
+        "de": "{op} versteht keine regulären Ausdrücke – '{pattern}' braucht {match}",
+        "en": "{op} does not understand regular expressions – '{pattern}' needs {match}"
+      },
+      "intent": {
+        "de": "Hier soll geprüft werden, ob ein Text zum Muster '{pattern}' passt.",
+        "en": "It is meant to check whether a text matches the pattern '{pattern}' here."
+      },
+      "why": {
+        "de": "'{pattern}' ist ein regulärer Ausdruck (z. B. ^ für den Anfang, \\d für eine Ziffer, {8} für die Anzahl). {op} kennt aber nur die einfachen Platzhalter * und ? – alle anderen Zeichen müssen wörtlich vorkommen. Der Vergleich ist deshalb praktisch nie wahr. Beispiel: '20251231_235959.jpg' -like '^\\d{8}_\\d{6}' ergibt False.",
+        "en": "'{pattern}' is a regular expression (e.g. ^ for the start, \\d for a digit, {8} for a count). {op} only knows the simple wildcards * and ? – all other characters must appear literally. The comparison is therefore practically never true. Example: '20251231_235959.jpg' -like '^\\d{8}_\\d{6}' gives False."
+      },
+      "howToFix": {
+        "de": "Verwende {match} für reguläre Ausdrücke. (Mit -like ginge nur ein Platzhalter-Muster wie '*.jpg'.)",
+        "en": "Use {match} for regular expressions. (-like only works with wildcard patterns like '*.jpg'.)"
+      },
+      "fixExplanation": {
+        "de": "{match} wertet den regulären Ausdruck aus.",
+        "en": "{match} evaluates the regular expression."
+      }
+    },
+    "PSD6011": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Logic",
+      "kbTopic": "e-regex-vs-wildcards",
+      "title": {
+        "de": "Muster '{pattern}' passt nicht zu dem, was geprüft wird",
+        "en": "Pattern '{pattern}' does not fit what is tested"
+      },
+      "intent": {
+        "de": "Hier soll geprüft werden, ob ein Dateiname zum Muster passt.",
+        "en": "It is meant to check whether a file name matches the pattern here."
+      },
+      "why": {
+        "de": "Das Muster '{pattern}' kann hier nicht passen.",
+        "en": "The pattern '{pattern}' cannot match here."
+      },
+      "howToFix": {
+        "de": "Passe das Muster bzw. die geprüfte Eigenschaft an.",
+        "en": "Adjust the pattern or the tested property."
+      },
+      "fixExplanation": {
+        "de": "Danach passt das Muster zu den gewünschten Namen.",
+        "en": "Then the pattern matches the intended names."
+      },
+      "variants": {
+        "fullName": {
+          "title": {
+            "de": "'{pattern}' wird mit .{member} verglichen – dort steht der ganze Pfad",
+            "en": "'{pattern}' is compared with .{member} – it contains the whole path"
+          },
+          "why": {
+            "de": ".{member} ist der vollständige Pfad, z. B. C:\\Bilder\\20251231_235959.jpg. Das Muster '{pattern}' erwartet den Dateinamen aber direkt am ANFANG – dort steht beim vollständigen Pfad jedoch „C:\\…“. Der Vergleich ist deshalb nie wahr.",
+            "en": ".{member} is the full path, e.g. C:\\Pictures\\20251231_235959.jpg. The pattern '{pattern}' expects the file name at the very BEGINNING – but the full path starts with 'C:\\…'. The comparison is therefore never true."
+          },
+          "howToFix": {
+            "de": "Vergleiche mit .Name (nur der Dateiname).",
+            "en": "Compare with .Name (the file name only)."
+          },
+          "fixExplanation": {
+            "de": ".Name beginnt direkt mit dem Dateinamen – das Muster kann passen.",
+            "en": ".Name starts directly with the file name – the pattern can match."
+          }
+        },
+        "invalidEscape": {
+          "severity": "Error",
+          "category": "RuntimeError",
+          "kind": "Runtime",
+          "title": {
+            "de": "'{pattern}' ist kein gültiger regulärer Ausdruck: \\_ gibt es nicht",
+            "en": "'{pattern}' is not a valid regular expression: \\_ does not exist"
+          },
+          "why": {
+            "de": "Im regulären Ausdruck leitet \\ ein Sonderzeichen ein (\\d = Ziffer, \\. = Punkt). Der Unterstrich _ ist kein Sonderzeichen und darf NICHT mit \\ geschrieben werden: \\_ ist eine unbekannte Escape-Sequenz. PowerShell bricht mit „Unrecognized escape sequence \\_“ ab.",
+            "en": "In a regular expression, \\ introduces a special character (\\d = digit, \\. = dot). The underscore _ is not special and must NOT be written with \\: \\_ is an unknown escape sequence. PowerShell stops with 'Unrecognized escape sequence \\_'."
+          },
+          "howToFix": {
+            "de": "Schreibe den Unterstrich ohne Backslash: '{corrected}'",
+            "en": "Write the underscore without backslash: '{corrected}'"
+          },
+          "fixExplanation": {
+            "de": "_ steht im regulären Ausdruck einfach für sich selbst.",
+            "en": "_ simply stands for itself in a regular expression."
+          }
+        },
+        "noAnchor": {
+          "severity": "Warning",
+          "category": "PotentialProblem",
+          "title": {
+            "de": "'{pattern}' prüft nicht den ANFANG – {substring} liest aber den Anfang",
+            "en": "'{pattern}' does not check the START – but {substring} reads the start"
+          },
+          "why": {
+            "de": "Ohne ^ findet -match das Muster an IRGENDEINER Stelle, z. B. auch in „IMG_20251231_1200.jpg“. Danach liest {substring} aber die ersten Zeichen des Namens – dort steht dann nicht das Datum, und Substring liefert Unsinn oder bricht ab.",
+            "en": "Without ^, -match finds the pattern ANYWHERE, e.g. also in 'IMG_20251231_1200.jpg'. But {substring} then reads the first characters of the name – the date is not there, and Substring returns nonsense or fails."
+          },
+          "howToFix": {
+            "de": "Setze ^ an den Anfang des Musters: '^{pattern}'",
+            "en": "Put ^ at the start of the pattern: '^{pattern}'"
+          },
+          "fixExplanation": {
+            "de": "^ verlangt, dass das Muster direkt am Anfang steht – dort, wo Substring liest.",
+            "en": "^ requires the pattern to be at the very start – where Substring reads."
+          }
+        },
+        "sample": {
+          "severity": "Warning",
+          "category": "PotentialProblem",
+          "kind": "TaskDeviation",
+          "title": {
+            "de": "'{pattern}' passt nicht zum Beispiel aus der Aufgabe ({sample})",
+            "en": "'{pattern}' does not match the example from the task ({sample})"
+          },
+          "why": {
+            "de": "Die Aufgabe nennt {sample} als gültigen Namen. Das Muster '{pattern}' passt aber nicht dazu – die gewünschten Dateien würden nicht erkannt. Zähle die Ziffern und Trennzeichen nach (z. B. \\d{8} = genau 8 Ziffern).",
+            "en": "The task names {sample} as a valid name. But the pattern '{pattern}' does not match it – the intended files would not be recognized. Count the digits and separators (e.g. \\d{8} = exactly 8 digits)."
+          },
+          "howToFix": {
+            "de": "Teste das Muster direkt: '{sample}' -match '{pattern}' muss True ergeben.",
+            "en": "Test the pattern directly: '{sample}' -match '{pattern}' must return True."
+          }
+        }
+      }
+    },
+    "PSD6012": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Logic",
+      "kbTopic": "b-array-index",
+      "title": {
+        "de": "{expr}: Index {index} gibt es nicht – {name} hat nur {count} Elemente",
+        "en": "{expr}: index {index} does not exist – {name} only has {count} elements"
+      },
+      "intent": {
+        "de": "Hier soll ein Element von {name} gelesen werden.",
+        "en": "An element of {name} is meant to be read here."
+      },
+      "why": {
+        "de": "Die Zählung beginnt bei 0: Gültig sind die Indizes 0 bis {last}. {expr} liegt außerhalb und liefert $null (bzw. einen Fehler mit Set-StrictMode). Mit dem Wert wird danach falsch weitergerechnet.",
+        "en": "Counting starts at 0: valid indexes are 0 to {last}. {expr} is outside and returns $null (or an error with Set-StrictMode). The script then continues with a wrong value."
+      },
+      "howToFix": {
+        "de": "Verwende einen Index von 0 bis {last} – das letzte Element bekommst du auch mit {name}[-1].",
+        "en": "Use an index from 0 to {last} – the last element is also {name}[-1]."
+      },
+      "fixExplanation": {
+        "de": "Mit einem gültigen Index wird ein vorhandenes Element gelesen.",
+        "en": "With a valid index an existing element is read."
+      }
+    },
+    "PSD6013": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Logic",
+      "kbTopic": "b-strings",
+      "title": {
+        "de": "{call}: Start oder Länge passen nicht",
+        "en": "{call}: start or length do not fit"
+      },
+      "intent": {
+        "de": "Hier soll ein Teil eines Textes ausgeschnitten werden.",
+        "en": "A part of a text is meant to be cut out here."
+      },
+      "why": {
+        "de": "Substring(Start, Länge) erwartet als zweite Zahl die LÄNGE des Teils, nicht die End-Position. Die Zählung beginnt bei 0.",
+        "en": "Substring(start, length) expects the LENGTH of the part as second number, not the end position. Counting starts at 0."
+      },
+      "howToFix": {
+        "de": "Prüfe Start und Länge.",
+        "en": "Check start and length."
+      },
+      "fixExplanation": {
+        "de": "Danach schneidet Substring genau den gewünschten Teil aus.",
+        "en": "Then Substring cuts out exactly the wanted part."
+      },
+      "variants": {
+        "outOfRange": {
+          "severity": "Error",
+          "category": "RuntimeError",
+          "kind": "Runtime",
+          "title": {
+            "de": "{call} geht über das Textende hinaus – der Text hat nur {textLength} Zeichen",
+            "en": "{call} goes past the end of the text – the text only has {textLength} characters"
+          },
+          "why": {
+            "de": "Der Text \"{text}\" hat {textLength} Zeichen (Positionen 0 bis {textLength}-1). Substring({start}, {length}) bräuchte mehr Zeichen – PowerShell bricht mit „Index and length must refer to a location within the string“ ab.",
+            "en": "The text \"{text}\" has {textLength} characters (positions 0 to {textLength}-1). Substring({start}, {length}) would need more characters – PowerShell stops with 'Index and length must refer to a location within the string'."
+          },
+          "howToFix": {
+            "de": "Wähle Start + Länge höchstens {textLength} – oder prüfe vorher die Länge: if ($text.Length -ge …)",
+            "en": "Keep start + length at most {textLength} – or check the length first: if ($text.Length -ge …)"
+          }
+        },
+        "timestampPart": {
+          "kind": "TaskDeviation",
+          "title": {
+            "de": "{call} liefert nicht den {part}",
+            "en": "{call} does not return the {partEn}"
+          },
+          "why": {
+            "de": "Die Namen haben das Format JJJJMMTT_hhmmss, z. B. {example}. Der {part} steht ab Position {correctStart} (Zählung ab 0) und ist {correctLength} Zeichen lang → Substring({correctStart}, {correctLength}) = \"{value}\". Substring({start}, {length}) liefert dagegen \"{wrongValue}\".",
+            "en": "The names have the format yyyyMMdd_HHmmss, e.g. {example}. The {partEn} starts at position {correctStart} (counting from 0) and is {correctLength} characters long → Substring({correctStart}, {correctLength}) = \"{value}\". Substring({start}, {length}) returns \"{wrongValue}\" instead."
+          },
+          "howToFix": {
+            "de": "Schreibe .Substring({correctStart}, {correctLength}).",
+            "en": "Write .Substring({correctStart}, {correctLength})."
+          },
+          "fixExplanation": {
+            "de": "Start {correctStart} und Länge {correctLength} schneiden genau den {part} aus.",
+            "en": "Start {correctStart} and length {correctLength} cut out exactly the {partEn}."
+          }
+        },
+        "endIndex": {
+          "kind": "Logic",
+          "title": {
+            "de": "{call}: die zweite Zahl ist die LÄNGE, nicht die End-Position",
+            "en": "{call}: the second number is the LENGTH, not the end position"
+          },
+          "why": {
+            "de": "Substring(Start, Länge): Die zweite Zahl gibt an, WIE VIELE Zeichen ausgeschnitten werden. Substring({start}, {length}) nimmt {length} Zeichen ab Position {start} – gemeint war offenbar „bis Position {length}“. Für den {part} in {example} richtig: Substring({correctStart}, {correctLength}) = \"{value}\".",
+            "en": "Substring(start, length): the second number says HOW MANY characters are cut out. Substring({start}, {length}) takes {length} characters from position {start} – 'up to position {length}' was obviously meant. Correct for the {partEn} in {example}: Substring({correctStart}, {correctLength}) = \"{value}\"."
+          },
+          "howToFix": {
+            "de": "Schreibe .Substring({correctStart}, {correctLength}) (Länge = Ende − Start).",
+            "en": "Write .Substring({correctStart}, {correctLength}) (length = end − start)."
+          },
+          "fixExplanation": {
+            "de": "Die Länge {correctLength} ergibt genau den {part}.",
+            "en": "The length {correctLength} gives exactly the {partEn}."
+          }
+        },
+        "noGuard": {
+          "severity": "Information",
+          "category": "PotentialProblem",
+          "kind": "Runtime",
+          "title": {
+            "de": "{call}: kurze Eingaben führen zu einem Fehler",
+            "en": "{call}: short input causes an error"
+          },
+          "why": {
+            "de": "{target} kommt vom Benutzer. Ist die Eingabe kürzer als {needed} Zeichen (oder leer, weil nur Enter gedrückt wurde), bricht Substring({start}, {length}) mit „Index and length must refer to a location within the string“ ab.",
+            "en": "{target} comes from the user. If the input is shorter than {needed} characters (or empty because only Enter was pressed), Substring({start}, {length}) stops with 'Index and length must refer to a location within the string'."
+          },
+          "howToFix": {
+            "de": "Prüfe vorher die Länge: if ({target}.Length -ge {needed}) { … } else { Write-Host 'Eingabe zu kurz' }",
+            "en": "Check the length first: if ({target}.Length -ge {needed}) { … } else { Write-Host 'Input too short' }"
+          }
+        }
+      }
+    },
+    "PSD6014": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Logic",
+      "kbTopic": "b-strings",
+      "title": {
+        "de": "Datumsformat '{format}': {token} ist hier falsch – richtig '{corrected}'",
+        "en": "Date format '{format}': {token} is wrong here – correct is '{corrected}'"
+      },
+      "intent": {
+        "de": "Hier soll ein Datum bzw. eine Uhrzeit als Text formatiert werden.",
+        "en": "A date or time is meant to be formatted as text here."
+      },
+      "why": {
+        "de": "In Formatangaben unterscheidet PowerShell (.NET) Groß- und Kleinschreibung: MM = Monat, mm = Minute, HH = Stunde (0–23), hh = Stunde (1–12), dd = Tag, yyyy = Jahr, ss = Sekunde. Beispiel 31.12.2025 23:59:58 → mit '{format}': {example}, mit '{corrected}': {exampleFixed}.",
+        "en": "Format strings are case-sensitive: MM = month, mm = minute, HH = hour (0–23), hh = hour (1–12), dd = day, yyyy = year, ss = second. Example 2025-12-31 23:59:58 → with '{format}': {example}, with '{corrected}': {exampleFixed}."
+      },
+      "howToFix": {
+        "de": "Schreibe '{corrected}'.",
+        "en": "Write '{corrected}'."
+      },
+      "fixExplanation": {
+        "de": "Mit den richtigen Buchstaben erscheinen Monat und Minute an der richtigen Stelle.",
+        "en": "With the right letters month and minute appear in the right place."
+      },
+      "variants": {
+        "minuteInDate": {
+          "why": {
+            "de": "Im Datumsteil steht {token} – das ist die MINUTE, nicht der Monat. Der Monat heißt MM (groß). Beispiel 31.12.2025 23:59:58 → mit '{format}': {example}, richtig mit '{corrected}': {exampleFixed}.",
+            "en": "The date part contains {token} – that is the MINUTE, not the month. The month is MM (upper case). Example 2025-12-31 23:59:58 → with '{format}': {example}, correct with '{corrected}': {exampleFixed}."
+          }
+        },
+        "monthInTime": {
+          "why": {
+            "de": "Im Uhrzeitteil steht {token} – das ist der MONAT, nicht die Minute. Die Minute heißt mm (klein). Beispiel 31.12.2025 23:59:58 → mit '{format}': {example}, richtig mit '{corrected}': {exampleFixed}.",
+            "en": "The time part contains {token} – that is the MONTH, not the minute. The minute is mm (lower case). Example 2025-12-31 23:59:58 → with '{format}': {example}, correct with '{corrected}': {exampleFixed}."
+          }
+        },
+        "upperYear": {
+          "why": {
+            "de": "{token} (groß) ist in .NET kein Platzhalter für das Jahr – es erscheint wörtlich im Text. Das Jahr heißt yyyy (klein). Beispiel → mit '{format}': {example}, richtig: {exampleFixed}.",
+            "en": "{token} (upper case) is not a year placeholder – it appears literally in the text. The year is yyyy (lower case). Example → with '{format}': {example}, correct: {exampleFixed}."
+          }
+        },
+        "upperDay": {
+          "why": {
+            "de": "{token} (groß) ist kein Platzhalter für den Tag – der Tag heißt dd (klein). Beispiel → mit '{format}': {example}, richtig: {exampleFixed}.",
+            "en": "{token} (upper case) is not a day placeholder – the day is dd (lower case). Example → with '{format}': {example}, correct: {exampleFixed}."
+          }
+        },
+        "upperSecond": {
+          "why": {
+            "de": "{token} (groß) ist kein Platzhalter für Sekunden – Sekunden heißen ss (klein). Beispiel → mit '{format}': {example}, richtig: {exampleFixed}.",
+            "en": "{token} (upper case) is not a seconds placeholder – seconds are ss (lower case). Example → with '{format}': {example}, correct: {exampleFixed}."
+          }
+        },
+        "hh12": {
+          "title": {
+            "de": "'{format}': {token} ist die 12-Stunden-Uhr ohne AM/PM",
+            "en": "'{format}': {token} is the 12-hour clock without AM/PM"
+          },
+          "why": {
+            "de": "hh zählt die Stunden von 1 bis 12. Ohne AM/PM (tt) sieht 23:59 dann aus wie 11:59 – man kann Vormittag und Abend nicht unterscheiden. Für die 24-Stunden-Uhr verwendet man HH. Beispiel 23:59:58 → '{format}': {example}, '{corrected}': {exampleFixed}.",
+            "en": "hh counts hours from 1 to 12. Without AM/PM (tt), 23:59 looks like 11:59 – morning and evening cannot be told apart. The 24-hour clock is HH. Example 23:59:58 → '{format}': {example}, '{corrected}': {exampleFixed}."
+          }
+        }
+      }
+    },
+    "PSD6015": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Logic",
+      "kbTopic": "b-data-types",
+      "title": {
+        "de": "{call} mit Basis {base} – gemeint ist wohl Basis {wanted}",
+        "en": "{call} with base {base} – base {wanted} is probably meant"
+      },
+      "intent": {
+        "de": "Hier soll eine Zahl zwischen Zahlensystemen (dezimal, binär, hexadezimal) umgerechnet werden.",
+        "en": "A number is meant to be converted between number systems (decimal, binary, hexadecimal) here."
+      },
+      "why": {
+        "de": "Bei [Convert]::ToInt32(Text, Basis) gibt die Basis an, in welchem Zahlensystem der TEXT geschrieben ist (2 = binär, 8 = oktal, 10 = dezimal, 16 = hexadezimal). Die Eingabe {input} ist laut Text/Variablenname im System zur Basis {wanted} – mit Basis {base} kommt eine falsche Zahl heraus oder ein Fehler.",
+        "en": "With [Convert]::ToInt32(text, base) the base says which number system the TEXT is written in (2 = binary, 8 = octal, 10 = decimal, 16 = hexadecimal). According to the text/variable name the input {input} is in base {wanted} – with base {base} you get a wrong number or an error."
+      },
+      "howToFix": {
+        "de": "Verwende Basis {wanted}.",
+        "en": "Use base {wanted}."
+      },
+      "fixExplanation": {
+        "de": "Mit der richtigen Basis wird die Eingabe richtig gelesen. Zur Kontrolle: [Convert]::ToInt32('FF', 16) = 255, [Convert]::ToString(255, 2) = 11111111.",
+        "en": "With the right base the input is read correctly. Check: [Convert]::ToInt32('FF', 16) = 255, [Convert]::ToString(255, 2) = 11111111."
+      },
+      "variants": {
+        "invalidBase": {
+          "severity": "Error",
+          "category": "RuntimeError",
+          "kind": "Runtime",
+          "title": {
+            "de": "{call}: Basis {base} gibt es nicht – erlaubt sind 2, 8, 10 und 16",
+            "en": "{call}: base {base} does not exist – allowed are 2, 8, 10 and 16"
+          },
+          "why": {
+            "de": "[Convert] kann nur mit den Basen 2 (binär), 8 (oktal), 10 (dezimal) und 16 (hexadezimal) umrechnen. Mit {base} bricht PowerShell mit „Invalid Base“ (Ungültige Basis) ab.",
+            "en": "[Convert] can only convert with the bases 2 (binary), 8 (octal), 10 (decimal) and 16 (hexadecimal). With {base}, PowerShell stops with 'Invalid Base'."
+          },
+          "howToFix": {
+            "de": "Verwende 2, 8, 10 oder 16. Für andere Basen musst du selbst rechnen (Division mit Rest).",
+            "en": "Use 2, 8, 10 or 16. For other bases you have to calculate yourself (division with remainder)."
+          }
+        },
+        "hexResult": {
+          "why": {
+            "de": "Bei [Convert]::ToString(Zahl, Basis) gibt die Basis an, in welchem Zahlensystem das ERGEBNIS geschrieben wird. Das Ergebnis soll laut Variablenname hexadezimal sein (Basis 16), {call} verwendet aber Basis {base}.",
+            "en": "With [Convert]::ToString(number, base) the base says which number system the RESULT is written in. According to the variable name the result is meant to be hexadecimal (base 16), but {call} uses base {base}."
+          }
+        },
+        "binResult": {
+          "why": {
+            "de": "Bei [Convert]::ToString(Zahl, Basis) gibt die Basis an, in welchem Zahlensystem das ERGEBNIS geschrieben wird. Das Ergebnis soll laut Variablenname binär sein (Basis 2), {call} verwendet aber Basis {base}.",
+            "en": "With [Convert]::ToString(number, base) the base says which number system the RESULT is written in. According to the variable name the result is meant to be binary (base 2), but {call} uses base {base}."
+          }
+        },
+        "textInput": {
+          "title": {
+            "de": "[Convert]::ToString({input}, {base}) liest den Text als DEZIMALzahl",
+            "en": "[Convert]::ToString({input}, {base}) reads the text as a DECIMAL number"
+          },
+          "why": {
+            "de": "[Convert]::ToString(Zahl, Basis) braucht eine ZAHL. Der Text {input} wird dafür als Dezimalzahl gelesen: „1A“ führt zu einem Fehler, „12“ wird als zwölf (nicht hexadezimal 18) umgerechnet. Eine Hex-Eingabe muss zuerst mit ToInt32(…, 16) in eine Zahl umgewandelt werden.",
+            "en": "[Convert]::ToString(number, base) needs a NUMBER. The text {input} is read as a decimal number for that: '1A' causes an error, '12' is converted as twelve (not hexadecimal 18). A hex input must first be converted to a number with ToInt32(…, 16)."
+          },
+          "howToFix": {
+            "de": "Schreibe [Convert]::ToString({nested}, {base}).",
+            "en": "Write [Convert]::ToString({nested}, {base})."
+          },
+          "fixExplanation": {
+            "de": "Zuerst wird der Hex-Text in eine Zahl umgewandelt, dann diese Zahl im Zielsystem ausgegeben.",
+            "en": "First the hex text is converted into a number, then that number is written in the target system."
+          }
+        }
+      }
+    },
+    "PSD6016": {
+      "category": "PotentialProblem",
+      "severity": "Information",
+      "kind": "Runtime",
+      "kbTopic": "b-data-types",
+      "title": {
+        "de": "{call}({input}, …): ungültige Eingaben brechen das Skript ab",
+        "en": "{call}({input}, …): invalid input stops the script"
+      },
+      "intent": {
+        "de": "Hier soll die Eingabe des Benutzers in eine Zahl umgerechnet werden.",
+        "en": "The user's input is meant to be converted into a number here."
+      },
+      "why": {
+        "de": "{input} kommt von {source} und kann alles enthalten – Tippfehler, Leerzeichen, Buchstaben, die im Zahlensystem nicht vorkommen (z. B. „G“ bei hexadezimal oder „2“ bei binär). {call} bricht dann mit einer roten Fehlermeldung ab („Could not find any recognizable digits“ bzw. „Additional non-parsable characters…“).",
+        "en": "{input} comes from {source} and can contain anything – typos, spaces, letters that do not exist in the number system (e.g. 'G' in hexadecimal or '2' in binary). {call} then stops with a red error message ('Could not find any recognizable digits' or 'Additional non-parsable characters…')."
+      },
+      "howToFix": {
+        "de": "Fange den Fehler ab (try { … } catch { Write-Host 'Ungültige Eingabe' }) oder prüfe die Eingabe vorher, z. B. if ($eingabe -match '^[0-9A-Fa-f]+$').",
+        "en": "Catch the error (try { … } catch { Write-Host 'Invalid input' }) or check the input first, e.g. if ($input -match '^[0-9A-Fa-f]+$')."
+      },
+      "fixExplanation": {
+        "de": "Mit try/catch bekommt der Benutzer eine verständliche Meldung statt eines Abbruchs.",
+        "en": "With try/catch the user gets an understandable message instead of a crash."
+      },
+      "variants": {
+        "prefix0b": {
+          "title": {
+            "de": "Eingaben wie {example} enthalten das Präfix 0b – {call} versteht es nicht",
+            "en": "Inputs like {example} contain the prefix 0b – {call} does not understand it"
+          },
+          "why": {
+            "de": "Die Aufgabe nennt Eingaben wie {example}. [Convert]::ToInt32(…, 2) versteht nur die Ziffern 0 und 1 – das Präfix „0b“ führt zu „Additional non-parsable characters are at the end of the string“.",
+            "en": "The task mentions inputs like {example}. [Convert]::ToInt32(…, 2) only understands the digits 0 and 1 – the prefix '0b' causes 'Additional non-parsable characters are at the end of the string'."
+          },
+          "howToFix": {
+            "de": "Entferne das Präfix vorher: {input} = {input} -replace '^0b', ''",
+            "en": "Remove the prefix first: {input} = {input} -replace '^0b', ''"
+          }
+        },
+        "suffixH": {
+          "title": {
+            "de": "Eingaben wie {example} enden auf h – {call} versteht das nicht",
+            "en": "Inputs like {example} end with h – {call} does not understand that"
+          },
+          "why": {
+            "de": "Die Aufgabe nennt Hex-Zahlen wie {example} (mit angehängtem h). [Convert]::ToInt32(…, 16) kennt dieses „h“ nicht und bricht mit „Additional non-parsable characters are at the end of the string“ ab.",
+            "en": "The task mentions hex numbers like {example} (with a trailing h). [Convert]::ToInt32(…, 16) does not know this 'h' and stops with 'Additional non-parsable characters are at the end of the string'."
+          },
+          "howToFix": {
+            "de": "Entferne das h vorher: {input} = {input}.TrimEnd('h', 'H')",
+            "en": "Remove the h first: {input} = {input}.TrimEnd('h', 'H')"
+          }
+        },
+        "nan": {
+          "severity": "Warning",
+          "category": "LikelyLogicError",
+          "kind": "Logic",
+          "title": {
+            "de": "{expr} ist nie wahr – NaN ist mit nichts gleich",
+            "en": "{expr} is never true – NaN equals nothing"
+          },
+          "why": {
+            "de": "NaN („Not a Number“, keine gültige Zahl) ist nach den Rechenregeln mit KEINEM Wert gleich – nicht einmal mit sich selbst. Deshalb ist {expr} immer falsch, auch wenn der Wert wirklich NaN ist.",
+            "en": "NaN ('Not a Number') is by definition equal to NO value – not even to itself. Therefore {expr} is always false, even when the value really is NaN."
+          },
+          "howToFix": {
+            "de": "Verwende {replacement}.",
+            "en": "Use {replacement}."
+          },
+          "fixExplanation": {
+            "de": "[double]::IsNaN() erkennt NaN zuverlässig.",
+            "en": "[double]::IsNaN() detects NaN reliably."
+          }
+        }
+      }
+    },
+    "PSD6017": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Type",
+      "kbTopic": "b-data-types",
+      "title": {
+        "de": "{expr} ist immer {always} – {name} ist schon als [{type}] festgelegt",
+        "en": "{expr} is always {always} – {name} is already declared as [{type}]"
+      },
+      "intent": {
+        "de": "Hier soll geprüft werden, ob der Benutzer einen gültigen Wert übergeben hat.",
+        "en": "It is meant to check whether the user passed a valid value here."
+      },
+      "why": {
+        "de": "Der Parameter ist als [{type}]{name} deklariert. PowerShell wandelt den übergebenen Wert schon BEIM AUFRUF in [{type}] um: Klappt das nicht (z. B. bei „abc“), bricht der Aufruf sofort mit „Cannot process argument transformation“ ab – deine Prüfung wird nie erreicht. Klappt es, ist {name} immer ein [{type}]. {expr} ist deshalb immer {always}.",
+        "en": "The parameter is declared as [{type}]{name}. PowerShell converts the passed value to [{type}] already WHEN CALLING: if that fails (e.g. for 'abc'), the call stops immediately with 'Cannot process argument transformation' – your check is never reached. If it works, {name} is always a [{type}]. {expr} is therefore always {always}."
+      },
+      "howToFix": {
+        "de": "Entweder den Typ dem Parameter überlassen (dann ist die Prüfung überflüssig) oder den Parameter als [string] annehmen und selbst prüfen: if ($Wert -as [int]) … bzw. -match '^\\d+$'. Für Bereiche gibt es [ValidateRange(1, 100)].",
+        "en": "Either leave the type check to the parameter (then the check is unnecessary) or accept the parameter as [string] and check yourself: if ($value -as [int]) … or -match '^\\d+$'. For ranges there is [ValidateRange(1, 100)]."
+      },
+      "fixExplanation": {
+        "de": "Die Prüfung muss dort stattfinden, wo der Wert noch beliebig sein kann.",
+        "en": "The check must happen where the value can still be anything."
+      },
+      "variants": {
+        "nullNumber": {
+          "title": {
+            "de": "{expr} ist nie wahr – [{type}]{name} ist nie $null",
+            "en": "{expr} is never true – [{type}]{name} is never $null"
+          },
+          "why": {
+            "de": "Ein Parameter mit Zahlentyp ist nie $null: Wird nichts übergeben, enthält [{type}]{name} den Wert {empty}. Die Prüfung auf $null erkennt deshalb nicht, dass der Wert fehlt.",
+            "en": "A parameter with a number type is never $null: if nothing is passed, [{type}]{name} contains {empty}. The $null check therefore does not detect that the value is missing."
+          },
+          "howToFix": {
+            "de": "Prüfe mit $PSBoundParameters.ContainsKey('…'), ob der Parameter übergeben wurde, oder mache ihn mit [Parameter(Mandatory)] zur Pflicht.",
+            "en": "Check with $PSBoundParameters.ContainsKey('…') whether the parameter was passed, or make it required with [Parameter(Mandatory)]."
+          }
+        },
+        "nullString": {
+          "title": {
+            "de": "{expr} ist nie wahr – [string]{name} ist nie $null",
+            "en": "{expr} is never true – [string]{name} is never $null"
+          },
+          "why": {
+            "de": "Ein [string]-Parameter ist nie $null: Wird nichts übergeben, enthält er den leeren Text \"\". Der Vergleich mit $null ist deshalb immer falsch.",
+            "en": "A [string] parameter is never $null: if nothing is passed, it contains the empty text \"\". The comparison with $null is therefore always false."
+          },
+          "howToFix": {
+            "de": "Verwende [string]::IsNullOrEmpty({name}).",
+            "en": "Use [string]::IsNullOrEmpty({name})."
+          },
+          "fixExplanation": {
+            "de": "IsNullOrEmpty erkennt sowohl $null als auch den leeren Text.",
+            "en": "IsNullOrEmpty detects both $null and the empty text."
+          }
+        },
+        "mandatoryDefault": {
+          "title": {
+            "de": "{name} ist Pflicht – der Standardwert {default} wird nie verwendet",
+            "en": "{name} is mandatory – the default value {default} is never used"
+          },
+          "why": {
+            "de": "Mit [Parameter(Mandatory)] fragt PowerShell nach dem Wert, wenn er fehlt. Der Standardwert {default} wird deshalb nie benutzt – entweder ist der Parameter Pflicht oder er hat einen Standardwert.",
+            "en": "With [Parameter(Mandatory)], PowerShell asks for the value if it is missing. The default value {default} is therefore never used – a parameter is either mandatory or has a default."
+          },
+          "howToFix": {
+            "de": "Entferne Mandatory oder den Standardwert.",
+            "en": "Remove Mandatory or the default value."
+          }
+        }
+      }
+    },
+    "PSD6018": {
+      "category": "PotentialProblem",
+      "severity": "Warning",
+      "kind": "TaskDeviation",
+      "kbTopic": "b-data-types",
+      "title": {
+        "de": "Widerspruch: „{a}“ und „{b}“",
+        "en": "Contradiction: '{a}' and '{b}'"
+      },
+      "intent": {
+        "de": "Aufgabe, Tipp und Code sollen dasselbe beschreiben.",
+        "en": "Task, tip and code are meant to describe the same thing."
+      },
+      "why": {
+        "de": "Die Angaben passen nicht zusammen. Kläre zuerst, welche gilt (im Zweifel die Aufgabenstellung), und passe dann den Code daran an.",
+        "en": "The statements do not fit together. First clarify which one applies (if in doubt, the task) and then adjust the code."
+      },
+      "howToFix": {
+        "de": "Entscheide dich für eine Angabe und passe Kommentar bzw. Code an.",
+        "en": "Decide on one statement and adjust the comment or the code."
+      },
+      "fixExplanation": {
+        "de": "Dann tut der Code genau das, was in der Aufgabe steht.",
+        "en": "Then the code does exactly what the task says."
+      },
+      "variants": {
+        "timeWindow": {
+          "title": {
+            "de": "Aufgabe und Tipp nennen verschiedene Zeiträume: „{a}“ (Zeile {aLine}) und „{b}“ (Zeile {bLine})",
+            "en": "Task and tip name different time windows: '{a}' (line {aLine}) and '{b}' (line {bLine})"
+          },
+          "why": {
+            "de": "In Zeile {aLine} steht „{a}“, in Zeile {bLine} „{b}“. Beides kann nicht gleichzeitig stimmen. Der Debugger ändert hier nichts automatisch – entscheide, welcher Zeitraum gemeint ist (meist die Aufgabenstellung), und verwende ihn im Code (z. B. (Get-Date).AddHours(-1)).",
+            "en": "Line {aLine} says '{a}', line {bLine} says '{b}'. Both cannot be true at the same time. The debugger changes nothing automatically here – decide which time window is meant (usually the task) and use it in the code (e.g. (Get-Date).AddHours(-1))."
+          }
+        },
+        "codeWindow": {
+          "title": {
+            "de": "Code prüft {code}, die Aufgabe verlangt {stated}",
+            "en": "The code checks {code}, the task asks for {stated}"
+          },
+          "why": {
+            "de": "Die Aufgabe sagt „{a}“ ({stated}). Der Code {b} rechnet aber mit {code}. Das Skript läuft ohne Fehler, findet aber zu viele oder zu wenige Einträge.",
+            "en": "The task says '{a}' ({stated}). But the code {b} calculates with {code}. The script runs without errors but finds too many or too few entries."
+          },
+          "howToFix": {
+            "de": "Passe den Wert im Code an den Zeitraum aus der Aufgabe an ({stated}).",
+            "en": "Adjust the value in the code to the time window from the task ({stated})."
+          }
+        },
+        "format": {
+          "title": {
+            "de": "Verschiedene Formate: „{a}“ (Zeile {aLine}) und „{b}“ (Zeile {bLine})",
+            "en": "Different formats: '{a}' (line {aLine}) and '{b}' (line {bLine})"
+          },
+          "why": {
+            "de": "Die Kommentare nennen zwei verschiedene Formate für Datum/Uhrzeit bzw. Dateinamen. Ein Muster oder Substring kann nur zu EINEM davon passen. Kläre, welches gilt, und richte Muster und Positionen danach aus.",
+            "en": "The comments name two different formats for date/time or file names. A pattern or Substring can only fit ONE of them. Clarify which one applies and align patterns and positions with it."
+          }
+        }
+      }
+    },
+    "PSD6019": {
+      "category": "RuntimeError",
+      "severity": "Error",
+      "kind": "Runtime",
+      "kbTopic": "b-data-types",
+      "title": {
+        "de": "Get-Random: Minimum {min} ist nicht kleiner als Maximum {max}",
+        "en": "Get-Random: minimum {min} is not less than maximum {max}"
+      },
+      "intent": {
+        "de": "Hier soll eine Zufallszahl zwischen {min} und {max} erzeugt werden.",
+        "en": "A random number between {min} and {max} is meant to be generated here."
+      },
+      "why": {
+        "de": "Get-Random verlangt, dass -Minimum KLEINER als -Maximum ist. Sonst bricht es mit „The Minimum value cannot be greater than or equal to the Maximum value“ ab. Achtung: -Maximum selbst kommt nie vor (Get-Random -Minimum 1 -Maximum 7 liefert 1 bis 6).",
+        "en": "Get-Random requires -Minimum to be LESS than -Maximum. Otherwise it stops with 'The Minimum value cannot be greater than or equal to the Maximum value'. Note: -Maximum itself never occurs (Get-Random -Minimum 1 -Maximum 7 returns 1 to 6)."
+      },
+      "howToFix": {
+        "de": "Tausche die Werte: -Minimum {max} -Maximum {min}.",
+        "en": "Swap the values: -Minimum {max} -Maximum {min}."
+      },
+      "fixExplanation": {
+        "de": "Danach liegt die Zufallszahl zwischen dem kleineren Wert (einschließlich) und dem größeren (ausschließlich).",
+        "en": "Then the random number lies between the smaller value (inclusive) and the larger one (exclusive)."
+      },
+      "variants": {
+        "equal": {
+          "title": {
+            "de": "Get-Random -Minimum {min} -Maximum {max}: beide Grenzen sind gleich",
+            "en": "Get-Random -Minimum {min} -Maximum {max}: both bounds are equal"
+          },
+          "why": {
+            "de": "Minimum und Maximum sind gleich ({min}). Weil das Maximum nie vorkommt, gäbe es keine einzige mögliche Zahl – Get-Random bricht mit einem Fehler ab.",
+            "en": "Minimum and maximum are equal ({min}). Because the maximum never occurs, there would be no possible number at all – Get-Random stops with an error."
+          },
+          "howToFix": {
+            "de": "Soll immer {min} herauskommen, brauchst du Get-Random nicht. Sonst: -Maximum um mindestens 1 größer als -Minimum wählen.",
+            "en": "If the result should always be {min}, you do not need Get-Random. Otherwise: choose -Maximum at least 1 larger than -Minimum."
+          }
+        },
+        "swappedNames": {
+          "severity": "Warning",
+          "category": "LikelyLogicError",
+          "kind": "Logic",
+          "title": {
+            "de": "Get-Random -Minimum {min} -Maximum {max}: die Variablen sind vertauscht",
+            "en": "Get-Random -Minimum {min} -Maximum {max}: the variables are swapped"
+          },
+          "why": {
+            "de": "Laut Namen ist {min} die OBERE und {max} die UNTERE Grenze. So bricht Get-Random mit „Minimum … cannot be greater than … Maximum“ ab (oder liefert den falschen Bereich).",
+            "en": "According to the names, {min} is the UPPER and {max} the LOWER bound. This way Get-Random stops with 'Minimum … cannot be greater than … Maximum' (or returns the wrong range)."
+          },
+          "howToFix": {
+            "de": "Tausche die Variablen: -Minimum {max} -Maximum {min}.",
+            "en": "Swap the variables: -Minimum {max} -Maximum {min}."
+          }
+        }
+      }
+    },
+    "PSD6020": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "TaskDeviation",
+      "kbTopic": "f-encoding",
+      "title": {
+        "de": "Die Datei wird {actual} Byte groß, nicht {target}",
+        "en": "The file will be {actual} bytes, not {target}"
+      },
+      "intent": {
+        "de": "Hier soll eine Datei mit genau {target} Byte geschrieben werden.",
+        "en": "A file with exactly {target} bytes is meant to be written here."
+      },
+      "why": {
+        "de": "Der Text hat {chars} Zeichen. {command} schreibt ihn in Windows PowerShell 5.1 als {encoding} – dabei entstehen {actual} Byte.",
+        "en": "The text has {chars} characters. In Windows PowerShell 5.1, {command} writes it as {encoding} – which results in {actual} bytes."
+      },
+      "howToFix": {
+        "de": "Prüfe Zeichenanzahl, Kodierung (-Encoding ascii = 1 Byte pro Zeichen) und Zeilenende (-NoNewline).",
+        "en": "Check the character count, encoding (-Encoding ascii = 1 byte per character) and line ending (-NoNewline)."
+      },
+      "fixExplanation": {
+        "de": "Kontrolle: (Get-Item datei.txt).Length zeigt die tatsächliche Größe in Byte.",
+        "en": "Check: (Get-Item file.txt).Length shows the actual size in bytes."
+      },
+      "variants": {
+        "encoding": {
+          "why": {
+            "de": "Der Text hat {chars} Zeichen. {command} speichert in Windows PowerShell 5.1 ohne -Encoding als {encoding}: Jedes Zeichen braucht dann 2 Byte, dazu kommen 2 Byte Kennung (BOM) am Anfang und 4 Byte für das Zeilenende. Ergebnis: {actual} Byte statt {target}. (PowerShell 7 speichert dagegen UTF-8 ohne BOM – das Skript verhält sich also je nach Version anders.)",
+            "en": "The text has {chars} characters. Without -Encoding, {command} in Windows PowerShell 5.1 saves as {encoding}: every character needs 2 bytes, plus a 2-byte marker (BOM) at the start and 4 bytes for the line ending. Result: {actual} bytes instead of {target}. (PowerShell 7 saves UTF-8 without BOM – so the script behaves differently depending on the version.)"
+          },
+          "howToFix": {
+            "de": "Schreibe -Encoding ascii (1 Byte pro Zeichen) und – wenn kein Zeilenende mitzählen soll – -NoNewline.",
+            "en": "Write -Encoding ascii (1 byte per character) and – if no line ending should count – -NoNewline."
+          },
+          "fixExplanation": {
+            "de": "Mit ASCII ist 1 Zeichen = 1 Byte, in 5.1 und 7 gleich.",
+            "en": "With ASCII, 1 character = 1 byte, the same in 5.1 and 7."
+          }
+        },
+        "newline": {
+          "title": {
+            "de": "Zeilenende: die Datei wird {actual} statt {target} Byte groß",
+            "en": "Line ending: the file will be {actual} instead of {target} bytes"
+          },
+          "why": {
+            "de": "Der Text hat genau {chars} Zeichen = {target} Byte. {command} hängt aber automatisch ein Zeilenende an (CR+LF = 2 Byte) – die Datei ist deshalb {actual} Byte groß.",
+            "en": "The text has exactly {chars} characters = {target} bytes. But {command} automatically appends a line ending (CR+LF = 2 bytes) – the file is therefore {actual} bytes."
+          },
+          "howToFix": {
+            "de": "Ergänze -NoNewline (gibt es ab PowerShell 5.0).",
+            "en": "Add -NoNewline (available since PowerShell 5.0)."
+          },
+          "fixExplanation": {
+            "de": "-NoNewline schreibt den Text ohne Zeilenende.",
+            "en": "-NoNewline writes the text without a line ending."
+          }
+        },
+        "unit": {
+          "title": {
+            "de": "MB oder MiB? {chars} Zeichen ergeben nicht {target} Byte",
+            "en": "MB or MiB? {chars} characters do not give {target} bytes"
+          },
+          "why": {
+            "de": "In PowerShell ist 1MB = 1024 × 1024 = 1.048.576 Byte (eigentlich 1 MiB). 1 MB im Sinne von Festplattenherstellern sind dagegen 1.000.000 Byte. Der Code erzeugt {chars} Zeichen, verlangt sind {target} Byte – hier sind die beiden Einheiten vertauscht.",
+            "en": "In PowerShell 1MB = 1024 × 1024 = 1,048,576 bytes (actually 1 MiB). 1 MB as disk manufacturers count it is 1,000,000 bytes. The code creates {chars} characters, {target} bytes are required – the two units are mixed up here."
+          },
+          "howToFix": {
+            "de": "Rechne mit der Einheit aus der Aufgabe: 1MB (PowerShell) = 1 MiB = 1.048.576 Byte, 1 MB (dezimal) = 1000000.",
+            "en": "Calculate with the unit from the task: 1MB (PowerShell) = 1 MiB = 1,048,576 bytes, 1 MB (decimal) = 1000000."
+          }
+        },
+        "size": {
+          "why": {
+            "de": "Der Text hat {chars} Zeichen; mit {encoding} entstehen {actual} Byte. Verlangt sind {target} Byte – Zeichenanzahl oder Kodierung passen nicht.",
+            "en": "The text has {chars} characters; with {encoding} this gives {actual} bytes. {target} bytes are required – the character count or the encoding does not fit."
+          }
+        },
+        "append": {
+          "severity": "Information",
+          "category": "PotentialProblem",
+          "title": {
+            "de": "{command} hängt an – die Datei wird bei jedem Lauf größer",
+            "en": "{command} appends – the file grows with every run"
+          },
+          "why": {
+            "de": "{command} (bzw. -Append/>>) hängt den Text an eine vorhandene Datei an. Beim ersten Lauf stimmt die Größe vielleicht, beim zweiten ist die Datei doppelt so groß.",
+            "en": "{command} (or -Append/>>) appends the text to an existing file. The size may be right on the first run, on the second run the file is twice as large."
+          },
+          "howToFix": {
+            "de": "Verwende Set-Content bzw. Out-File ohne -Append, wenn die Datei immer genau {target} Byte haben soll.",
+            "en": "Use Set-Content or Out-File without -Append if the file should always have exactly {target} bytes."
+          }
+        }
+      }
+    },
+    "PSD6022": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Logic",
+      "kbTopic": "e-gt-ge-lt-le",
+      "title": {
+        "de": "Zeitvergleich: {code} findet Einträge, die {wanted} sind? – prüfe {op}",
+        "en": "Time comparison: does {code} find entries that are {wanted}? – check {op}"
+      },
+      "intent": {
+        "de": "Hier sollen Einträge aus einem bestimmten Zeitraum gefunden werden.",
+        "en": "Entries from a certain time window are meant to be found here."
+      },
+      "why": {
+        "de": "Bei Datum/Uhrzeit bedeutet -gt „später als“ (neuer) und -lt „früher als“ (älter). {code} prüft genau das Gegenteil von dem, was die Aufgabe verlangt ({wanted}).",
+        "en": "For dates, -gt means 'later than' (newer) and -lt 'earlier than' (older). {code} checks exactly the opposite of what the task asks for ({wanted})."
+      },
+      "howToFix": {
+        "de": "Verwende {correct} statt {op}.",
+        "en": "Use {correct} instead of {op}."
+      },
+      "fixExplanation": {
+        "de": "Merkhilfe: Datei.LastWriteTime -gt (Get-Date).AddHours(-1) = in der letzten Stunde geändert.",
+        "en": "Memory aid: file.LastWriteTime -gt (Get-Date).AddHours(-1) = changed within the last hour."
+      },
+      "variants": {
+        "future": {
+          "title": {
+            "de": "{call} liegt in der Zukunft – gemeint ist wohl -{amount}",
+            "en": "{call} is in the future – -{amount} is probably meant"
+          },
+          "why": {
+            "de": "{call} rechnet {amount} {unit} in die ZUKUNFT. Für „in den letzten …“ muss man in die Vergangenheit rechnen: mit einer negativen Zahl. So vergleicht der Code mit einem Zeitpunkt, den noch keine Datei bzw. kein Ereignis erreicht hat.",
+            "en": "{call} calculates {amount} {unit} into the FUTURE. For 'within the last …' you have to go into the past: with a negative number. As written, the code compares with a point in time no file or event has reached yet."
+          },
+          "howToFix": {
+            "de": "Schreibe eine negative Zahl, z. B. (Get-Date).AddHours(-1).",
+            "en": "Write a negative number, e.g. (Get-Date).AddHours(-1)."
+          },
+          "fixExplanation": {
+            "de": "Mit der negativen Zahl liegt der Vergleichszeitpunkt in der Vergangenheit.",
+            "en": "With the negative number the reference time is in the past."
+          }
+        }
+      }
+    },
     "PSD7001": {
       "category": "PotentialProblem",
       "severity": "Warning",
@@ -2837,6 +4698,288 @@
       "fixExplanation": {
         "de": "return beendet nur die aktuelle Funktion und kehrt an die Stelle zurück, von der aus sie aufgerufen wurde.",
         "en": "return only ends the current function and goes back to where it was called from."
+      }
+    },
+    "PSD7008": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Logic",
+      "kbTopic": "c-while",
+      "title": {
+        "de": "Zufallszahl {name} wird in jeder Runde neu gezogen",
+        "en": "Random number {name} is drawn again in every round"
+      },
+      "intent": {
+        "de": "Hier soll eine Zufallszahl erzeugt werden, die das ganze Spiel über gleich bleibt.",
+        "en": "A random number is meant to be generated that stays the same for the whole game."
+      },
+      "why": {
+        "de": "{statement} steht IN der Schleife. Bei jedem Versuch wird deshalb eine neue Geheimzahl gezogen – die Hinweise „zu klein/zu groß“ beziehen sich jedes Mal auf eine andere Zahl, das Raten kann praktisch nie gelingen.",
+        "en": "{statement} is INSIDE the loop. Every attempt therefore draws a new secret number – the hints 'too small/too large' refer to a different number each time, guessing practically never succeeds."
+      },
+      "howToFix": {
+        "de": "Ziehe die Zufallszahl einmal VOR der Schleife.",
+        "en": "Draw the random number once BEFORE the loop."
+      },
+      "fixExplanation": {
+        "de": "Vor der Schleife wird die Zahl nur einmal gezogen und bleibt bis zum Ende des Spiels gleich.",
+        "en": "Before the loop the number is drawn only once and stays the same until the game ends."
+      },
+      "variants": {
+        "quizOutsideLoop": {
+          "title": {
+            "de": "Zufallszahlen {name} werden nur einmal gezogen – jede Runde stellt dieselbe Aufgabe",
+            "en": "Random numbers {name} are drawn only once – every round asks the same question"
+          },
+          "why": {
+            "de": "{statement} steht VOR der Schleife. Die Schleife stellt mehrere Aufgaben, verwendet aber immer dieselben Zahlen – der Benutzer bekommt jedes Mal exakt dieselbe Rechnung.",
+            "en": "{statement} is BEFORE the loop. The loop asks several questions but always uses the same numbers – the user gets exactly the same calculation every time."
+          },
+          "howToFix": {
+            "de": "Ziehe die Zufallszahlen am Anfang des Schleifenrumpfs (in der Schleife).",
+            "en": "Draw the random numbers at the start of the loop body (inside the loop)."
+          },
+          "fixExplanation": {
+            "de": "In der Schleife bekommt jede Runde neue Zahlen.",
+            "en": "Inside the loop every round gets new numbers."
+          }
+        }
+      }
+    },
+    "PSD7009": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Logic",
+      "kbTopic": "n-monitoring-loop",
+      "title": {
+        "de": "Logdatei-Überwachung: {last} wird falsch verwendet",
+        "en": "Log file monitoring: {last} is used wrongly"
+      },
+      "intent": {
+        "de": "Hier sollen bei jeder Runde nur die NEUEN Zeilen der Logdatei ausgewertet werden.",
+        "en": "Only the NEW lines of the log file are meant to be processed in every round here."
+      },
+      "why": {
+        "de": "Idee der Überwachung: {last} merkt sich, wie viele Zeilen schon ausgewertet wurden. Jede Runde liest alle Zeilen ({lines}), wertet die Zeilen ab Index {last} bis zum Ende aus und setzt danach {last} = {length}.",
+        "en": "Idea of the monitoring: {last} remembers how many lines were already processed. Every round reads all lines ({lines}), processes the lines from index {last} to the end and then sets {last} = {length}."
+      },
+      "howToFix": {
+        "de": "Start bei 0, for-Schleife ab {last}, nach der for-Schleife {last} = {length}.",
+        "en": "Start at 0, for loop from {last}, after the for loop {last} = {length}."
+      },
+      "fixExplanation": {
+        "de": "So wird jede Zeile genau einmal ausgewertet.",
+        "en": "This way every line is processed exactly once."
+      },
+      "variants": {
+        "loopStart": {
+          "title": {
+            "de": "Die Schleife beginnt bei 0 statt bei {last} – alte Zeilen werden jede Runde erneut gemeldet",
+            "en": "The loop starts at 0 instead of {last} – old lines are reported again every round"
+          },
+          "why": {
+            "de": "{last} merkt sich, wie viele Zeilen schon ausgewertet wurden – wird aber nie benutzt. Die for-Schleife beginnt jede Runde bei 0, alle alten Treffer erscheinen deshalb immer wieder.",
+            "en": "{last} remembers how many lines were already processed – but it is never used. The for loop starts at 0 in every round, so all old matches appear again and again."
+          },
+          "howToFix": {
+            "de": "Lass die for-Schleife bei {last} beginnen: for ($i = {last}; $i -lt {length}; $i++)",
+            "en": "Let the for loop start at {last}: for ($i = {last}; $i -lt {length}; $i++)"
+          },
+          "fixExplanation": {
+            "de": "Ab {last} werden nur die neuen Zeilen ausgewertet.",
+            "en": "From {last} only the new lines are processed."
+          }
+        },
+        "accumulate": {
+          "title": {
+            "de": "{code}: {last} wird zu groß – neue Zeilen werden übersprungen",
+            "en": "{code}: {last} becomes too large – new lines are skipped"
+          },
+          "why": {
+            "de": "{lines} enthält bei jedem Lesen ALLE Zeilen der Datei, nicht nur die neuen. {length} ist also schon die Gesamtzahl. {code} addiert sie jede Runde zum alten Wert – nach der zweiten Runde ist {last} größer als die Datei und neue Zeilen werden nie mehr gemeldet. Beispiel: 10 Zeilen → {last} = 10; 12 Zeilen → {last} = 22 (statt 12).",
+            "en": "{lines} contains ALL lines of the file every time it is read, not only the new ones. {length} is therefore already the total. {code} adds it to the old value every round – after the second round {last} is larger than the file and new lines are never reported again. Example: 10 lines → {last} = 10; 12 lines → {last} = 22 (instead of 12)."
+          },
+          "howToFix": {
+            "de": "Schreibe {last} = {length}.",
+            "en": "Write {last} = {length}."
+          },
+          "fixExplanation": {
+            "de": "{last} ist danach genau die Anzahl der bereits gelesenen Zeilen.",
+            "en": "{last} is then exactly the number of lines already read."
+          }
+        },
+        "updateBefore": {
+          "title": {
+            "de": "{last} = {length} steht VOR der for-Schleife – sie läuft nie",
+            "en": "{last} = {length} is BEFORE the for loop – it never runs"
+          },
+          "why": {
+            "de": "{last} wird schon vor der Auswertung auf {length} gesetzt. Die for-Schleife beginnt dann bei {last} = Ende der Datei und hat nichts mehr zu tun – keine einzige neue Zeile wird gemeldet.",
+            "en": "{last} is set to {length} before processing. The for loop then starts at {last} = end of the file and has nothing left to do – not a single new line is reported."
+          },
+          "howToFix": {
+            "de": "Setze {last} = {length} erst NACH der for-Schleife.",
+            "en": "Set {last} = {length} only AFTER the for loop."
+          },
+          "fixExplanation": {
+            "de": "Erst auswerten, dann merken, wie weit gelesen wurde.",
+            "en": "First process, then remember how far was read."
+          }
+        },
+        "insideFor": {
+          "severity": "Information",
+          "category": "PotentialProblem",
+          "title": {
+            "de": "{last} = {length} steht in der for-Schleife – gehört danach",
+            "en": "{last} = {length} is inside the for loop – it belongs after it"
+          },
+          "why": {
+            "de": "{last} wird innerhalb der for-Schleife (eventuell nur bei einem Treffer) aktualisiert. Gibt es in einer Runde keine passende Zeile, bleibt {last} alt und dieselben Zeilen werden in der nächsten Runde erneut durchsucht. Übersichtlicher und sicher: einmal nach der for-Schleife.",
+            "en": "{last} is updated inside the for loop (possibly only on a match). If no line matches in a round, {last} stays old and the same lines are searched again next round. Clearer and safe: once after the for loop."
+          },
+          "howToFix": {
+            "de": "Verschiebe {last} = {length} hinter die for-Schleife.",
+            "en": "Move {last} = {length} behind the for loop."
+          }
+        },
+        "neverUpdated": {
+          "title": {
+            "de": "{last} wird nie aktualisiert – alte Zeilen werden jede Runde erneut gemeldet",
+            "en": "{last} is never updated – old lines are reported again every round"
+          },
+          "why": {
+            "de": "Die for-Schleife beginnt bei {last}, aber {last} bekommt in der Überwachungsschleife nie einen neuen Wert. Jede Runde wertet deshalb wieder dieselben Zeilen aus – Treffer erscheinen mehrfach.",
+            "en": "The for loop starts at {last}, but {last} never gets a new value in the monitoring loop. Every round processes the same lines again – matches appear several times."
+          },
+          "howToFix": {
+            "de": "Ergänze nach der for-Schleife: {last} = {length}",
+            "en": "Add after the for loop: {last} = {length}"
+          },
+          "fixExplanation": {
+            "de": "Danach beginnt die nächste Runde bei der ersten neuen Zeile.",
+            "en": "Then the next round starts at the first new line."
+          }
+        },
+        "startOne": {
+          "title": {
+            "de": "{last} beginnt bei 1 – die erste Zeile der Datei wird übersprungen",
+            "en": "{last} starts at 1 – the first line of the file is skipped"
+          },
+          "why": {
+            "de": "Die Zeilen sind ab 0 nummeriert: {lines}[0] ist die erste Zeile. Mit {last} = 1 beginnt die Auswertung bei der zweiten Zeile.",
+            "en": "Lines are numbered from 0: {lines}[0] is the first line. With {last} = 1, processing starts at the second line."
+          },
+          "howToFix": {
+            "de": "Beginne mit {last} = 0 (oder mit {length}, wenn nur Zeilen ab dem Start des Skripts gemeldet werden sollen).",
+            "en": "Start with {last} = 0 (or with {length} if only lines written after the script started should be reported)."
+          }
+        }
+      }
+    },
+    "PSD7010": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Logic",
+      "kbTopic": "n-write-eventlog",
+      "title": {
+        "de": "New-EventLog für \"{source}\" in der Schleife – ab dem 2. Durchlauf ein Fehler",
+        "en": "New-EventLog for \"{source}\" inside the loop – an error from the 2nd round on"
+      },
+      "intent": {
+        "de": "Hier soll die Ereignisquelle \"{source}\" einmalig registriert werden.",
+        "en": "The event source \"{source}\" is meant to be registered once here."
+      },
+      "why": {
+        "de": "Eine Ereignisquelle muss nur EINMAL registriert werden (dafür braucht man Administratorrechte). Ab dem zweiten Durchlauf meldet New-EventLog „Die Quelle ist bereits registriert“ – bei jedem weiteren Schleifendurchlauf erscheint ein Fehler.",
+        "en": "An event source only has to be registered ONCE (administrator rights are needed). From the second round on, New-EventLog reports 'The source is already registered' – an error appears on every further round."
+      },
+      "howToFix": {
+        "de": "Registriere die Quelle VOR der Schleife und nur, wenn es sie noch nicht gibt: if (-not [System.Diagnostics.EventLog]::SourceExists(\"{source}\")) { New-EventLog … }",
+        "en": "Register the source BEFORE the loop and only if it does not exist yet: if (-not [System.Diagnostics.EventLog]::SourceExists(\"{source}\")) { New-EventLog … }"
+      },
+      "fixExplanation": {
+        "de": "SourceExists prüft, ob die Quelle schon registriert ist – New-EventLog läuft dann höchstens einmal.",
+        "en": "SourceExists checks whether the source is already registered – New-EventLog then runs at most once."
+      },
+      "variants": {
+        "noCheck": {
+          "severity": "Information",
+          "category": "PotentialProblem",
+          "title": {
+            "de": "New-EventLog ohne Prüfung – beim zweiten Start des Skripts ein Fehler",
+            "en": "New-EventLog without a check – an error on the second run of the script"
+          },
+          "why": {
+            "de": "Beim ersten Start registriert New-EventLog die Quelle \"{source}\". Beim zweiten Start gibt es sie schon – New-EventLog meldet dann „Die Quelle ist bereits registriert“.",
+            "en": "On the first run, New-EventLog registers the source \"{source}\". On the second run it already exists – New-EventLog then reports 'The source is already registered'."
+          }
+        },
+        "twice": {
+          "title": {
+            "de": "Die Quelle \"{source}\" wird zweimal registriert",
+            "en": "The source \"{source}\" is registered twice"
+          },
+          "why": {
+            "de": "New-EventLog für \"{source}\" steht mehrfach im Skript. Der zweite Aufruf schlägt immer fehl, weil die Quelle dann schon registriert ist.",
+            "en": "New-EventLog for \"{source}\" appears several times in the script. The second call always fails because the source is already registered then."
+          },
+          "howToFix": {
+            "de": "Lass nur einen Aufruf stehen – am besten mit SourceExists-Prüfung vor der Schleife.",
+            "en": "Keep only one call – best with a SourceExists check before the loop."
+          }
+        }
+      }
+    },
+    "PSD7011": {
+      "category": "LikelyLogicError",
+      "severity": "Warning",
+      "kind": "Logic",
+      "kbTopic": "n-monitoring-loop",
+      "title": {
+        "de": "{name} wird nur einmal vor der Schleife gemessen",
+        "en": "{name} is measured only once before the loop"
+      },
+      "intent": {
+        "de": "Hier soll ein Wert (z. B. die CPU-Auslastung) in jeder Runde neu gemessen werden.",
+        "en": "A value (e.g. the CPU load) is meant to be measured again in every round here."
+      },
+      "why": {
+        "de": "{statement} steht VOR der Überwachungsschleife. Die Schleife wartet und prüft dann immer wieder denselben alten Wert – Änderungen werden nie bemerkt, die Überwachung zeigt immer dieselbe Zahl.",
+        "en": "{statement} is BEFORE the monitoring loop. The loop waits and then checks the same old value again and again – changes are never noticed, the monitoring always shows the same number."
+      },
+      "howToFix": {
+        "de": "Verschiebe die Messung ({command}) in die Schleife, vor die Prüfung.",
+        "en": "Move the measurement ({command}) into the loop, before the check."
+      },
+      "fixExplanation": {
+        "de": "In der Schleife wird bei jedem Durchlauf neu gemessen.",
+        "en": "Inside the loop a new measurement is taken in every round."
+      }
+    },
+    "PSD7012": {
+      "category": "PotentialProblem",
+      "severity": "Information",
+      "kind": "Logic",
+      "kbTopic": "n-monitoring-loop",
+      "title": {
+        "de": "Überwachungsschleife ohne Pause: {loop}",
+        "en": "Monitoring loop without a pause: {loop}"
+      },
+      "intent": {
+        "de": "Hier soll regelmäßig (z. B. alle paar Sekunden) gemessen werden.",
+        "en": "A measurement is meant to be taken regularly (e.g. every few seconds) here."
+      },
+      "why": {
+        "de": "Die Schleife ruft {command} ohne Pause immer wieder auf – tausende Male pro Sekunde. Das lastet den Computer selbst stark aus (die gemessene CPU-Last steigt durch das Skript!) und erzeugt eine Flut von Ausgaben.",
+        "en": "The loop calls {command} again and again without a pause – thousands of times per second. This puts a heavy load on the computer itself (the measured CPU load rises because of the script!) and produces a flood of output."
+      },
+      "howToFix": {
+        "de": "Ergänze am Ende der Schleife eine Pause, z. B. Start-Sleep -Seconds 1.",
+        "en": "Add a pause at the end of the loop, e.g. Start-Sleep -Seconds 1."
+      },
+      "fixExplanation": {
+        "de": "Start-Sleep wartet zwischen zwei Messungen; der Computer bleibt dabei frei.",
+        "en": "Start-Sleep waits between two measurements; the computer stays free meanwhile."
       }
     },
     "PSD8001": {
