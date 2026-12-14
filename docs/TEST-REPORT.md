@@ -489,10 +489,43 @@ Built from two parallel sessions plus two helper agents and merged on one branch
   * how-to recipes: 124 recipes unique, bilingual, parse without errors, analysed for 5.1 and 7 without errors or
     warnings, no destructive command outside comments, 68 German/English questions find the new recipe among the
     first three;
-* By hand on Linux: `scan Examples` (92 files) with SARIF, JUnit and HTML (screenshot of the HTML report checked),
+* By hand on Linux: `scan Examples` (92 files, before the ten examples of `09-Logik-und-Aufgabenfehler` were merged) with SARIF, JUnit and HTML (screenshot of the HTML report checked),
   `error` with 5.1 English/German text and real PowerShell 7 output (2 errors, both explained), `watch` re-analysed
   a file 3 s after it was changed, `rules`, `rules PSD2002`, `rules --markdown`.
 * GUI: compiled, XAML check 0 problems; the two new windows/commands were added to the GUI self-test.
 * **Not tested:** the two new GUI windows clicked by hand (only the automated self-test); Windows-only runtime
   errors (CIM, event log, remoting, too-long paths) and the German message patterns were not produced on a real
   Windows machine and come from knowledge of the Windows texts.
+
+## 1.2.0: review before release (CI run 49268810187)
+
+Both sessions' work was merged on one branch (the 659/659 and 872/872 above are the totals of each branch before
+the merge) and then reviewed in four parts by separate reviewers who ran the code: the 36 new rules, the
+console commands/error-text parser/reports, the runtime-error and recipe data, and the GUI and documentation.
+Every finding was reproduced before it was fixed; each fix has a regression test.
+
+* 983/983 automated tests on Linux with PowerShell 7.4.6; on Windows (CI run 49268810187) all tests with Windows
+  PowerShell 5.1 and PowerShell 7, the GUI self-test, packaging and the offline acceptance checks passed.
+* Rules (32 + 2 new tests): PSD6010 took ordinary wildcards and paths (`C:\Daten\*`, `*.*`) for regular
+  expressions and its "safe" fix produced invalid ones; crashes in the task rules (a member expression in a
+  `param()` default, a huge number in a comment) silently dropped a whole rule set; fixes that changed what a
+  correct script does (PSD5013, PSD4009, PSD4012, PSD2015, PSD7008) are now suggestions or not reported; Error
+  severity on correct code (`Wait-Process notepad`, `[int]$x = "0xFF"`, a foreach variable reusing a name);
+  14 warning false positives; wrong texts (PSD6020 encodings, PSD6017). All 102 example scripts: the expected
+  findings of `09-Logik-und-Aufgabenfehler` are still found, the correct examples get no new-rule finding.
+* Error-text parser (7 new tests, real `pwsh` output): one-line PowerShell 7 errors with prompt lines were merged
+  into one; a grid header without a file was not recognised; the message of a 5.1 parse error was lost; normal
+  script output piped in with `2>&1` was mixed into the messages; huge line numbers and pathological input
+  threw. The open script's findings are only attached to errors that name that script.
+* Folder scan and reports (27 new tests): `**` in `--exclude` lost the folder boundary and `.\Tests\` did not
+  work; `watch` ignored `--exclude`/`--include`; more scripts than the file limit passed silently (now a failure,
+  `--max-files`); SARIF root URI and JUnit names with unusual characters; full paths in compiler lines.
+* Data (36 new tests): the explanation of "target exists" claimed Copy-Item does not overwrite (it does,
+  silently); access denied on a folder now first asks whether the path is a folder; HTTP errors and SSL/TLS
+  failures are told apart; a recipe whose `-ErrorVariable` demo showed nothing; wildcard brackets; small wording.
+* GUI (by code review, compiled; XAML check 0 problems; 7 new tests for the shared parts): "Save as corrected copy" applied suggestions;
+  PSScriptAnalyzer findings were labelled "logic error"; the error-message window analysed on the UI thread and
+  could blame the wrong open script; the folder scan had no limit on listed findings and no guard against a
+  second run; the new commands were missing from Find Action.
+* **Not tested:** the GUI windows clicked by hand; German Windows PowerShell 5.1 message texts of the new
+  runtime-error patterns on a real German Windows.
