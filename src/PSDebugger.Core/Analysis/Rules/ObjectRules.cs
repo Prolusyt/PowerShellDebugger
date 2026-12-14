@@ -145,7 +145,8 @@ internal static class ObjectRules
         var prop = sort.CommandElements.Skip(1).OfType<StringConstantExpressionAst>().FirstOrDefault()?.Value
                    ?? (sort.CommandElements.OfType<CommandParameterAst>().FirstOrDefault(cp => cp.ParameterName.StartsWith("Prop", StringComparison.OrdinalIgnoreCase))?.Argument as StringConstantExpressionAst)?.Value;
         if (prop == null || !Is(prop, OrderedProperties)) return;
-        var desc = sort.CommandElements.OfType<CommandParameterAst>().FirstOrDefault(cp => cp.ParameterName.StartsWith("Desc", StringComparison.OrdinalIgnoreCase) || Is(cp.ParameterName, "D", "De", "Des"));
+        // "-De…" also counts when misspelled (-Decending): that typo is PSD2002, the intent is clear
+        var desc = sort.CommandElements.OfType<CommandParameterAst>().FirstOrDefault(cp => cp.ParameterName.StartsWith("De", StringComparison.OrdinalIgnoreCase) || Is(cp.ParameterName, "D"));
         bool first = limit.StartsWith("F", StringComparison.OrdinalIgnoreCase);
         bool picksLargest = first == (desc != null);
         var around = ctx.Task.Around(p) + "\n" + ctx.Task.CommentsAbove(p.Extent.StartLineNumber);

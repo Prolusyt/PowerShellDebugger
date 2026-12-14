@@ -243,7 +243,8 @@ internal static class SystemRules
 
         // Explorer restart: Stop-Process explorer, then Start-Process explorer
         var stops = Commands(ctx).Where(c => Is(CanonicalName(ctx, c), "Stop-Process") && c.CommandElements.Skip(1).OfType<StringConstantExpressionAst>()
-            .Any(s => Is(s.Value, "explorer", "explorer.exe"))).ToList();
+            .Any(s => Is(s.Value, "explorer", "explorer.exe"))
+            && !c.CommandElements.OfType<CommandParameterAst>().Any(p => Is(p.ParameterName, "WhatIf"))).ToList();   // -WhatIf: only a simulation
         foreach (var stop in stops)
         {
             var start = Commands(ctx).FirstOrDefault(c => Is(CanonicalName(ctx, c), "Start-Process") && c.Extent.StartOffset > stop.Extent.EndOffset

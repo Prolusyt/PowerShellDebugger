@@ -88,6 +88,17 @@ public sealed class Analyzer
         id.StartsWith("PSD2", StringComparison.Ordinal) || id is "PSD3001" or "PSD3002" or "PSD3003" or "PSD3006"
         || id.StartsWith("PSD5", StringComparison.Ordinal) || id.StartsWith("PSD7", StringComparison.Ordinal);
 
+    /// <summary>
+    /// Rule → rules it replaces on the same line: Get-ItemProperty -Value is a wrong command (PSD2011), not a wrong
+    /// parameter (PSD2002); Stop-Process notepad is a name at the -Id position (PSD2016), not only a style hint (PSD2010).
+    /// </summary>
+    private static readonly Dictionary<string, string[]> Supersedes = new()
+    {
+        ["PSD2011"] = new[] { "PSD2002" },
+        ["PSD2016"] = new[] { "PSD2010" },
+        ["PSD4008"] = new[] { "PSD2010" },
+    };
+
     /// <summary>Removes follow-up noise: duplicate messages on one line, "unknown command" next to a version finding
     /// for the same command, and semantic findings on lines that already have a parser error.</summary>
     internal static List<Diagnostic> Consolidate(List<Diagnostic> list)
@@ -96,12 +107,18 @@ public sealed class Analyzer
                                               && d.RuleId is "PSD1001" or "PSD1003" or "PSD1004")
                                   .Select(d => d.Line).ToHashSet();
         var versionStarts = list.Where(d => d.RuleId is "PSD9001" or "PSD9002").Select(d => d.StartOffset).ToHashSet();
+        // a more specific finding replaces the general one on the same line (one cause, one message)
+        var superseded = new HashSet<(string, int)>();
+        foreach (var d in list)
+            if (Supersedes.TryGetValue(d.RuleId, out var weaker))
+                foreach (var w in weaker) superseded.Add((w, d.Line));
         var seen = new HashSet<(string, int, string)>();
         var output = new List<Diagnostic>();
         foreach (var d in list)
         {
             if (parseErrorLines.Contains(d.Line) && IsSemanticRule(d.RuleId)) continue;
             if (d.RuleId == "PSD2001" && versionStarts.Contains(d.StartOffset)) continue;
+            if (superseded.Contains((d.RuleId, d.Line))) continue;
             if (!seen.Add((d.RuleId, d.Line, d.Title))) continue;
             output.Add(d);
         }

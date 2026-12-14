@@ -273,7 +273,8 @@ internal static class TaskRules
                     if (vars.Any(v => Is(v.VariablePath.UserPath, measured.VariablePath.UserPath))) continue;
                     var limitUse = vars.FirstOrDefault(v => Is(v.VariablePath.UserPath, limit.VariablePath.UserPath));
                     if (limitUse == null) continue;
-                    var words = s.Value;
+                    // only the words, not the variable names ("$threshold" must not count as the word "threshold")
+                    var words = s.NestedExpressions.Aggregate(s.Value, (t, n) => t.Replace(n.Extent.Text, " ", StringComparison.Ordinal));
                     if (Regex.IsMatch(words, @"schwell|grenz|limit|threshold|maximal|höchstens|über\s+dem|above|mehr\s+als", RegexOptions.IgnoreCase)) continue;
                     if (!Regex.IsMatch(words, @"auslastung|load|verbrauch|usage|temperatur|aktuell|current|wert\b|value|beträgt|liegt\s+bei|cpu|speicher|memory", RegexOptions.IgnoreCase)) continue;
                     ctx.Report("PSD5016", limitUse.Extent, A(("property", limitUse.Extent.Text), ("correct", measured.Extent.Text), ("limit", limit.Extent.Text),
