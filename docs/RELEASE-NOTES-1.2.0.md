@@ -99,7 +99,7 @@ game, sorting photos by date, hex2bin as a script, watching a log file, CPU load
   forum. Windows PowerShell 5.1 (German and English, with `In …:3 Zeichen:1`, `CategoryInfo`,
   `FullyQualifiedErrorId`), PowerShell 7 (ConciseView, also with colour codes) and single message lines are
   understood; several errors in one text are explained one by one. With the script open (or `--script`), the
-  static analysis of the reported line is shown as well.
+  static analysis of the reported line is shown as well – for messages that name that script.
 * **55 more runtime errors explained** (101 instead of 46), in German and English with cause, fix and example:
   your own `throw` / `Write-Error`, call-depth overflow, `-f` format errors, `[Convert]` with a base, numbers too
   large, dates, XML/JSON parsing, unknown types and `Add-Type` errors, duplicate hashtable keys, fixed-size arrays
@@ -126,12 +126,21 @@ analyzer in the tests; nothing in them changes the system.
 ### Smaller changes
 
 * `Test-NetConnection` and `Test-WSMan` are known offline (no false "unknown command" warning).
-* Non-interactive `fix` only applies safe corrections; suggestions must be applied by hand.
+* Suggestions are never applied without asking: "Fix all", "Save as corrected copy" (unless you tick them) and
+  the non-interactive `fix -y` (unless the rule is named with `--rules PSDxxxx`) apply safe corrections only.
+* Findings of PSScriptAnalyzer get their own kind (style, compatibility, security …) instead of "logic error".
+* Error messages about unreadable files are real sentences again (they showed keys such as `file.notFound`).
+* `--en` / `--de` also apply to error messages about options written before them.
 
-### Unchanged
+### What else changed for existing rules
 
-All existing rules, corrections, settings and the interface stay as they were. Only PSD6002 got one more variant
-(a typed parameter with a default value that does not fit its type).
+The settings and the interface stay as they were. Existing rules changed in a few places:
+
+* PSD6002 got one more variant (a typed parameter with a default value that does not fit its type).
+* PSD2010 no longer treats the value after a misspelled parameter as a positional value (see "Fixed" above).
+* When a new, more specific rule reports the same line, the older generic finding is not shown twice: PSD2011
+  replaces PSD2002, PSD2016 and PSD4008 replace PSD2010.
+* Every correction is checked before it is offered: one that would add parse errors is dropped, for old rules too.
 
 Everything else is as in 1.1.4: see the v1.1.4 release (or `docs/RELEASE-NOTES-1.1.4.md`) and, for the full list
 since 1.0.0, `docs/RELEASE-NOTES-1.1.0.md`.

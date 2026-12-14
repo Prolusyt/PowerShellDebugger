@@ -22,7 +22,8 @@ in the program (Help → Limitations) and in the run confirmation dialog.
   script ("Anzahl der laufenden Prozesse", "genau 1 MiB", "zwischen 1 und 100" …). A task that is described
   differently, in another way or not at all is not recognised, and a script can do something other than its
   comments say on purpose. That is why every correction that depends on the task is only a **suggestion**: it is
-  shown, but never applied by "Fix all" or by the non-interactive console `fix`.
+  shown, but never applied by "Fix all", "Save as corrected copy" (unless ticked) or the non-interactive console
+  `fix -y` (unless its rule is named with `--rules PSDxxxx`).
 * Corrections are checked statically (parsed again and analysed again; one that would add parse errors is
   dropped). They are not run, so a correction cannot prove that the script now does what the task asks.
 * The file size check (PSD6020) calculates with the default encodings of **Windows PowerShell 5.1**

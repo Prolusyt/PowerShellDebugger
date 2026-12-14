@@ -545,7 +545,7 @@ Verändern der Testdaten normal ausführen (mit Bestätigung); Lesen geht in bei
 **Wie mache ich …?** – **Extras › Wie mache ich …?** (Strg+Umschalt+H): Aufgabe in eigenen Worten eintippen,
 z. B. „Dateien größer als 1 MB“, „CSV einlesen“, „Fotos nach Jahr sortieren“, „Zahl abfragen“ oder auf Englisch
 „files bigger than 1MB“, „Schaltjahr“, „hex in binär“, „zufällige Datei“, „Wochentag“, „Balken mit Farbe“ oder
-„Out-GridView auswählen“. Gesucht wird offline in rund 70 Rezepten, in allen Beispielen der Referenz und im
+„Out-GridView auswählen“. Gesucht wird offline in 124 Rezepten, in allen Beispielen der Referenz und im
 Spickzettel; Umlaute, Mehrzahl und ähnliche Wörter (Ordner/Verzeichnis/folder) werden erkannt. **Im Skript
 einfügen** setzt den Code an der Cursor-Position ein (ein Schritt, Strg+Z) – ausgeführt wird nichts. Gibt es einen
 Testdaten-Ordner, zeigen die Beispielpfade gleich auf ihn. Ist im Editor ein Wort markiert, wird danach gesucht.
@@ -576,6 +576,12 @@ PowerShellDebugger-CLI rules PSD2002                          # eine Regel nachs
 (SARIF für GitHub Code Scanning, JUnit-XML, HTML); `watch` prüft bei jedem Speichern neu; `error` erklärt eine
 kopierte Fehlermeldung (Windows PowerShell 5.1 deutsch/englisch und PowerShell 7) – in der Oberfläche unter
 **Extras › Fehlermeldung erklären …**; `rules` zeigt alle Regeln. Details: [CI-INTEGRATION.md](CI-INTEGRATION.md).
+
+In der Oberfläche prüft **Analyse › Ganzen Ordner analysieren …** alle Skripte eines Ordners: Die Befunde stehen
+im Reiter „Suchen“, nach Dateien geordnet; ein Doppelklick öffnet die Datei an der Zeile. **Analyse ›
+Ordnerbericht speichern (HTML) …** speichert das Ergebnis als eigenständige HTML-Seite. Ist im Editor ein Skript
+geöffnet, zeigt **Fehlermeldung erklären** zu einer Meldung aus genau diesem Skript (gleicher Dateiname) auch die
+Befunde der statischen Analyse in der gemeldeten Zeile.
 
 `--json` liefert maschinenlesbare Ausgabe; `--en` schaltet auf Englisch. Exitcodes:
 0 = ok, 1 = Befunde / Syntaxfehler, 2 = Bedienfehler, 3 = Ausführung fehlgeschlagen.

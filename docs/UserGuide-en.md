@@ -405,8 +405,8 @@ created here are ever deleted or refilled. In practice mode scripts may change t
 folder, so run normally (with confirmation) to change the test data; reading works in both modes.
 
 **How do I …?** – **Tools › How do I …?** (Ctrl+Shift+H): describe a task in your own words, e.g. "files bigger than
-1MB", "read CSV", "leap year", "hex to binary", "random file", "weekday", or in German. It searches offline in about
-70 recipes, all reference examples and the cheat sheet;
+1MB", "read CSV", "leap year", "hex to binary", "random file", "weekday", or in German. It searches offline in 124
+recipes, all reference examples and the cheat sheet;
 umlauts, plurals and similar words are recognized. **Insert into script** puts the code at the cursor (one step,
 Ctrl+Z) – nothing is run. When a test-data folder exists, the example paths point to it.
 
@@ -435,6 +435,11 @@ PowerShellDebugger-CLI rules PSD2002 --en                          # look up a r
 GitHub code scanning, JUnit XML, HTML); `watch` re-checks on every save; `error` explains a copied error
 message (Windows PowerShell 5.1 German/English and PowerShell 7) – in the GUI under
 **Tools › Explain an error message …**; `rules` lists all rules. Details: [CI-INTEGRATION.md](CI-INTEGRATION.md).
+
+In the GUI, **Analyze › Analyze a whole folder …** checks every script in a folder: the findings appear in the Find
+tab, grouped by file; a double-click opens the file at the line. **Analyze › Save folder report (HTML) …** saves
+the result as one self-contained HTML page. When a script is open in the editor, **Explain an error message** also
+shows the static-analysis findings on the reported line for messages from exactly that script (same file name).
 
 Exit codes: 0 ok, 1 findings / syntax errors, 2 usage error, 3 run failed. With redirected
 input, real execution needs `--yes` or `--practice`.

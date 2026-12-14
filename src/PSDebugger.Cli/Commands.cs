@@ -239,7 +239,7 @@ internal static class Commands
                 if (Ui.Confirm(Loc.Pick("Diese Korrektur übernehmen?", "Apply this correction?"), defaultYes: d.Severity == Severity.Error)) chosen.Add(d);
             }
         }
-        // suggestions (depend on the task / several options) are only applied interactively or when their rule is named with --rule
+        // suggestions (depend on the task / several options) are only applied interactively or when their rule is named with --rules
         else chosen = fixable.Where(d => (d.Severity is Severity.Error or Severity.Warning && !d.FixIsSuggestion) || o.Rules.Count > 0).ToList();
         if (chosen.Count == 0)
         {
