@@ -436,3 +436,31 @@ Not executed yet (the automated self-test only covers "every window opens"). Eac
   `$pi` in another, the list showed the spelling found first; assigned variables now come first, spelled as assigned.
 * **Not tested:** the selection dialog clicked by hand (only driven by the self-test) and the console version's
   numbered selection typed by a person.
+
+## 1.2.0: logic/task rules, folders and CI reports, error messages, recipes (Linux only so far)
+
+Built from two parallel sessions plus two helper agents and merged on one branch.
+
+* 781/781 automated tests on Linux with PowerShell 7.4.6 (worker integration tests included). New:
+  * error-text parser: Windows PowerShell 5.1 in English and German (prompt line skipped), PowerShell 7 ConciseView
+    with colour codes, several errors in one paste, a bare message, a path at the start is not taken for a command;
+    real `pwsh` output of a failing script is parsed and explained;
+  * folder scan: tool folders (`node_modules`) and `--exclude` skipped, rule filter, missing folder reported;
+    SARIF 2.1.0 checked structurally (rule index, URIs with forward slashes and `%20`, fixes, `%SRCROOT%`), JUnit
+    XML (failures only at the threshold, none with `--fail-on none`), HTML (no `<script>`, no external links,
+    script text escaped), JSON totals;
+  * runtime errors: about 125 cases with error id, exception type, category and message recorded with PowerShell
+    7.4.6, each must select the expected entry (about 20 of them check that older entries still match); all 101
+    entries have German and English texts, valid regexes and existing knowledge-base topics;
+  * how-to recipes: 124 recipes unique, bilingual, parse without errors, analysed for 5.1 and 7 without errors or
+    warnings, no destructive command outside comments, 68 German/English questions find the new recipe among the
+    first three;
+  * the rules from the parallel session with their own tests.
+* By hand on Linux: `scan Examples` (92 files) with SARIF, JUnit and HTML (screenshot of the HTML report checked),
+  `error` with 5.1 English/German text and real PowerShell 7 output (2 errors, both explained), `watch` re-analysed
+  a file 3 s after it was changed, `rules`, `rules PSD2002`, `rules --markdown`.
+* GUI: compiled, XAML check 0 problems; the two new windows/commands were added to the GUI self-test.
+* **Not tested:** anything on Windows yet (Windows PowerShell 5.1 tests, the GUI self-test, packaging and the
+  acceptance checks run in CI on the next push); the GUI windows by hand; Windows-only runtime errors (CIM, event
+  log, remoting, too-long paths) and the German message patterns could not be produced here and come from
+  knowledge of the Windows texts.

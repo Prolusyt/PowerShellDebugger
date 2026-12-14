@@ -19,7 +19,7 @@ German user interface by default, English available.
 
 | Area | Features |
 |---|---|
-| Analysis (never runs code) | syntax errors from the PowerShell parser, 70 rules with German/English explanations in 7 parts (where, what was intended, why it is wrong, how to fix, corrected code, why it works), 5.1-vs-7 compatibility, security warnings, School Mode style hints, unknown commands/parameters/properties from offline metadata |
+| Analysis (never runs code) | syntax errors from the PowerShell parser, 110 rules (logic mistakes and mistakes against the task included) with German/English explanations in 7 parts (where, what was intended, why it is wrong, how to fix, corrected code, why it works), 5.1-vs-7 compatibility, security warnings, School Mode style hints, unknown commands/parameters/properties from offline metadata |
 | Corrections | diff preview, apply one or several fixes as one undo step, copy the corrected line, save as a separate `_korrigiert.ps1` copy. The original is never replaced silently. Formatter (Ctrl+Alt+L) only applies its result if the token stream is unchanged |
 | Debugger | start, pause, continue, step into/over/out, stop, restart; line, conditional, command and variable breakpoints; call stack with arguments; variables (Name / Value / Type / Scope, expandable); watches evaluated with a side-effect filter; `Read-Host`, `$Host.UI.PromptForChoice`, script parameters dialog; run time limit |
 | Output | separate views for output, errors (with explanations), warnings, verbose, debug, information, run status and duration; estimated output (without running) and expected-vs-actual comparison |
