@@ -78,6 +78,35 @@ public class HowToCoverageTests
         Assert.Empty(problems);
     }
 
+    [Fact]
+    public void HowTo_reviewed_recipes_do_what_they_promise()
+    {
+        HowToRecipe R(string id) => Curated().Single(r => r.Id == id);
+
+        // Select-Object -First 3 ends the pipeline early: the missing path must come first, or -ErrorVariable stays empty
+        var gci = R("error-action").Code.Split('\n').First(l => l.TrimStart().StartsWith("Get-ChildItem", StringComparison.Ordinal));
+        Assert.Contains("Select-Object -First 3", R("error-action").Code);
+        int missing = gci.IndexOf("'C:\\GibtsNicht'", StringComparison.Ordinal), existing = gci.IndexOf("'C:\\Temp\\Testdaten'", StringComparison.Ordinal);
+        Assert.True(missing >= 0 && existing > missing, "error-action: the missing path must be listed before the existing folder: " + gci);
+
+        // the title promises a log, the deletion itself stays -WhatIf
+        var delete = R("delete-old-files");
+        Assert.Contains("Protokoll", delete.Title.De);
+        Assert.Contains("Add-Content", delete.Code);
+        Assert.Contains("-WhatIf", delete.Code);
+
+        // ConvertTo-Json truncates in both versions
+        Assert.Contains("5.1 und 7", R("json-modify").Explanation.De);
+        Assert.Contains("5.1 and 7", R("json-modify").Explanation.En);
+
+        // module folders of Windows PowerShell 5.1 and PowerShell 7
+        var module = R("script-module").Explanation;
+        Assert.Contains("Dokumente\\WindowsPowerShell\\Modules", module.De);
+        Assert.Contains("Dokumente\\PowerShell\\Modules", module.De);
+        Assert.Contains("Documents\\WindowsPowerShell\\Modules", module.En);
+        Assert.Contains("Documents\\PowerShell\\Modules", module.En);
+    }
+
     [Theory]
     // German
     [InlineData("CSV Umlaute kaputt Excel", "csv-import-encoding")]

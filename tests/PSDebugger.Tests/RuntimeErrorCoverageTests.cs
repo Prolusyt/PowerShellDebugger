@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using PSDebugger.Core.Execution;
 using PSDebugger.Core.Knowledge;
+using PSDebugger.Core.Localization;
 
 namespace PSDebugger.Tests;
 
@@ -40,6 +41,7 @@ public class RuntimeErrorCoverageTests
     [InlineData("ConvertBaseDigits", "FormatException", "System.Management.Automation.MethodInvocationException", "NotSpecified", "Exception calling \"ToInt32\" with \"2\" argument(s): \"Could not find any recognizable digits.\"")]
     [InlineData("ConvertBaseDigits", "FormatException", "System.Management.Automation.MethodInvocationException", "NotSpecified", "Exception calling \"ToInt32\" with \"2\" argument(s): \"Additional non-parsable characters are at the end of the string.\"")]
     [InlineData("ConvertBaseDigits", "ArgumentException", "System.Management.Automation.MethodInvocationException", "NotSpecified", "Exception calling \"ToInt32\" with \"2\" argument(s): \"Invalid Base.\"")]
+    [InlineData("ConvertBaseDigits", "ArgumentException", "System.Management.Automation.MethodInvocationException", "NotSpecified", "Ausnahme beim Aufrufen von \"ToInt32\" mit 2 Argument(en): \"Ungültige Basis.\"")]
     [InlineData("NumberTooLarge", "InvalidCastIConvertible", "System.Management.Automation.RuntimeException", "InvalidArgument", "Cannot convert value \"300\" to type \"System.Byte\". Error: \"Value was either too large or too small for an unsigned byte.\"")]
     [InlineData("NumberTooLarge", "InvalidCastFromStringToInteger", "System.Management.Automation.RuntimeException", "InvalidArgument", "Cannot convert value \"99999999999\" to type \"System.Int32\". Error: \"Value was either too large or too small for an Int32.\"")]
     [InlineData("NumberTooLarge", "CannotConvertArgumentNoMessage,Microsoft.PowerShell.Commands.GetChildItemCommand", "System.Management.Automation.ParameterBindingException", "InvalidArgument", "Cannot bind parameter 'Depth'. Cannot convert value \"-1\" to type \"System.UInt32\". Error: \"Value was either too large or too small for a UInt32.\"")]
@@ -49,6 +51,11 @@ public class RuntimeErrorCoverageTests
     [InlineData("DateTimeConversion", "CannotConvertArgumentNoMessage,Microsoft.PowerShell.Commands.GetDateCommand", "System.Management.Automation.ParameterBindingException", "InvalidArgument", "Cannot bind parameter 'Date'. Cannot convert value \"abc\" to type \"System.DateTime\". Error: \"The string 'abc' was not recognized as a valid DateTime.\"")]
     [InlineData("DateTimeConversion", "InvalidCastParseTargetInvocationWithFormatProvider", "System.Management.Automation.RuntimeException", "InvalidArgument", "Der Wert \"31.02.2024\" kann nicht in den Typ \"System.DateTime\" konvertiert werden. Fehler: \"Die Zeichenfolge wurde nicht als gültiges DateTime erkannt.\"")]
     [InlineData("ComparisonFailure", "ComparisonFailure", "System.Management.Automation.RuntimeException", "InvalidOperation", "Could not compare \"12/14/2026 09:24:09\" to \"abc\". Error: \"Cannot convert value \"abc\" to type \"System.DateTime\".\"")]
+    [InlineData("ComparisonFailure", "ComparisonFailure", "System.Management.Automation.RuntimeException", "InvalidOperation", "Could not compare \"5\" to \"12/14/2026 10:33:55\". Error: \"Cannot convert value \"12/14/2026 10:33:55\" to type \"System.Int32\". Error: \"Invalid cast from 'DateTime' to 'Int32'.\"\"")]
+    [InlineData("ComparisonFailure", "NotIcomparable", "System.Management.Automation.RuntimeException", "InvalidOperation", "Cannot compare \"System.Collections.Hashtable\" because it is not IComparable.")]
+    [InlineData("ComparisonFailure", "PSObjectCompareTo", "System.Management.Automation.ExtendedTypeSystemException", "NotSpecified", "Cannot compare \"@{a=1}\" to \"1\" because the objects are not the same type or the object \"@{a=1}\" does not implement \"IComparable\".")]
+    // 5 -lt 'zehn' is a plain conversion error, not ComparisonFailure
+    [InlineData("InvalidCast", "InvalidCastFromStringToInteger", "System.Management.Automation.RuntimeException", "InvalidArgument", "Cannot convert value \"zehn\" to type \"System.Int32\". Error: \"The input string 'zehn' was not in a correct format.\"")]
     [InlineData("InvalidXml", "InvalidCastToXmlDocument", "System.Management.Automation.RuntimeException", "InvalidArgument", "Cannot convert value \"<a>\" to type \"System.Xml.XmlDocument\". Error: \"Data at the root level is invalid. Line 1, position 1.\"")]
     [InlineData("TypeNotFound", "TypeNotFound", "System.Management.Automation.RuntimeException", "InvalidOperation", "Unable to find type [Gibts.Nicht].")]
     [InlineData("TypeNotFound", "TypeNotFound,Microsoft.PowerShell.Commands.NewObjectCommand", "System.Management.Automation.PSArgumentException", "InvalidType", "Cannot find type [Gibts.Nicht]: verify that the assembly containing this type is loaded.")]
@@ -84,11 +91,14 @@ public class RuntimeErrorCoverageTests
     [InlineData("ParameterOutOfRange", "ParameterArgumentValidationError,f", "System.Management.Automation.ParameterBindingValidationException", "InvalidData", "Cannot validate argument on parameter 'x'. The 9 argument is greater than the maximum allowed range of 5. Supply an argument that is less than or equal to 5 and then try the command again.")]
     [InlineData("ParameterOutOfRange", "ParameterArgumentValidationError,Microsoft.PowerShell.Commands.StartSleepCommand", "System.Management.Automation.ParameterBindingValidationException", "InvalidData", "Cannot validate argument on parameter 'Seconds'. The -1 argument is less than the minimum allowed range of 0. Supply an argument that is greater than or equal to 0 and then try the command again.")]
     [InlineData("ParameterPatternMismatch", "ParameterArgumentValidationError,f", "System.Management.Automation.ParameterBindingValidationException", "InvalidData", "Cannot validate argument on parameter 'x'. The argument \"abc\" does not match the \"^\\d+$\" pattern. Supply an argument that matches \"^\\d+$\" and try the command again.")]
+    [InlineData("ParameterPatternMismatch", "ParameterArgumentValidationError,f", "System.Management.Automation.ParameterBindingValidationException", "InvalidData", "Das Argument für den Parameter \"x\" kann nicht überprüft werden. Das Argument \"abc\" entspricht nicht dem Muster \"^\\d+$\". Geben Sie ein Argument an, das \"^\\d+$\" entspricht, und führen Sie den Befehl erneut aus.")]
     [InlineData("ParameterValidationScriptFailed", "ParameterArgumentValidationError,f", "System.Management.Automation.ParameterBindingValidationException", "InvalidData", "Cannot validate argument on parameter 'x'. The \"$_ -gt 1\" validation script for the argument with value \"0\" did not return a result of True. Determine why the validation script failed, and then try the command again.")]
     [InlineData("ParameterNullOrEmpty", "ParameterArgumentValidationError,f", "System.Management.Automation.ParameterBindingValidationException", "InvalidData", "Cannot validate argument on parameter 'x'. The argument is null or empty. Provide an argument that is not null or empty, and then try the command again.")]
     [InlineData("ParameterNullOrEmpty", "ParameterArgumentValidationErrorNullNotAllowed,Microsoft.PowerShell.Commands.JoinPathCommand", "System.Management.Automation.ParameterBindingValidationException", "InvalidData", "Cannot bind argument to parameter 'Path' because it is null.")]
     [InlineData("ParameterNullOrEmpty", "ParameterArgumentValidationErrorEmptyStringNotAllowed,f", "System.Management.Automation.ParameterBindingValidationException", "InvalidData", "Cannot bind argument to parameter 'x' because it is an empty string.")]
     [InlineData("ParameterNullOrEmpty", "NullPathNotPermitted,Microsoft.PowerShell.Commands.TestPathCommand", "System.ArgumentNullException", "InvalidArgument", "Value cannot be null. (Parameter 'The provided Path argument was null or an empty collection.')")]
+    [InlineData("ParameterNullOrEmpty", "ParameterArgumentValidationError,f", "System.Management.Automation.ParameterBindingValidationException", "InvalidData", "Cannot validate argument on parameter 'x'. The argument is null. Provide a valid value for the argument, and then try running the command again.")]
+    [InlineData("ParameterNullOrEmpty", "ParameterArgumentValidationError,f", "System.Management.Automation.ParameterBindingValidationException", "InvalidData", "Das Argument für den Parameter \"x\" kann nicht überprüft werden. Das Argument ist NULL. Geben Sie einen gültigen Wert für das Argument an, und führen Sie den Befehl erneut aus.")]
     // commands, modules
     [InlineData("CommandNotFoundScriptInCurrentDir", "CommandNotFoundException", "System.Management.Automation.CommandNotFoundException", "ObjectNotFound", "The term 'hier.ps1' is not recognized as a name of a cmdlet, function, script file, or executable program.")]
     [InlineData("CommandNotFoundScriptInCurrentDir", "CommandNotFoundException", "System.Management.Automation.CommandNotFoundException", "ObjectNotFound", "Die Benennung \"hier.ps1\" wurde nicht als Name eines Cmdlet, einer Funktion, einer Skriptdatei oder eines ausführbaren Programms erkannt.")]
@@ -97,6 +107,7 @@ public class RuntimeErrorCoverageTests
     [InlineData("ModuleNotFound", "Modules_ModuleNotFound,Microsoft.PowerShell.Commands.ImportModuleCommand", "System.IO.FileNotFoundException", "ResourceUnavailable", "The specified module 'NichtVorhandenXyz' was not loaded because no valid module file was found in any module directory.")]
     [InlineData("HelpNotFound", "HelpNotFound,Microsoft.PowerShell.Commands.GetHelpCommand", "Microsoft.PowerShell.Commands.HelpNotFoundException", "ResourceUnavailable", "Get-Help could not find Gibts-Nicht in a help file in this session.")]
     [InlineData("GetMemberNoObject", "NoObjectInGetMember,Microsoft.PowerShell.Commands.GetMemberCommand", "System.InvalidOperationException", "CloseError", "You must specify an object for the Get-Member cmdlet.")]
+    [InlineData("GetMemberNoObject", "", "", "", "Sie müssen ein Objekt für das Cmdlet \"Get-Member\" angeben.")]
     [InlineData("VariableNotFound", "VariableNotFound,Microsoft.PowerShell.Commands.GetVariableCommand", "System.Management.Automation.ItemNotFoundException", "ObjectNotFound", "Cannot find a variable with the name 'gibtsnicht'.")]
     // files and paths
     [InlineData("ContentOnDirectory", "GetContainerContentException,Microsoft.PowerShell.Commands.GetContentCommand", "System.InvalidOperationException", "InvalidOperation", "Unable to get content because it is a directory: '/'. Please use 'Get-ChildItem' instead.")]
@@ -107,6 +118,7 @@ public class RuntimeErrorCoverageTests
     [InlineData("TargetFolderMissing", "CopyFileInfoItemIOError,Microsoft.PowerShell.Commands.CopyItemCommand", "System.IO.DirectoryNotFoundException", "WriteError", "Could not find a part of the path '/tmp/pw/gibtsnicht/unter/c.txt'.")]
     [InlineData("MoveRenameTargetExists", "RenameItemIOError,Microsoft.PowerShell.Commands.RenameItemCommand", "System.IO.IOException", "WriteError", "The file '/tmp/pw/r2.txt' already exists.")]
     [InlineData("MoveRenameTargetExists", "MoveFileInfoItemIOError,Microsoft.PowerShell.Commands.MoveItemCommand", "System.IO.IOException", "WriteError", "Cannot create a file when that file already exists.")]
+    [InlineData("MoveRenameTargetExists", "MoveFileInfoItemIOError,Microsoft.PowerShell.Commands.MoveItemCommand", "System.IO.IOException", "WriteError", "The file '/tmp/pw/b.txt' already exists.")]
     [InlineData("RenameItemNewNameIsPath", "Argument,Microsoft.PowerShell.Commands.RenameItemCommand", "System.Management.Automation.PSArgumentException", "InvalidArgument", "Cannot rename the specified target, because it represents a path or device name.")]
     [InlineData("CopyOntoItself", "CopyError,Microsoft.PowerShell.Commands.CopyItemCommand", "System.IO.IOException", "WriteError", "Cannot overwrite the item /tmp/pw/c.txt with itself.")]
     [InlineData("InvalidPathSyntax", "FileOpenFailure,Microsoft.PowerShell.Commands.OutFileCommand", "System.NotSupportedException", "OpenError", "The given path's format is not supported.")]
@@ -114,6 +126,9 @@ public class RuntimeErrorCoverageTests
     [InlineData("InvalidPathSyntax", "FileOpenFailure,Microsoft.PowerShell.Commands.OutFileCommand", "System.ArgumentException", "OpenError", "Unzulässige Zeichen im Pfad.")]
     [InlineData("PathTooLong", "ItemExistsPathTooLongError,Microsoft.PowerShell.Commands.GetItemCommand", "System.IO.PathTooLongException", "InvalidArgument", "The path '/tmp/aaaa' is too long.")]
     [InlineData("InvalidWildcardPattern", "RuntimeException", "System.Management.Automation.WildcardPatternException", "NotSpecified", "The specified wildcard character pattern is not valid: [abc")]
+    [InlineData("InvalidWildcardPattern", "GetDynamicParametersException,Microsoft.PowerShell.Commands.GetItemCommand", "System.Management.Automation.ParameterBindingException", "InvalidArgument", "Cannot retrieve the dynamic parameters for the cmdlet. The specified wildcard character pattern is not valid: Foto [1.jpg")]
+    // closed brackets are a valid wildcard: no error, the file is just "not found" with -Path
+    [InlineData("PathNotFound", "ItemNotFound,Microsoft.PowerShell.Commands.GetContentCommand", "System.Exception", "ObjectNotFound", "An object at the specified path ./Foto [1].jpg does not exist, or has been filtered by the -Include or -Exclude parameter.")]
     [InlineData("CsvDuplicateHeader", "AlreadyPresentPSMemberInfoInternalCollectionAdd,Microsoft.PowerShell.Commands.ImportCsvCommand", "System.Management.Automation.ExtendedTypeSystemException", "NotSpecified", "The member \"a\" is already present.")]
     [InlineData("CsvDuplicateHeader", "Argument,Microsoft.PowerShell.Commands.ImportCsvCommand", "System.Management.Automation.ExtendedTypeSystemException", "InvalidArgument", "The member \"a\" is already present.")]
     [InlineData("ConvertFromJsonFailed", "System.ArgumentException,Microsoft.PowerShell.Commands.ConvertFromJsonCommand", "System.ArgumentException", "NotSpecified", "Conversion from JSON failed with error: Unexpected end when deserializing object. Path 'a', line 1, position 8.")]
@@ -123,9 +138,27 @@ public class RuntimeErrorCoverageTests
     [InlineData("WebConnectionFailed", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeRestMethodCommand", "System.Net.Http.HttpRequestException", "InvalidOperation", "No such host is known. (nonexistent-host.invalid:80)")]
     [InlineData("WebConnectionFailed", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeWebRequestCommand", "System.Net.WebException", "InvalidOperation", "Der Remotename konnte nicht aufgelöst werden: \"nonexistent-host.invalid\"")]
     [InlineData("WebConnectionFailed", "System.Threading.Tasks.TaskCanceledException,Microsoft.PowerShell.Commands.InvokeWebRequestCommand", "System.Threading.Tasks.TaskCanceledException", "NotSpecified", "The request was canceled due to the configured HttpClient.Timeout of 5 seconds elapsing.")]
+    [InlineData("WebConnectionFailed", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeWebRequestCommand", "System.Net.Http.HttpRequestException", "InvalidOperation", "The SSL connection could not be established, see inner exception.")]
+    [InlineData("WebConnectionFailed", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeWebRequestCommand", "System.Net.Http.HttpRequestException", "InvalidOperation", "Cannot determine the frame size or a corrupted frame was received.")]
+    [InlineData("WebConnectionFailed", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeRestMethodCommand", "System.Net.Http.HttpRequestException", "InvalidOperation", "The remote certificate is invalid because of errors in the certificate chain: UntrustedRoot")]
+    [InlineData("WebConnectionFailed", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeWebRequestCommand", "System.Net.Http.HttpRequestException", "InvalidOperation", "No route to host (10.255.255.1:80)")]
+    [InlineData("WebConnectionFailed", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeWebRequestCommand", "System.Net.WebException", "InvalidOperation", "The request was aborted: Could not create SSL/TLS secure channel.")]
+    [InlineData("WebConnectionFailed", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeRestMethodCommand", "System.Net.WebException", "InvalidOperation", "The underlying connection was closed: Could not establish trust relationship for the SSL/TLS secure channel.")]
+    [InlineData("WebConnectionFailed", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeWebRequestCommand", "System.Net.WebException", "InvalidOperation", "The underlying connection was closed: An unexpected error occurred on a send.")]
+    [InlineData("WebConnectionFailed", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeWebRequestCommand", "System.Net.WebException", "InvalidOperation", "Die Anfrage wurde abgebrochen: Es konnte kein geschützter SSL/TLS-Kanal erstellt werden.")]
+    [InlineData("WebConnectionFailed", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeWebRequestCommand", "System.Net.WebException", "InvalidOperation", "Die zugrunde liegende Verbindung wurde geschlossen: Unerwarteter Fehler beim Senden.")]
+    [InlineData("WebConnectionFailed", "WebException", "System.Management.Automation.MethodInvocationException", "NotSpecified", "Exception calling \"DownloadString\" with \"1\" argument(s): \"The SSL connection could not be established, see inner exception.\"")]
     [InlineData("WebHttpError", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeWebRequestCommand", "Microsoft.PowerShell.Commands.HttpResponseException", "InvalidOperation", "Response status code does not indicate success: 404 (Not Found).")]
     [InlineData("WebHttpError", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeRestMethodCommand", "Microsoft.PowerShell.Commands.HttpResponseException", "InvalidOperation", "{\"error\":\"not found\"}")]
     [InlineData("WebHttpError", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeWebRequestCommand", "System.Net.WebException", "InvalidOperation", "Der Remoteserver hat einen Fehler zurückgegeben: (404) Nicht gefunden.")]
+    [InlineData("WebHttpError", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeWebRequestCommand", "Microsoft.PowerShell.Commands.HttpResponseException", "InvalidOperation", "Response status code does not indicate success: 500 (Internal Server Error).")]
+    [InlineData("WebHttpError", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeWebRequestCommand", "Microsoft.PowerShell.Commands.HttpResponseException", "InvalidOperation", "404 Not Found404 Not Foundnginx")]
+    [InlineData("WebHttpError", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeRestMethodCommand", "Microsoft.PowerShell.Commands.HttpResponseException", "InvalidOperation", "\n{\n  \"message\": \"Not Found\",\n  \"documentation_url\": \"https://docs.example.com/rest\"\n}")]
+    [InlineData("WebHttpError", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeWebRequestCommand", "Microsoft.PowerShell.Commands.HttpResponseException", "InvalidOperation", "Bitte zuerst anmelden")]
+    [InlineData("WebHttpError", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeRestMethodCommand", "System.Net.WebException", "InvalidOperation", "{\"message\":\"Bad credentials\",\"documentation_url\":\"https://docs.example.com/rest\"}")]
+    [InlineData("WebHttpError", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeWebRequestCommand", "System.Net.WebException", "InvalidOperation", "Server Error 404 - File or directory not found. The resource you are looking for might have been removed.")]
+    [InlineData("WebHttpError", "WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeWebRequestCommand", "System.Net.WebException", "InvalidOperation", "Die angeforderte Seite gibt es nicht.")]
+    [InlineData("WebHttpError", "WebException", "System.Management.Automation.MethodInvocationException", "NotSpecified", "Exception calling \"DownloadString\" with \"1\" argument(s): \"The remote server returned an error: (404) Not Found.\"")]
     [InlineData("WebInvalidUri", "System.UriFormatException,Microsoft.PowerShell.Commands.InvokeWebRequestCommand", "System.UriFormatException", "NotSpecified", "Invalid URI: The hostname could not be parsed.")]
     [InlineData("WebInvalidUri", "WebCmdletIEDomNotSupportedException,Microsoft.PowerShell.Commands.InvokeWebRequestCommand", "System.NotSupportedException", "NotImplemented", "The 'htp' scheme is not supported.")]
     [InlineData("TestConnectionFailed", "TestConnectionException,Microsoft.PowerShell.Commands.TestConnectionCommand", "System.Net.NetworkInformation.PingException", "ResourceUnavailable", "Testing connection to computer 'nonexistent-host-xyz.invalid' failed: Cannot resolve the target name.")]
@@ -157,6 +190,10 @@ public class RuntimeErrorCoverageTests
     [InlineData("InvokeMethodOnNull", "InvokeMethodOnNull", "System.Management.Automation.RuntimeException", "InvalidOperation", "You cannot call a method on a null-valued expression.")]
     [InlineData("ExecutionPolicy", "UnauthorizedAccess", "System.Management.Automation.PSSecurityException", "SecurityError", "File C:\\x.ps1 cannot be loaded because running scripts is disabled on this system.")]
     [InlineData("AccessDenied", "FileOpenFailure,Microsoft.PowerShell.Commands.OutFileCommand", "System.UnauthorizedAccessException", "OpenError", "Access to the path '/' is denied.")]
+    // a folder instead of a file: Windows PowerShell 5.1 (Get-/Set-Content) and PowerShell 7 (Export-Csv) say "access denied"
+    [InlineData("AccessDenied", "GetContentReaderUnauthorizedAccessError,Microsoft.PowerShell.Commands.GetContentCommand", "System.UnauthorizedAccessException", "PermissionDenied", "Access to the path 'C:\\Temp\\Daten' is denied.")]
+    [InlineData("AccessDenied", "GetContentWriterUnauthorizedAccessError,Microsoft.PowerShell.Commands.SetContentCommand", "System.UnauthorizedAccessException", "PermissionDenied", "Der Zugriff auf den Pfad \"C:\\Temp\\Daten\" wurde verweigert.")]
+    [InlineData("AccessDenied", "FileOpenFailure,Microsoft.PowerShell.Commands.ExportCsvCommand", "System.UnauthorizedAccessException", "OpenError", "Access to the path '/tmp/pw/ordner' is denied.")]
     [InlineData("StartProcessFailed", "InvalidOperationException,Microsoft.PowerShell.Commands.StartProcessCommand", "System.InvalidOperationException", "InvalidOperation", "This command cannot be run due to the error: The system cannot find the file specified.")]
     public void Real_runtime_errors_get_the_right_explanation(string expectedId, string fqid, string exceptionType, string category, string message)
     {
@@ -224,6 +261,45 @@ public class RuntimeErrorCoverageTests
             if (e.KbTopic != null)
                 Assert.True(kb.GetTopic(e.KbTopic) != null, $"{e.Id}: unknown kbTopic '{e.KbTopic}'");
         }
+    }
+
+    [Fact]
+    public void Corrected_explanations_stay_accurate()
+    {
+        RuntimeErrorEntry Entry(string id) => Explainer.Entries.Single(e => e.Id == id);
+        foreach (var lang in new[] { "de", "en" })
+        {
+            string Text(LocText t) => lang == "de" ? t.De : t.En;
+
+            // Copy-Item overwrites silently; Move-Item only with -Force; Rename-Item never
+            var move = Entry("MoveRenameTargetExists");
+            Assert.Contains("Copy-Item", Text(move.Why));
+            Assert.Contains("Test-Path", Text(move.HowToFix));
+            Assert.DoesNotContain("Copy-Item)", Text(move.HowToFix));
+
+            // "access denied" is often a folder instead of a file: checked before the administrator hint
+            var denied = Text(Entry("AccessDenied").HowToFix);
+            Assert.Contains("-PathType Container", denied);
+            Assert.True(denied.IndexOf("-PathType Container", StringComparison.Ordinal) < denied.IndexOf("dministrator", StringComparison.Ordinal), lang + ": folder check must come first");
+
+            // TLS 1.2 hint for Windows PowerShell 5.1
+            Assert.Contains("[Net.SecurityProtocolType]::Tls12", Text(Entry("WebConnectionFailed").HowToFix));
+
+            // only an unclosed [ is an invalid wildcard; closed brackets are "not found" with -Path
+            Assert.Contains(" [1.jpg'", Text(Entry("InvalidWildcardPattern").Why));
+            Assert.Contains("-LiteralPath", Text(Entry("PathNotFound").HowToFix));
+        }
+        // New-Item creates intermediate folders without -Force
+        Assert.DoesNotContain("-Force legt auch Zwischenordner an", Entry("TargetFolderMissing").HowToFix.De);
+        Assert.DoesNotContain("-Force also creates intermediate folders", Entry("TargetFolderMissing").HowToFix.En);
+    }
+
+    [Fact]
+    public void Http_status_explanation_needs_an_http_answer()
+    {
+        // WebCmdletWebResponseException alone (any connection problem) is not an HTTP status error
+        Assert.Empty(Explainer.Entries.Single(e => e.Id == "WebHttpError").ErrorIds);
+        Assert.NotEqual("WebHttpError", MatchId("WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeWebRequestCommand", "System.Net.Http.HttpRequestException", "InvalidOperation", "Received an unexpected EOF or 0 bytes from the transport stream."));
     }
 
     [Fact]

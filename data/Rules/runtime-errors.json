@@ -239,7 +239,8 @@
         "Additional non-parsable characters",
         "Exception calling \"ToInt(16|32|64)\" .*Invalid Base",
         "erkennbaren Ziffern",
-        "nicht analysierbare Zeichen"
+        "nicht analysierbare Zeichen",
+        "\"ToInt(16|32|64)\" .*Ungültige Basis"
       ],
       "title": {
         "de": "Die Zeichenfolge ist keine gültige Zahl in diesem Zahlensystem",
@@ -340,23 +341,26 @@
     {
       "id": "ComparisonFailure",
       "errorIds": [
-        "^ComparisonFailure"
+        "^ComparisonFailure",
+        "^NotIcomparable",
+        "^PSObjectCompareTo"
       ],
       "exceptionTypes": [],
       "messagePatterns": [
-        "Could not compare \".*\" to \""
+        "Could not compare \".*\" to \"",
+        "IComparable"
       ],
       "title": {
         "de": "Die beiden Werte können nicht verglichen werden",
         "en": "The two values cannot be compared"
       },
       "why": {
-        "de": "Bei -gt, -lt, -ge oder -le wandelt PowerShell den rechten Wert in den Typ des linken Werts um. Das ist hier gescheitert – zum Beispiel wird ein Datum mit einem Text verglichen, der kein Datum ist, oder eine Zahl mit einem Text, der keine Zahl ist.",
-        "en": "With -gt, -lt, -ge or -le PowerShell converts the right value into the type of the left value. That failed here – for example a date is compared with a text that is not a date, or a number with a text that is not a number."
+        "de": "Bei -gt, -lt, -ge oder -le wandelt PowerShell den rechten Wert in den Typ des linken Werts um. Das ist hier gescheitert – zum Beispiel wird ein Datum mit einem Text verglichen, der kein Datum ist ((Get-Date) -gt 'gestern'), eine Zahl mit einem Datum oder eine Versionsnummer ([version]) mit einem Text, der keine Version ist. Ganze Objekte (z. B. eine Datei aus Get-ChildItem oder eine Hashtable) lassen sich gar nicht mit -gt oder -lt vergleichen.",
+        "en": "With -gt, -lt, -ge or -le PowerShell converts the right value into the type of the left value. That failed here – for example a date is compared with a text that is not a date ((Get-Date) -gt 'yesterday'), a number with a date, or a version number ([version]) with a text that is not a version. Whole objects (e.g. a file from Get-ChildItem or a hashtable) cannot be compared with -gt or -lt at all."
       },
       "howToFix": {
-        "de": "Achte darauf, dass beide Seiten vom gleichen Typ sind. Bei Datumsvergleichen erzeugst du den Vergleichswert mit Get-Date bzw. (Get-Date).AddDays(-7). Bei Zahlen verwende [int] oder [double] vor dem Text.",
-        "en": "Make sure both sides have the same type. For date comparisons create the comparison value with Get-Date or (Get-Date).AddDays(-7). For numbers put [int] or [double] in front of the text."
+        "de": "Achte darauf, dass beide Seiten vom gleichen Typ sind. Bei Datumsvergleichen erzeugst du den Vergleichswert mit Get-Date bzw. (Get-Date).AddDays(-7). Bei Objekten vergleichst du eine Eigenschaft, z. B. $datei.Length -gt 1MB statt $datei -gt 1MB.",
+        "en": "Make sure both sides have the same type. For date comparisons create the comparison value with Get-Date or (Get-Date).AddDays(-7). For objects compare a property, e.g. $file.Length -gt 1MB instead of $file -gt 1MB."
       },
       "example": {
         "de": "$grenze = (Get-Date).AddDays(-7)\nGet-ChildItem | Where-Object LastWriteTime -gt $grenze",
@@ -980,7 +984,8 @@
       "exceptionTypes": [],
       "messagePatterns": [
         "does not match the \".*\" pattern",
-        "ValidatePattern"
+        "ValidatePattern",
+        "entspricht nicht dem Muster"
       ],
       "title": {
         "de": "Wert passt nicht zum vorgegebenen Muster (ValidatePattern)",
@@ -1053,7 +1058,9 @@
         "The argument is null or empty",
         "da es NULL ist",
         "da es sich um eine leere Zeichenfolge handelt",
-        "Das Argument ist NULL oder leer"
+        "Das Argument ist NULL oder leer",
+        "The argument is null\\b",
+        "Das Argument ist NULL\\b"
       ],
       "title": {
         "de": "Der Parameter bekommt einen leeren Wert ($null oder '')",
@@ -1203,7 +1210,8 @@
       "exceptionTypes": [],
       "messagePatterns": [
         "You must specify an object for the Get-Member cmdlet",
-        "Objekt für das.{0,3}Get-Member"
+        "Objekt für das.{0,3}Get-Member",
+        "Objekt für das Cmdlet.{0,3}Get-Member"
       ],
       "title": {
         "de": "Get-Member hat kein Objekt bekommen",
@@ -1316,8 +1324,8 @@
         "en": "When writing or copying, the folder the file should go into must already exist. Set-Content, Out-File, Export-Csv, Copy-Item and Move-Item do not create missing folders automatically."
       },
       "howToFix": {
-        "de": "Lege den Ordner vorher an: New-Item -ItemType Directory -Path <Ordner> -Force (-Force legt auch Zwischenordner an und meldet keinen Fehler, wenn der Ordner schon existiert). Prüfe den Pfad auf Tippfehler.",
-        "en": "Create the folder first: New-Item -ItemType Directory -Path <folder> -Force (-Force also creates intermediate folders and does not complain if the folder already exists). Check the path for typos."
+        "de": "Lege den Ordner vorher an: New-Item -ItemType Directory -Path <Ordner> -Force. New-Item legt dabei auch fehlende Zwischenordner an; -Force sorgt nur dafür, dass es keinen Fehler gibt, wenn der Ordner schon existiert. Prüfe den Pfad auf Tippfehler.",
+        "en": "Create the folder first: New-Item -ItemType Directory -Path <folder> -Force. New-Item also creates missing intermediate folders; -Force only makes sure there is no error if the folder already exists. Check the path for typos."
       },
       "example": {
         "de": "$ziel = 'C:\\Temp\\Berichte'\nNew-Item -ItemType Directory -Path $ziel -Force | Out-Null\nGet-Process | Export-Csv -Path (Join-Path $ziel 'prozesse.csv')",
@@ -1348,16 +1356,16 @@
         "en": "A file with this name already exists at the target"
       },
       "why": {
-        "de": "Rename-Item, Move-Item oder Copy-Item wollen eine Datei an eine Stelle schreiben, an der bereits eine Datei gleichen Namens liegt. Damit nichts aus Versehen verloren geht, überschreibt PowerShell sie nicht.",
-        "en": "Rename-Item, Move-Item or Copy-Item want to write a file to a place where a file with the same name already exists. So that nothing is lost by accident, PowerShell does not overwrite it."
+        "de": "Am Ziel liegt schon eine Datei mit diesem Namen. Move-Item und Rename-Item überschreiben sie nicht von selbst, damit nichts aus Versehen verloren geht – Rename-Item überschreibt nie, auch nicht mit -Force. Achtung: Copy-Item verhält sich anders und überschreibt eine vorhandene Datei ohne Fehlermeldung und ohne Nachfrage.",
+        "en": "There already is a file with this name at the target. Move-Item and Rename-Item do not overwrite it on their own, so that nothing is lost by accident – Rename-Item never overwrites, not even with -Force. Careful: Copy-Item behaves differently and overwrites an existing file without an error and without asking."
       },
       "howToFix": {
-        "de": "Wähle einen anderen Namen (z. B. mit Datum), prüfe vorher mit Test-Path oder überschreibe bewusst mit -Force (Move-Item, Copy-Item). Vorsicht: Die alte Datei ist danach weg.",
-        "en": "Choose another name (e.g. with a date), check first with Test-Path or overwrite deliberately with -Force (Move-Item, Copy-Item). Careful: the old file is gone afterwards."
+        "de": "Wähle einen anderen Namen (z. B. mit Datum) oder prüfe vorher mit Test-Path, ob das Ziel schon existiert. Nur Move-Item überschreibt mit -Force – Vorsicht: Die alte Datei ist danach weg. Bei Rename-Item musst du die vorhandene Datei vorher selbst umbenennen oder löschen. Prüfe auch vor Copy-Item mit Test-Path, ob es das Ziel schon gibt – sonst ist die alte Datei unbemerkt überschrieben.",
+        "en": "Choose another name (e.g. with a date) or check first with Test-Path whether the target already exists. Only Move-Item overwrites with -Force – careful: the old file is gone afterwards. With Rename-Item you have to rename or delete the existing file yourself first. Also check with Test-Path before Copy-Item whether the target already exists – otherwise the old file is silently overwritten."
       },
       "example": {
-        "de": "$neu = 'bericht_{0:yyyy-MM-dd}.txt' -f (Get-Date)\nif (-not (Test-Path $neu)) { Rename-Item -Path .\\bericht.txt -NewName $neu }",
-        "en": "$new = 'report_{0:yyyy-MM-dd}.txt' -f (Get-Date)\nif (-not (Test-Path $new)) { Rename-Item -Path .\\report.txt -NewName $new }"
+        "de": "$neu = 'bericht_{0:yyyy-MM-dd}.txt' -f (Get-Date)\nif (-not (Test-Path $neu)) { Rename-Item -Path .\\bericht.txt -NewName $neu }\n# Copy-Item würde ohne Nachfrage überschreiben – deshalb vorher prüfen:\n$ziel = Join-Path -Path .\\Sicherung -ChildPath $neu\nif (-not (Test-Path $ziel)) { Copy-Item -Path $neu -Destination $ziel }",
+        "en": "$new = 'report_{0:yyyy-MM-dd}.txt' -f (Get-Date)\nif (-not (Test-Path $new)) { Rename-Item -Path .\\report.txt -NewName $new }\n# Copy-Item would overwrite without asking – so check first:\n$target = Join-Path -Path .\\Backup -ChildPath $new\nif (-not (Test-Path $target)) { Copy-Item -Path $new -Destination $target }"
       },
       "kbTopic": "f-rename-item",
       "neverAutoFix": true
@@ -1515,8 +1523,8 @@
         "en": "Invalid wildcard pattern – square brackets in the name"
       },
       "why": {
-        "de": "Bei -like und bei Pfaden (-Path) haben [ und ] eine Sonderbedeutung: [abc] steht für eines der Zeichen a, b oder c. Eine einzelne, nicht geschlossene [ ist deshalb ein ungültiges Muster. Das passiert oft bei Dateinamen wie 'Foto [1].jpg'.",
-        "en": "With -like and with paths (-Path), [ and ] have a special meaning: [abc] stands for one of the characters a, b or c. A single, unclosed [ is therefore an invalid pattern. This often happens with file names like 'Photo [1].jpg'."
+        "de": "Bei -like und bei Pfaden (-Path) haben [ und ] eine Sonderbedeutung: [abc] steht für eines der Zeichen a, b oder c. Eine einzelne, nicht geschlossene [ ist deshalb ein ungültiges Muster – das passiert z. B. bei Dateinamen wie 'Foto [1.jpg'. Geschlossene Klammern wie in 'Foto [1].jpg' sind dagegen ein gültiges Muster: Dann gibt es keinen Fehler, aber -Path findet die Datei nicht.",
+        "en": "With -like and with paths (-Path), [ and ] have a special meaning: [abc] stands for one of the characters a, b or c. A single, unclosed [ is therefore an invalid pattern – this happens e.g. with file names like 'Photo [1.jpg'. Closed brackets as in 'Photo [1].jpg', on the other hand, are a valid pattern: then there is no error, but -Path does not find the file."
       },
       "howToFix": {
         "de": "Verwende für Pfade mit eckigen Klammern -LiteralPath statt -Path. Bei -like maskierst du die Klammern mit Backtick (`[) oder mit [WildcardPattern]::Escape($text).",
@@ -1607,7 +1615,6 @@
       ],
       "exceptionTypes": [
         "System.Net.Http.HttpRequestException",
-        "System.Net.WebException",
         "System.Threading.Tasks.TaskCanceledException"
       ],
       "messagePatterns": [
@@ -1626,19 +1633,31 @@
         "Der Vorgang hat das Zeitlimit überschritten",
         "HttpClient\\.Timeout",
         "A connection attempt failed",
-        "Ein Verbindungsversuch ist fehlgeschlagen"
+        "Ein Verbindungsversuch ist fehlgeschlagen",
+        "SSL connection could not be established",
+        "SSL-Verbindung konnte nicht hergestellt werden",
+        "SSL/TLS",
+        "remote certificate is invalid",
+        "remote party sent a TLS alert",
+        "Cannot determine the frame size or a corrupted frame was received",
+        "unexpected EOF or 0 bytes from the transport stream",
+        "The underlying connection was closed",
+        "Die zugrunde liegende Verbindung wurde geschlossen",
+        "An error occurred while sending the request",
+        "The response ended prematurely",
+        "Unable to read data from the transport connection"
       ],
       "title": {
-        "de": "Der Server ist nicht erreichbar (Name, Netzwerk oder Zeitüberschreitung)",
-        "en": "The server cannot be reached (name, network or timeout)"
+        "de": "Keine Verbindung zum Server (Name, Netzwerk, Zeitüberschreitung oder SSL/TLS)",
+        "en": "No connection to the server (name, network, timeout or SSL/TLS)"
       },
       "why": {
-        "de": "Invoke-WebRequest/Invoke-RestMethod hat gar keine Antwort vom Server bekommen. Entweder ist der Servername falsch geschrieben bzw. nicht per DNS auflösbar, es besteht keine Internet- oder Netzwerkverbindung (Proxy, Firewall), der Server lehnt die Verbindung ab, oder er hat nicht rechtzeitig geantwortet.",
-        "en": "Invoke-WebRequest/Invoke-RestMethod got no answer from the server at all. Either the server name is misspelled or cannot be resolved via DNS, there is no internet or network connection (proxy, firewall), the server refuses the connection, or it did not answer in time."
+        "de": "Invoke-WebRequest/Invoke-RestMethod hat keine Antwort vom Server bekommen – die Verbindung kam nicht zustande oder brach ab. Entweder ist der Servername falsch geschrieben bzw. nicht per DNS auflösbar, es besteht keine Internet- oder Netzwerkverbindung (Proxy, Firewall), der Server lehnt die Verbindung ab, oder er hat nicht rechtzeitig geantwortet. Bei https-Adressen kann außerdem die verschlüsselte Verbindung (SSL/TLS) scheitern: Das Zertifikat des Servers ist ungültig oder abgelaufen, oder Windows PowerShell 5.1 bietet nur alte Verschlüsselungsprotokolle an, die der Server ablehnt.",
+        "en": "Invoke-WebRequest/Invoke-RestMethod got no answer from the server – the connection could not be established or broke off. Either the server name is misspelled or cannot be resolved via DNS, there is no internet or network connection (proxy, firewall), the server refuses the connection, or it did not answer in time. With https addresses the encrypted connection (SSL/TLS) can fail as well: the server's certificate is invalid or expired, or Windows PowerShell 5.1 only offers old encryption protocols that the server rejects."
       },
       "howToFix": {
-        "de": "Prüfe die Adresse (Tippfehler, http/https). Teste die Verbindung mit Resolve-DnsName <Server> und Test-NetConnection <Server> -Port 443. Fange Netzwerkfehler mit try/catch ab und erhöhe ggf. -TimeoutSec.",
-        "en": "Check the address (typos, http/https). Test the connection with Resolve-DnsName <server> and Test-NetConnection <server> -Port 443. Catch network errors with try/catch and increase -TimeoutSec if needed."
+        "de": "Prüfe die Adresse (Tippfehler, http/https). Teste die Verbindung mit Resolve-DnsName <Server> und Test-NetConnection <Server> -Port 443. Bei SSL/TLS-Fehlern in Windows PowerShell 5.1 schalte vor der Anfrage TLS 1.2 ein: [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12. Fange Netzwerkfehler mit try/catch ab und erhöhe ggf. -TimeoutSec.",
+        "en": "Check the address (typos, http/https). Test the connection with Resolve-DnsName <server> and Test-NetConnection <server> -Port 443. For SSL/TLS errors in Windows PowerShell 5.1 switch on TLS 1.2 before the request: [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12. Catch network errors with try/catch and increase -TimeoutSec if needed."
       },
       "example": {
         "de": "try {\n    $antwort = Invoke-RestMethod -Uri 'https://api.example.com/daten' -TimeoutSec 30\n}\ncatch {\n    Write-Warning \"Server nicht erreichbar: $($_.Exception.Message)\"\n}",
@@ -1649,24 +1668,31 @@
     },
     {
       "id": "WebHttpError",
-      "errorIds": [
-        "^WebCmdletWebResponseException"
+      "errorIds": [],
+      "errorIdsWithMessage": [
+        "^WebCmdletWebResponseException",
+        "^WebException"
       ],
       "exceptionTypes": [
-        "Microsoft.PowerShell.Commands.HttpResponseException"
+        "Microsoft.PowerShell.Commands.HttpResponseException",
+        "System.Net.WebException"
       ],
       "messagePatterns": [
         "Response status code does not indicate success",
         "The remote server returned an error",
-        "Der Remoteserver hat einen Fehler zurückgegeben"
+        "Der Remoteserver hat einen Fehler zurückgegeben",
+        "\\([45]\\d\\d\\)",
+        "\\b[45]\\d\\d\\b[\\s:.\\-]*(Bad Request|Unauthorized|Forbidden|Not Found|Method Not Allowed|Not Acceptable|Proxy Authentication Required|Request Time-?out|Conflict|Gone|Unsupported Media Type|Unprocessable (Entity|Content)|Too Many Requests|Internal Server Error|Not Implemented|Bad Gateway|Service Unavailable|Gateway Time-?out|File or directory not found)",
+        "HTTP Error [45]\\d\\d",
+        "^\\s*\\{\\s*\"[^\"]+\"\\s*:"
       ],
       "title": {
         "de": "Der Webserver hat mit einem Fehlercode geantwortet (z. B. 404 oder 500)",
         "en": "The web server answered with an error code (e.g. 404 or 500)"
       },
       "why": {
-        "de": "Die Verbindung zum Server hat geklappt, aber der Server hat die Anfrage abgelehnt. Der HTTP-Statuscode sagt, warum: 400 = Anfrage fehlerhaft, 401/403 = keine Berechtigung bzw. Anmeldung fehlt, 404 = Adresse gibt es nicht, 429 = zu viele Anfragen, 5xx = Fehler auf dem Server.",
-        "en": "The connection to the server worked, but the server rejected the request. The HTTP status code tells you why: 400 = bad request, 401/403 = no permission or login missing, 404 = address does not exist, 429 = too many requests, 5xx = error on the server."
+        "de": "Die Verbindung zum Server hat geklappt, aber der Server hat die Anfrage abgelehnt. Der HTTP-Statuscode sagt, warum: 400 = Anfrage fehlerhaft, 401/403 = keine Berechtigung bzw. Anmeldung fehlt, 404 = Adresse gibt es nicht, 429 = zu viele Anfragen, 5xx = Fehler auf dem Server. Manchmal zeigt PowerShell statt des Codes gleich die Fehlerseite oder den JSON-Text, den der Server zurückgeschickt hat.",
+        "en": "The connection to the server worked, but the server rejected the request. The HTTP status code tells you why: 400 = bad request, 401/403 = no permission or login missing, 404 = address does not exist, 429 = too many requests, 5xx = error on the server. Sometimes PowerShell shows the error page or the JSON text the server sent back instead of the code."
       },
       "howToFix": {
         "de": "Prüfe die URL (Pfad, Parameter), die Anmeldedaten (-Headers, -Credential) und die Methode (-Method). Den Statuscode bekommst du im catch-Block über $_.Exception.Response.StatusCode. Bei 5xx-Fehlern hilft oft nur später erneut versuchen.",
@@ -2289,12 +2315,12 @@
         "en": "The path does not exist"
       },
       "why": {
-        "de": "Die Datei bzw. der Ordner wurde nicht gefunden. Häufige Ursachen: ein Tippfehler, ein relativer Pfad, der vom aktuellen Ordner aus gesucht wird (nicht vom Skriptordner), eine leere Variable im Pfad, ein fehlendes \\ zwischen Ordner und Dateiname oder ein Registry-Pfad ohne Doppelpunkt (HKCU\\ statt HKCU:\\).",
-        "en": "The file or folder was not found. Common causes: a typo, a relative path resolved from the current folder (not the script folder), an empty variable in the path, a missing \\ between folder and file name or a registry path without colon (HKCU\\ instead of HKCU:\\)."
+        "de": "Die Datei bzw. der Ordner wurde nicht gefunden. Häufige Ursachen: ein Tippfehler, ein relativer Pfad, der vom aktuellen Ordner aus gesucht wird (nicht vom Skriptordner), eine leere Variable im Pfad, ein fehlendes \\ zwischen Ordner und Dateiname, ein Registry-Pfad ohne Doppelpunkt (HKCU\\ statt HKCU:\\) oder eckige Klammern im Namen (z. B. 'Foto [1].jpg'): -Path liest [1] als Platzhalter und sucht deshalb nach 'Foto 1.jpg'.",
+        "en": "The file or folder was not found. Common causes: a typo, a relative path resolved from the current folder (not the script folder), an empty variable in the path, a missing \\ between folder and file name, a registry path without colon (HKCU\\ instead of HKCU:\\) or square brackets in the name (e.g. 'Photo [1].jpg'): -Path reads [1] as a wildcard and therefore looks for 'Photo 1.jpg'."
       },
       "howToFix": {
-        "de": "Prüfe den Pfad mit Test-Path. Baue Pfade zu Dateien neben dem Skript mit Join-Path -Path $PSScriptRoot -ChildPath 'datei.txt'. Gib den Pfad zur Kontrolle mit Write-Host aus, bevor du ihn verwendest.",
-        "en": "Check the path with Test-Path. Build paths to files next to the script with Join-Path -Path $PSScriptRoot -ChildPath 'file.txt'. Print the path with Write-Host to check it before using it."
+        "de": "Prüfe den Pfad mit Test-Path. Baue Pfade zu Dateien neben dem Skript mit Join-Path -Path $PSScriptRoot -ChildPath 'datei.txt'. Gib den Pfad zur Kontrolle mit Write-Host aus, bevor du ihn verwendest. Enthält der Name eckige Klammern, verwende -LiteralPath statt -Path.",
+        "en": "Check the path with Test-Path. Build paths to files next to the script with Join-Path -Path $PSScriptRoot -ChildPath 'file.txt'. Print the path with Write-Host to check it before using it. If the name contains square brackets, use -LiteralPath instead of -Path."
       },
       "example": {
         "de": "$pfad = Join-Path -Path $PSScriptRoot -ChildPath 'daten.txt'\nif (Test-Path -Path $pfad) { Get-Content -Path $pfad } else { Write-Warning \"Nicht gefunden: $pfad\" }",
@@ -2513,12 +2539,12 @@
         "en": "Access denied"
       },
       "why": {
-        "de": "Du hast nicht die nötigen Rechte für diese Datei, diesen Ordner oder diese Einstellung. Typische Fälle: Systemordner (C:\\Windows, C:\\Program Files), Dateien anderer Benutzer, schreibgeschützte Dateien oder Einstellungen, die Administratorrechte brauchen (HKLM:, Dienste).",
-        "en": "You do not have the necessary rights for this file, folder or setting. Typical cases: system folders (C:\\Windows, C:\\Program Files), other users' files, read-only files or settings that need administrator rights (HKLM:, services)."
+        "de": "Du hast nicht die nötigen Rechte für diese Datei, diesen Ordner oder diese Einstellung. Typische Fälle: Systemordner (C:\\Windows, C:\\Program Files), Dateien anderer Benutzer, schreibgeschützte Dateien oder Einstellungen, die Administratorrechte brauchen (HKLM:, Dienste). Oft ist es aber gar kein Rechteproblem: Zeigt der Pfad auf einen Ordner statt auf eine Datei, melden manche Befehle ebenfalls „Zugriff verweigert“ – z. B. Out-File und Export-Csv, in Windows PowerShell 5.1 auch Get-Content, Set-Content und Add-Content.",
+        "en": "You do not have the necessary rights for this file, folder or setting. Typical cases: system folders (C:\\Windows, C:\\Program Files), other users' files, read-only files or settings that need administrator rights (HKLM:, services). Often it is not a rights problem at all, though: if the path points to a folder instead of a file, some commands also report \"access denied\" – e.g. Out-File and Export-Csv, and in Windows PowerShell 5.1 also Get-Content, Set-Content and Add-Content."
       },
       "howToFix": {
-        "de": "Arbeite in Ordnern, die dir gehören (z. B. $HOME\\Documents oder einem Testordner). Brauchst du wirklich Administratorrechte, starte PowerShell als Administrator – aber nur, wenn du weißt, was das Skript verändert, und wenn du es darfst.",
-        "en": "Work in folders that belong to you (e.g. $HOME\\Documents or a test folder). If you really need administrator rights, start PowerShell as administrator – but only if you know what the script changes and you are allowed to."
+        "de": "Prüfe zuerst, ob der Pfad auf einen Ordner statt auf eine Datei zeigt: Test-Path -Path $pfad -PathType Container liefert dann True – hänge in diesem Fall den Dateinamen an (Join-Path). Arbeite in Ordnern, die dir gehören (z. B. $HOME\\Documents oder einem Testordner). Brauchst du wirklich Administratorrechte, starte PowerShell als Administrator – aber nur, wenn du weißt, was das Skript verändert, und wenn du es darfst.",
+        "en": "First check whether the path points to a folder instead of a file: Test-Path -Path $path -PathType Container then returns True – in that case append the file name (Join-Path). Work in folders that belong to you (e.g. $HOME\\Documents or a test folder). If you really need administrator rights, start PowerShell as administrator – but only if you know what the script changes and you are allowed to."
       },
       "example": {
         "de": "Set-Content -Path 'C:\\Windows\\test.txt' -Value 'x'                      # Zugriff verweigert\nSet-Content -Path (Join-Path -Path $HOME -ChildPath 'test.txt') -Value 'x'   # funktioniert",
