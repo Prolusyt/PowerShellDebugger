@@ -57,6 +57,12 @@ internal static class Program
                 var (text, path) = ReadSource(Arg(0), o);
                 return text == null ? Commands.ExitUsage : Commands.Analyze(text, path, o);
             }
+            case "scan": case "pruefen": case "prüfen": case "ci":
+                return CiCommands.Scan(rest, o);
+            case "error": case "fehler": case "why": case "warum": case "errormsg":
+                return CiCommands.ExplainError(rest, o);
+            case "rules": case "regeln":
+                return CiCommands.Rules(string.Join(' ', rest), o);
             case "explain": case "erklaeren": case "erklären":
             {
                 var src = Arg(0);
@@ -176,6 +182,10 @@ internal static class Program
               msdoku <Befehl|about_…|Suche> [5.1|7.4|7.6] [--volltext]   komplette Microsoft-Doku (offline, Englisch)
               expand <Datei> [--out neu.ps1]   Kurzformen ausschreiben (gps → Get-Process, -desc → -Descending) als NEUE Datei
               shorten <Datei> [--out neu.ps1]  Befehle in Kurzformen umwandeln (Get-Process → gps) als NEUE Datei
+              scan [Ordner|Dateien…]       Alle Skripte eines Ordners prüfen (führt nichts aus); Berichte für Build-Server:
+                   [--sarif a.sarif] [--junit a.xml] [--html a.html] [--fail-on error|warning|info|none] [--exclude Muster]
+              error ["Fehlermeldung"|-] [--script s.ps1]     Kopierte rote Fehlermeldung erklären (5.1/7, Deutsch/Englisch)
+              rules [Regel-ID|Suche] [--markdown]            Alle Regeln der Analyse anzeigen
 
             Optionen: --json  --lang de|en  --engine 5.1|7  --target 5.1|7|both  --no-school  --brief  --no-color  --yes
             Dateipfade dürfen Leerzeichen enthalten (in Anführungszeichen) – Drag & Drop ins Konsolenfenster funktioniert.
@@ -200,6 +210,10 @@ internal static class Program
               msdocs <command|about_…|search> [5.1|7.4|7.6] [--fulltext]   complete Microsoft documentation (offline)
               expand <file> [--out new.ps1]    write out short forms (gps → Get-Process, -desc → -Descending) as a NEW file
               shorten <file> [--out new.ps1]   turn commands into short forms (Get-Process → gps) as a NEW file
+              scan [folder|files…]         check every script in a folder (runs nothing); reports for build servers:
+                   [--sarif a.sarif] [--junit a.xml] [--html a.html] [--fail-on error|warning|info|none] [--exclude pattern]
+              error ["error message"|-] [--script s.ps1]     explain a copied red error message (5.1/7, German/English)
+              rules [rule id|search] [--markdown]            list the analyzer's rules
 
             Options: --json  --lang de|en  --engine 5.1|7  --target 5.1|7|both  --no-school  --brief  --no-color  --yes
             Paths may contain spaces (in quotes) – drag and drop into the console window works.

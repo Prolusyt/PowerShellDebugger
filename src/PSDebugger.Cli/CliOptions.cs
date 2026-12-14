@@ -27,6 +27,18 @@ internal sealed class CliOptions
     public bool IncludeHints { get; set; } = true;
     public List<string> Rules { get; } = new();
     public List<string> Positional { get; } = new();
+    // scan / CI reports
+    public string? Sarif { get; set; }
+    public string? JUnit { get; set; }
+    public string? Html { get; set; }
+    /// <summary>--fail-on error|warning|info|hint|none: lowest severity that makes scan return exit code 1.</summary>
+    public PSDebugger.Core.Model.Severity? FailOn { get; set; } = PSDebugger.Core.Model.Severity.Error;
+    public List<string> Exclude { get; } = new();
+    public List<string> Include { get; } = new();
+    public bool NoRecurse { get; set; }
+    /// <summary>--script: the script an error message belongs to (error command).</summary>
+    public string? Script { get; set; }
+    public bool Markdown { get; set; }
 
     public AnalysisOptions ToAnalysisOptions() => new() { SchoolMode = SchoolMode, Targets = Target };
 
@@ -78,6 +90,26 @@ internal sealed class CliOptions
                     case "--debug-stream": o.ShowDebug = true; break;
                     case "--no-hints": o.IncludeHints = false; break;
                     case "--rules": o.Rules.AddRange(Next().Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
+                    case "--sarif": o.Sarif = Next(); break;
+                    case "--junit": o.JUnit = Next(); break;
+                    case "--html": o.Html = Next(); break;
+                    case "--fail-on":
+                        var fo = Next().ToLowerInvariant();
+                        o.FailOn = fo switch
+                        {
+                            "error" or "errors" or "fehler" => PSDebugger.Core.Model.Severity.Error,
+                            "warning" or "warnings" or "warnung" => PSDebugger.Core.Model.Severity.Warning,
+                            "info" or "information" => PSDebugger.Core.Model.Severity.Information,
+                            "hint" or "hints" or "hinweis" or "all" or "alle" => PSDebugger.Core.Model.Severity.Hint,
+                            "none" or "never" or "nie" or "keine" => null,
+                            _ => throw new ArgumentException(Loc.Pick("--fail-on erwartet error, warning, info, hint oder none.", "--fail-on expects error, warning, info, hint or none.")),
+                        };
+                        break;
+                    case "--exclude": o.Exclude.AddRange(Next().Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
+                    case "--include": o.Include.AddRange(Next().Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
+                    case "--no-recurse": o.NoRecurse = true; break;
+                    case "--script": o.Script = Next(); break;
+                    case "--markdown": case "--md": o.Markdown = true; break;
                     case "--":
                         // everything after "--" is passed to the script
                         for (i++; i < args.Length; i++) o.ScriptArguments.Add(args[i]);
