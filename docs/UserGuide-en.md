@@ -411,7 +411,16 @@ PowerShellDebugger-CLI aliases gsv
 PowerShellDebugger-CLI msdocs Get-Service 7.6
 PowerShellDebugger-CLI expand script.ps1 --out script_long.ps1
 PowerShellDebugger-CLI engines --json
+PowerShellDebugger-CLI scan .\scripts --sarif results.sarif --en   # whole folder, report for build servers
+PowerShellDebugger-CLI watch .\scripts --en                        # check again on every save
+PowerShellDebugger-CLI error error.txt --script script.ps1 --en    # explain a copied red error message
+PowerShellDebugger-CLI rules PSD2002 --en                          # look up a rule
 ```
+
+**New in 1.2:** `scan` checks every script in a folder and can write reports for build servers (SARIF for
+GitHub code scanning, JUnit XML, HTML); `watch` re-checks on every save; `error` explains a copied error
+message (Windows PowerShell 5.1 German/English and PowerShell 7) – in the GUI under
+**Tools › Explain an error message …**; `rules` lists all rules. Details: [CI-INTEGRATION.md](CI-INTEGRATION.md).
 
 Exit codes: 0 ok, 1 findings / syntax errors, 2 usage error, 3 run failed. With redirected
 input, real execution needs `--yes` or `--practice`.

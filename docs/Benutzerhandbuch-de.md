@@ -540,7 +540,16 @@ PowerShellDebugger-CLI msdoku Get-Service 7.6
 PowerShellDebugger-CLI expand Skript.ps1 --out Skript_lang.ps1
 PowerShellDebugger-CLI regex '^\d{4}$' 2024 24
 PowerShellDebugger-CLI engines
+PowerShellDebugger-CLI scan .\Skripte --html bericht.html     # ganzen Ordner prüfen, Bericht als HTML
+PowerShellDebugger-CLI watch .\Skripte                        # bei jedem Speichern neu prüfen
+PowerShellDebugger-CLI error fehler.txt --script Skript.ps1   # kopierte rote Fehlermeldung erklären
+PowerShellDebugger-CLI rules PSD2002                          # eine Regel nachschlagen
 ```
+
+**Neu in 1.2:** `scan` prüft alle Skripte eines Ordners und schreibt auf Wunsch Berichte für Build-Server
+(SARIF für GitHub Code Scanning, JUnit-XML, HTML); `watch` prüft bei jedem Speichern neu; `error` erklärt eine
+kopierte Fehlermeldung (Windows PowerShell 5.1 deutsch/englisch und PowerShell 7) – in der Oberfläche unter
+**Extras › Fehlermeldung erklären …**; `rules` zeigt alle Regeln. Details: [CI-INTEGRATION.md](CI-INTEGRATION.md).
 
 `--json` liefert maschinenlesbare Ausgabe; `--en` schaltet auf Englisch. Exitcodes:
 0 = ok, 1 = Befunde / Syntaxfehler, 2 = Bedienfehler, 3 = Ausführung fehlgeschlagen.
