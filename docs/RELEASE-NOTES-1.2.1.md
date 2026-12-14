@@ -26,7 +26,8 @@ Check a download: `Get-FileHash .\PowerShellDebugger-1.2.1-win-x64.zip` and comp
 
 **Fixed: `Write-Host -ForegroundColor` and `-BackgroundColor` now show their colours.** Until now the program
 received the colours from PowerShell but threw them away, so every `Write-Host` line had the normal text colour –
-for example the chessboard of `Schachbrett.ps1` (Schulbeispiele › 10) was all one colour.
+for example the chessboard of `Schachbrett.ps1` (Schulbeispiele › 10) was all one colour. This works with Windows
+PowerShell 5.1 and PowerShell 7 (checked with 7.4 and 7.6; PowerShell 7.6 hands the colours over differently).
 
 * **Output panel:** every piece keeps its colour, also several colours in one line (`Write-Host … -NoNewline`).
   In the light theme the colours are slightly darker (yellow on white would be unreadable), in the dark theme
@@ -39,8 +40,8 @@ rule finds the same.
 
 ## Tests
 
-* 1023/1023 automated tests on Linux with PowerShell 7, this time including the 21 worker tests that run real
+* 1023/1023 automated tests on Linux with PowerShell 7.4, this time including the 21 worker tests that run real
   scripts (11 new for the colours: line assembly, protocol, and a real `Write-Host` run with `-NoNewline`,
-  foreground and background).
+  foreground and background); the worker and colour tests also with PowerShell 7.6.
 * The colours in the GUI itself were checked by compiling (XAML check: 0 problems) and by the Windows GUI
   self-test in CI; they were not looked at by hand.

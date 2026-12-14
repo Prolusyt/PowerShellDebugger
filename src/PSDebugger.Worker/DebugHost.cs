@@ -161,11 +161,46 @@ namespace PSDebugger.Worker
             return ss;
         }
 
-        public override void Write(string value) => _out.Write("host", value);
+        // Write-Host -ForegroundColor/-BackgroundColor. PowerShell 7.6+ drops the colours before Write(string) because
+        // the worker sets $PSStyle.OutputRendering = 'PlainText' (no ANSI escape sequences in the output). Just before
+        // that write it hands the whole Write-Host record to WriteInformation, colours included: they are kept here
+        // and given to the next Write/WriteLine with the same text. Windows PowerShell 5.1 and PowerShell 7.4 call
+        // Write(ConsoleColor, ConsoleColor, string) directly.
+        private string _hostText, _hostFg, _hostBg;
+
+        public override void WriteInformation(InformationRecord record)
+        {
+            _hostText = null;
+            if (record?.MessageData is HostInformationMessage m && record.Tags != null && record.Tags.Contains("PSHOST"))
+            {
+                var fg = m.ForegroundColor.HasValue ? ColorName(m.ForegroundColor.Value, DebugRawUI.NormalForeground) : null;
+                var bg = m.BackgroundColor.HasValue ? ColorName(m.BackgroundColor.Value, DebugRawUI.NormalBackground) : null;
+                if (fg != null || bg != null) { _hostText = m.Message ?? ""; _hostFg = fg; _hostBg = bg; }
+            }
+        }
+
+        /// <summary>True (and the colours) when <paramref name="value"/> is the text of the Write-Host record just announced.</summary>
+        private bool TakeHostColors(string value, out string fg, out string bg)
+        {
+            fg = _hostFg; bg = _hostBg;
+            bool match = _hostText != null && _hostText == (value ?? "");
+            _hostText = null;
+            return match;
+        }
+
+        public override void Write(string value)
+        {
+            if (TakeHostColors(value, out var fg, out var bg)) _out.Write("host", value, fg, bg);
+            else _out.Write("host", value);
+        }
+
         // Write-Host passes the host's colours when no -ForegroundColor/-BackgroundColor is given: the normal
         // colours (DebugRawUI: Gray on Black) are sent without a colour, so the program shows its own text colour.
-        public override void Write(ConsoleColor foregroundColor, ConsoleColor backgroundColor, string value) =>
+        public override void Write(ConsoleColor foregroundColor, ConsoleColor backgroundColor, string value)
+        {
+            _hostText = null;
             _out.Write("host", value, ColorName(foregroundColor, DebugRawUI.NormalForeground), ColorName(backgroundColor, DebugRawUI.NormalBackground));
+        }
 
         public override void WriteLine(ConsoleColor foregroundColor, ConsoleColor backgroundColor, string value)
         {
@@ -176,7 +211,18 @@ namespace PSDebugger.Worker
 
         private static string ColorName(ConsoleColor color, ConsoleColor normal) => color == normal ? null : color.ToString();
 
-        public override void WriteLine(string value) => _out.Write(_out.ConsumeInformation(value) ? "information" : "host", value + "\n");
+        public override void WriteLine(string value)
+        {
+            if (TakeHostColors(value, out var fg, out var bg))
+            {
+                // the line break carries no colour (a background would otherwise fill the rest of the line)
+                _out.Write("host", value, fg, bg);
+                _out.Write("host", "\n");
+                return;
+            }
+            _out.Write(_out.ConsumeInformation(value) ? "information" : "host", value + "\n");
+        }
+
         public override void WriteErrorLine(string value) => _out.Write("hosterror", value + "\n");
         public override void WriteDebugLine(string message) => _out.Write("debug", DebugPrefix + message + "\n");
         public override void WriteVerboseLine(string message) => _out.Write("verbose", VerbosePrefix + message + "\n");

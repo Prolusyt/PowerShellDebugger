@@ -555,12 +555,20 @@ C (`Schachbrett.ps1`) were added word for word as model solutions, each with one
 Found by the user with `Schachbrett.ps1`: `Write-Host -ForegroundColor`/`-BackgroundColor` showed no colours. Cause:
 the worker's host received the colours (`Write(ConsoleColor, ConsoleColor, string)`) and dropped them.
 
+* PowerShell 7.6 drops the colours before calling the host's `Write` when `$PSStyle.OutputRendering` is
+  `PlainText` (which the worker sets so that no ANSI codes reach the output); 7.4 and 5.1 do not. The first CI run
+  of the fix failed exactly there (Linux and Windows with PowerShell 7, the runners have 7.6; 5.1 passed).
+  PowerShell hands the whole Write-Host record to `WriteInformation` just before, colours included: the worker now
+  takes them from there. `OutputRendering = 'Host'` was tried and rejected – it lets ANSI codes into the output.
 * Fixed along the whole way: worker host and output batching (a colour change starts a new chunk), protocol
   (`fg`/`bg`), line assembly (`OutputLineBuilder`, new in Core so it can be tested without Windows), output panel,
   console pane, console version.
 * 1023/1023 tests on Linux with PowerShell 7 on the PATH, so for the first time here also the 20 worker tests that
   are skipped without PowerShell. New: 10 unit tests (pieces of one `-NoNewline` line, joined pieces, background,
   unfinished line, colour names, protocol) and 1 worker test with a real `Write-Host` run.
+* Worker, feature and colour tests (33) also with PowerShell 7.6.11: all passed.
 * By hand: `PowerShellDebugger-CLI run Schachbrett.ps1` in a pseudo-terminal prints `ESC[33mX` and `ESC[35m-`
-  (yellow and magenta) in a chessboard pattern. XAML check: 0 problems.
+  (yellow and magenta) in a chessboard pattern, with PowerShell 7.4.6 and 7.6.11. XAML check: 0 problems.
+* Found on the way, **not fixed here** (also in 1.2.0): with PowerShell 7, `Get-ChildItem` folder names and texts
+  built with `$PSStyle` reach the output with raw ANSI escape codes.
 * **Not tested by hand:** the colours in the GUI windows (needs Windows); covered only by compiling and the GUI self-test.
