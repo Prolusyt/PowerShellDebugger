@@ -22,33 +22,64 @@ change, needs no administrator rights and can be undone with `Ausfuehrung-einric
 
 Check a download: `Get-FileHash .\PowerShellDebugger-1.2.0-win-x64.zip` and compare with `SHA256SUMS.txt`.
 
-## New since 1.1.4
+## New since 1.1.4: logic and task errors
 
-**36 new checks for logic mistakes and mistakes against the task** (110 rules instead of 74). The analyzer now
-compares the script with the task text in its comments and finds mistakes that run without an error message but
-give the wrong result. Every finding names its **kind of mistake** (parser, syntax, runtime, type, object/pipeline,
-logic, deviation from the task, security, compatibility, style); corrections that depend on the task are marked
-**"suggestion only"** and are never applied by "Fix all"; risky commands get a **safety note**. Examples:
+Until now the analyzer mainly found what PowerShell itself would complain about: syntax errors, unknown commands,
+parameters and properties, and a few classic traps. 1.2.0 adds **36 rules for scripts that run without an error but
+do not do what the exercise asks** – the mistakes learners actually make in the exercise sheets. All of them work
+statically: **the script is never run** to find them.
 
-* Command, parameter or property that does not fit the task (`PSD2011`, `PSD4009`, `PSD5016`), subfolders meant
-  but `-Recurse` missing (`PSD4010`), a script that only defines a function and never calls it (`PSD2013`),
-  `$args` used despite `param(...)` (`PSD2014`), commands called like methods `f(1, 2)` (`PSD2015`).
-* Pipelines: `-ExpandProperty` with several properties (`PSD5011`), `Select-Object -First` before `Sort-Object`
-  (`PSD5013`), `Out-GridView` without `-PassThru` in the middle of a pipeline (`PSD5014`), `"$obj.Name"` in a
-  string (`PSD5017`), `Get-ChildItem -Name` followed by property access (`PSD4008`).
-* Values and conversions: wrong number base in `[Convert]` (`PSD6015`), date format tokens such as `mm` for months
-  (`PSD6014`), index or `Substring` out of range (`PSD6012`, `PSD6013`), `Get-Random` with minimum ≥ maximum
-  (`PSD6019`), always-true comparisons with typed variables (`PSD6017`), contradictory conditions (`PSD6018`),
-  `-like` with a regular expression (`PSD6010`), swapping two variables without a helper (`PSD3008`).
-* Loops and monitoring scripts: random number drawn again in every round (`PSD7008`), a value measured only once
-  before the loop (`PSD7011`), `New-EventLog` inside the loop (`PSD7010`), log-file monitoring mistakes (`PSD7009`),
-  monitoring loop without a pause (`PSD7012`).
-* System: CIM class names (`PSD2012`), process names with `.exe` (`PSD2016`), invalid parameter values (`PSD2017`),
-  registry value names and paths (`PSD4012`), exact file sizes and encodings (`PSD6020`).
+**Every finding now says what kind of error it is**: parser error, syntax error, runtime error, type error,
+object/pipeline error, logic error, task deviation, security warning, 5.1/7 compatibility or style. The detail view,
+the console version and all exports (text, HTML, JSON, PDF) show it.
+
+**Safe corrections and suggestions.** When a correction is unambiguous (`-like '^\d{8}'` → `-match`, `Get-Random
+-Minimum 20 -Maximum 5` → swapped), it is a normal correction. When it depends on the task, or there are several
+possible corrections (`-ExpandProperty FullName, Length` – one property or both?), it is shown as a
+**suggestion (please check)**: you see the corrected code, but **Fix all** and the non-interactive console `fix`
+never apply it on their own. Every correction is checked before it is offered: one that would add parse errors is
+dropped.
+
+**Safety note.** A finding on a line that changes the system (Remove-Item, Stop-Process, registry, event log …)
+gets an extra line **⚠ Safety** telling you to test with `-WhatIf` or in practice mode first. Restarting Explorer
+after a registry change is reported as a security note – unless the line already has `-WhatIf`.
+
+### The new checks
+
+| Area | Rules | Examples |
+|---|---|---|
+| Wrong command / switch for the task | PSD2011, PSD4009, PSD4010 | `(Get-Service).Count` under "count the running processes", `-Directory` while the script counts *files*, missing `-Recurse` for "including subfolders" |
+| Wrong property for the task | PSD5016 | `.Used` for free space, `Move-Item -Path $_.Name` (needs `.FullName`), printing `$threshold` instead of the measured `$cpuLoad` |
+| Select-Object / pipeline | PSD5011, PSD5012, PSD5013, PSD5014, PSD4008 | `-ExpandProperty FullName, Length`, `Select-Object -First 10 \| Sort-Object` (wrong order), `Out-GridView` without `-PassThru` before `Stop-Process`, `Get-ChildItem -Name` followed by `.FullName` |
+| Strings and `$_` | PSD5017, PSD6013, PSD6012 | `Substring(4, 6)` on `20251231_235959.jpg` (length, not end index), `Substring` beyond the end of a fixed text, an index beyond a fixed array |
+| Wildcards vs. regular expressions | PSD6010, PSD6011 | `-like '^\d{8}_\d{6}'`, an anchored file-name pattern tested against `.FullName`, invalid escapes |
+| Date and time | PSD6014, PSD6022, PSD6018 | `Get-Date -Format "yyyy-mm-dd HH:MM"` (minutes and months swapped), `-lt (Get-Date).AddHours(-1)` for "files of the last hour", contradicting statements in the task comment |
+| Random numbers and swapping | PSD6019, PSD3008 (and PSD6009 from 1.1.4) | `Get-Random -Minimum 20 -Maximum 5`, `$a = $b; $b = $a` |
+| Loops | PSD7008, PSD7009, PSD7011, PSD7012 | the secret number drawn again in every round of the guessing game, `$lastline = $lastline + $lines.Count` in the log watcher, CPU load measured only once before the monitoring loop, a monitoring loop without `Start-Sleep` |
+| Conversions and number bases | PSD6015, PSD6016, PSD6017, PSD6002 | `[Convert]::ToInt32($hex, 2)`, `[Convert]::ToInt32('12', 3)`, conversion of user input without `try`, `-eq [double]::NaN`, `$x -isnot [int]` for an `[int]` parameter |
+| Functions vs. scripts | PSD2013, PSD2014, PSD2015 | `hex2bin.ps1` that only defines `function hex2bin` and never calls it, `$args[0]` next to a `param()` block, `Addiere(1, 2)` |
+| Files, extensions and size | PSD4011, PSD6020 | `-Filter "*.$Extension"` with `$Extension = ".jpg"`, `.Extension -eq "jpg"`, "exactly 1 MiB" written with `Out-File` (UTF-16 + line break in Windows PowerShell 5.1) |
+| Processes, CIM, event log, registry | PSD2016, PSD2012, PSD2017, PSD4012, PSD7010 | `Stop-Process -Name notepad.exe`, `Win32_Prozessor`, `-LogName Anwendung`, `HideFileExt` with the value `"nein"`, a misspelled value name or the wrong key, `New-EventLog` inside the monitoring loop |
+
+Task-related checks read the comments and texts of the script ("Anzahl der laufenden Prozesse", "freier
+Speicher", "genau 1 MiB", "zwischen 1 und 100" …). Without such a hint they stay silent or only make a suggestion.
 
 `PowerShellDebugger-CLI rules` lists every rule; `rules PSD6014` shows one in full.
 
-**Whole folders, build servers and editors**
+### Examples
+
+New in **Schulbeispiele › 09 Logik- und Aufgabenfehler**: five model solutions with a broken variant each – guessing
+game, sorting photos by date, hex2bin as a script, watching a log file, CPU load to the event log.
+
+### Fixed
+
+* `Get-Service -Nmae Spooler`: besides the correct suggestion `-Name` (PSD2002), the hint "value without parameter
+  name" (PSD2010) offered `Get-Service -Nmae -Name Spooler`. A value after a misspelled parameter now belongs to that
+  parameter; after a misspelled switch (`-Recurce C:\Temp`) it is still a positional value.
+
+## Also new in 1.2.0: folders, build servers, error messages, recipes
+
+### Whole folders, build servers and editors
 
 * **`scan [folder]`** checks every `.ps1`/`.psm1` below a folder – nothing is executed. Output in compiler format
   (`file(line,col): error PSD2002: …`, clickable in VS Code and Windows Terminal) plus the most frequent findings.
@@ -62,7 +93,7 @@ logic, deviation from the task, security, compatibility, style); corrections tha
   **Analyze › Save folder report (HTML)**.
 * See [docs/CI-INTEGRATION.md](CI-INTEGRATION.md), including a GitHub Actions example.
 
-**Explain a copied error message**
+### Explain a copied error message
 
 * **Tools › Explain an error message** (and CLI `error`): paste the red text from another console, an e-mail or a
   forum. Windows PowerShell 5.1 (German and English, with `In …:3 Zeichen:1`, `CategoryInfo`,
@@ -79,6 +110,8 @@ logic, deviation from the task, security, compatibility, style); corrections tha
   web requests (no connection, HTTP errors, invalid URI), `Test-Connection`, remoting, CIM classes and queries,
   event logs. More specific explanations now win over generic ones.
 
+### "How do I …?" recipes
+
 **54 new "How do I …?" recipes** (124 instead of 70, Ctrl+Shift+H): CSV with `;` and UTF-8 for Excel, JSON and XML,
 `-f` formatting, encodings 5.1 vs 7, output streams, progress bars, measuring time, parameter validation,
 comment-based help, `try/catch/finally`, `-ErrorAction`, pipeline functions, splatting, script modules,
@@ -90,10 +123,15 @@ hashtables, calculated properties, grouping and statistics, sorting in mixed dir
 `Substring`, `ArrayList`, background jobs and parallel work. Every snippet is checked by the parser and the
 analyzer in the tests; nothing in them changes the system.
 
-**Smaller changes**
+### Smaller changes
 
 * `Test-NetConnection` and `Test-WSMan` are known offline (no false "unknown command" warning).
 * Non-interactive `fix` only applies safe corrections; suggestions must be applied by hand.
+
+### Unchanged
+
+All existing rules, corrections, settings and the interface stay as they were. Only PSD6002 got one more variant
+(a typed parameter with a default value that does not fit its type).
 
 Everything else is as in 1.1.4: see the v1.1.4 release (or `docs/RELEASE-NOTES-1.1.4.md`) and, for the full list
 since 1.0.0, `docs/RELEASE-NOTES-1.1.0.md`.

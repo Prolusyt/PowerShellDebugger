@@ -18,6 +18,19 @@ in the program (Help → Limitations) and in the run confirmation dialog.
 * Type inference (for property-name checks) covers common beginner pipelines
   (`Get-ChildItem`, `Get-Process`, `Get-Service`, `Get-Item`, CIM classes, …), not every type.
 * The **estimated output** is an estimate. It is marked as such and lists what it depends on.
+* **Logic and task errors** (1.2) are recognised by heuristics: the checks read the comments and texts of the
+  script ("Anzahl der laufenden Prozesse", "genau 1 MiB", "zwischen 1 und 100" …). A task that is described
+  differently, in another way or not at all is not recognised, and a script can do something other than its
+  comments say on purpose. That is why every correction that depends on the task is only a **suggestion**: it is
+  shown, but never applied by "Fix all" or by the non-interactive console `fix`.
+* Corrections are checked statically (parsed again and analysed again; one that would add parse errors is
+  dropped). They are not run, so a correction cannot prove that the script now does what the task asks.
+* The file size check (PSD6020) calculates with the default encodings of **Windows PowerShell 5.1**
+  (`Out-File`/`>` UTF-16 with BOM, `Set-Content` ANSI). PowerShell 7 writes UTF-8 without BOM, so sizes differ there.
+* Registry checks (PSD4012) know the common values under `Explorer\Advanced` (`HideFileExt`, `Hidden`,
+  `ShowSuperHidden` …); other keys and values are not checked. CIM class names (PSD2012) are checked against a
+  list of common `Win32_*` classes.
+* A wrong-but-possible value (e.g. a CPU threshold of 8 instead of 80) cannot be recognised without the task.
 
 ## Running and debugging
 

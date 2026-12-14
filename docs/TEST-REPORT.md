@@ -437,11 +437,42 @@ Not executed yet (the automated self-test only covers "every window opens"). Eac
 * **Not tested:** the selection dialog clicked by hand (only driven by the self-test) and the console version's
   numbered selection typed by a person.
 
-## 1.2.0: logic/task rules, folders and CI reports, error messages, recipes (Linux only so far)
+## 1.2.0: logic and task errors (CI run 49257341203)
+
+* 659/659 automated tests with Windows PowerShell 5.1 and PowerShell 7 (Linux: 659/659 with PowerShell 7.4). New:
+  `LogicAndTaskRuleTests` (81 tests). The 20 required cases (Get-Service instead of Get-Process, Used instead of
+  Free, -Directory instead of -File, -like instead of -match, FullName/Name, -ExpandProperty with several properties,
+  `$_` outside a pipeline, Substring indices, random limits, updates at the wrong place in a loop, log file start
+  index, registry values, missing -PassThru, pipeline order, conversions without error handling, number bases, time
+  formats, file size and encoding, repeated event log registration, function instead of script) plus 18 further cases.
+  Each: the finding, its kind, safe correction or suggestion; the correction is applied and analysed again – the
+  finding is gone, 0 parse errors, no new errors, no 5.1 compatibility finding.
+* 36 correct scripts must not raise an error or warning of the 36 new rules; two combined scripts with 4 and 5
+  mistakes report all of them, and applying every correction leaves a clean, parseable script; "Fix all" applies
+  safe corrections only (suggestions stay open); a finding on a line that changes the system carries a safety note;
+  analysing `Remove-Item` / `Set-ItemProperty` / `Stop-Process explorer` runs nothing (the temp file still exists);
+  every new rule has German and English texts; a value after a misspelled parameter (`-Nmae Spooler`) is no longer
+  offered a second parameter name.
+* Example regression: new collection entry `Schulbeispiele/09-Logik-und-Aufgabenfehler` (5 model solutions,
+  5 broken variants with their expected rules). The 92 existing example scripts: no finding of the 36 new rules
+  (no false alarms), all expected findings unchanged.
+* 25 probe scripts (one or more per required case) analysed with the console version: all detected except
+  `Get-Process | Select-Object Name, Id | Stop-Process -WhatIf`, which is correct (Id binds by property name).
+  Their corrected versions checked with PSScriptAnalyzer `PSUseCompatibleSyntax` for 5.1: 0 findings (a control
+  script with `?:` and `??` gives 2).
+* GUI: compiled on Linux, XAML check 0 problems; GUI self-test on Windows (folder and single-file build) in CI,
+  including "Fix all" (no errors or warnings left after it).
+* **Not tested:** the new GUI elements (kind in the detail head, ✎ badge, "Vorschlag" tag, safety box) clicked by
+  hand; the task-context heuristics with real pupils' scripts beyond the exercise examples.
+
+## 1.2.0: folders and CI reports, error messages, runtime errors, recipes (CI run 49256916357)
 
 Built from two parallel sessions plus two helper agents and merged on one branch.
 
-* 871/871 automated tests on Linux with PowerShell 7.4.6 (worker integration tests included). New:
+* 872/872 automated tests on Linux with PowerShell 7.4.6 after merging both sessions (worker integration
+  tests included); on Windows (CI run 49256916357) all tests with Windows PowerShell 5.1 and PowerShell 7, the
+  GUI self-test (including the new steps "analysis: whole folder" and "tool: explain error message"), packaging
+  and the offline acceptance checks passed. New:
   * error-text parser: Windows PowerShell 5.1 in English and German (prompt line skipped), PowerShell 7 ConciseView
     with colour codes, several errors in one paste, a bare message, a path at the start is not taken for a command;
     real `pwsh` output of a failing script is parsed and explained;
@@ -455,12 +486,10 @@ Built from two parallel sessions plus two helper agents and merged on one branch
   * how-to recipes: 124 recipes unique, bilingual, parse without errors, analysed for 5.1 and 7 without errors or
     warnings, no destructive command outside comments, 68 German/English questions find the new recipe among the
     first three;
-  * the rules from the parallel session with their own tests.
 * By hand on Linux: `scan Examples` (92 files) with SARIF, JUnit and HTML (screenshot of the HTML report checked),
   `error` with 5.1 English/German text and real PowerShell 7 output (2 errors, both explained), `watch` re-analysed
   a file 3 s after it was changed, `rules`, `rules PSD2002`, `rules --markdown`.
 * GUI: compiled, XAML check 0 problems; the two new windows/commands were added to the GUI self-test.
-* **Not tested:** anything on Windows yet (Windows PowerShell 5.1 tests, the GUI self-test, packaging and the
-  acceptance checks run in CI on the next push); the GUI windows by hand; Windows-only runtime errors (CIM, event
-  log, remoting, too-long paths) and the German message patterns could not be produced here and come from
-  knowledge of the Windows texts.
+* **Not tested:** the two new GUI windows clicked by hand (only the automated self-test); Windows-only runtime
+  errors (CIM, event log, remoting, too-long paths) and the German message patterns were not produced on a real
+  Windows machine and come from knowledge of the Windows texts.

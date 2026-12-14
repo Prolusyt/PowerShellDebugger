@@ -551,6 +551,20 @@ public class LogicAndTaskRuleTests
         finally { Directory.Delete(dir, true); }
     }
 
+    // ================================================================= a correction must not break working code
+
+    [Fact]
+    public void Value_after_a_misspelled_parameter_is_not_treated_as_positional()
+    {
+        // -Nmae Spooler: Spooler belongs to the misspelled -Name – no second "-Name" may be offered
+        var ds = Analyze("Get-Service -Nmae Spooler\n").Diagnostics;
+        Assert.Contains(ds, d => d.RuleId == "PSD2002");
+        Assert.DoesNotContain(ds, d => d.RuleId == "PSD2010" && d.Fix.Any(e => e.NewText.Contains("-Name")));
+        Assert.Equal("Get-Service -Name Spooler\n", Analyzer.ApplyFixes("Get-Service -Nmae Spooler\n", ds.Where(d => d.HasFix)));
+        // after a misspelled switch the value stays positional (-Recurse takes no value)
+        Assert.Contains(Analyze("Get-ChildItem -Recurce C:\\Temp\n").Diagnostics, d => d.RuleId == "PSD2010");
+    }
+
     // ================================================================= every new rule is described in both languages
 
     [Fact]

@@ -1663,6 +1663,14 @@
   "de": "Automatisch korrigierbar",
   "en": "Can be fixed automatically"
  },
+ "gui.diag.suggestion": {
+  "de": "Korrekturvorschlag – bitte prüfen; „Alle korrigieren“ übernimmt ihn nicht",
+  "en": "Suggested correction – please check; 'Fix all' does not apply it"
+ },
+ "gui.diag.suggestionTag": {
+  "de": "Vorschlag",
+  "en": "suggestion"
+ },
  "gui.diag.filterErrors": {
   "de": "Fehler anzeigen/ausblenden – das Skript bricht hier wahrscheinlich ab",
   "en": "Show/hide errors – the script probably stops here"
