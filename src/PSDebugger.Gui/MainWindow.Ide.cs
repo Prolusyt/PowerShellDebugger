@@ -820,7 +820,7 @@ public partial class MainWindow
             menu.Items.Add(mi);
         }
         foreach (var d in diags.Where(d => d.HasFix).Take(8))
-            Item(Loc.T("ide.quickfix.apply", d.Title), "", "Sev.Success", () => _ = ApplyFixesAsync(new[] { d }));
+            Item(Loc.T("ide.quickfix.apply", d.Title + (d.FixIsSuggestion ? " (" + Loc.T("gui.diag.suggestionTag") + ")" : "")), "", d.FixIsSuggestion ? "Sev.Warning" : "Sev.Success", () => _ = ApplyFixesAsync(new[] { d }));
         foreach (var d in diags.Take(8))
             Item(Loc.T("ide.quickfix.explain", d.Title), "", d.Severity == Severity.Error ? "Sev.Error" : "Sev.Warning", () => ShowDiagnosticInList(d));
         if (menu.Items.Count > 0) menu.Items.Add(new Separator());

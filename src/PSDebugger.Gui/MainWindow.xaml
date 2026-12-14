@@ -368,6 +368,7 @@
                                             <TextBlock Text="{Binding LineText}" FontSize="11.5" Foreground="{DynamicResource Fg.Subtle}" HorizontalAlignment="Center" />
                                         </Border>
                                         <TextBlock DockPanel.Dock="Right" Text="✔" Foreground="{DynamicResource Sev.Success}" Margin="6,1,2,0" VerticalAlignment="Top" Visibility="{Binding FixBadgeVisibility}" ToolTip="{l:T gui.diag.fixable}" />
+                                        <TextBlock DockPanel.Dock="Right" Text="✎" Foreground="{DynamicResource Sev.Warning}" Margin="6,1,2,0" VerticalAlignment="Top" Visibility="{Binding SuggestionBadgeVisibility}" ToolTip="{l:T gui.diag.suggestion}" />
                                         <StackPanel>
                                             <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
                                             <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Fg.Subtle}" Visibility="{Binding ShortFixVisibility}" Margin="0,1,0,0">
@@ -431,6 +432,7 @@
                                     <DockPanel>
                                         <CheckBox DockPanel.Dock="Left" IsChecked="{Binding SelectedForFix}" Margin="0,0,6,0" VerticalAlignment="Top" />
                                         <TextBlock DockPanel.Dock="Right" Text="{Binding Location}" Foreground="{DynamicResource Fg.Subtle}" Margin="8,0,2,0" />
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding SuggestionTag}" Foreground="{DynamicResource Sev.Warning}" FontStyle="Italic" Margin="8,0,0,0" Visibility="{Binding SuggestionBadgeVisibility}" ToolTip="{l:T gui.diag.suggestion}" />
                                         <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
                                     </DockPanel>
                                 </DataTemplate>

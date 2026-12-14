@@ -86,8 +86,20 @@ mistakes of exercises are recognised on purpose: `Get-Random -Minimum 1 -Maximum
 (the upper limit is not included – fix: `-Maximum 11`, also for `$low`/`$high` and `$rnd.Next(…)`);
 `… | Select-Object FullName, Length | … | Remove-Item` (the path is lost – fix:
 `ForEach-Object { Remove-Item -LiteralPath $_.FullName }`); a computed value overwritten before anything reads it
-(`$area = 2*$pi*$r` followed by `$area = [Math]::Round($r)`). **School Mode** (on by
-default) adds style and learning hints. **Target PowerShell** (5.1 / 7 / both) controls
+(`$area = 2*$pi*$r` followed by `$area = [Math]::Round($r)`).
+
+Since 1.2 the analysis also finds **logic and task errors** – scripts that run without an error but do not do what
+the task asks. It reads the comments and texts of the script for this ("Anzahl der laufenden Prozesse", "genau 1 MiB"
+…): `(Get-Service).Count` for "count the processes", `-Directory` while files are counted, `.Used` for free space,
+`-like '^\d{8}'` (needs `-match`), `-ExpandProperty FullName, Length`, `Select-Object -First 10 | Sort-Object`,
+`Out-GridView` without `-PassThru`, `Substring(4, 6)` on a time stamp, `Get-Date -Format "yyyy-mm-dd"`,
+`[Convert]::ToInt32($hex, 2)`, the secret number drawn again in every round, `$lastline = $lastline + $lines.Count`,
+the CPU load measured only once, `New-EventLog` inside a loop, a script that only defines a function, a wrong
+`HideFileExt` value and more. Every finding names its **kind** (parser, syntax, runtime, type, object/pipeline, logic,
+task deviation, security, compatibility, style). A correction that depends on the task or has several possible
+answers is a **suggestion (please check)**: it can be applied one by one, but **Fix all** never applies it. A finding
+on a line that changes the system gets a **⚠ Safety** note (test with `-WhatIf` or in practice mode first).
+**School Mode** (on by default) adds style and learning hints. **Target PowerShell** (5.1 / 7 / both) controls
 compatibility findings.
 
 ## 5. Corrections
@@ -95,7 +107,9 @@ compatibility findings.
 The **Corrections** tab lists every finding with an automatic fix, with a before/after diff.
 Apply one, or tick several and apply them together – always **one** undo step (Ctrl+Z).
 "Copy corrected line" copies only that line. "Save as corrected copy" writes a new file
-(`Name_corrected.ps1`); the original file is never overwritten. **Format** (Ctrl+Alt+L) only
+(`Name_corrected.ps1`); the original file is never overwritten. Every correction is checked first: one that
+would add parse errors is not offered. Suggestions are only applied when you choose them; in the console,
+`fix -y` applies safe corrections only, suggestions of a rule only with `--rules PSDxxxx`. **Format** (Ctrl+Alt+L) only
 applies its result if only whitespace and indentation change.
 
 ## 6. Debugging
