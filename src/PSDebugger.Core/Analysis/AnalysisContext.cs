@@ -33,6 +33,8 @@ public sealed class Finding
     public List<TextEdit> Edits { get; init; } = new();
     public Severity? SeverityOverride { get; init; }
     public DiagnosticCategory? CategoryOverride { get; init; }
+    /// <summary>The edits are a suggestion (they depend on the task text or are one of several options).</summary>
+    public bool Suggestion { get; init; }
 }
 
 public sealed class AnalysisContext
@@ -45,6 +47,9 @@ public sealed class AnalysisContext
     public Dictionary<string, FunctionDefinitionAst> FunctionAsts { get; } = new(StringComparer.OrdinalIgnoreCase);
     public List<Finding> Findings { get; } = new();
     public TypeInference Types { get; }
+    private TaskContext? _task;
+    /// <summary>What the script is meant to do, read from its comments, texts and names.</summary>
+    public TaskContext Task => _task ??= new TaskContext(Script);
 
     public AnalysisContext(ParsedScript script, CommandDatabase db, KnowledgeBase kb, AnalysisOptions options)
     {
@@ -65,11 +70,11 @@ public sealed class AnalysisContext
     public string PrimaryVersion => Targets51 ? CommandDatabase.V51 : CommandDatabase.V7;
 
     public void Report(string ruleId, IScriptExtent extent, Dictionary<string, string>? args = null, IEnumerable<TextEdit>? edits = null,
-        Severity? severity = null, DiagnosticCategory? category = null)
-        => Report(ruleId, extent.StartOffset, extent.EndOffset, args, edits, severity, category);
+        Severity? severity = null, DiagnosticCategory? category = null, bool suggestion = false)
+        => Report(ruleId, extent.StartOffset, extent.EndOffset, args, edits, severity, category, suggestion);
 
     public void Report(string ruleId, int start, int end, Dictionary<string, string>? args = null, IEnumerable<TextEdit>? edits = null,
-        Severity? severity = null, DiagnosticCategory? category = null)
+        Severity? severity = null, DiagnosticCategory? category = null, bool suggestion = false)
     {
         if (Options.DisabledRules.Contains(ruleId)) return;
         Findings.Add(new Finding
@@ -80,7 +85,8 @@ public sealed class AnalysisContext
             Args = args ?? new Dictionary<string, string>(),
             Edits = edits?.ToList() ?? new List<TextEdit>(),
             SeverityOverride = severity,
-            CategoryOverride = category
+            CategoryOverride = category,
+            Suggestion = suggestion
         });
     }
 

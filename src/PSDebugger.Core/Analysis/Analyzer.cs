@@ -29,6 +29,16 @@ public sealed class Analyzer
         ("controlflow", ControlFlowRules.Run),
         ("security", SecurityRules.Run),
         ("compatibility", CompatibilityRules.Run),
+        // task, object and logic checks for typical learner mistakes (A-Q)
+        ("task", TaskRules.Run),
+        ("objects", ObjectRules.Run),
+        ("patterns", PatternRules.Run),
+        ("strings", StringRules.Run),
+        ("loops", LoopRules.Run),
+        ("conversions", ConversionRules.Run),
+        ("files", FileOutputRules.Run),
+        ("scripts", ScriptStructureRules.Run),
+        ("system", SystemRules.Run),
     };
 
     public Analyzer(CommandDatabase? db = null, KnowledgeBase? kb = null, RuleCatalog? catalog = null)
@@ -67,6 +77,8 @@ public sealed class Analyzer
         }
         result.Diagnostics = Consolidate(result.Diagnostics)
             .OrderBy(d => d.Line).ThenBy(d => d.Severity).ThenBy(d => d.Column).ToList();
+        VerifyFixes(script, result.Diagnostics);
+        AttachSafetyNotes(result.Diagnostics);
         result.Duration = sw.Elapsed;
         return result;
     }
@@ -114,11 +126,14 @@ public sealed class Analyzer
         var (line, col) = s.PositionOf(start);
         var (eline, ecol) = s.PositionOf(end);
 
+        var category = f.CategoryOverride ?? variant?.Category ?? def.Category;
         var d = new Diagnostic
         {
             RuleId = f.RuleId,
-            Category = f.CategoryOverride ?? variant?.Category ?? def.Category,
+            Category = category,
             Severity = f.SeverityOverride ?? variant?.Severity ?? def.Severity,
+            Kind = variant?.Kind ?? def.Kind ?? RuleCatalog.DefaultKind(f.RuleId, category),
+            FixIsSuggestion = f.Suggestion && f.Edits.Count > 0,
             Line = line, Column = col, EndLine = eline, EndColumn = ecol,
             StartOffset = start, EndOffset = end,
             Title = Text(def.Title, variant?.Title),
@@ -156,6 +171,48 @@ public sealed class Analyzer
             d.CorrectedCode = corr;
         }
         return d;
+    }
+
+    /// <summary>
+    /// A correction must never make a script unreadable: every fix is applied to a copy and parsed again.
+    /// A fix that adds parser errors is dropped (the explanation stays, the finding then has no automatic fix).
+    /// </summary>
+    internal static void VerifyFixes(ParsedScript script, List<Diagnostic> diagnostics)
+    {
+        int before = script.Errors.Length;
+        foreach (var d in diagnostics)
+        {
+            if (d.Fix.Count == 0) continue;
+            var corrected = ApplyEdits(script.Text, d.Fix);
+            if (corrected == script.Text) continue;
+            System.Management.Automation.Language.Parser.ParseInput(corrected, out _, out var errors);
+            if (errors.Length <= before) continue;
+            d.Fix = new List<TextEdit>();
+            d.CorrectedCode = "";
+            d.FixIsSuggestion = false;
+            d.HowToFix = (d.HowToFix + " " + Loc.Pick("(Die automatische Korrektur wurde verworfen, weil der Code danach nicht mehr lesbar wäre – bitte von Hand ändern.)",
+                "(The automatic fix was discarded because the code would no longer parse – please change it by hand.)")).Trim();
+        }
+    }
+
+    /// <summary>
+    /// Findings on lines that also delete files, stop processes, change services or the registry get a
+    /// safety note, so that a learner who tests the correction is warned before running it for real.
+    /// </summary>
+    internal static void AttachSafetyNotes(List<Diagnostic> diagnostics)
+    {
+        var security = diagnostics.Where(x => x.Category == DiagnosticCategory.Security && x.RuleId.StartsWith("PSD8", StringComparison.Ordinal)
+                                              && !x.Title.Contains("-WhatIf", StringComparison.OrdinalIgnoreCase)).ToList();
+        if (security.Count == 0) return;
+        foreach (var d in diagnostics)
+        {
+            if (d.Category == DiagnosticCategory.Security) continue;
+            var hit = security.FirstOrDefault(sec => sec.Line <= d.EndLine && d.Line <= sec.EndLine);
+            if (hit == null) continue;
+            d.SafetyNote = Loc.Pick(
+                $"Achtung, diese Zeile verändert das System: {hit.Title}. Teste die Korrektur zuerst mit -WhatIf oder im Übungsmodus, bevor du sie wirklich ausführst.",
+                $"Careful, this line changes the system: {hit.Title}. Test the correction with -WhatIf or in practice mode before you run it for real.");
+        }
     }
 
     /// <summary>Applies the fixes of the given diagnostics (non-overlapping, from the end) and returns the new text.</summary>
