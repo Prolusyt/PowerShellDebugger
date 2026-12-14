@@ -1,0 +1,125 @@
+# Ganze Ordner prüfen, Build-Server und Fehlermeldungen / Checking folders, build servers and error messages
+
+*Deutsch unten · English below*
+
+## Deutsch
+
+### Einen ganzen Ordner prüfen
+
+```powershell
+PowerShellDebugger-CLI.exe scan .\Skripte
+```
+
+Prüft jede `.ps1`- und `.psm1`-Datei im Ordner und in allen Unterordnern – **ohne etwas auszuführen**.
+Ordner wie `.git`, `bin`, `obj` und `node_modules` werden übersprungen. Jede Fundstelle steht in einer Zeile
+im Compiler-Format, die VS Code und Windows Terminal anklickbar machen:
+
+```
+Unterordner/Dienste.ps1(12,24): error PSD2002: Get-Service hat keinen Parameter -Nmae – gemeint ist wohl -Name
+```
+
+Danach folgen die häufigsten Befunde und eine Zusammenfassung.
+
+| Option | Wirkung |
+|---|---|
+| `--exclude alt,**/Test*` | Dateien/Ordner auslassen (Platzhalter `*`, `?`, `**`) |
+| `--include *.ps1` | nur diese Dateimuster (Standard `*.ps1,*.psm1`) |
+| `--no-recurse` | keine Unterordner |
+| `--rules PSD2002,PSD3002` | nur diese Regeln |
+| `--no-hints` | Stil-Hinweise weglassen |
+| `--fail-on error\|warning\|info\|hint\|none` | ab welcher Schwere der Exitcode 1 ist (Standard `error`) |
+| `--sarif bericht.sarif` | SARIF 2.1.0 (GitHub Code Scanning, VS Code „SARIF Viewer“, Azure DevOps) |
+| `--junit bericht.xml` | JUnit-XML (Jenkins, GitLab, Azure Pipelines) – eine Testzeile pro Datei |
+| `--html bericht.html` | eigenständige HTML-Seite (keine Skripte, keine externen Dateien), hell/dunkel |
+| `--json` | alles als JSON auf der Konsole |
+
+Exitcodes: `0` = keine Befunde ab der `--fail-on`-Schwere, `1` = Befunde, `2` = Aufruf- oder Dateiproblem.
+
+### Kopierte Fehlermeldungen erklären
+
+Eine rote Fehlermeldung aus einer anderen Konsole (oder aus einer E-Mail, einem Forum, einem Screenshot-Text)
+kann direkt erklärt werden:
+
+```powershell
+PowerShellDebugger-CLI.exe error                       # Meldung einfügen, mit einer Zeile  ENDE  abschließen
+PowerShellDebugger-CLI.exe error fehler.txt            # aus einer Textdatei
+.\skript.ps1 2>&1 | PowerShellDebugger-CLI.exe error - # direkt aus der Pipeline
+PowerShellDebugger-CLI.exe error fehler.txt --script .\skript.ps1   # zusätzlich die statische Analyse der Zeile
+```
+
+Verstanden werden Windows PowerShell 5.1 (deutsch und englisch, mit `In …:3 Zeichen:1`, `CategoryInfo`,
+`FullyQualifiedErrorId`), PowerShell 7 („ConciseView“ mit `Line |`, auch mit Farbcodes) und eine einzelne
+Meldungszeile. Stehen mehrere Fehler im Text, wird jeder einzeln erklärt.
+
+### Regeln nachschlagen
+
+```powershell
+PowerShellDebugger-CLI.exe rules              # alle Regeln nach Kategorie
+PowerShellDebugger-CLI.exe rules PSD2002      # eine Regel ausführlich
+PowerShellDebugger-CLI.exe rules Pipeline     # Suche
+PowerShellDebugger-CLI.exe rules --markdown --de > REGELN.md
+```
+
+## English
+
+### Checking a whole folder
+
+```powershell
+PowerShellDebugger-CLI.exe scan .\scripts --en
+```
+
+Checks every `.ps1` and `.psm1` file in the folder and its subfolders – **nothing is executed**. `.git`, `bin`,
+`obj` and `node_modules` are skipped. Each finding is printed as one compiler-style line
+(`file(line,col): error PSD2002: …`) that VS Code and Windows Terminal make clickable, followed by the most
+frequent findings and a summary. Options are listed in the table above (`--sarif`, `--junit`, `--html`,
+`--json`, `--fail-on`, `--exclude`, `--include`, `--no-recurse`, `--rules`, `--no-hints`).
+
+Exit codes: `0` = no findings at or above the `--fail-on` severity, `1` = findings, `2` = usage or file problem.
+
+### GitHub Actions example
+
+```yaml
+name: powershell-check
+on: [push, pull_request]
+jobs:
+  analyze:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      security-events: write      # to upload SARIF to code scanning
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download PowerShell Debugger
+        shell: pwsh
+        run: |
+          gh release download --repo Prolusyt/PowerShellDebugger --pattern "PowerShellDebugger-*-win-x64.zip" --dir tool
+          Expand-Archive tool/*.zip -DestinationPath tool
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Analyze scripts
+        shell: pwsh
+        run: |
+          $cli = Get-ChildItem tool -Recurse -Filter PowerShellDebugger-CLI.exe | Select-Object -First 1
+          & $cli.FullName scan . --en --exclude tool --sarif results.sarif --junit results.xml --html report.html --fail-on error
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: results.sarif
+```
+
+### Explaining copied error messages
+
+```powershell
+PowerShellDebugger-CLI.exe error --en                    # paste, finish with a line containing only END
+PowerShellDebugger-CLI.exe error error.txt --en
+.\script.ps1 2>&1 | PowerShellDebugger-CLI.exe error - --en
+PowerShellDebugger-CLI.exe error error.txt --script .\script.ps1 --en   # also runs static analysis on that line
+```
+
+Windows PowerShell 5.1 (English and German), PowerShell 7 ConciseView (also with colour codes) and a single
+message line are understood; several errors in one text are explained one by one.
+
+### Browsing rules
+
+`rules` lists all rules by category, `rules PSD2002` shows one rule in full, `rules <term>` searches and
+`rules --markdown` writes a Markdown reference.
