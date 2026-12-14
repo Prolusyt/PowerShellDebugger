@@ -110,6 +110,99 @@ internal static class CiCommands
         }
     }
 
+    // ------------------------------------------------------------------ watch
+
+    /// <summary>
+    /// Analyzes the scripts of a folder (or one file) again every time one is saved – for learners who write
+    /// in Notepad++ or VS Code and want instant feedback. Nothing is executed. Ends with Ctrl+C.
+    /// </summary>
+    public static int Watch(List<string> paths, CliOptions o, CancellationToken? stop = null, Action? ready = null)
+    {
+        var target = Path.GetFullPath(ScriptFile.NormalizeInputPath(paths.FirstOrDefault() ?? "."));
+        bool single = File.Exists(target);
+        if (!single && !Directory.Exists(target))
+        {
+            Ui.Error(Loc.Pick($"Ordner oder Datei nicht gefunden: {target}", $"Folder or file not found: {target}"));
+            return Commands.ExitUsage;
+        }
+        var dir = single ? Path.GetDirectoryName(target)! : target;
+        var opts = new ScanOptions { Analysis = o.ToAnalysisOptions(), IncludeHints = o.IncludeHints, Recurse = !o.NoRecurse && !single };
+        opts.Exclude.AddRange(o.Exclude);
+        opts.OnlyRules.AddRange(o.Rules);
+
+        Ui.Title(Loc.Pick("Beobachten: ", "Watching: ") + target);
+        Ui.Detail(Loc.Pick("Jedes Speichern prüft das Skript neu (statische Analyse, nichts wird ausgeführt). Beenden mit Strg+C.",
+                           "Every save checks the script again (static analysis, nothing is executed). Stop with Ctrl+C."));
+        var first = ScriptScanner.Scan(new[] { target }, opts);
+        foreach (var f in first.Files) PrintFileSummary(f);
+
+        using var cts = new CancellationTokenSource();
+        using var linked = stop is { } token ? CancellationTokenSource.CreateLinkedTokenSource(cts.Token, token) : CancellationTokenSource.CreateLinkedTokenSource(cts.Token);
+        ConsoleCancelEventHandler onCancel = (_, e) => { e.Cancel = true; cts.Cancel(); };
+        Console.CancelKeyPress += onCancel;
+        var pending = new System.Collections.Concurrent.ConcurrentDictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+        var lastText = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var f in first.Files) lastText[f.FullPath] = f.Text;
+        using var watcher = new FileSystemWatcher(dir)
+        {
+            IncludeSubdirectories = opts.Recurse,
+            NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size,
+        };
+        void OnChange(string path)
+        {
+            var ext = Path.GetExtension(path);
+            if (!ext.Equals(".ps1", StringComparison.OrdinalIgnoreCase) && !ext.Equals(".psm1", StringComparison.OrdinalIgnoreCase)) return;
+            if (single && !string.Equals(path, target, StringComparison.OrdinalIgnoreCase)) return;
+            pending[path] = DateTime.UtcNow;
+        }
+        watcher.Changed += (_, e) => OnChange(e.FullPath);
+        watcher.Created += (_, e) => OnChange(e.FullPath);
+        watcher.Renamed += (_, e) => OnChange(e.FullPath);   // editors save via a temporary file and rename
+        watcher.EnableRaisingEvents = true;
+        ready?.Invoke();
+        try
+        {
+            while (!linked.IsCancellationRequested)
+            {
+                try { Task.Delay(150, linked.Token).Wait(); } catch (AggregateException) { break; }
+                // editors write in several steps: wait until the file has been quiet for a moment
+                foreach (var (path, when) in pending.ToArray())
+                {
+                    if (DateTime.UtcNow - when < TimeSpan.FromMilliseconds(250)) continue;
+                    pending.TryRemove(path, out _);
+                    if (!File.Exists(path)) continue;
+                    var scan = ScriptScanner.Scan(new[] { path }, opts);
+                    var f = scan.Files.FirstOrDefault();
+                    if (f == null) continue;
+                    if (lastText.TryGetValue(path, out var before) && before == f.Text) continue;   // touched, not changed
+                    lastText[path] = f.Text;
+                    Ui.Rule();
+                    Ui.Detail(DateTime.Now.ToString("HH:mm:ss") + "  " + Path.GetRelativePath(dir, path));
+                    if (f.ReadError != null) { Ui.Error(f.ReadError); continue; }
+                    var lines = f.Text.Replace("\r\n", "\n").Split('\n');
+                    foreach (var d in f.Result.Diagnostics) Commands.PrintDiagnostic(d, lines, brief: o.Brief || f.Result.Diagnostics.Count > 5);
+                    PrintFileSummary(f);
+                }
+            }
+        }
+        finally
+        {
+            Console.CancelKeyPress -= onCancel;
+        }
+        Ui.Detail(Loc.Pick("Beobachten beendet.", "Stopped watching."));
+        return Commands.ExitOk;
+    }
+
+    private static void PrintFileSummary(ScannedFile f)
+    {
+        if (f.ReadError != null) { Ui.Error($"  ✗ {f.RelativePath}: {f.ReadError}"); return; }
+        int e = f.Count(Severity.Error), w = f.Count(Severity.Warning), rest = f.Count(Severity.Information) + f.Count(Severity.Hint);
+        var text = $"  {f.RelativePath}: " + Loc.Pick($"{e} Fehler · {w} Warnungen · {rest} Hinweise", $"{e} errors · {w} warnings · {rest} hints");
+        if (e > 0) Ui.Error("✗" + text);
+        else if (w > 0) Ui.Warn("⚠" + text);
+        else Ui.Ok("✓" + text);
+    }
+
     // ------------------------------------------------------------------ error
 
     public static int ExplainError(List<string> rest, CliOptions o)

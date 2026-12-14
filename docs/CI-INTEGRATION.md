@@ -35,6 +35,15 @@ Danach folgen die häufigsten Befunde und eine Zusammenfassung.
 
 Exitcodes: `0` = keine Befunde ab der `--fail-on`-Schwere, `1` = Befunde, `2` = Aufruf- oder Dateiproblem.
 
+### Beim Speichern automatisch prüfen
+
+```powershell
+PowerShellDebugger-CLI.exe watch .\Skripte        # oder eine einzelne Datei
+```
+
+Lass das Konsolenfenster neben Notepad++ oder VS Code offen: Jedes Speichern prüft das Skript sofort neu
+und zeigt die Befunde mit Erklärung und Korrektur. Beenden mit Strg+C.
+
 ### Kopierte Fehlermeldungen erklären
 
 Eine rote Fehlermeldung aus einer anderen Konsole (oder aus einer E-Mail, einem Forum, einem Screenshot-Text)
@@ -106,6 +115,12 @@ jobs:
         with:
           sarif_file: results.sarif
 ```
+
+### Checking on every save
+
+`PowerShellDebugger-CLI.exe watch .\scripts --en` (or a single file) checks a script again every time it is
+saved – keep the console next to Notepad++ or VS Code. Stop with Ctrl+C. In VS Code, the `scan` output also
+works with the built-in `$msCompile` problem matcher in a task.
 
 ### Explaining copied error messages
 

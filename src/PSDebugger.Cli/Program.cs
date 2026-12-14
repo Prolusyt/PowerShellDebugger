@@ -59,6 +59,8 @@ internal static class Program
             }
             case "scan": case "pruefen": case "prüfen": case "ci":
                 return CiCommands.Scan(rest, o);
+            case "watch": case "beobachten":
+                return CiCommands.Watch(rest, o);
             case "error": case "fehler": case "why": case "warum": case "errormsg":
                 return CiCommands.ExplainError(rest, o);
             case "rules": case "regeln":
@@ -184,6 +186,7 @@ internal static class Program
               shorten <Datei> [--out neu.ps1]  Befehle in Kurzformen umwandeln (Get-Process → gps) als NEUE Datei
               scan [Ordner|Dateien…]       Alle Skripte eines Ordners prüfen (führt nichts aus); Berichte für Build-Server:
                    [--sarif a.sarif] [--junit a.xml] [--html a.html] [--fail-on error|warning|info|none] [--exclude Muster]
+              watch [Ordner|Datei]         Bei jedem Speichern neu prüfen (z. B. beim Schreiben in Notepad++ oder VS Code)
               error ["Fehlermeldung"|-] [--script s.ps1]     Kopierte rote Fehlermeldung erklären (5.1/7, Deutsch/Englisch)
               rules [Regel-ID|Suche] [--markdown]            Alle Regeln der Analyse anzeigen
 
@@ -212,6 +215,7 @@ internal static class Program
               shorten <file> [--out new.ps1]   turn commands into short forms (Get-Process → gps) as a NEW file
               scan [folder|files…]         check every script in a folder (runs nothing); reports for build servers:
                    [--sarif a.sarif] [--junit a.xml] [--html a.html] [--fail-on error|warning|info|none] [--exclude pattern]
+              watch [folder|file]          check again on every save (e.g. while writing in Notepad++ or VS Code)
               error ["error message"|-] [--script s.ps1]     explain a copied red error message (5.1/7, German/English)
               rules [rule id|search] [--markdown]            list the analyzer's rules
 
