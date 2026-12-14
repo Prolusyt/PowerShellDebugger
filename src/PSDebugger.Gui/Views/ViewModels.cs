@@ -80,8 +80,19 @@ public sealed class DiagnosticItem : Observable
 public sealed class OutputLine
 {
     public OutputLine(string stream, string text) { Stream = stream; Text = text; }
+
+    /// <summary>A line made of pieces; the colours are kept only when at least one piece has its own colour.</summary>
+    public OutputLine(string stream, IReadOnlyList<OutputSegment> segments)
+    {
+        Stream = stream;
+        Text = OutputLineBuilder.TextOf(segments);
+        if (!OutputLineBuilder.IsPlain(segments)) Segments = segments;
+    }
+
     public string Stream { get; }
     public string Text { get; }
+    /// <summary>The coloured pieces of the line, or null when the whole line has the colour of its stream.</summary>
+    public IReadOnlyList<OutputSegment>? Segments { get; }
     public string BrushKey => Stream switch
     {
         OutputStreams.HostError => "Stream.Error",

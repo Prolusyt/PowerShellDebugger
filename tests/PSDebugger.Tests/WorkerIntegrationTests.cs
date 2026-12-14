@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Text;
 using PSDebugger.Core.Execution;
 using Xunit.Abstractions;
@@ -62,6 +62,35 @@ public class WorkerIntegrationTests
     }
 
     private static string AllOutput(DebugSession s) => string.Concat(s.Output.Select(o => o.Text));
+
+    [PowerShellFact]
+    public async Task Write_Host_colours_reach_the_output()
+    {
+        using var dir = new TempDir();
+        var script = dir.Write("Farben.ps1", """
+            for ($spalte = 0; $spalte -lt 4; $spalte++) {
+                if ($spalte % 2 -eq 0) { Write-Host "X" -ForegroundColor Yellow -NoNewline }
+                else { Write-Host "-" -ForegroundColor Magenta -NoNewline }
+            }
+            Write-Host
+            Write-Host "Achtung" -ForegroundColor White -BackgroundColor DarkRed
+            Write-Host "normal"
+            Write-Host "nur Hintergrund" -BackgroundColor DarkBlue
+            """);
+        await using var s = NewSession();
+        await s.RunAsync(new RunOptions { ScriptPath = script, WorkingDirectory = dir.Path }).WaitAsync(Wait);
+
+        var host = s.Output.Where(o => o.Stream == OutputStreams.Host).ToList();
+        Assert.Equal("X-X-\nAchtung\nnormal\nnur Hintergrund\n", string.Concat(host.Select(o => o.Text)).Replace("\r\n", "\n"));
+        Assert.Equal(2, host.Count(o => o.Text == "X" && o.Foreground == ConsoleColor.Yellow && o.Background == null));
+        Assert.Equal(2, host.Count(o => o.Text == "-" && o.Foreground == ConsoleColor.Magenta && o.Background == null));
+        Assert.Contains(host, o => o.Text == "Achtung" && o.Foreground == ConsoleColor.White && o.Background == ConsoleColor.DarkRed);
+        Assert.Contains(host, o => o.Text == "nur Hintergrund" && o.Foreground == null && o.Background == ConsoleColor.DarkBlue);
+        // without -ForegroundColor: no colour, the program uses its normal text colour
+        Assert.Contains(host, o => o.Text.Contains("normal") && o.Foreground == null && o.Background == null);
+        // the line breaks carry no colour
+        Assert.All(host.Where(o => o.Foreground != null || o.Background != null), o => Assert.DoesNotContain("\n", o.Text));
+    }
 
     [PowerShellFact]
     public async Task Runs_script_and_captures_streams_errors_and_exit_code()

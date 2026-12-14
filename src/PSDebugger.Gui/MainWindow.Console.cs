@@ -8,6 +8,7 @@ using PSDebugger.Core.Analysis;
 using PSDebugger.Core.Execution;
 using PSDebugger.Core.Localization;
 using PSDebugger.Core.Model;
+using PSDebugger.Gui.Views;
 using PSDebugger.Gui.Dialogs;
 using PSDebugger.Gui.Editor;
 using PSDebugger.Gui.Services;
@@ -214,7 +215,11 @@ public partial class MainWindow
     {
         var s = new DebugSession(engine);
         void Ui(Action a) => Dispatcher.BeginInvoke(a);
-        s.OutputReceived += c => Ui(() => WriteConsole(c.Text, c.Stream switch
+        s.OutputReceived += c => Ui(() =>
+        {
+            // Write-Host -ForegroundColor/-BackgroundColor: the script's own colours
+            if (c.Foreground != null || c.Background != null) { AddConsoleRun(ConsoleColors.Run(c.Text, c.Foreground, c.Background)); return; }
+            WriteConsole(c.Text, c.Stream switch
         {
             OutputStreams.HostError => "Stream.Error",
             OutputStreams.Warning => "Stream.Warning",
@@ -223,7 +228,8 @@ public partial class MainWindow
             OutputStreams.Information => "Stream.Information",
             OutputStreams.Input => "Stream.Input",
             _ => "Editor.Foreground",
-        }));
+        });
+        });
         s.ErrorReceived += err => Ui(() => WriteConsole("✖ " + err.Message + "\n", "Stream.Error"));
         s.GridReceived += g => Ui(() => ShowGrid(g));
         s.InputRequested += r => Ui(() =>
@@ -263,6 +269,12 @@ public partial class MainWindow
         if (string.IsNullOrEmpty(text)) return;
         var run = new Run(text);
         run.SetResourceReference(TextElement.ForegroundProperty, brushKey);
+        AddConsoleRun(run);
+    }
+
+    private void AddConsoleRun(Run run)
+    {
+        if (string.IsNullOrEmpty(run.Text)) return;
         _consoleParagraph.Inlines.Add(run);
         // keep the console light: drop the oldest output
         while (_consoleParagraph.Inlines.Count > 4000) _consoleParagraph.Inlines.Remove(_consoleParagraph.Inlines.FirstInline);

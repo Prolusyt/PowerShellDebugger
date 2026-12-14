@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Text;
@@ -53,7 +53,8 @@ public partial class MainWindow
     private readonly List<BreakpointSpec> _extraBreakpoints = new();   // command and variable breakpoints
     /// <summary>Temporary stop of "run / restart to cursor": removed again at the next stop, so a loop does not stop there every time.</summary>
     private bool _oneShotPending;
-    private readonly Dictionary<string, StringBuilder> _partial = new();
+    /// <summary>Per stream: the pieces of the line that has not ended yet (Write-Host -NoNewline, chunk boundaries).</summary>
+    private readonly Dictionary<string, OutputLineBuilder> _partial = new();
     private ICollectionView? _outputView;
     private List<EngineInfo> _engines = new();
     private bool _firstStopShown;
@@ -355,7 +356,7 @@ public partial class MainWindow
         var s = new DebugSession(engine);
         void Ui(Action a) => Dispatcher.BeginInvoke(a);
         s.StateChanged += _ => Ui(UpdateDebugButtons);
-        s.OutputReceived += c => Ui(() => AppendOutput(c.Stream, c.Text));
+        s.OutputReceived += c => Ui(() => AppendOutput(c.Stream, c.Text, c.Foreground, c.Background));
         s.ErrorReceived += err => Ui(() => OnRuntimeError(err));
         s.Stopped += info => Ui(() => _ = OnStoppedAsync(info));
         s.GridReceived += g => Ui(() => ShowGrid(g));
@@ -591,23 +592,27 @@ public partial class MainWindow
 
     private void OnOutputFilter(object sender, RoutedEventArgs e) => _outputView?.Refresh();
 
-    private void AppendOutput(string stream, string text)
+    private void AppendOutput(string stream, string text, ConsoleColor? fg = null, ConsoleColor? bg = null)
     {
-        // chunks may end in the middle of a line: keep the tail until the newline arrives
-        if (!_partial.TryGetValue(stream, out var sb)) _partial[stream] = sb = new StringBuilder();
-        sb.Append(text.Replace("\r\n", "\n"));
-        var all = sb.ToString();
-        int lastNl = all.LastIndexOf('\n');
-        if (lastNl < 0) return;
-        foreach (var line in all[..lastNl].Split('\n')) AddLine(stream, line);
-        sb.Clear().Append(all[(lastNl + 1)..]);
+        // chunks may end in the middle of a line: the builder keeps the pieces until the newline arrives
+        if (!_partial.TryGetValue(stream, out var builder)) _partial[stream] = builder = new OutputLineBuilder();
+        foreach (var line in builder.Append(text, fg, bg)) AddLine(stream, line);
     }
 
     private void FlushPartialOutput()
     {
-        foreach (var (stream, sb) in _partial)
-            if (sb.Length > 0) { AddLine(stream, sb.ToString()); sb.Clear(); }
+        foreach (var (stream, builder) in _partial)
+            if (builder.Flush() is { } line) AddLine(stream, line);
     }
+
+    private void AddLine(string stream, IReadOnlyList<OutputSegment> line)
+    {
+        if (OutputLineBuilder.IsPlain(line)) AddLine(stream, OutputLineBuilder.TextOf(line));
+        else AddColoredLine(stream, line);
+    }
+
+    /// <summary>Write-Host with colours: only the host stream has them, so no prefix is needed.</summary>
+    private void AddColoredLine(string stream, IReadOnlyList<OutputSegment> pieces) => QueueLine(new OutputLine(stream, pieces));
 
     private void AddLine(string stream, string text)
     {
@@ -618,7 +623,12 @@ public partial class MainWindow
             OutputStreams.Debug => Loc.T("gui.out.prefixDebug"),
             _ => "",
         };
-        _pendingOutput.Add(new OutputLine(stream, prefix + text));
+        QueueLine(new OutputLine(stream, prefix + text));
+    }
+
+    private void QueueLine(OutputLine line)
+    {
+        _pendingOutput.Add(line);
         if (_outputTimer == null)
         {
             _outputTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher) { Interval = TimeSpan.FromMilliseconds(100) };
@@ -653,7 +663,23 @@ public partial class MainWindow
 
     private void OnOutputLineLoaded(object sender, RoutedEventArgs e)
     {
-        if (sender is TextBlock tb && tb.Tag is string key) tb.SetResourceReference(TextBlock.ForegroundProperty, key);
+        if (sender is TextBlock tb) RenderOutputLine(tb);
+    }
+
+    // the list recycles its rows: a row that shows another line gets a new DataContext but no new Loaded
+    private void OnOutputLineDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (sender is TextBlock tb) RenderOutputLine(tb);
+    }
+
+    /// <summary>Fills the row: the stream colour, and for Write-Host -ForegroundColor/-BackgroundColor one piece per colour.</summary>
+    private static void RenderOutputLine(TextBlock tb)
+    {
+        if (tb.DataContext is not OutputLine line) return;
+        tb.SetResourceReference(TextBlock.ForegroundProperty, line.BrushKey);
+        tb.Inlines.Clear();
+        if (line.Segments == null) { tb.Text = line.Text; return; }
+        foreach (var seg in line.Segments) tb.Inlines.Add(ConsoleColors.Run(seg.Text, seg.Foreground, seg.Background));
     }
 
     private string ActualOutputText() => string.Join("\n", FlushedOutput()

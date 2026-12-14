@@ -511,4 +511,21 @@
         <Setter Property="Padding" Value="10,8" />
         <Setter Property="Margin" Value="0,0,0,8" />
     </Style>
+    <!-- Write-Host with -BackgroundColor: the real console colours for text and background (both themes) -->
+    <SolidColorBrush x:Key="ConsoleRaw.Black" Color="#FF0C0C0C" />
+    <SolidColorBrush x:Key="ConsoleRaw.DarkBlue" Color="#FF0037DA" />
+    <SolidColorBrush x:Key="ConsoleRaw.DarkGreen" Color="#FF13A10E" />
+    <SolidColorBrush x:Key="ConsoleRaw.DarkCyan" Color="#FF3A96DD" />
+    <SolidColorBrush x:Key="ConsoleRaw.DarkRed" Color="#FFC50F1F" />
+    <SolidColorBrush x:Key="ConsoleRaw.DarkMagenta" Color="#FF881798" />
+    <SolidColorBrush x:Key="ConsoleRaw.DarkYellow" Color="#FFC19C00" />
+    <SolidColorBrush x:Key="ConsoleRaw.Gray" Color="#FFCCCCCC" />
+    <SolidColorBrush x:Key="ConsoleRaw.DarkGray" Color="#FF767676" />
+    <SolidColorBrush x:Key="ConsoleRaw.Blue" Color="#FF3B78FF" />
+    <SolidColorBrush x:Key="ConsoleRaw.Green" Color="#FF16C60C" />
+    <SolidColorBrush x:Key="ConsoleRaw.Cyan" Color="#FF61D6D6" />
+    <SolidColorBrush x:Key="ConsoleRaw.Red" Color="#FFE74856" />
+    <SolidColorBrush x:Key="ConsoleRaw.Magenta" Color="#FFB4009E" />
+    <SolidColorBrush x:Key="ConsoleRaw.Yellow" Color="#FFF9F1A5" />
+    <SolidColorBrush x:Key="ConsoleRaw.White" Color="#FFF2F2F2" />
 </ResourceDictionary>

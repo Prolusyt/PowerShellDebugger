@@ -24,16 +24,22 @@ internal static class Ui
         catch { /* some hosts do not allow it */ }
     }
 
-    public static void Write(string text, ConsoleColor? color = null)
+    public static void Write(string text, ConsoleColor? color = null, ConsoleColor? background = null)
     {
         lock (Sync)
         {
-            if (Color && color != null)
+            if (Color && (color != null || background != null))
             {
                 var old = Console.ForegroundColor;
-                Console.ForegroundColor = color.Value;
-                Console.Write(text);
+                var oldBg = Console.BackgroundColor;
+                if (color != null) Console.ForegroundColor = color.Value;
+                if (background != null) Console.BackgroundColor = background.Value;
+                // a background ends with the text, not with the rest of the line: write the line break uncoloured
+                var body = background != null ? text.TrimEnd('\r', '\n') : text;
+                Console.Write(body);
                 Console.ForegroundColor = old;
+                Console.BackgroundColor = oldBg;
+                if (body.Length < text.Length) Console.Write(text[body.Length..]);
             }
             else Console.Write(text);
         }

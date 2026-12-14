@@ -196,7 +196,8 @@ internal sealed class DebugConsole
             _ => (ConsoleColor?)null,
         };
         if (c.Stream == OutputStreams.Input) return; // the user typed it here already
-        Ui.Write(c.Text, color);
+        // Write-Host -ForegroundColor/-BackgroundColor: the script's own colours
+        Ui.Write(c.Text, c.Foreground ?? color, c.Background);
     }
 
     private async Task<CompletedInfo> EventLoopAsync(DebugSession session, bool debug)

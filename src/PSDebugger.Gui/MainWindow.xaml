@@ -525,7 +525,7 @@
                                 </ListBox.ItemContainerStyle>
                                 <ListBox.ItemTemplate>
                                     <DataTemplate DataType="{x:Type v:OutputLine}">
-                                        <TextBlock Text="{Binding Text}" Tag="{Binding BrushKey}" Loaded="OnOutputLineLoaded" />
+                                        <TextBlock Loaded="OnOutputLineLoaded" DataContextChanged="OnOutputLineDataContextChanged" />
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>

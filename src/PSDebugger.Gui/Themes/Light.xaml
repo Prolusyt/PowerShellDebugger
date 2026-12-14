@@ -151,4 +151,21 @@
     <SolidColorBrush x:Key="{x:Static SystemColors.InfoBrushKey}" Color="#FFFFFFFF" />
     <SolidColorBrush x:Key="{x:Static SystemColors.InfoTextBrushKey}" Color="#FF1F2328" />
     <SolidColorBrush x:Key="Shadow" Color="#30000000" />
+    <!-- Write-Host -ForegroundColor in the output panel (light theme): the 16 console colours, readable on white -->
+    <SolidColorBrush x:Key="Console.Black" Color="#FF1F2328" />
+    <SolidColorBrush x:Key="Console.DarkBlue" Color="#FF0037DA" />
+    <SolidColorBrush x:Key="Console.DarkGreen" Color="#FF107C10" />
+    <SolidColorBrush x:Key="Console.DarkCyan" Color="#FF0E7C86" />
+    <SolidColorBrush x:Key="Console.DarkRed" Color="#FFA4262C" />
+    <SolidColorBrush x:Key="Console.DarkMagenta" Color="#FF881798" />
+    <SolidColorBrush x:Key="Console.DarkYellow" Color="#FF8A6A00" />
+    <SolidColorBrush x:Key="Console.Gray" Color="#FF5E6670" />
+    <SolidColorBrush x:Key="Console.DarkGray" Color="#FF7A7F87" />
+    <SolidColorBrush x:Key="Console.Blue" Color="#FF1F5FD6" />
+    <SolidColorBrush x:Key="Console.Green" Color="#FF1A8A35" />
+    <SolidColorBrush x:Key="Console.Cyan" Color="#FF087F94" />
+    <SolidColorBrush x:Key="Console.Red" Color="#FFC8282E" />
+    <SolidColorBrush x:Key="Console.Magenta" Color="#FFB0189F" />
+    <SolidColorBrush x:Key="Console.Yellow" Color="#FF9C7A00" />
+    <SolidColorBrush x:Key="Console.White" Color="#FF6E7681" />
 </ResourceDictionary>

@@ -549,3 +549,18 @@ C (`Schachbrett.ps1`) were added word for word as model solutions, each with one
   findings only. 1012 tests in total (992 passed, 20 Windows-only skipped on Linux).
 * **Not run here:** the scripts themselves (they change the registry, restart Explorer, write to `$HOME` or open
   `Out-GridView`); this needs Windows.
+
+## 1.2.1: colours of Write-Host
+
+Found by the user with `Schachbrett.ps1`: `Write-Host -ForegroundColor`/`-BackgroundColor` showed no colours. Cause:
+the worker's host received the colours (`Write(ConsoleColor, ConsoleColor, string)`) and dropped them.
+
+* Fixed along the whole way: worker host and output batching (a colour change starts a new chunk), protocol
+  (`fg`/`bg`), line assembly (`OutputLineBuilder`, new in Core so it can be tested without Windows), output panel,
+  console pane, console version.
+* 1023/1023 tests on Linux with PowerShell 7 on the PATH, so for the first time here also the 20 worker tests that
+  are skipped without PowerShell. New: 10 unit tests (pieces of one `-NoNewline` line, joined pieces, background,
+  unfinished line, colour names, protocol) and 1 worker test with a real `Write-Host` run.
+* By hand: `PowerShellDebugger-CLI run Schachbrett.ps1` in a pseudo-terminal prints `ESC[33mX` and `ESC[35m-`
+  (yellow and magenta) in a chessboard pattern. XAML check: 0 problems.
+* **Not tested by hand:** the colours in the GUI windows (needs Windows); covered only by compiling and the GUI self-test.

@@ -198,6 +198,16 @@ public sealed class OutputChunk
 {
     public string Stream { get; set; } = OutputStreams.Host;
     public string Text { get; set; } = "";
+    /// <summary>Write-Host -ForegroundColor as a console colour name ("Yellow"); null = normal text colour.</summary>
+    public string? Fg { get; set; }
+    /// <summary>Write-Host -BackgroundColor as a console colour name; null = no background.</summary>
+    public string? Bg { get; set; }
+
+    [JsonIgnore] public ConsoleColor? Foreground => ParseColor(Fg);
+    [JsonIgnore] public ConsoleColor? Background => ParseColor(Bg);
+
+    public static ConsoleColor? ParseColor(string? name) =>
+        !string.IsNullOrEmpty(name) && Enum.TryParse<ConsoleColor>(name, true, out var c) && Enum.IsDefined(typeof(ConsoleColor), c) ? c : null;
 }
 
 public sealed class RuntimeErrorInfo

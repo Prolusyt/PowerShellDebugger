@@ -18,6 +18,7 @@ namespace PSDebugger.Worker
         private readonly object _lock = new object();
         private readonly StringBuilder _pending = new StringBuilder();
         private string _pendingStream;
+        private string _pendingFg, _pendingBg;
         private readonly Timer _timer;
         private long _total;
         private bool _truncatedNotified;
@@ -33,7 +34,9 @@ namespace PSDebugger.Worker
             lock (_lock) { _total = 0; _truncatedNotified = false; _expectedInformation.Clear(); }
         }
 
-        public void Write(string stream, string text)
+        /// <summary>Queues text of one stream. <paramref name="fg"/>/<paramref name="bg"/>: console colour names of
+        /// Write-Host -ForegroundColor/-BackgroundColor, or null for the normal colour.</summary>
+        public void Write(string stream, string text, string fg = null, string bg = null)
         {
             if (string.IsNullOrEmpty(text)) return;
             lock (_lock)
@@ -49,8 +52,10 @@ namespace PSDebugger.Worker
                     return;
                 }
                 _total += text.Length;
-                if (_pendingStream != null && _pendingStream != stream) FlushLocked();
+                if (_pendingStream != null && (_pendingStream != stream || _pendingFg != fg || _pendingBg != bg)) FlushLocked();
                 _pendingStream = stream;
+                _pendingFg = fg;
+                _pendingBg = bg;
                 _pending.Append(text);
                 if (_pending.Length > 32768) FlushLocked();
             }
@@ -88,13 +93,17 @@ namespace PSDebugger.Worker
         private void FlushLocked()
         {
             if (_pending.Length == 0) return;
-            _channel.SendEvent("output", new Dictionary<string, object>
+            var payload = new Dictionary<string, object>
             {
                 { "stream", _pendingStream },
                 { "text", _pending.ToString() }
-            });
+            };
+            if (_pendingFg != null) payload["fg"] = _pendingFg;
+            if (_pendingBg != null) payload["bg"] = _pendingBg;
+            _channel.SendEvent("output", payload);
             _pending.Clear();
             _pendingStream = null;
+            _pendingFg = _pendingBg = null;
         }
 
         public void Dispose()

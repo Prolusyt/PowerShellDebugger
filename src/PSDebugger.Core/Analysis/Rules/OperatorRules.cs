@@ -38,7 +38,7 @@ internal static class OperatorRules
         {
             if (bin.Operator is not (TokenKind.Or or TokenKind.And)) continue;
             // the constant is the RIGHT operand: "$mode -eq 1 -or 2" (a constant on the left, "1 -or $x", is unusual and not a repeat)
-            if (bin.Right is not ConstantExpressionAst c || c is ExpandableStringExpressionAst) continue;
+            if (bin.Right is not ConstantExpressionAst c) continue;   // "$x" (expandable) is not a constant
             var template = Template(bin.Left);
             if (template == null) continue;
             bool truthy = c.Value switch

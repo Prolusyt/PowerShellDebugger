@@ -162,7 +162,20 @@ namespace PSDebugger.Worker
         }
 
         public override void Write(string value) => _out.Write("host", value);
-        public override void Write(ConsoleColor foregroundColor, ConsoleColor backgroundColor, string value) => _out.Write("host", value);
+        // Write-Host passes the host's colours when no -ForegroundColor/-BackgroundColor is given: the normal
+        // colours (DebugRawUI: Gray on Black) are sent without a colour, so the program shows its own text colour.
+        public override void Write(ConsoleColor foregroundColor, ConsoleColor backgroundColor, string value) =>
+            _out.Write("host", value, ColorName(foregroundColor, DebugRawUI.NormalForeground), ColorName(backgroundColor, DebugRawUI.NormalBackground));
+
+        public override void WriteLine(ConsoleColor foregroundColor, ConsoleColor backgroundColor, string value)
+        {
+            if (foregroundColor == DebugRawUI.NormalForeground && backgroundColor == DebugRawUI.NormalBackground) { WriteLine(value); return; }
+            Write(foregroundColor, backgroundColor, value);
+            _out.Write("host", "\n");
+        }
+
+        private static string ColorName(ConsoleColor color, ConsoleColor normal) => color == normal ? null : color.ToString();
+
         public override void WriteLine(string value) => _out.Write(_out.ConsumeInformation(value) ? "information" : "host", value + "\n");
         public override void WriteErrorLine(string value) => _out.Write("hosterror", value + "\n");
         public override void WriteDebugLine(string message) => _out.Write("debug", DebugPrefix + message + "\n");
@@ -175,8 +188,9 @@ namespace PSDebugger.Worker
     {
         private Size _buffer = new Size(160, 9999);
         private Coordinates _cursor = new Coordinates(0, 0);
-        public override ConsoleColor BackgroundColor { get; set; } = ConsoleColor.Black;
-        public override ConsoleColor ForegroundColor { get; set; } = ConsoleColor.Gray;
+        public const ConsoleColor NormalForeground = ConsoleColor.Gray, NormalBackground = ConsoleColor.Black;
+        public override ConsoleColor BackgroundColor { get; set; } = NormalBackground;
+        public override ConsoleColor ForegroundColor { get; set; } = NormalForeground;
         public override Size BufferSize { get => _buffer; set => _buffer = value; }
         public override Coordinates CursorPosition { get => _cursor; set => _cursor = value; }
         public override int CursorSize { get; set; } = 25;
