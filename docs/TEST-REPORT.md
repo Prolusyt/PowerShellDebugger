@@ -436,3 +436,30 @@ Not executed yet (the automated self-test only covers "every window opens"). Eac
   `$pi` in another, the list showed the spelling found first; assigned variables now come first, spelled as assigned.
 * **Not tested:** the selection dialog clicked by hand (only driven by the self-test) and the console version's
   numbered selection typed by a person.
+
+## 1.2.0: logic and task errors (CI run 49257341203)
+
+* 658/658 automated tests with Windows PowerShell 5.1 and PowerShell 7 (Linux: 658/658 with PowerShell 7.4). New:
+  `LogicAndTaskRuleTests` (80 tests). The 20 required cases (Get-Service instead of Get-Process, Used instead of
+  Free, -Directory instead of -File, -like instead of -match, FullName/Name, -ExpandProperty with several properties,
+  `$_` outside a pipeline, Substring indices, random limits, updates at the wrong place in a loop, log file start
+  index, registry values, missing -PassThru, pipeline order, conversions without error handling, number bases, time
+  formats, file size and encoding, repeated event log registration, function instead of script) plus 18 further cases.
+  Each: the finding, its kind, safe correction or suggestion; the correction is applied and analysed again – the
+  finding is gone, 0 parse errors, no new errors, no 5.1 compatibility finding.
+* 36 correct scripts must not raise an error or warning of the 36 new rules; two combined scripts with 4 and 5
+  mistakes report all of them, and applying every correction leaves a clean, parseable script; "Fix all" applies
+  safe corrections only (suggestions stay open); a finding on a line that changes the system carries a safety note;
+  analysing `Remove-Item` / `Set-ItemProperty` / `Stop-Process explorer` runs nothing (the temp file still exists);
+  every new rule has German and English texts.
+* Example regression: new collection entry `Schulbeispiele/09-Logik-und-Aufgabenfehler` (5 model solutions,
+  5 broken variants with their expected rules). The 92 existing example scripts: no finding of the 36 new rules
+  (no false alarms), all expected findings unchanged.
+* 25 probe scripts (one or more per required case) analysed with the console version: all detected except
+  `Get-Process | Select-Object Name, Id | Stop-Process -WhatIf`, which is correct (Id binds by property name).
+  Their corrected versions checked with PSScriptAnalyzer `PSUseCompatibleSyntax` for 5.1: 0 findings (a control
+  script with `?:` and `??` gives 2).
+* GUI: compiled on Linux, XAML check 0 problems; GUI self-test on Windows (folder and single-file build) in CI,
+  including "Fix all" (no errors or warnings left after it).
+* **Not tested:** the new GUI elements (kind in the detail head, ✎ badge, "Vorschlag" tag, safety box) clicked by
+  hand; the task-context heuristics with real pupils' scripts beyond the exercise examples.
