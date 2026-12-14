@@ -8,3 +8,6 @@ TestResults/
 *.swp
 !data/Modules/**/bin/
 !data/Modules/**/bin/**
+
+# agent worktrees (local only)
+.claude/worktrees/
